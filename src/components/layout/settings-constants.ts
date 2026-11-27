@@ -33,28 +33,44 @@ export const ACCENT_BUTTONS = [
 ].join(" ");
 
 export const THEMES = [
-  { id: "capy", label: "capy", bg: "#fdf6e3", accent: "#7c4b2a" },
-  { id: "light", label: "light", bg: "#ffffff", accent: "#171717" },
-  { id: "dark", label: "dark", bg: "#0a0a0a", accent: "#fafafa" },
-  { id: "gruvbox", label: "gruvbox", bg: "#282828", accent: "#d79921" },
-  { id: "gruvbox-light", label: "gruvbox light", bg: "#fbf1c7", accent: "#8b5b0f" },
-  { id: "gruvbox-dark-2", label: "gruvbox dark", bg: "#1d1816", accent: "#c49331" },
-  { id: "terminal", label: "terminal", bg: "#000000", accent: "#00ff41" },
-  { id: "everforest-dark", label: "everforest", bg: "#2d353b", accent: "#a7c080" },
-  { id: "tokyonight", label: "tokyo night", bg: "#1a1b26", accent: "#7aa2f7" },
-  { id: "rosepine", label: "rosé pine dawn", bg: "#faf4ed", accent: "#79668e" },
-  { id: "rosepine-dark", label: "rosé pine", bg: "#191724", accent: "#c4a7e7" },
-  { id: "nord", label: "nord", bg: "#2e3440", accent: "#88c0d0" },
-  { id: "dracula", label: "dracula", bg: "#282a36", accent: "#ff79c6" },
-  { id: "solarized-dark", label: "solarized", bg: "#002b36", accent: "#3faaa2" },
-  { id: "catppuccin-mocha", label: "catppuccin", bg: "#1e1e2e", accent: "#74c7ec" },
-  { id: "one-dark", label: "one dark", bg: "#282c34", accent: "#61afef" },
-  { id: "nightowl", label: "night owl", bg: "#011627", accent: "#7fdbca" },
-  { id: "midnight", label: "midnight", bg: "#000000", accent: "#8077bb" },
-  { id: "kanagawa", label: "kanagawa", bg: "#1f1f28", accent: "#7e9cd8" },
-  { id: "kanagawa-light", label: "kanagawa light", bg: "#f2ecbc", accent: "#46608d" },
-  { id: "melange", label: "melange", bg: "#292522", accent: "#ebc06d" },
+  { id: "capy", label: "capy", bg: "#fdf6e3", fg: "#2c1f0e", accent: "#7c4b2a" },
+  { id: "light", label: "light", bg: "#ffffff", fg: "#0a0a0a", accent: "#171717" },
+  { id: "dark", label: "dark", bg: "#0a0a0a", fg: "#fafafa", accent: "#fafafa" },
+  { id: "gruvbox", label: "gruvbox", bg: "#282828", fg: "#ebdbb2", accent: "#d79921" },
+  { id: "gruvbox-light", label: "gruvbox light", bg: "#fbf1c7", fg: "#3c3836", accent: "#8b5b0f" },
+  { id: "gruvbox-dark-2", label: "gruvbox dark", bg: "#1d1816", fg: "#d6c7a9", accent: "#c49331" },
+  { id: "terminal", label: "terminal", bg: "#000000", fg: "#00ff41", accent: "#00ff41" },
+  { id: "everforest-dark", label: "everforest", bg: "#2d353b", fg: "#d3c6aa", accent: "#a7c080" },
+  { id: "tokyonight", label: "tokyo night", bg: "#1a1b26", fg: "#c0caf5", accent: "#7aa2f7" },
+  { id: "rosepine", label: "rosé pine dawn", bg: "#faf4ed", fg: "#464261", accent: "#79668e" },
+  { id: "rosepine-dark", label: "rosé pine", bg: "#191724", fg: "#e0def4", accent: "#c4a7e7" },
+  { id: "nord", label: "nord", bg: "#2e3440", fg: "#d8dee9", accent: "#88c0d0" },
+  { id: "dracula", label: "dracula", bg: "#282a36", fg: "#f8f8f2", accent: "#ff79c6" },
+  { id: "solarized-dark", label: "solarized", bg: "#002b36", fg: "#eee8d5", accent: "#3faaa2" },
+  { id: "catppuccin-mocha", label: "catppuccin", bg: "#1e1e2e", fg: "#cdd6f4", accent: "#74c7ec" },
+  { id: "one-dark", label: "one dark", bg: "#282c34", fg: "#abb2bf", accent: "#61afef" },
+  { id: "nightowl", label: "night owl", bg: "#011627", fg: "#d6deeb", accent: "#7fdbca" },
+  { id: "midnight", label: "midnight", bg: "#000000", fg: "#999999", accent: "#8077bb" },
+  { id: "kanagawa", label: "kanagawa", bg: "#1f1f28", fg: "#dcd7ba", accent: "#7e9cd8" },
+  {
+    id: "kanagawa-light",
+    label: "kanagawa light",
+    bg: "#f2ecbc",
+    fg: "#545464",
+    accent: "#46608d",
+  },
+  { id: "melange", label: "melange", bg: "#292522", fg: "#ece1d7", accent: "#ebc06d" },
 ] as const;
+
+export const THEME_GRID_COLUMNS = 7;
+export const THEME_GRID_CLASS = "grid-cols-7";
+
+export const ARROW_STEP: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -THEME_GRID_COLUMNS,
+  ArrowDown: THEME_GRID_COLUMNS,
+};
 
 export type UserTone = "chill" | "professional" | "motivational" | "rude_funny" | "custom";
 export type AIProvider = "ollama" | "openai" | "anthropic" | "groq" | "gemini";
