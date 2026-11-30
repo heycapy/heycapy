@@ -20,12 +20,11 @@ import { NewItemEditor } from "./NewItemEditor";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { cn } from "@/lib/utils";
 import { queueMutation } from "@/hooks/useSync";
+import { loadBucketSettings } from "@/components/layout/panels";
 import { memberName } from "@/lib/buckets/member-name";
 import { MembersBar, type MemberFilter } from "./MembersBar";
 
-const BucketSettings = dynamic(() => import("./BucketSettings").then((m) => m.BucketSettings), {
-  ssr: false,
-});
+const BucketSettings = dynamic(loadBucketSettings, { ssr: false });
 
 // What the footer's add box reaches into the open bucket for
 export type BucketView = {

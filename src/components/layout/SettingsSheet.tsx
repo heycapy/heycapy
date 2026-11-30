@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useTheme } from "next-themes";
-import {
-  checkAIKeyAction,
-  saveAvatarAction,
-  getUserSettingsAction,
-  updateUserSettingsAction,
-  disconnectTelegramAction,
-} from "@/app/(app)/actions";
-import { useUIStore } from "@/store/ui";
+import { SettingsLoadState } from "./SettingsLoadState";
+import { useSettingsSave } from "./useSettingsSave";
+import { getUserSettingsAction, disconnectTelegramAction } from "@/app/(app)/actions";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useAIStatus } from "@/hooks/useAIStatus";
 import { AppearanceTab, NotificationsTab, AITab, PersonalityTab } from "./SettingsTabs";
@@ -47,10 +42,9 @@ type SettingsSheetProps = {
 export function SettingsSheet({ open, initialTab, onClose }: SettingsSheetProps) {
   const { theme, setTheme } = useTheme();
   const [tab, setTab] = useState<SettingsTab>("appearance");
-  const [pending, startTransition] = useTransition();
-  const tickRefresh = useUIStore((s) => s.tickRefresh);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const [personalityTone, setPersonalityTone] = useState<UserTone>("chill");
   const [personalityEmoji, setPersonalityEmoji] = useState(true);
@@ -134,28 +128,32 @@ export function SettingsSheet({ open, initialTab, onClose }: SettingsSheetProps)
     const id = setTimeout(() => {
       setError("");
       setLoaded(false);
+      setLoadFailed(false);
       resetUnsaved();
       setAvatarDraft(null);
       setUsernameDraft(null);
       setConfirmClose(false);
       setTelegramBotConfigured(false);
-      getUserSettingsAction().then((result) => {
-        if (result.ok) {
-          populate(result.settings);
-          populateAI(result.settings, result.hosted, result.aiKeys, result.transcriptionKey);
-          setUserEmail(result.userEmail);
-          setUsername(result.username);
-          setAdminUser(result.isAdmin);
-          setSmtpPassSaved(result.smtpPassSaved);
-          setTelegramBotConfigured(result.telegramBotConfigured);
-          setBucketDefaults(result.notificationDefaults);
-          setWorkingChannels(result.workingChannels);
-          if (!result.settings.notificationEmailTo) {
-            setNotificationEmailTo(result.userEmail);
+      getUserSettingsAction().then(
+        (result) => {
+          if (result.ok) {
+            populate(result.settings);
+            populateAI(result.settings, result.hosted, result.aiKeys, result.transcriptionKey);
+            setUserEmail(result.userEmail);
+            setUsername(result.username);
+            setAdminUser(result.isAdmin);
+            setSmtpPassSaved(result.smtpPassSaved);
+            setTelegramBotConfigured(result.telegramBotConfigured);
+            setBucketDefaults(result.notificationDefaults);
+            setWorkingChannels(result.workingChannels);
+            if (!result.settings.notificationEmailTo) {
+              setNotificationEmailTo(result.userEmail);
+            }
           }
-        }
-        setLoaded(true);
-      });
+          setLoaded(true);
+        },
+        () => setLoadFailed(true)
+      );
     }, 0);
     return () => clearTimeout(id);
   }, [open, populateAI, reloads, resetUnsaved]);
@@ -223,28 +221,13 @@ export function SettingsSheet({ open, initialTab, onClose }: SettingsSheetProps)
     setReloads((n) => n + 1);
   }
 
-  function handleSave() {
-    if (pending) return;
-    setError("");
-    startTransition(async () => {
-      const result = await updateUserSettingsAction(formValues());
-      if (!result.ok) {
-        setError(result.error);
-        setConfirmClose(false);
-        return;
-      }
-      if (result.aiChanged) void checkAIKeyAction().then(tickRefresh);
-      if (avatarDraft) {
-        const avatarResult = await saveAvatarAction(avatarDraft.avatar);
-        if (!avatarResult.ok) {
-          setError(avatarResult.error);
-          setConfirmClose(false);
-          return;
-        }
-      }
-      onClose();
-    });
-  }
+  const { pending, save: handleSave } = useSettingsSave({
+    formValues,
+    avatarDraft,
+    setError,
+    onSaved: onClose,
+    onFailed: () => setConfirmClose(false),
+  });
 
   return (
     <SettingsFrame open={open} onRequestClose={requestClose}>
@@ -252,7 +235,7 @@ export function SettingsSheet({ open, initialTab, onClose }: SettingsSheetProps)
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
         {!loaded ? (
-          <p className="text-muted-foreground font-ui text-xs">loading...</p>
+          <SettingsLoadState failed={loadFailed} onRetry={() => setReloads((n) => n + 1)} />
         ) : (
           <>
             {tab === "appearance" && (

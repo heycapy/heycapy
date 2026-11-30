@@ -41,42 +41,30 @@ import { HINT_TARGETS } from "@/components/guide/constants";
 import { useGuide } from "@/components/guide/useGuide";
 import { useTickWhenOpen } from "@/components/guide/useTickWhenOpen";
 import { useLayoutStore } from "@/store/layout";
+import { usePreloadPanels } from "@/hooks/usePreloadPanels";
+import {
+  loadArchivedBucketsSheet,
+  loadFeedbackDialog,
+  loadGuidePanel,
+  loadJoinBucketDialog,
+  loadLookPickerDialog,
+  loadSettingsSheet,
+  loadTrashSheet,
+  loadWhatsNewDialog,
+} from "./panels";
 import type { GuideState, GuideTask } from "@/lib/guide/guide";
 
 const CapyChat = dynamic(() => import("@/components/capy/CapyChat").then((m) => m.CapyChat), {
   ssr: false,
 });
-const SettingsSheet = dynamic(() => import("./SettingsSheet").then((m) => m.SettingsSheet), {
-  ssr: false,
-});
-const ArchivedBucketsSheet = dynamic(
-  () => import("@/components/buckets/ArchivedBucketsSheet").then((m) => m.ArchivedBucketsSheet),
-  { ssr: false }
-);
-const TrashSheet = dynamic(
-  () => import("@/components/buckets/TrashSheet").then((m) => m.TrashSheet),
-  { ssr: false }
-);
-const JoinBucketDialog = dynamic(
-  () => import("@/components/buckets/JoinBucketDialog").then((m) => m.JoinBucketDialog),
-  { ssr: false }
-);
-const FeedbackDialog = dynamic(() => import("./FeedbackDialog").then((m) => m.FeedbackDialog), {
-  ssr: false,
-});
-const WhatsNewDialog = dynamic(() => import("./WhatsNewDialog").then((m) => m.WhatsNewDialog), {
-  ssr: false,
-});
-const LookPickerDialog = dynamic(
-  () => import("./LookPickerDialog").then((m) => m.LookPickerDialog),
-  { ssr: false }
-);
-const GuidePanel = dynamic(
-  () => import("@/components/guide/GuidePanel").then((m) => m.GuidePanel),
-  {
-    ssr: false,
-  }
-);
+const SettingsSheet = dynamic(loadSettingsSheet, { ssr: false });
+const ArchivedBucketsSheet = dynamic(loadArchivedBucketsSheet, { ssr: false });
+const TrashSheet = dynamic(loadTrashSheet, { ssr: false });
+const JoinBucketDialog = dynamic(loadJoinBucketDialog, { ssr: false });
+const FeedbackDialog = dynamic(loadFeedbackDialog, { ssr: false });
+const WhatsNewDialog = dynamic(loadWhatsNewDialog, { ssr: false });
+const LookPickerDialog = dynamic(loadLookPickerDialog, { ssr: false });
+const GuidePanel = dynamic(loadGuidePanel, { ssr: false });
 
 type AppShellProps = {
   children: ReactNode;
@@ -109,6 +97,7 @@ export function AppShell({
 }: AppShellProps) {
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("appearance");
   const listed = useUIStore((s) => s.itemsLoaded > 0);
+  usePreloadPanels(listed);
   const joinOpen = useUIStore((s) => s.joinOpen);
   const setJoinOpen = useUIStore((s) => s.setJoinOpen);
   const sidePanel = useLayoutStore((s) => s.sidePanel);

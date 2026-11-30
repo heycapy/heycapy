@@ -20,6 +20,9 @@ export const INPUT =
 export const SECTION = "text-foreground font-ui text-xs font-semibold section-case";
 export const BOX = "rounded-control border-border box flex flex-col gap-4";
 export const USERNAME_CHECK_DEBOUNCE_MS = 400;
+export const SETTINGS_PARTLY_LOADED = "can't reach heycapy, so some settings didn't load";
+export const SETTINGS_NEEDS_CONNECTION =
+  "tweaks need a connection to open. try again when you're back online.";
 // every button in tweaks in the theme's accent so they read as buttons, without touching a picked option or tab
 export const ACCENT_BUTTONS = [
   "[&_[data-variant=default]]:text-(--button-accent)",
