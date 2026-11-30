@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type * as SessionModule from "@/lib/auth/session";
-import { reorderBucketsAction } from "@/app/(app)/bucket-actions";
+import { reorderBucketsAction, setBucketSortAction } from "@/app/(app)/bucket-actions";
 import { listLiveBuckets } from "@/lib/buckets/access";
-import { BUCKET_ORDER_MAX } from "@/constants";
+import { BUCKET_ORDER_MAX, BUCKET_SORT } from "@/constants";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { bucketMembers, buckets, userSettings } from "@/lib/db/schema";
 import { seedBucket, seedMember, seedUser } from "./helpers";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "" }));
@@ -77,5 +80,83 @@ describe("each person's own tab order", () => {
     for (const bad of [[a, -1], [a, 1.5], ["1"], Array(BUCKET_ORDER_MAX + 1).fill(a)]) {
       expect(await reorderBucketsAction(bad as number[])).toMatchObject({ ok: false });
     }
+  });
+});
+
+describe("the order mode of a person's tabs", () => {
+  async function named(userId: number, name: string, joinedAt: number) {
+    const id = await seedBucket(userId);
+    await db.update(buckets).set({ name }).where(eq(buckets.id, id));
+    await db
+      .update(bucketMembers)
+      .set({ createdAt: new Date(joinedAt * 1000) })
+      .where(eq(bucketMembers.bucketId, id));
+    return id;
+  }
+
+  const mode = async (userId: number) =>
+    (await db.query.userSettings.findFirst({ where: eq(userSettings.userId, userId) }))?.bucketSort;
+
+  it("sorts by name or by when each bucket joined the list, and custom brings the dragged order back", async () => {
+    const me = await seedUser();
+    const [pear, apple, mango] = [
+      await named(me, "pear", 1000),
+      await named(me, "Apple", 2000),
+      await named(me, "mango", 3000),
+    ];
+    session.userId = me;
+    await reorderBucketsAction([mango, pear, apple]);
+
+    expect(await setBucketSortAction(BUCKET_SORT.alpha)).toEqual({ ok: true });
+    expect(await order(me)).toEqual([apple, mango, pear]);
+    await setBucketSortAction(BUCKET_SORT.oldest);
+    expect(await order(me)).toEqual([pear, apple, mango]);
+    await setBucketSortAction(BUCKET_SORT.custom);
+    expect(await order(me)).toEqual([mango, pear, apple]);
+  });
+
+  it("puts a new bucket in its place by itself when sorted", async () => {
+    const me = await seedUser();
+    const [b, d] = [await named(me, "b", 1000), await named(me, "d", 2000)];
+    session.userId = me;
+    await setBucketSortAction(BUCKET_SORT.alpha);
+
+    const c = await named(me, "c", 3000);
+    expect(await order(me)).toEqual([b, c, d]);
+  });
+
+  it("switches to custom, from the order seen, when a tab is dragged", async () => {
+    const me = await seedUser();
+    const [a, b, c] = [
+      await named(me, "a", 1000),
+      await named(me, "b", 2000),
+      await named(me, "c", 3000),
+    ];
+    session.userId = me;
+    await setBucketSortAction(BUCKET_SORT.alpha);
+
+    await reorderBucketsAction([c, a, b]);
+    expect(await mode(me)).toBe(BUCKET_SORT.custom);
+    expect(await order(me)).toEqual([c, a, b]);
+  });
+
+  it("is each person's own and refuses an unknown mode", async () => {
+    const owner = await seedUser();
+    const member = await seedUser();
+    const [b, a] = [await named(owner, "b", 1000), await named(owner, "a", 2000)];
+    await seedMember(a, member);
+    await seedMember(b, member);
+    session.userId = owner;
+    await setBucketSortAction(BUCKET_SORT.alpha);
+
+    expect(await order(owner)).toEqual([a, b]);
+    session.userId = member;
+    await reorderBucketsAction([b, a]);
+    expect(await order(member)).toEqual([b, a]);
+    expect(await order(owner)).toEqual([a, b]);
+    expect(await mode(owner)).toBe(BUCKET_SORT.alpha);
+    expect(await mode(member)).toBe(BUCKET_SORT.custom);
+    expect(await setBucketSortAction("newest")).toMatchObject({ ok: false });
+    expect(await mode(member)).toBe(BUCKET_SORT.custom);
   });
 });

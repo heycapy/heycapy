@@ -191,6 +191,14 @@ export const HAND = {
 
 export const HANDS = [HAND.right, HAND.left] as const;
 
+export const BUCKET_SORT = {
+  custom: "custom",
+  alpha: "alpha",
+  oldest: "oldest",
+} as const;
+
+export const BUCKET_SORTS = [BUCKET_SORT.custom, BUCKET_SORT.alpha, BUCKET_SORT.oldest] as const;
+
 export const ITEM_STATUS = {
   active: "active",
   completed: "completed",

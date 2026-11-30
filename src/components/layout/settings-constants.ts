@@ -1,13 +1,21 @@
 import {
   CONTROL_SIZE,
   GEMINI_DEFAULT_MODEL,
+  BUCKET_SORT,
   HAND,
   LOOK,
   TEXT_SIZE,
   TICK_SOUND_OFF,
   type TranscriptionProvider,
 } from "@/constants";
-import type { ControlSize, Hand, Look, TextSize, TickSound } from "@/components/looks/constants";
+import type {
+  BucketSort,
+  ControlSize,
+  Hand,
+  Look,
+  TextSize,
+  TickSound,
+} from "@/components/looks/constants";
 import { SOUND_IDS, SOUNDS } from "@/lib/sounds";
 
 export const LABEL = "text-foreground font-ui text-xs font-medium";
@@ -116,6 +124,18 @@ export const HAND_OPTIONS: { value: Hand; label: string }[] = [
   { value: HAND.right, label: "right-handed" },
   { value: HAND.left, label: "left-handed" },
 ];
+
+export const BUCKET_SORT_OPTIONS: { value: BucketSort; label: string }[] = [
+  { value: BUCKET_SORT.custom, label: "custom" },
+  { value: BUCKET_SORT.alpha, label: "a to z" },
+  { value: BUCKET_SORT.oldest, label: "oldest first" },
+];
+
+export const BUCKET_SORT_HINTS: Record<BucketSort, string> = {
+  [BUCKET_SORT.custom]: "drag the tabs yourself",
+  [BUCKET_SORT.alpha]: "by name, new buckets slot in by themselves",
+  [BUCKET_SORT.oldest]: "the order you made them, newest at the end",
+};
 
 export const LOOK_OPTIONS: { value: Look; label: string }[] = [
   { value: LOOK.original, label: "original" },

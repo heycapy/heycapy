@@ -2,7 +2,8 @@ import type { ItemId } from "@/types/ids";
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import type { DbHandle } from "@/lib/db/handle";
-import { bucketMembers, buckets, items } from "@/lib/db/schema";
+import { bucketMembers, buckets, items, userSettings } from "@/lib/db/schema";
+import { BUCKET_SORT } from "@/constants";
 import { inLiveBucket } from "@/lib/buckets/live";
 
 type Bucket = typeof buckets.$inferSelect;
@@ -86,23 +87,48 @@ export function withoutOwnerSecrets(bucket: Bucket, viewerId: number): Bucket {
   };
 }
 
+type ListedBucket = { bucket: Bucket; memberSince: Date };
+
+const BUCKET_SORTERS = {
+  [BUCKET_SORT.alpha]: (a: ListedBucket, b: ListedBucket) =>
+    a.bucket.name.localeCompare(b.bucket.name, undefined, { sensitivity: "base" }) ||
+    a.bucket.id - b.bucket.id,
+  [BUCKET_SORT.oldest]: (a: ListedBucket, b: ListedBucket) =>
+    a.memberSince.getTime() - b.memberSince.getTime() || a.bucket.id - b.bucket.id,
+};
+
 export async function listLiveBuckets(userId: number): Promise<ViewerBucket[]> {
-  const rows = await db
-    .select({ bucket: buckets, myChannels: bucketMembers.channels })
-    .from(buckets)
-    .innerJoin(
-      bucketMembers,
-      and(eq(bucketMembers.bucketId, buckets.id), eq(bucketMembers.userId, userId))
-    )
-    .where(inLiveBucket)
-    .orderBy(
-      sql`${bucketMembers.sortOrder} is null`,
-      asc(bucketMembers.sortOrder),
-      asc(buckets.sortOrder),
-      asc(buckets.createdAt)
-    );
+  const [rows, settings] = await Promise.all([
+    db
+      .select({
+        bucket: buckets,
+        myChannels: bucketMembers.channels,
+        memberSince: bucketMembers.createdAt,
+      })
+      .from(buckets)
+      .innerJoin(
+        bucketMembers,
+        and(eq(bucketMembers.bucketId, buckets.id), eq(bucketMembers.userId, userId))
+      )
+      .where(inLiveBucket)
+      .orderBy(
+        sql`${bucketMembers.sortOrder} is null`,
+        asc(bucketMembers.sortOrder),
+        asc(buckets.sortOrder),
+        asc(buckets.createdAt)
+      ),
+    db.query.userSettings.findFirst({
+      where: eq(userSettings.userId, userId),
+      columns: { bucketSort: true },
+    }),
+  ]);
   const colorOrder = rows.map((r) => r.bucket).sort(byColorOrder);
-  return rows.map(({ bucket, myChannels }) => ({
+  const sorter =
+    settings && settings.bucketSort !== BUCKET_SORT.custom
+      ? BUCKET_SORTERS[settings.bucketSort]
+      : null;
+  const shown = sorter ? [...rows].sort(sorter) : rows;
+  return shown.map(({ bucket, myChannels }) => ({
     ...withoutOwnerSecrets(bucket, userId),
     isOwner: bucket.userId === userId,
     myChannels,

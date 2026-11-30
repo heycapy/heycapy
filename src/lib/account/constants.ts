@@ -1,4 +1,4 @@
-import { CONTROL_SIZE, DEFAULT_TICK_SOUND, HAND, LOOK, TEXT_SIZE } from "@/constants";
+import { BUCKET_SORT, CONTROL_SIZE, DEFAULT_TICK_SOUND, HAND, LOOK, TEXT_SIZE } from "@/constants";
 
 export const USERNAME_PLAIN_ATTEMPTS = 3;
 export const USERNAME_MAX_ATTEMPTS = 20;
@@ -481,4 +481,5 @@ export const DEFAULT_APPEARANCE = {
   textSize: TEXT_SIZE.default,
   hand: HAND.right,
   simpleView: false,
+  bucketSort: BUCKET_SORT.custom,
 } as const;

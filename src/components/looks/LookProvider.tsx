@@ -5,6 +5,7 @@ import { MotionConfig, useReducedMotion } from "framer-motion";
 import { DEFAULT_APPEARANCE } from "@/lib/account/constants";
 import {
   LOOK_PARTS,
+  type BucketSort,
   type ControlSize,
   type Hand,
   type Look,
@@ -20,6 +21,7 @@ type Appearance = {
   textSize: TextSize;
   hand: Hand;
   simpleView: boolean;
+  bucketSort: BucketSort;
 };
 
 const LookContext = createContext<Appearance>(DEFAULT_APPEARANCE);
@@ -97,4 +99,8 @@ export function useHand() {
 
 export function useSimpleView() {
   return use(LookContext).simpleView;
+}
+
+export function useBucketSort() {
+  return use(LookContext).bucketSort;
 }

@@ -14,6 +14,7 @@ export async function appearanceFor(userId: number) {
       textSize: true,
       hand: true,
       simpleView: true,
+      bucketSort: true,
     },
   });
   return settings ?? DEFAULT_APPEARANCE;
