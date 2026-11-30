@@ -196,11 +196,9 @@ test("tweaks has ai second and a credits tab with the balance and what buying lo
   await page.getByRole("button", { name: "your menu", exact: true }).click();
   await page.getByRole("button", { name: "tweaks" }).click();
 
-  const tabs = page
-    .getByRole("dialog", { name: "tweaks" })
-    .getByRole("button", {
-      name: /^(appearance|accessibility|ai|credits|notifications|personality|account)$/,
-    });
+  const tabs = page.getByRole("dialog", { name: "tweaks" }).getByRole("button", {
+    name: /^(appearance|accessibility|ai|credits|notifications|personality|account)$/,
+  });
   await expect(tabs).toHaveText([
     "appearance",
     "accessibility",
