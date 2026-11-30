@@ -57,6 +57,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       data-look={appearance.look}
       data-size={appearance.controlSize}
       data-text={appearance.textSize}
+      data-hand={appearance.hand}
       data-motion={appearance.reduceMotion ? "reduce" : undefined}
       className={`${geistSans.variable} ${geistMono.variable} ${silkscreen.variable} h-full antialiased`}
       suppressHydrationWarning

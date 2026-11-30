@@ -44,7 +44,7 @@ export function BucketsFooter({
     >
       <div
         data-testid="add-box"
-        className="max-w-column mx-auto flex min-h-(--add-box-h) w-full items-center gap-2 px-2.5 sm:px-4"
+        className="max-w-column hand-left:flex-row-reverse mx-auto flex min-h-(--add-box-h) w-full items-center gap-2 px-2.5 sm:px-4"
       >
         {!bucket ? (
           <p className="text-muted-foreground font-ui min-w-0 flex-1 text-xs">
@@ -60,7 +60,7 @@ export function BucketsFooter({
                   onPick={targets.onPick}
                 />
               )}
-              <div className="ml-auto flex items-center gap-2">
+              <div className="hand-left:mr-auto hand-left:ml-0 hand-left:flex-row-reverse ml-auto flex items-center gap-2">
                 <KeyHint action="quick-add" />
                 <Tooltip text="add item">
                   <button

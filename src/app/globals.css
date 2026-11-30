@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant no-fine-pointer (@media not (any-pointer: fine));
+@custom-variant hand-left (&:where([data-hand="left"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -291,6 +292,11 @@
   border-width: var(--dock-border);
   border-radius: var(--dock-radius);
   overflow: hidden;
+}
+
+[data-hand="left"] .dock {
+  right: auto;
+  left: var(--dock-inset);
 }
 
 @utility rail {
@@ -1067,6 +1073,10 @@ body {
 /* with a panel docked on the right, toasts stay centred over the list instead of the window */
 body:has([data-side-column]) [data-sonner-toaster][data-x-position="center"] {
   left: calc(50% - (var(--spacing-chat) + var(--dock-inset)) / 2);
+}
+
+[data-hand="left"] body:has([data-side-column]) [data-sonner-toaster][data-x-position="center"] {
+  left: calc(50% + (var(--spacing-chat) + var(--dock-inset)) / 2);
 }
 
 /* sonner pauses a toast's timer while the stack is hovered or touched; its countdown line follows */

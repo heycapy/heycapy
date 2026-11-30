@@ -1,0 +1,1 @@
+ALTER TABLE `user_settings` ADD `hand` text DEFAULT 'right' NOT NULL;

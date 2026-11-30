@@ -33,7 +33,9 @@ export function TickBox({ title, checked, color, onToggle }: TickBoxProps) {
       style={checked ? { color } : undefined}
       className={cn(
         "group/tick flex shrink-0 items-center justify-center self-start disabled:cursor-default",
-        round ? "-ml-3 h-11 w-11" : "-ml-1.5 h-10 pr-2.5 pl-1.5",
+        round
+          ? "hand-left:ml-0 hand-left:-mr-3 -ml-3 h-11 w-11"
+          : "hand-left:ml-0 hand-left:-mr-1.5 hand-left:pr-1.5 hand-left:pl-2.5 -ml-1.5 h-10 pr-2.5 pl-1.5",
         !checked && "text-muted-foreground"
       )}
     >

@@ -184,6 +184,13 @@ export const TEXT_SIZE = {
 
 export const TEXT_SIZES = [TEXT_SIZE.default, TEXT_SIZE.large, TEXT_SIZE.larger] as const;
 
+export const HAND = {
+  right: "right",
+  left: "left",
+} as const;
+
+export const HANDS = [HAND.right, HAND.left] as const;
+
 export const ITEM_STATUS = {
   active: "active",
   completed: "completed",

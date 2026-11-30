@@ -11,7 +11,8 @@ import { CapyChatDrawer } from "./CapyChatDrawer";
 import { Sprite } from "./Sprite";
 import { AIStatusStrip } from "./AIStatusStrip";
 import { CHAT_MAX_H, CHAT_TOP_GAP, HEADER_H, SIDEBAR_W } from "./chatTypes";
-import { FOOTER_H } from "@/constants";
+import { FOOTER_H, HAND } from "@/constants";
+import { useHand } from "@/components/looks/LookProvider";
 import { useLayoutStore, type ChatState } from "@/store/layout";
 import { useChatDocked } from "./useChatDocked";
 import { useUIStore } from "@/store/ui";
@@ -82,7 +83,7 @@ export function CapyChat({ appUrl }: { appUrl: string | null }) {
   // Grows up out of the capy that was tapped: right above the footer's square (never over the
   // add box), or the floating one elsewhere
   const panelClassName = cn(
-    "border-border bg-background flex flex-col fixed z-50 origin-bottom-right",
+    "border-border bg-background flex flex-col fixed z-50 origin-bottom-right hand-left:origin-bottom-left",
     docked
       ? "dock w-chat shadow-(--side-shadow)"
       : cn(
@@ -90,12 +91,17 @@ export function CapyChat({ appUrl }: { appUrl: string | null }) {
           chatState === "fullscreen"
             ? "inset-2"
             : bottomBarShown
-              ? "right-[max(1rem,calc((100vw-var(--container-column))/2+1rem))] bottom-[calc(var(--footer-h)+0.5rem)] w-chat"
-              : "right-6 bottom-6 w-chat"
+              ? "right-[max(1rem,calc((100vw-var(--container-column))/2+1rem))] bottom-[calc(var(--footer-h)+0.5rem)] w-chat hand-left:right-auto hand-left:left-[max(1rem,calc((100vw-var(--container-column))/2+1rem))]"
+              : "right-6 bottom-6 w-chat hand-left:right-auto hand-left:left-6"
         )
   );
+  const slideOff = useHand() === HAND.left ? "-100%" : "100%";
   const panelMotion = docked
-    ? { initial: { x: "100%" }, animate: { x: 0, opacity: 1, scale: 1 }, exit: { x: "100%" } }
+    ? {
+        initial: { x: slideOff },
+        animate: { x: 0, opacity: 1, scale: 1 },
+        exit: { x: slideOff },
+      }
     : {
         initial: { opacity: 0, scale: 0.1 },
         animate: { opacity: 1, scale: 1, x: 0 },

@@ -6,6 +6,7 @@ import { DEFAULT_APPEARANCE } from "@/lib/account/constants";
 import {
   LOOK_PARTS,
   type ControlSize,
+  type Hand,
   type Look,
   type TextSize,
   type TickSound,
@@ -17,6 +18,7 @@ type Appearance = {
   tickSound: TickSound;
   reduceMotion: boolean;
   textSize: TextSize;
+  hand: Hand;
 };
 
 const LookContext = createContext<Appearance>(DEFAULT_APPEARANCE);
@@ -38,6 +40,10 @@ export function LookProvider({
     if (value.reduceMotion) document.documentElement.dataset.motion = "reduce";
     else delete document.documentElement.dataset.motion;
   }, [value.reduceMotion]);
+
+  useEffect(() => {
+    document.documentElement.dataset.hand = value.hand;
+  }, [value.hand]);
 
   return (
     <LookContext value={value}>
@@ -77,4 +83,8 @@ export function useReduceMotion() {
 
 export function useTextSize() {
   return use(LookContext).textSize;
+}
+
+export function useHand() {
+  return use(LookContext).hand;
 }

@@ -1,12 +1,13 @@
 import {
   CONTROL_SIZE,
   GEMINI_DEFAULT_MODEL,
+  HAND,
   LOOK,
   TEXT_SIZE,
   TICK_SOUND_OFF,
   type TranscriptionProvider,
 } from "@/constants";
-import type { ControlSize, Look, TextSize, TickSound } from "@/components/looks/constants";
+import type { ControlSize, Hand, Look, TextSize, TickSound } from "@/components/looks/constants";
 import { SOUND_IDS, SOUNDS } from "@/lib/sounds";
 
 export const LABEL = "text-foreground font-ui text-xs font-medium";
@@ -109,6 +110,11 @@ export const TEXT_SIZE_OPTIONS: { value: TextSize; label: string }[] = [
   { value: TEXT_SIZE.default, label: "default" },
   { value: TEXT_SIZE.large, label: "large" },
   { value: TEXT_SIZE.larger, label: "larger" },
+];
+
+export const HAND_OPTIONS: { value: Hand; label: string }[] = [
+  { value: HAND.right, label: "right-handed" },
+  { value: HAND.left, label: "left-handed" },
 ];
 
 export const LOOK_OPTIONS: { value: Look; label: string }[] = [

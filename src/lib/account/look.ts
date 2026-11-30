@@ -6,7 +6,14 @@ import { DEFAULT_APPEARANCE } from "./constants";
 export async function appearanceFor(userId: number) {
   const settings = await db.query.userSettings.findFirst({
     where: eq(userSettings.userId, userId),
-    columns: { look: true, controlSize: true, tickSound: true, reduceMotion: true, textSize: true },
+    columns: {
+      look: true,
+      controlSize: true,
+      tickSound: true,
+      reduceMotion: true,
+      textSize: true,
+      hand: true,
+    },
   });
   return settings ?? DEFAULT_APPEARANCE;
 }

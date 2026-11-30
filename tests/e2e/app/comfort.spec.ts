@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import {
   addItem,
@@ -6,6 +6,7 @@ import {
   createAndSelectBucket,
   itemRow,
   itemRowContainer,
+  itemTick,
   selectBucket,
   uniqueName,
 } from "../helpers/buckets";
@@ -50,6 +51,40 @@ test("larger text makes every text bigger and stays after a reload", async ({ pa
   await expectSelected(option(field(await openTweaks(page), "text size"), "larger"));
   await option(field(tweaks, "text size"), "default").click();
   await expect.poll(size).toBeCloseTo(before, 1);
+});
+
+async function centreX(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("not on screen");
+  return box.x + box.width / 2;
+}
+
+test("left-handed moves the tick box and the add button to the other side and stays after a reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await createAndSelectBucket(page, uniqueName("Hand"));
+  const title = uniqueName("pay rent");
+  await addItem(page, title);
+  const middle = (page.viewportSize()?.width ?? 0) / 2;
+  const add = page.getByRole("button", { name: "add item", exact: true });
+
+  expect(await centreX(itemTick(page, title))).toBeLessThan(await centreX(itemRow(page, title)));
+  expect(await centreX(add)).toBeGreaterThan(middle);
+
+  const tweaks = await openTweaks(page);
+  await option(field(tweaks, "hand"), "left-handed").click();
+  await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
+  await page.keyboard.press("Escape");
+  await expect(tweaks).not.toBeVisible();
+  expect(await centreX(itemTick(page, title))).toBeGreaterThan(await centreX(itemRow(page, title)));
+  expect(await centreX(add)).toBeLessThan(middle);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
+  await expectSelected(option(field(await openTweaks(page), "hand"), "left-handed"));
+  await option(field(tweaks, "hand"), "right-handed").click();
+  await expect(page.locator("html")).toHaveAttribute("data-hand", "right");
 });
 
 test("reduce motion stops transitions everywhere and stays after a reload", async ({ page }) => {

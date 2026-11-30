@@ -6,6 +6,8 @@ import {
   LOOK,
   LOOKS,
   DEFAULT_TICK_SOUND,
+  HAND,
+  HANDS,
   TEXT_SIZE,
   TEXT_SIZES,
   TICK_SOUNDS,
@@ -105,6 +107,7 @@ export const userSettings = sqliteTable("user_settings", {
   tickSound: text("tick_sound", { enum: TICK_SOUNDS }).notNull().default(DEFAULT_TICK_SOUND),
   reduceMotion: integer("reduce_motion", { mode: "boolean" }).notNull().default(false),
   textSize: text("text_size", { enum: TEXT_SIZES }).notNull().default(TEXT_SIZE.default),
+  hand: text("hand", { enum: HANDS }).notNull().default(HAND.right),
   keybinds: text("keybinds", { mode: "json" }).$type<StoredKeybinds>().notNull().default({}),
   timezone: text("timezone").notNull().default("UTC"),
   personalityTone: text("personality_tone", {
