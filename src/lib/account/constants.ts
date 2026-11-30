@@ -480,4 +480,5 @@ export const DEFAULT_APPEARANCE = {
   reduceMotion: false,
   textSize: TEXT_SIZE.default,
   hand: HAND.right,
+  simpleView: false,
 } as const;

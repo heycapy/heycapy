@@ -582,6 +582,19 @@ export async function setReduceMotionAction(reduce: boolean): Promise<ActionResu
   return { ok: true };
 }
 
+export async function setSimpleViewAction(simple: boolean): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Unauthorized" };
+  const parsed = z.boolean().safeParse(simple);
+  if (!parsed.success) return { ok: false, error: "Simple view is on or off" };
+  await db
+    .update(userSettings)
+    .set({ simpleView: parsed.data })
+    .where(eq(userSettings.userId, session.userId));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function testSmtpAction(config: {
   smtpHost: string;
   smtpPort: string;

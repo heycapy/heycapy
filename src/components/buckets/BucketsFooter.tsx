@@ -13,6 +13,8 @@ type BucketsFooterProps = {
   targets?: { buckets: ViewerBucket[]; onPick: (bucketId: number) => void };
   color: string;
   canAdd: boolean;
+  // The simple view's one wide button instead of the small round one
+  wide?: boolean;
   hidden: boolean;
   buttonRef: RefObject<HTMLButtonElement | null>;
   onAdd: () => void;
@@ -22,6 +24,7 @@ export function BucketsFooter({
   bucket,
   color,
   canAdd,
+  wide = false,
   hidden,
   buttonRef,
   onAdd,
@@ -51,7 +54,18 @@ export function BucketsFooter({
             open a bucket to add to it
           </p>
         ) : (
-          canAdd && (
+          canAdd &&
+          (wide ? (
+            <button
+              ref={buttonRef}
+              type="button"
+              onClick={onAdd}
+              className="bg-primary text-primary-foreground font-ui flex min-h-24 w-full items-center justify-center gap-3.5 rounded-2xl text-2xl font-bold transition-opacity hover:opacity-85"
+            >
+              <Icon name="plus" className="size-8" />
+              add item
+            </button>
+          ) : (
             <>
               {targets && (
                 <BucketTargetPicker
@@ -75,7 +89,7 @@ export function BucketsFooter({
                 </Tooltip>
               </div>
             </>
-          )
+          ))
         )}
       </div>
     </div>

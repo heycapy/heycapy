@@ -11,7 +11,7 @@ type BucketTargetPickerProps = {
   bucket: ViewerBucket | null;
   buckets: ViewerBucket[];
   onPick: (bucketId: number) => void;
-  variant?: "target" | "heading";
+  variant?: "target" | "heading" | "switch";
   today?: () => void;
 };
 
@@ -38,6 +38,7 @@ export function BucketTargetPicker({
   today,
 }: BucketTargetPickerProps) {
   const heading = variant === "heading";
+  const switcher = variant === "switch";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
 
@@ -64,16 +65,30 @@ export function BucketTargetPicker({
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={
-          heading ? `${nameOf(bucket)}, change bucket` : `add to ${nameOf(bucket)}, change bucket`
+          switcher
+            ? "change list"
+            : heading
+              ? `${nameOf(bucket)}, change bucket`
+              : `add to ${nameOf(bucket)}, change bucket`
         }
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "rounded-control font-ui text-foreground hover:bg-muted flex items-center gap-1.5 px-1.5 py-1 transition-colors",
-          heading ? "max-w-full text-base font-medium" : "max-w-28 text-xs"
+          "font-ui text-foreground hover:bg-muted flex items-center transition-colors",
+          switcher
+            ? "border-border min-h-14 rounded-full border-2 px-4 text-base font-semibold"
+            : "rounded-control gap-1.5 px-1.5 py-1",
+          heading && "max-w-full text-base font-medium",
+          !heading && !switcher && "max-w-28 text-xs"
         )}
       >
-        {bucket && <Dot bucket={bucket} />}
-        <span className="truncate">{nameOf(bucket)}</span>
+        {switcher ? (
+          "change list"
+        ) : (
+          <>
+            {bucket && <Dot bucket={bucket} />}
+            <span className="truncate">{nameOf(bucket)}</span>
+          </>
+        )}
       </button>
       {open && (
         <div
@@ -81,8 +96,9 @@ export function BucketTargetPicker({
           aria-label={heading ? "change bucket" : "add to bucket"}
           className={cn(
             MENU_SURFACE,
-            "absolute left-0 z-30 max-h-72 min-w-44 overflow-y-auto",
-            heading ? "top-full mt-2" : "bottom-full mb-2"
+            "absolute z-30 max-h-72 min-w-44 overflow-y-auto",
+            switcher ? "hand-left:right-auto hand-left:left-0 top-full right-0 mt-2" : "left-0",
+            heading ? "top-full mt-2" : !switcher && "bottom-full mb-2"
           )}
         >
           {today && (

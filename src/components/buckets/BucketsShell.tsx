@@ -13,6 +13,8 @@ import { BucketContent, type BucketView } from "./BucketContent";
 import { BucketTabs } from "./BucketTabs";
 import { BucketsFooter } from "./BucketsFooter";
 import { BucketTargetPicker } from "./BucketTargetPicker";
+import { SimpleHeading } from "./SimpleHeading";
+import { useSimpleView } from "@/components/looks/LookProvider";
 import { TodayView } from "@/components/today/TodayView";
 import { Banners } from "@/components/layout/Banners";
 import { VIEW_FADE } from "./constants";
@@ -51,7 +53,9 @@ export function BucketsShell({
   const clearNewBucket = useUIStore((s) => s.clearNewBucket);
   const focusMode = useUIStore((s) => s.focusMode);
   const offline = useUIStore((s) => s.offline);
-  const todayOpen = useUIStore((s) => s.todayOpen);
+  const simple = useSimpleView();
+  // The simple view has no today: one list at a time
+  const todayOpen = useUIStore((s) => s.todayOpen) && !simple;
   // The open view is remembered per session, wait for it rather than flash the default
   const hydrated = useSyncExternalStore(
     (onChange) => useUIStore.persist.onFinishHydration(onChange),
@@ -160,6 +164,18 @@ export function BucketsShell({
       accentColor={accentColor}
       viewRef={viewRef}
       onAddClosed={() => requestAnimationFrame(() => addButtonRef.current?.focus())}
+      heading={
+        simple
+          ? (todo) => (
+              <SimpleHeading
+                bucket={activeBucket}
+                buckets={buckets}
+                todo={todo}
+                onPick={setActiveBucketId}
+              />
+            )
+          : undefined
+      }
     />
   );
 
@@ -175,7 +191,9 @@ export function BucketsShell({
 
   return (
     <div className="flex flex-1 flex-col">
-      {focusMode ? (
+      {simple ? (
+        <Banners />
+      ) : focusMode ? (
         <div className="max-w-column mx-auto w-full px-2 pt-3 pb-2">
           <BucketTargetPicker
             variant="heading"
@@ -235,6 +253,7 @@ export function BucketsShell({
             : undefined
         }
         color={accentColor}
+        wide={simple}
         canAdd={canAddItem}
         hidden={editing}
         buttonRef={addButtonRef}

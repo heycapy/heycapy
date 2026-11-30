@@ -203,7 +203,7 @@ export function ItemRow({
       id={anchor}
       data-just-added={justAdded || undefined}
       className={cn(
-        "group/row hand-left:flex-row-reverse flex items-stretch gap-0 px-3 [transition:background-color_1s,opacity_300ms]",
+        "group/row hand-left:flex-row-reverse simple:px-4 flex items-stretch gap-0 px-3 [transition:background-color_1s,opacity_300ms]",
         justAdded && "bg-primary/8",
         highlighted && "bg-primary/15",
         menuOpen && "bg-card [transition:opacity_300ms]",
@@ -233,17 +233,20 @@ export function ItemRow({
             e.target instanceof Element && e.target.closest("[data-item-notes]") ? "notes" : "title"
           )
         }
-        className={cn("flex min-w-0 flex-1 items-start text-left", roundTick ? "py-3" : "py-2.5")}
+        className={cn(
+          "simple:min-h-20 simple:py-4 simple:items-center flex min-w-0 flex-1 items-start text-left",
+          roundTick ? "py-3" : "py-2.5"
+        )}
       >
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm">
+          <span className="simple:text-xl block truncate text-sm">
             {titleLines[0] ?? item.title}
             {titleLines.length > 1 && " …"}
           </span>
           {notesLine && (
             <span
               data-item-notes
-              className="text-muted-foreground font-ui mt-0.5 block truncate text-xs"
+              className="text-muted-foreground font-ui simple:text-base mt-0.5 block truncate text-xs"
             >
               {notesLine}
             </span>
@@ -261,7 +264,7 @@ export function ItemRow({
             </span>
           )}
           {(dueChip || meta.length > 0) && (
-            <span className="text-muted-foreground font-ui mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs *:whitespace-nowrap">
+            <span className="text-muted-foreground font-ui simple:text-base mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs *:whitespace-nowrap">
               {dueChip}
               {meta.length > 0 && (
                 <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5">

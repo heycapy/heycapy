@@ -32,10 +32,10 @@ export function TickBox({ title, checked, color, onToggle }: TickBoxProps) {
       onClick={onToggle}
       style={checked ? { color } : undefined}
       className={cn(
-        "group/tick flex shrink-0 items-center justify-center self-start disabled:cursor-default",
+        "group/tick simple:self-center flex shrink-0 items-center justify-center self-start disabled:cursor-default",
         round
-          ? "hand-left:ml-0 hand-left:-mr-3 -ml-3 h-11 w-11"
-          : "hand-left:ml-0 hand-left:-mr-1.5 hand-left:pr-1.5 hand-left:pl-2.5 -ml-1.5 h-10 pr-2.5 pl-1.5",
+          ? "simple:h-16 simple:w-16 hand-left:ml-0 hand-left:-mr-3 -ml-3 h-11 w-11"
+          : "simple:h-16 hand-left:ml-0 hand-left:-mr-1.5 hand-left:pr-1.5 hand-left:pl-2.5 -ml-1.5 h-10 pr-2.5 pl-1.5",
         !checked && "text-muted-foreground"
       )}
     >
@@ -52,7 +52,14 @@ type TickProps = { checked: boolean; hover: boolean; pop: boolean };
 
 function PixelTick({ checked, hover, pop }: TickProps) {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" shapeRendering="crispEdges" aria-hidden>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      shapeRendering="crispEdges"
+      className="simple:size-8"
+      aria-hidden
+    >
       <path
         d="M1 0h12v1H1zM1 13h12v1H1zM0 1h1v12H0zM13 1h1v12h-1z"
         fill="currentColor"
@@ -82,7 +89,7 @@ function RoundTick({ checked, hover, pop }: TickProps) {
       animate={{ scale: checked ? TICK_POP.box : 1 }}
       transition={{ duration: pop ? TICK_POP.duration : 0 }}
       className={cn(
-        "flex size-5 items-center justify-center rounded-full border-2 border-current transition-colors",
+        "simple:size-9 flex size-5 items-center justify-center rounded-full border-2 border-current transition-colors",
         checked && "bg-current",
         hover && "group-hover/tick:text-foreground"
       )}
@@ -92,7 +99,7 @@ function RoundTick({ checked, hover, pop }: TickProps) {
         height="12"
         viewBox="0 0 24 24"
         fill="none"
-        className="stroke-background"
+        className="simple:size-5 stroke-background"
         strokeWidth="3.5"
         strokeLinecap="round"
         strokeLinejoin="round"
