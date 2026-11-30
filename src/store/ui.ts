@@ -20,6 +20,10 @@ type UIStore = {
   syncOutdated: boolean;
   setSyncOutdated: (outdated: boolean) => void;
 
+  // set when this browser session had no saved place, so the open place may come from the account
+  freshSession: boolean;
+  endFreshSession: () => void;
+
   activeBucketId: number | null;
   setActiveBucketId: (id: number) => void;
 
@@ -93,6 +97,9 @@ export const useUIStore = create<UIStore>()(
       syncOutdated: false,
       setSyncOutdated: (syncOutdated) => set({ syncOutdated }),
 
+      freshSession: false,
+      endFreshSession: () => set({ freshSession: false }),
+
       activeBucketId: null,
       setActiveBucketId: (id) => set({ activeBucketId: id, todayOpen: false }),
 
@@ -128,6 +135,11 @@ export const useUIStore = create<UIStore>()(
         activeBucketId: s.activeBucketId,
         todayOpen: s.todayOpen,
         focusMode: s.focusMode,
+      }),
+      merge: (persisted, current) => ({
+        ...current,
+        ...(persisted as Partial<UIStore>),
+        freshSession: !persisted,
       }),
       skipHydration: true,
     }

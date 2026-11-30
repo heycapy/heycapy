@@ -20,6 +20,7 @@ import { bucketColor } from "./bucket-color";
 import { useUIStore } from "@/store/ui";
 import { useLayoutStore } from "@/store/layout";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
+import { useLastBucket } from "@/hooks/useLastBucket";
 import { itemLink } from "@/lib/items/item-link";
 import { parseItemsRules } from "@/lib/rules";
 import type { ViewerBucket } from "@/lib/buckets/access";
@@ -31,12 +32,14 @@ type BucketsShellProps = {
   buckets: ViewerBucket[];
   todaySeed: CrossBucketItems;
   focusBucketId?: number | null;
+  lastBucketId?: number | null;
 };
 
 export function BucketsShell({
   buckets: rawBuckets,
   todaySeed,
   focusBucketId = null,
+  lastBucketId = null,
 }: BucketsShellProps) {
   const buckets = rawBuckets.filter((b, i, arr) => arr.findIndex((x) => x.id === b.id) === i);
   const setBottomBarShown = useLayoutStore((s) => s.setBottomBarShown);
@@ -55,6 +58,7 @@ export function BucketsShell({
     () => useUIStore.persist.hasHydrated(),
     () => false
   );
+  useLastBucket(buckets, lastBucketId, hydrated);
   // Today's list from the page load, used once and only if Today is what opens: a later visit to
   // Today fetches it again
   const [seed, setSeed] = useState<CrossBucketItems | null>(todaySeed);

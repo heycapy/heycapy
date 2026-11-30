@@ -557,6 +557,18 @@ export async function setHandAction(hand: string): Promise<ActionResult> {
   return { ok: true };
 }
 
+export async function setLastBucketAction(bucketId: number): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Unauthorized" };
+  const parsed = z.number().int().positive().safeParse(bucketId);
+  if (!parsed.success) return { ok: false, error: "Invalid bucket" };
+  await db
+    .update(userSettings)
+    .set({ lastBucketId: parsed.data })
+    .where(eq(userSettings.userId, session.userId));
+  return { ok: true };
+}
+
 export async function setReduceMotionAction(reduce: boolean): Promise<ActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
