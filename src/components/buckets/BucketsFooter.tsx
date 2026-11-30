@@ -82,7 +82,7 @@ export function BucketsFooter({
                     type="button"
                     aria-label="add item"
                     onClick={onAdd}
-                    className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-(--chip-radius) transition-opacity hover:opacity-85"
+                    className="bg-primary text-primary-foreground flex size-12 shrink-0 items-center justify-center rounded-(--chip-radius) transition-opacity hover:opacity-85"
                   >
                     <Icon name="plus" />
                   </button>
