@@ -1,0 +1,13 @@
+import { ComfortSettings } from "./ComfortSettings";
+import { BOX, SECTION } from "./settings-constants";
+
+export function AccessibilityTab() {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className={BOX}>
+        <span className={SECTION}>comfort</span>
+        <ComfortSettings />
+      </div>
+    </div>
+  );
+}

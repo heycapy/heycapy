@@ -5,7 +5,13 @@ import { useSettingsSave } from "./useSettingsSave";
 import { getUserSettingsAction, disconnectTelegramAction } from "@/app/(app)/actions";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useAIStatus } from "@/hooks/useAIStatus";
-import { AppearanceTab, NotificationsTab, AITab, PersonalityTab } from "./SettingsTabs";
+import {
+  AppearanceTab,
+  AccessibilityTab,
+  NotificationsTab,
+  AITab,
+  PersonalityTab,
+} from "./SettingsTabs";
 import { AccountTab } from "./AccountTab";
 import { KeyboardSettings } from "./KeyboardSettings";
 import { normalizeUsername } from "@/lib/account/username-rules";
@@ -25,6 +31,7 @@ import { NotificationDefaults } from "@/types/rules";
 type Settings = typeof userSettings.$inferSelect;
 export type SettingsTab =
   | "appearance"
+  | "accessibility"
   | "keybindings"
   | "ai"
   | "credits"
@@ -247,6 +254,7 @@ export function SettingsSheet({ open, initialTab, onClose }: SettingsSheetProps)
                 }}
               />
             )}
+            {tab === "accessibility" && <AccessibilityTab />}
             {tab === "keybindings" && <KeyboardSettings />}
             {tab === "notifications" && (
               <NotificationsTab

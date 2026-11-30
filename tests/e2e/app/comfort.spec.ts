@@ -17,7 +17,9 @@ test.describe.configure({ mode: "serial" });
 async function openTweaks(page: Page) {
   await page.getByRole("button", { name: "your menu", exact: true }).click();
   await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  return page.getByRole("dialog", { name: "tweaks" });
+  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  await tweaks.getByRole("button", { name: "accessibility", exact: true }).click();
+  return tweaks;
 }
 
 async function expectAfterReload(page: Page, motion: "reduce" | null) {

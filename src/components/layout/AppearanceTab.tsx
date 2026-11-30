@@ -1,6 +1,5 @@
 import { LookPicker } from "./LookPicker";
 import { ThemePicker } from "./ThemePicker";
-import { ComfortSettings } from "./ComfortSettings";
 import { FocusSetting } from "./FocusSetting";
 import { BOX, SECTION } from "./settings-constants";
 
@@ -22,10 +21,6 @@ export function AppearanceTab({ theme, setTheme }: AppearanceTabProps) {
       <div className={BOX}>
         <span className={SECTION}>theme</span>
         <ThemePicker theme={theme} onPick={setTheme} />
-      </div>
-      <div className={BOX}>
-        <span className={SECTION}>comfort</span>
-        <ComfortSettings />
       </div>
     </div>
   );
