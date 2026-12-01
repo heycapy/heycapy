@@ -1,211 +1,74 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { describeReminder } from "@/lib/items/reminder-label";
-import { describeRepeat } from "@/lib/items/repeat-label";
-import type { FieldDef, RecurringConfig, StatusDef } from "@/types/rules";
+import { useState } from "react";
 import { DetailChip } from "./DetailChip";
-import { ItemFieldChipPanel } from "./ItemFieldChipPanel";
-import { ItemStatusField } from "./ItemStatusField";
-import { RecurringPicker } from "./RecurringPicker";
-import { ReminderPicker } from "./ReminderPicker";
-import {
-  DETAIL_EDITOR as EDITOR,
-  FIELD_LABEL,
-  NEEDS_DATE,
-  type DetailPanelId,
-  type ItemDetailPanel,
-} from "./constants";
+import { buildDetails, type DetailEntry, type DetailsInput } from "./detailRegistry";
+import { DETAIL_EDITOR as EDITOR, FIELD_LABEL, NEEDS_DATE, type DetailPanelId } from "./constants";
 
-export type FieldChip = {
-  key: string;
-  name: string;
-  label: string;
-  prefix?: string;
-  required: boolean;
-  set: boolean;
-  invalid: boolean;
-  field: FieldDef;
-  value: unknown;
-};
-
-type ItemDetailsProps = {
-  dateSlot: ReactNode;
-  datePart: string;
-  allDay: boolean;
-  clock?: ReactNode;
-  withStatus: boolean;
-  status: string;
-  statuses: StatusDef[];
-  recurring?: RecurringConfig | null;
-  reminders?: number[] | null;
-  bucketReminders?: number[];
-  assignee?: { label: string; set: boolean; field: ReactNode };
-  fieldChips?: FieldChip[];
-  onFieldChange?: (key: string, value: unknown) => void;
-  onStatusChange: (v: string) => void;
-  onRecurringChange?: (v: RecurringConfig | null) => void;
-  onRemindersChange?: (v: number[]) => void;
-};
-
-function remindersLabel(list: number[], allDay: boolean): string {
-  if (list.length === 0) return "no reminders";
-  if (list.length === 1) return describeReminder(list[0] ?? 0, allDay);
-  return `${list.length} reminders`;
-}
-
-export function ItemDetails({
-  dateSlot,
-  datePart,
-  allDay,
-  clock,
-  withStatus,
-  status,
-  statuses,
-  recurring,
-  reminders,
-  bucketReminders,
-  assignee,
-  fieldChips,
-  onFieldChange,
-  onStatusChange,
-  onRecurringChange,
-  onRemindersChange,
-}: ItemDetailsProps) {
+export function ItemDetails(input: DetailsInput) {
   const [panel, setPanel] = useState<DetailPanelId | null>(null);
-  const hasDate = datePart.length > 0;
-  const reminderList = reminders ?? bucketReminders ?? [];
-  const statusDef = statuses.find((s) => s.name === status);
+  const hasDate = input.datePart.length > 0;
+  const entries = buildDetails(input);
+  const main = entries.filter((e) => e.group === "main");
+  const fields = entries.filter((e) => e.group === "fields");
+  const open = entries.find((e) => e.id === panel && (hasDate || !e.needsDate));
 
-  function toggle(next: ItemDetailPanel, needsDate = false) {
-    if (needsDate && !hasDate) return;
-    setPanel((current) => (current === next ? null : next));
+  function toggle(entry: DetailEntry) {
+    if (entry.needsDate && !hasDate) return;
+    setPanel((current) => (current === entry.id ? null : entry.id));
   }
 
-  function toggleField(key: string) {
-    const id: DetailPanelId = `field:${key}`;
-    setPanel((current) => (current === id ? null : id));
-  }
-
-  function closeField(key: string) {
+  function close(entry: DetailEntry) {
     setPanel(null);
+    if (!entry.fieldKey) return;
     requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(`[data-inline-edit] [data-field-key="${key}"]`)?.focus()
+      document
+        .querySelector<HTMLElement>(`[data-inline-edit] [data-field-key="${entry.fieldKey}"]`)
+        ?.focus()
+    );
+  }
+
+  function chip(entry: DetailEntry) {
+    return (
+      <DetailChip
+        key={entry.id}
+        fieldKey={entry.fieldKey}
+        name={entry.name}
+        label={entry.label}
+        prefix={entry.prefix}
+        icon={entry.icon}
+        dot={entry.dot}
+        required={entry.required}
+        set={entry.set}
+        invalid={entry.invalid}
+        open={panel === entry.id}
+        hint={entry.needsDate && !hasDate ? NEEDS_DATE : undefined}
+        onClick={() => toggle(entry)}
+      />
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div role="group" aria-label="item details" className="flex flex-wrap gap-1.5">
-        {dateSlot}
-        {onRecurringChange && (
-          <DetailChip
-            name="repeat"
-            icon="reload"
-            label={hasDate && recurring?.enabled ? describeRepeat(recurring) : "repeat"}
-            set={hasDate && !!recurring?.enabled}
-            open={panel === "repeat"}
-            hint={hasDate ? undefined : NEEDS_DATE}
-            onClick={() => toggle("repeat", true)}
-          />
-        )}
-        {onRemindersChange && bucketReminders && (
-          <DetailChip
-            name="reminders"
-            icon="bell"
-            label={hasDate ? remindersLabel(reminderList, allDay) : "reminders"}
-            set={hasDate && reminderList.length > 0}
-            open={panel === "reminders"}
-            hint={hasDate ? undefined : NEEDS_DATE}
-            onClick={() => toggle("reminders", true)}
-          />
-        )}
-        {assignee && (
-          <DetailChip
-            name="assignee"
-            icon="user-plus"
-            label={assignee.label}
-            set={assignee.set}
-            open={panel === "assignee"}
-            onClick={() => toggle("assignee")}
-          />
-        )}
-        {withStatus && (
-          <DetailChip
-            name="status"
-            dot={statusDef?.color}
-            label={status}
-            set
-            open={panel === "status"}
-            onClick={() => toggle("status")}
-          />
-        )}
+        {input.dateSlot}
+        {main.map(chip)}
       </div>
 
-      {hasDate && clock}
+      {hasDate && input.clock}
 
-      {panel === "repeat" && hasDate && onRecurringChange && (
-        <div className={EDITOR}>
-          <RecurringPicker
-            recurring={recurring}
-            deadlineDay={Number(datePart.slice(8, 10))}
-            initialShowEndDate={!!recurring?.endDate}
-            onChange={onRecurringChange}
-          />
-        </div>
+      {open && open.group === "main" && (
+        <div className={EDITOR}>{open.editor(() => close(open))}</div>
       )}
 
-      {panel === "reminders" && hasDate && onRemindersChange && bucketReminders && (
-        <div className={EDITOR}>
-          <ReminderPicker
-            reminders={reminderList}
-            followsBucket={!reminders}
-            allDay={allDay}
-            onChange={onRemindersChange}
-          />
-        </div>
-      )}
-
-      {panel === "assignee" && assignee && <div className={EDITOR}>{assignee.field}</div>}
-
-      {panel === "status" && (
-        <div className={EDITOR}>
-          <ItemStatusField status={status} statuses={statuses} onChange={onStatusChange} />
-        </div>
-      )}
-
-      {fieldChips && fieldChips.length > 0 && (
+      {fields.length > 0 && (
         <div className="flex flex-col gap-3 pt-1">
           <p className={FIELD_LABEL}>fields</p>
           <div role="group" aria-label="item fields" className="flex flex-wrap gap-1.5">
-            {fieldChips.map((chip) => (
-              <DetailChip
-                key={chip.key}
-                fieldKey={chip.key}
-                name={chip.name}
-                label={chip.label}
-                prefix={chip.prefix}
-                required={chip.required}
-                set={chip.set}
-                invalid={chip.invalid}
-                open={panel === `field:${chip.key}`}
-                onClick={() => toggleField(chip.key)}
-              />
-            ))}
+            {fields.map(chip)}
           </div>
-          {fieldChips.map(
-            (chip) =>
-              panel === `field:${chip.key}` && (
-                <div key={chip.key} className={EDITOR}>
-                  <ItemFieldChipPanel
-                    field={chip.field}
-                    value={chip.value}
-                    invalid={chip.invalid}
-                    onChange={(next) => onFieldChange?.(chip.key, next)}
-                    onDone={() => closeField(chip.key)}
-                  />
-                </div>
-              )
+          {open && open.group === "fields" && (
+            <div className={EDITOR}>{open.editor(() => close(open))}</div>
           )}
         </div>
       )}
