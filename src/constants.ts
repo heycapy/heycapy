@@ -191,6 +191,19 @@ export const HAND = {
 
 export const HANDS = [HAND.right, HAND.left] as const;
 
+// Quick date chips in the simple view: today's slots still at least this far ahead are offered
+export const ADD_DATE_LEAD_MINUTES = 60;
+export const ADD_DATE_TODAY_SLOTS = [
+  { id: "afternoon", label: "this afternoon", hour: 14 },
+  { id: "tonight", label: "tonight", hour: 20 },
+] as const;
+export const ADD_DATE_TOMORROW = { id: "tomorrow", label: "tomorrow", hour: 9 } as const;
+export const ADD_DATE_LATE_TOMORROW = [
+  { id: "tomorrow-morning", label: "tomorrow morning", hour: 9 },
+  { id: "tomorrow-afternoon", label: "tomorrow afternoon", hour: 14 },
+] as const;
+export const ADD_DATE_CUSTOM = "custom";
+
 export const BUCKET_SORT = {
   custom: "custom",
   alpha: "alpha",

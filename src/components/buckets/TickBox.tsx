@@ -89,7 +89,7 @@ function RoundTick({ checked, hover, pop }: TickProps) {
       animate={{ scale: checked ? TICK_POP.box : 1 }}
       transition={{ duration: pop ? TICK_POP.duration : 0 }}
       className={cn(
-        "simple:size-9 flex size-5 items-center justify-center rounded-full border-2 border-current transition-colors",
+        "simple:size-9 simple:rounded-xl flex size-5 items-center justify-center rounded-md border-2 border-current transition-colors",
         checked && "bg-current",
         hover && "group-hover/tick:text-foreground"
       )}

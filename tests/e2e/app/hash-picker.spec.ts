@@ -102,7 +102,7 @@ test("#1 priority and a # inside a word stay plain text", async ({ page }) => {
 });
 
 test("near the bottom of the screen the list opens above the title", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 520 });
+  await page.setViewportSize({ width: 1280, height: 440 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Hash"));
   for (let i = 1; i <= 6; i++) await addItem(page, uniqueName(`row ${i}`));
