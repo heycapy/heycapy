@@ -1,12 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { DetailChip } from "./DetailChip";
 import { buildDetails, type DetailEntry, type DetailsInput } from "./detailRegistry";
 import { DETAIL_EDITOR as EDITOR, FIELD_LABEL, NEEDS_DATE, type DetailPanelId } from "./constants";
 
-export function ItemDetails(input: DetailsInput) {
-  const [panel, setPanel] = useState<DetailPanelId | null>(null);
+type ItemDetailsProps = DetailsInput & {
+  panelState?: readonly [DetailPanelId | null, Dispatch<SetStateAction<DetailPanelId | null>>];
+  onEditorClosed?: () => boolean;
+};
+
+export function ItemDetails(input: ItemDetailsProps) {
+  const own = useState<DetailPanelId | null>(null);
+  const [panel, setPanel] = input.panelState ?? own;
   const hasDate = input.datePart.length > 0;
   const entries = buildDetails(input);
   const main = entries.filter((e) => e.group === "main");
@@ -20,12 +26,17 @@ export function ItemDetails(input: DetailsInput) {
 
   function close(entry: DetailEntry) {
     setPanel(null);
-    if (!entry.fieldKey) return;
+    if (input.onEditorClosed?.() || !entry.fieldKey) return;
     requestAnimationFrame(() =>
       document
         .querySelector<HTMLElement>(`[data-inline-edit] [data-field-key="${entry.fieldKey}"]`)
         ?.focus()
     );
+  }
+
+  function clearEntry(entry: DetailEntry) {
+    if (panel === entry.id) setPanel(null);
+    entry.clear?.();
   }
 
   function chip(entry: DetailEntry) {
@@ -44,6 +55,7 @@ export function ItemDetails(input: DetailsInput) {
         open={panel === entry.id}
         hint={entry.needsDate && !hasDate ? NEEDS_DATE : undefined}
         onClick={() => toggle(entry)}
+        onClear={entry.clear && (() => clearEntry(entry))}
       />
     );
   }
@@ -58,7 +70,9 @@ export function ItemDetails(input: DetailsInput) {
       {hasDate && input.clock}
 
       {open && open.group === "main" && (
-        <div className={EDITOR}>{open.editor(() => close(open))}</div>
+        <div data-detail-editor className={EDITOR}>
+          {open.editor(() => close(open))}
+        </div>
       )}
 
       {fields.length > 0 && (
@@ -68,7 +82,9 @@ export function ItemDetails(input: DetailsInput) {
             {fields.map(chip)}
           </div>
           {open && open.group === "fields" && (
-            <div className={EDITOR}>{open.editor(() => close(open))}</div>
+            <div data-detail-editor className={EDITOR}>
+              {open.editor(() => close(open))}
+            </div>
           )}
         </div>
       )}

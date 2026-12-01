@@ -72,3 +72,35 @@ it("shows the status with its colour", () => {
   const status = buildDetails(base).find((e) => e.id === "status");
   expect(status).toMatchObject({ label: "active", dot: "#22c55e", set: true });
 });
+
+it("offers a clear action only on a detail that holds a value", () => {
+  const onRecurringChange = vi.fn();
+  const onRemindersChange = vi.fn();
+  const onFieldClear = vi.fn();
+  const clearAssignee = vi.fn();
+  const fields = fieldChips([price], { price: "12" }, false);
+  const input: DetailsInput = {
+    ...base,
+    recurring: { enabled: true, frequency: "daily", interval: 1, endDate: null },
+    assignee: { label: "sam", set: true, field: null, clear: clearAssignee },
+    fieldChips: fields,
+    onRecurringChange,
+    onRemindersChange,
+    onFieldClear,
+  };
+  const byId = Object.fromEntries(buildDetails(input).map((e) => [e.id, e]));
+
+  byId.repeat?.clear?.();
+  byId.reminders?.clear?.();
+  byId.assignee?.clear?.();
+  byId["field:price"]?.clear?.();
+  expect(onRecurringChange).toHaveBeenCalledWith(null);
+  expect(onRemindersChange).toHaveBeenCalledWith([]);
+  expect(clearAssignee).toHaveBeenCalled();
+  expect(onFieldClear).toHaveBeenCalledWith("price");
+  expect(byId.status?.clear).toBeUndefined();
+
+  const empty = Object.fromEntries(buildDetails(base).map((e) => [e.id, e]));
+  expect(empty.repeat?.clear).toBeUndefined();
+  expect(empty.assignee?.clear).toBeUndefined();
+});

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   findHashToken,
   hashOptions,
+  hashTimeValue,
   type HashContext,
   type HashDetail,
 } from "@/lib/items/hash-token";
@@ -140,5 +141,13 @@ describe("hashOptions", () => {
 
   it("is empty when nothing matches", () => {
     expect(hashOptions("zzz", context(at(8)))).toEqual([]);
+  });
+});
+
+describe("hashTimeValue", () => {
+  it("reads a 24 hour time as the editor's clock value", () => {
+    expect(hashTimeValue("18:00")).toEqual({ hour: "6", min: "00", ampm: "pm" });
+    expect(hashTimeValue("00:05")).toEqual({ hour: "12", min: "05", ampm: "am" });
+    expect(hashTimeValue("12:30")).toEqual({ hour: "12", min: "30", ampm: "pm" });
   });
 });

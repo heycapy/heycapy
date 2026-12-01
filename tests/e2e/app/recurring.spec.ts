@@ -68,6 +68,7 @@ test("repeating on the last day moves the date to the month's last day", async (
   await openDetail(dialog, "date");
   await page.getByRole("button", { name: "21", exact: true }).click();
   await openDetail(dialog, "repeat");
+  await dialog.getByRole("button", { name: "custom", exact: true }).click();
   await dialog.getByRole("button", { name: "on", exact: true }).click();
   await dialog.getByRole("button", { name: "month", exact: true }).click();
   await dialog.getByRole("button", { name: "last day", exact: true }).click();

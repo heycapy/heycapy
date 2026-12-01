@@ -35,15 +35,18 @@ export function useInlineDraft(
     onChange?.(next);
   }
 
+  // These read the live draft, so a title edit and a pick in the same event don't undo each other
   function pickDay(date: string) {
-    const picked = pickDate(draft, date, time, zone, new Date());
-    if (!draft.deadline) setRemembered(picked.time);
-    update({ ...draft, deadline: picked.deadline, recurring: picked.recurring });
+    const current = draftRef.current;
+    const picked = pickDate(current, date, time, zone, new Date());
+    if (!current.deadline) setRemembered(picked.time);
+    update({ ...current, deadline: picked.deadline, recurring: picked.recurring });
   }
 
   function pickClock(next: TimeValue) {
+    const current = draftRef.current;
     setRemembered(next);
-    update({ ...draft, deadline: pickTime(draft.deadline, next, zone) });
+    update({ ...current, deadline: pickTime(current.deadline, next, zone) });
   }
 
   function changeRepeat(next: RecurringConfig | null) {
@@ -63,6 +66,12 @@ export function useInlineDraft(
     update({ ...draft, properties: { ...draft.properties, [key]: value } });
   }
 
+  function clearProperty(key: string) {
+    const properties = { ...draftRef.current.properties };
+    delete properties[key];
+    update({ ...draftRef.current, properties });
+  }
+
   function pickZone(timezone: string) {
     clock.pick(timezone);
     update({ ...draft, deadline: moveClock(draft.deadline, zone, timezone) });
@@ -80,6 +89,7 @@ export function useInlineDraft(
     changeRepeat,
     changeAssignees,
     setProperty,
+    clearProperty,
     pickZone,
   };
 }

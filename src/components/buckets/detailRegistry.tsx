@@ -5,7 +5,7 @@ import { describeRepeat } from "@/lib/items/repeat-label";
 import type { FieldDef, RecurringConfig, StatusDef } from "@/types/rules";
 import { ItemFieldChipPanel } from "./ItemFieldChipPanel";
 import { ItemStatusField } from "./ItemStatusField";
-import { RecurringPicker } from "./RecurringPicker";
+import { RepeatChoice } from "./RepeatChoice";
 import { ReminderPicker } from "./ReminderPicker";
 import type { DetailPanelId } from "./constants";
 
@@ -32,9 +32,10 @@ export type DetailsInput = {
   recurring?: RecurringConfig | null;
   reminders?: number[] | null;
   bucketReminders?: number[];
-  assignee?: { label: string; set: boolean; field: ReactNode };
+  assignee?: { label: string; set: boolean; field: ReactNode; clear?: () => void };
   fieldChips?: FieldChip[];
   onFieldChange?: (key: string, value: unknown) => void;
+  onFieldClear?: (key: string) => void;
   onStatusChange: (v: string) => void;
   onRecurringChange?: (v: RecurringConfig | null) => void;
   onRemindersChange?: (v: number[]) => void;
@@ -53,6 +54,7 @@ export type DetailEntry = {
   invalid: boolean;
   needsDate: boolean;
   fieldKey?: string;
+  clear?: () => void;
   editor: (close: () => void) => ReactNode;
 };
 
@@ -91,12 +93,14 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
       set,
       invalid: false,
       needsDate: true,
-      editor: () => (
-        <RecurringPicker
+      clear: set ? () => onRecurringChange(null) : undefined,
+      editor: (close) => (
+        <RepeatChoice
           recurring={recurring}
           deadlineDay={Number(datePart.slice(8, 10))}
           initialShowEndDate={!!recurring?.endDate}
           onChange={onRecurringChange}
+          onDone={close}
         />
       ),
     });
@@ -113,6 +117,7 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
       set: hasDate && reminderList.length > 0,
       invalid: false,
       needsDate: true,
+      clear: hasDate && reminderList.length > 0 ? () => onRemindersChange([]) : undefined,
       editor: () => (
         <ReminderPicker
           reminders={reminderList}
@@ -135,6 +140,7 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
       set: assignee.set,
       invalid: false,
       needsDate: false,
+      clear: assignee.set ? assignee.clear : undefined,
       editor: () => assignee.field,
     });
   }
@@ -168,6 +174,7 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
       invalid: chip.invalid,
       needsDate: false,
       fieldKey: chip.key,
+      clear: chip.set && input.onFieldClear ? () => input.onFieldClear?.(chip.key) : undefined,
       editor: (close) => (
         <ItemFieldChipPanel
           field={chip.field}

@@ -1,4 +1,4 @@
-import { toH12 } from "@/lib/time";
+import { toH12, type Ampm } from "@/lib/time";
 import {
   HASH_TIMES,
   HASH_TYPED_TIME,
@@ -34,6 +34,11 @@ export function findHashToken(text: string, caret: number, composing = false): H
   if (!match) return null;
   const query = match[1] ?? "";
   return { start: caret - query.length - 1, end: caret, query };
+}
+
+export function hashTimeValue(time: string): { hour: string; min: string; ampm: Ampm } {
+  const [hour = 0, minute = 0] = time.split(":").map(Number);
+  return { ...toH12(hour), min: pad(minute) };
 }
 
 function timeLabel(hour: number, minute: number): string {

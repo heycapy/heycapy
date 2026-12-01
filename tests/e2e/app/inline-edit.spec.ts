@@ -14,7 +14,7 @@ import {
 test.use({ storageState: authState("inline-edit") });
 
 const editor = (page: Page) => page.getByRole("group", { name: "edit item" });
-const titleInput = (page: Page) => editor(page).getByRole("textbox", { name: "title" });
+const titleInput = (page: Page) => editor(page).getByRole("combobox", { name: "title" });
 
 async function savedAfter(page: Page, act: () => Promise<void>) {
   const saved = page.waitForResponse(
@@ -211,6 +211,7 @@ test("repeat needs a date, then opens inside the row and saves with the rest", a
   await editor(page).getByRole("button", { name: "date", exact: true }).click();
   await page.getByRole("button", { name: "tomorrow", exact: true }).click();
   await openDetail(editor(page), "repeat");
+  await editor(page).getByRole("button", { name: "custom", exact: true }).click();
   await editor(page).getByRole("button", { name: "on", exact: true }).click();
   await editor(page).getByRole("button", { name: "week", exact: true }).click();
   await expect(editor(page)).toBeVisible();
