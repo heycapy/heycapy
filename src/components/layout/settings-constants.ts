@@ -142,6 +142,14 @@ export const LOOK_OPTIONS: { value: Look; label: string }[] = [
   { value: LOOK.modern, label: "modern" },
 ];
 
+export const FIRST_RUN_STEP = { theme: "theme", look: "look" } as const;
+export type FirstRunStep = (typeof FIRST_RUN_STEP)[keyof typeof FIRST_RUN_STEP];
+
+export const LOOK_BLURB: Record<Look, string> = {
+  original: "pixel icons and [bracketed] buttons",
+  modern: "line icons, pill tabs and a floating add bar",
+};
+
 export const TONE_OPTIONS: { value: UserTone; label: string }[] = [
   { value: "chill", label: "chill" },
   { value: "professional", label: "professional" },

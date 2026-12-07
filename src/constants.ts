@@ -162,6 +162,9 @@ export const LOOK = {
 
 export const LOOKS = [LOOK.original, LOOK.modern] as const;
 
+export const DEFAULT_LOOK = LOOK.original;
+export const DEFAULT_THEME = "gruvbox-dark-2";
+
 export const CONTROL_SIZE = {
   small: "small",
   medium: "medium",

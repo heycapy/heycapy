@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import Database from "better-sqlite3";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { login, uniqueEmail } from "../helpers/login";
@@ -35,7 +35,12 @@ function guidePanel(page: Page) {
 }
 
 function lookPicker(page: Page) {
-  return page.getByRole("dialog", { name: "pick a look" });
+  return page.getByRole("dialog", { name: "set up heycapy" });
+}
+
+// The original look brackets a button's name, the modern one does not
+function action(dialog: Locator, name: string) {
+  return dialog.getByRole("button", { name: new RegExp(`^(\\[ )?${name}( \\])?$`) });
 }
 
 function task(page: Page, title: string) {
@@ -244,6 +249,7 @@ test("a new account picks a look before the guide opens, and the pick pays its t
   const email = await newAccount(page);
   const picker = lookPicker(page);
   await expect(guidePanel(page)).toBeHidden();
+  await expect(picker).toContainText("step 1 of 2");
   await expect(picker.getByRole("button", { name: "original", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true"
@@ -257,15 +263,14 @@ test("a new account picks a look before the guide opens, and the pick pays its t
   );
   await expect(page.getByText(/^pick a theme and look · \+\d+ capy credits$/)).toBeVisible();
 
-  const preview = picker.locator("[inert][data-look]");
-  await expect(preview).toHaveAttribute("data-look", "modern");
   await picker.getByRole("button", { name: "original", exact: true }).click();
-  await expect(preview).toHaveAttribute("data-look", "original");
   await expect(page.locator("html")).toHaveAttribute("data-look", "original");
   await picker.getByRole("button", { name: "modern", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-look", "modern");
 
-  await picker.getByRole("button", { name: "done", exact: true }).click();
+  await action(picker, "next").click();
+  await expect(picker).toContainText("step 2 of 2");
+  await action(picker, "start").click();
   await expect(picker).toBeHidden();
   await expect(guidePanel(page)).toBeVisible();
   await expect.poll(() => userFlag(email, "look_picked")).toBe(true);
@@ -276,17 +281,18 @@ test("a new account picks a look before the guide opens, and the pick pays its t
   await expect(picker).toBeHidden();
 });
 
-test("the look picker also picks a theme, and it stays after a reload", async ({ page }) => {
+test("the second step picks a theme, and it stays after a reload", async ({ page }) => {
   await newAccount(page);
   const picker = lookPicker(page);
 
+  await action(picker, "next").click();
   await picker.getByRole("button", { name: "nord", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "nord");
   await expect(picker.getByRole("button", { name: "nord", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true"
   );
-  await picker.getByRole("button", { name: /done/ }).click();
+  await action(picker, "start").click();
   await expect(picker).toBeHidden();
 
   await page.reload();
@@ -294,11 +300,68 @@ test("the look picker also picks a theme, and it stays after a reload", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "nord");
 });
 
-test("on a short phone screen the look picker scrolls and keeps done in view", async ({ page }) => {
+test("keep default on both steps keeps the look and theme and lets them in without a pick", async ({
+  page,
+}) => {
+  const email = await newAccount(page);
+  const picker = lookPicker(page);
+  const theme = await page.locator("html").getAttribute("data-theme");
+  await expect(picker).toContainText("default");
+
+  await action(picker, "keep default").click();
+  await expect(picker).toContainText("step 2 of 2");
+  await action(picker, "keep default").click();
+  await expect(picker).toBeHidden();
+
+  await expect(guidePanel(page)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme ?? "");
+  await expect(page.locator("html")).toHaveAttribute("data-look", "original");
+  await expect.poll(() => userFlag(email, "look_picked")).toBe(true);
+  await expectGuideDone(page, 0);
+});
+
+test("keep default after trying a look and a theme puts the defaults back", async ({ page }) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+  const theme = await page.locator("html").getAttribute("data-theme");
+
+  await picker.getByRole("button", { name: "modern", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "modern");
+  await action(picker, "keep default").click();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "original");
+
+  await picker.getByRole("button", { name: "nord", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "nord");
+  await action(picker, "keep default").click();
+  await expect(picker).toBeHidden();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme ?? "");
+});
+
+test("back returns to the look step and keeps the pick", async ({ page }) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+
+  await picker.getByRole("button", { name: "modern", exact: true }).click();
+  await action(picker, "next").click();
+  await expect(picker).toContainText("step 2 of 2");
+  await expect(action(picker, "back")).toBeVisible();
+
+  await action(picker, "back").click();
+  await expect(picker).toContainText("step 1 of 2");
+  await expect(picker.getByRole("button", { name: "modern", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+});
+
+test("on a short phone screen the setup scrolls and keeps its buttons in view", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 560 });
   await newAccount(page);
   const picker = lookPicker(page);
-  await expect(picker.getByRole("button", { name: /done/ })).toBeInViewport();
+  await expect(action(picker, "next")).toBeInViewport();
+  await expect(action(picker, "keep default")).toBeInViewport();
   const box = await picker.boundingBox();
   expect(box && box.y + box.height).toBeLessThanOrEqual(560);
 });
@@ -312,7 +375,6 @@ test("an account from before the picker sees it once, closing it keeps the look"
 
   await page.reload();
   await expect(lookPicker(page)).toBeVisible();
-  await expect(lookPicker(page).getByRole("button", { name: "modern" })).toHaveCount(1);
   await lookPicker(page).getByRole("button", { name: "[ x ]" }).click();
   await expect(lookPicker(page)).toBeHidden();
   await expect(page.locator("html")).toHaveAttribute("data-look", "original");
