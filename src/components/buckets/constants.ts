@@ -46,8 +46,6 @@ export const DEFAULT_BUCKET_STATUSES: StatusDef[] = [
 
 export const ITEM_HIGHLIGHT_MS = 3000;
 export const JUST_ADDED_MS = 4000;
-// The simple view shows this many open items, the rest wait behind "N more"
-export const SIMPLE_LIST_LIMIT = 3;
 export const TAB_HOLD_MS = 350;
 export const TICK_SAVE_FAILED = "couldn't save that, try again";
 // scale keyframes: the round box dips and overshoots, the pixel fill grows past its size

@@ -32,10 +32,10 @@ export function TickBox({ title, checked, color, onToggle }: TickBoxProps) {
       onClick={onToggle}
       style={checked ? { color } : undefined}
       className={cn(
-        "group/tick simple:self-center flex shrink-0 items-center justify-center self-start disabled:cursor-default",
+        "group/tick flex shrink-0 items-center justify-center self-start disabled:cursor-default",
         round
-          ? "simple:h-16 simple:w-16 hand-left:ml-0 hand-left:-mr-3 -ml-3 h-11 w-11"
-          : "simple:h-16 hand-left:ml-0 hand-left:-mr-1.5 hand-left:pr-1.5 hand-left:pl-2.5 -ml-1.5 h-10 pr-2.5 pl-1.5",
+          ? "hand-left:ml-0 hand-left:-mr-3 -ml-3 h-11 w-11"
+          : "hand-left:ml-0 hand-left:-mr-1.5 hand-left:pr-1.5 hand-left:pl-2.5 -ml-1.5 h-10 pr-2.5 pl-1.5",
         !checked && "text-muted-foreground"
       )}
     >
@@ -57,7 +57,7 @@ function PixelTick({ checked, hover, pop }: TickProps) {
       height="14"
       viewBox="0 0 14 14"
       shapeRendering="crispEdges"
-      className="simple:size-8"
+
       aria-hidden
     >
       <path
@@ -89,7 +89,7 @@ function RoundTick({ checked, hover, pop }: TickProps) {
       animate={{ scale: checked ? TICK_POP.box : 1 }}
       transition={{ duration: pop ? TICK_POP.duration : 0 }}
       className={cn(
-        "simple:size-9 simple:rounded-xl flex size-5 items-center justify-center rounded-md border-2 border-current transition-colors",
+        "flex size-5 items-center justify-center rounded-md border-2 border-current transition-colors",
         checked && "bg-current",
         hover && "group-hover/tick:text-foreground"
       )}
@@ -99,7 +99,7 @@ function RoundTick({ checked, hover, pop }: TickProps) {
         height="12"
         viewBox="0 0 24 24"
         fill="none"
-        className="simple:size-5 stroke-background"
+        className="stroke-background"
         strokeWidth="3.5"
         strokeLinecap="round"
         strokeLinejoin="round"

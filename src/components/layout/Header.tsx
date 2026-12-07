@@ -14,7 +14,6 @@ import { SyncChip } from "./SyncChip";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
 import { MenuItem, MenuSeparator } from "@/components/ui/MenuItem";
 import { MENU_SURFACE } from "@/components/ui/constants";
-import { useSimpleView } from "@/components/looks/LookProvider";
 
 type HeaderProps = {
   email: string;
@@ -282,10 +281,9 @@ export function Header({
   guideProgress,
   guideUnfinished,
 }: HeaderProps) {
-  const simple = useSimpleView();
   return (
     <header className="max-w-column mx-auto flex w-full items-center justify-end gap-1 px-3 pt-2">
-      {!simple && guideUnfinished && (
+      {guideUnfinished && (
         <TextButton
           variant="ghost"
           onClick={onGuideOpen}
@@ -296,14 +294,14 @@ export function Header({
           {guideProgress}
         </TextButton>
       )}
-      {!simple && unseenRelease && (
+      {unseenRelease && (
         <TextButton variant="ghost" onClick={onWhatsNewOpen}>
           <NewDot className="mr-1.5" />
           what&apos;s new
         </TextButton>
       )}
       <SyncChip />
-      {!simple && <ChatButton />}
+      <ChatButton />
       <GlobalMenu
         email={email}
         userId={userId}

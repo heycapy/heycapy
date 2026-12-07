@@ -1,7 +1,7 @@
 import dynamic from "next/dynamic";
 import { parseItemsRules, parseNotificationRules } from "@/lib/rules";
 import { ITEM_STATUS, isClosedStatus } from "@/constants";
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { ItemList } from "./ItemList";
 import type { SettingsTab } from "./BucketSettingsForm";
 import { RemindersOffNotice } from "./RemindersOffNotice";
@@ -17,9 +17,7 @@ import { useLayoutStore } from "@/store/layout";
 import { placesOf } from "@/lib/timezones/gap";
 import { OnceOpen } from "@/components/ui/OnceOpen";
 import { NewItemEditor } from "./NewItemEditor";
-import { SimpleAddSheet } from "./SimpleAddSheet";
-import { SimpleList } from "./SimpleList";
-import { useLookParts, useSimpleView } from "@/components/looks/LookProvider";
+import { useLookParts } from "@/components/looks/LookProvider";
 import { cn } from "@/lib/utils";
 import { queueMutation } from "@/hooks/useSync";
 import { loadBucketSettings } from "@/components/layout/panels";
@@ -39,17 +37,9 @@ type BucketContentProps = {
   accentColor: string;
   viewRef: RefObject<BucketView | null>;
   onAddClosed: () => void;
-  // Replaces the visually hidden title; the simple view draws its own, with the open item count
-  heading?: (todo: number) => ReactNode;
 };
 
-export function BucketContent({
-  bucket,
-  accentColor,
-  viewRef,
-  onAddClosed,
-  heading,
-}: BucketContentProps) {
+export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: BucketContentProps) {
   const rules = parseItemsRules(bucket.itemsRules);
   const statuses = DEFAULT_BUCKET_STATUSES;
   const fields = parseFields(bucket.fieldSchema);
@@ -71,9 +61,7 @@ export function BucketContent({
   const [filter, setFilter] = useState<MemberFilter>("all");
   const shared = members.length > 1;
   const focusMode = useUIStore((s) => s.focusMode);
-  const simple = useSimpleView();
-  const lean = focusMode || simple;
-  const showMembers = shared && !lean;
+  const showMembers = shared && !focusMode;
   const filtered =
     typeof filter === "number" ? members.find((m) => m.userId === filter) : undefined;
   const activeFilter = showMembers && (typeof filter !== "number" || filtered) ? filter : "all";
@@ -130,11 +118,7 @@ export function BucketContent({
 
   return (
     <div className="flex flex-col">
-      {heading ? (
-        heading(list.items.filter((i) => !isClosedStatus(i.status)).length)
-      ) : (
-        <h2 className="sr-only">{bucketName}</h2>
-      )}
+      <h2 className="sr-only">{bucketName}</h2>
 
       {showMembers && (
         <MembersBar
@@ -145,7 +129,7 @@ export function BucketContent({
         />
       )}
 
-      {!lean && (
+      {!focusMode && (
         <>
           <TimezonesNotice members={members} />
 
@@ -157,87 +141,62 @@ export function BucketContent({
         </>
       )}
 
-      {simple ? (
-        <>
-          <SimpleList
-            loading={list.loading}
-            items={list.orderedItems}
-            statuses={statuses}
+      <div
+        className={cn(
+          "@container overflow-hidden sm:mx-4",
+          framed &&
+            "border-border border-b-frame sm:border-x-frame sm:shadow-raised-sm sm:rounded-b-panel"
+        )}
+      >
+        <ItemList
+          loading={list.loading}
+          items={shownItems}
+          emptyText={
+            activeFilter === "all"
+              ? undefined
+              : `nothing assigned to ${filtered ? memberName(filtered) : "you"}`
+          }
+          orderedItemsRef={list.orderedItemsRef}
+          // A filtered list is only part of the order, so dragging in it would scramble the rest
+          draggable={dragOn}
+          shared={shared}
+          onAssign={async (item, assigneeIds) => {
+            await queueMutation({ type: "item.patch", id: item.id, patch: { assigneeIds } });
+            return true;
+          }}
+          readonly={readonly}
+          offline={offline}
+          statuses={statuses}
+          fields={fields}
+          color={accentColor}
+          bucketId={bucket.id}
+          bucketReminders={bucketReminders}
+          reminderBadges={list.reminderBadges}
+          members={members}
+          onReorder={list.reorder}
+          onPatch={(item, patch) => void list.patchItem(item, patch)}
+          onStatusChange={list.changeStatus}
+          onMove={(item, deadline) => list.moveItem(item, deadline)}
+          onDelete={(itemId) => void list.deleteItem(itemId)}
+        />
+        {adding && members.length > 0 && (
+          <NewItemEditor
+            bucketId={bucket.id}
             color={accentColor}
-            readonly={readonly}
-            onStatusChange={list.changeStatus}
-          />
-          {adding && (
-            <SimpleAddSheet
-              bucketId={bucket.id}
-              bucketName={bucketName}
-              defaultDeadline={defaultDeadline(rules.defaultDeadlineOffsetDays)}
-              defaultStatus={defaultStatus}
-              onExit={() => {
-                setAdding(false);
-                onAddClosed();
-              }}
-            />
-          )}
-        </>
-      ) : (
-        <div
-          className={cn(
-            "@container overflow-hidden sm:mx-4",
-            framed &&
-              "border-border border-b-frame sm:border-x-frame sm:shadow-raised-sm sm:rounded-b-panel"
-          )}
-        >
-          <ItemList
-            loading={list.loading}
-            items={shownItems}
-            emptyText={
-              activeFilter === "all"
-                ? undefined
-                : `nothing assigned to ${filtered ? memberName(filtered) : "you"}`
-            }
-            orderedItemsRef={list.orderedItemsRef}
-            // A filtered list is only part of the order, so dragging in it would scramble the rest
-            draggable={dragOn}
-            shared={shared}
-            onAssign={async (item, assigneeIds) => {
-              await queueMutation({ type: "item.patch", id: item.id, patch: { assigneeIds } });
-              return true;
-            }}
-            readonly={readonly}
-            offline={offline}
+            members={members}
             statuses={statuses}
             fields={fields}
-            color={accentColor}
-            bucketId={bucket.id}
             bucketReminders={bucketReminders}
-            reminderBadges={list.reminderBadges}
-            members={members}
-            onReorder={list.reorder}
-            onPatch={(item, patch) => void list.patchItem(item, patch)}
-            onStatusChange={list.changeStatus}
-            onMove={(item, deadline) => list.moveItem(item, deadline)}
-            onDelete={(itemId) => void list.deleteItem(itemId)}
+            draggable={dragOn}
+            defaultDeadline={defaultDeadline(rules.defaultDeadlineOffsetDays)}
+            defaultStatus={defaultStatus}
+            onExit={(focusBar) => {
+              setAdding(false);
+              if (focusBar) onAddClosed();
+            }}
           />
-          {adding && members.length > 0 && (
-            <NewItemEditor
-              bucketId={bucket.id}
-              color={accentColor}
-              members={members}
-              statuses={statuses}
-              fields={fields}
-              bucketReminders={bucketReminders}
-              draggable={dragOn}
-              defaultDeadline={defaultDeadline(rules.defaultDeadlineOffsetDays)}
-              defaultStatus={defaultStatus}
-              onExit={(focusBar) => {
-                setAdding(false);
-                if (focusBar) onAddClosed();
-              }}
-            />
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       <OnceOpen open={settingsTab !== null}>
         <BucketSettings

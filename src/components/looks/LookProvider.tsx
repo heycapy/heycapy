@@ -20,7 +20,6 @@ type Appearance = {
   reduceMotion: boolean;
   textSize: TextSize;
   hand: Hand;
-  simpleView: boolean;
   bucketSort: BucketSort;
 };
 
@@ -47,11 +46,6 @@ export function LookProvider({
   useEffect(() => {
     document.documentElement.dataset.hand = value.hand;
   }, [value.hand]);
-
-  useEffect(() => {
-    if (value.simpleView) document.documentElement.dataset.simple = "";
-    else delete document.documentElement.dataset.simple;
-  }, [value.simpleView]);
 
   return (
     <LookContext value={value}>
@@ -95,10 +89,6 @@ export function useTextSize() {
 
 export function useHand() {
   return use(LookContext).hand;
-}
-
-export function useSimpleView() {
-  return use(LookContext).simpleView;
 }
 
 export function useBucketSort() {
