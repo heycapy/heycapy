@@ -113,3 +113,13 @@ export function hashOptions(query: string, { now, date, details }: HashContext):
   }
   return options;
 }
+
+// What the phone strip offers: required fields first, then days until one is set and times after
+// it, then the other unset fields
+export function stripOptions(options: HashOption[], hasDate: boolean): HashOption[] {
+  const unset = options.filter((o) => o.kind === "detail" && !o.set);
+  const required = unset.filter((o) => o.kind === "detail" && o.required);
+  const rest = unset.filter((o) => o.kind === "detail" && !o.required);
+  const slots = options.filter((o) => o.kind === (hasDate ? "time" : "when"));
+  return [...required, ...slots, ...rest];
+}

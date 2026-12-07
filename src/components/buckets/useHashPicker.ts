@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent, type RefObject, type SetStateAction } from "react";
 import { firstMissingRequired, type InlineDraft } from "@/lib/items/edit-draft";
-import { hashTimeValue, type HashOption } from "@/lib/items/hash-token";
+import { hashOptions, hashTimeValue, stripOptions, type HashOption } from "@/lib/items/hash-token";
+import { ITEM_TITLE_MAX_LENGTH } from "@/constants";
 import { deadlineDate } from "@/lib/time";
 import type { TimeValue } from "@/components/ui/TimeField";
 import type { FieldDef } from "@/types/rules";
@@ -14,7 +15,6 @@ type HashPickerOptions = {
   zone: string;
   fields: FieldDef[];
   draftRef: RefObject<InlineDraft>;
-  rootRef: RefObject<HTMLDivElement | null>;
   titleRef: RefObject<HTMLTextAreaElement | null>;
   pickDay: (date: string) => void;
   pickClock: (time: TimeValue) => void;
@@ -27,7 +27,6 @@ export function useHashPicker({
   zone,
   fields,
   draftRef,
-  rootRef,
   titleRef,
   pickDay,
   pickClock,
@@ -46,7 +45,7 @@ export function useHashPicker({
     setFromHash(true);
     setPanel(entry.id);
     requestAnimationFrame(() =>
-      rootRef.current?.querySelector<HTMLElement>(DETAIL_EDITOR_FOCUSABLE)?.focus()
+      document.querySelector<HTMLElement>(DETAIL_EDITOR_FOCUSABLE)?.focus()
     );
   }
 
@@ -66,6 +65,22 @@ export function useHashPicker({
     details: entries.filter((entry) => hasDate || !entry.needsDate),
     onPick,
   };
+
+  // Typed through the textarea's own input event, so the title's # handling sees it like a keystroke
+  function insertHash() {
+    const el = titleRef.current;
+    if (!el || el.value.length + 2 > ITEM_TITLE_MAX_LENGTH) return;
+    el.focus({ preventScroll: true });
+    const at = el.selectionStart;
+    const lead = at > 0 && !/\s/.test(el.value.charAt(at - 1)) ? " " : "";
+    el.setRangeText(`${lead}#`, at, el.selectionEnd, "end");
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  const strip = stripOptions(
+    hashOptions("", { now: new Date(), date: hash.date, details: hash.details }),
+    hasDate
+  );
 
   function changePanel(next: SetStateAction<DetailPanelId | null>) {
     setFromHash(false);
@@ -101,6 +116,9 @@ export function useHashPicker({
 
   return {
     hash,
+    strip,
+    insertHash,
+    onPick,
     panelState: [panel, changePanel] as const,
     onEditorClosed,
     onKeyDown,

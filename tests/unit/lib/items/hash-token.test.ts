@@ -3,6 +3,7 @@ import {
   findHashToken,
   hashOptions,
   hashTimeValue,
+  stripOptions,
   type HashContext,
   type HashDetail,
 } from "@/lib/items/hash-token";
@@ -149,5 +150,21 @@ describe("hashTimeValue", () => {
     expect(hashTimeValue("18:00")).toEqual({ hour: "6", min: "00", ampm: "pm" });
     expect(hashTimeValue("00:05")).toEqual({ hour: "12", min: "05", ampm: "am" });
     expect(hashTimeValue("12:30")).toEqual({ hour: "12", min: "30", ampm: "pm" });
+  });
+});
+
+describe("stripOptions", () => {
+  const name = (option: ReturnType<typeof hashOptions>[number]) =>
+    "label" in option ? option.label : option.name;
+  const strip = (hasDate: boolean, now = at(8)) =>
+    stripOptions(hashOptions("", context(now)), hasDate).map(name);
+
+  it("offers required fields, then the days, then the other fields while no day is set", () => {
+    expect(strip(false)).toEqual(["amount", "today", "tomorrow", "weekend", "repeat"]);
+  });
+
+  it("offers the times instead of the days once a day is set, past times hidden", () => {
+    expect(strip(true, at(8))).toEqual(["amount", "9 am", "noon", "3 pm", "6 pm", "repeat"]);
+    expect(strip(true, at(13))).toEqual(["amount", "3 pm", "6 pm", "repeat"]);
   });
 });

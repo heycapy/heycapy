@@ -6,6 +6,7 @@ type HashListProps = {
   id: string;
   options: HashOption[];
   highlighted: number;
+  bare?: boolean;
   onPick: (option: HashOption) => void;
   onHover: (index: number) => void;
 };
@@ -27,7 +28,7 @@ function hint(option: HashOption): string | null {
   return option.required && !option.set ? "required" : null;
 }
 
-export function HashList({ id, options, highlighted, onPick, onHover }: HashListProps) {
+export function HashList({ id, options, highlighted, bare, onPick, onHover }: HashListProps) {
   useEffect(() => {
     document.getElementById(hashOptionId(id, highlighted))?.scrollIntoView({ block: "nearest" });
   }, [id, highlighted]);
@@ -37,7 +38,10 @@ export function HashList({ id, options, highlighted, onPick, onHover }: HashList
       id={id}
       role="listbox"
       aria-label="details"
-      className="border-border divide-border rounded-control bg-background max-h-64 divide-y-(length:--menu-row-divider) overflow-y-auto border p-(--menu-inset)"
+      className={cn(
+        "divide-border max-h-64 divide-y-(length:--menu-row-divider) overflow-y-auto",
+        !bare && "border-border rounded-control bg-background border p-(--menu-inset)"
+      )}
     >
       {options.map((option, index) => {
         const label = option.kind === "detail" ? option.name : option.label;

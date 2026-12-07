@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { MOBILE_MEDIA_QUERY } from "@/constants";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { DetailChip } from "./DetailChip";
+import { EditorDrawer } from "./EditorDrawer";
 import { buildDetails, type DetailEntry, type DetailsInput } from "./detailRegistry";
 import { DETAIL_EDITOR as EDITOR, FIELD_LABEL, NEEDS_DATE, type DetailPanelId } from "./constants";
 
@@ -11,6 +14,7 @@ type ItemDetailsProps = DetailsInput & {
 };
 
 export function ItemDetails(input: ItemDetailsProps) {
+  const phone = useMediaQuery(MOBILE_MEDIA_QUERY);
   const own = useState<DetailPanelId | null>(null);
   const [panel, setPanel] = input.panelState ?? own;
   const hasDate = input.datePart.length > 0;
@@ -38,6 +42,12 @@ export function ItemDetails(input: ItemDetailsProps) {
     if (panel === entry.id) setPanel(null);
     entry.clear?.();
   }
+
+  const editor = open && (
+    <div data-detail-editor className={EDITOR}>
+      {open.editor(() => close(open))}
+    </div>
+  );
 
   function chip(entry: DetailEntry) {
     return (
@@ -69,11 +79,8 @@ export function ItemDetails(input: ItemDetailsProps) {
 
       {hasDate && input.clock}
 
-      {open && open.group === "main" && (
-        <div data-detail-editor className={EDITOR}>
-          {open.editor(() => close(open))}
-        </div>
-      )}
+      {open && phone && <EditorDrawer label={open.name}>{editor}</EditorDrawer>}
+      {open && !phone && open.group === "main" && editor}
 
       {fields.length > 0 && (
         <div className="flex flex-col gap-3 pt-1">
@@ -81,11 +88,7 @@ export function ItemDetails(input: ItemDetailsProps) {
           <div role="group" aria-label="item fields" className="flex flex-wrap gap-1.5">
             {fields.map(chip)}
           </div>
-          {open && open.group === "fields" && (
-            <div data-detail-editor className={EDITOR}>
-              {open.editor(() => close(open))}
-            </div>
-          )}
+          {open && !phone && open.group === "fields" && editor}
         </div>
       )}
     </div>

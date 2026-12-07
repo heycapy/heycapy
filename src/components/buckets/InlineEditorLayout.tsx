@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { motion } from "framer-motion";
+import { MOBILE_MEDIA_QUERY } from "@/constants";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { DoneButton } from "@/components/ui/DoneButton";
 import { SubmitKeyHint } from "@/components/ui/KeyHint";
@@ -17,6 +19,7 @@ import { fieldChips } from "./fieldChipText";
 import { InlineNotes } from "./InlineNotes";
 import { InlineTitle } from "./InlineTitle";
 import { buildDetails, type DetailsInput } from "./detailRegistry";
+import { DetailStrip } from "./DetailStrip";
 import { ItemAssigneeField, type AssigneeChoice } from "./ItemAssigneeField";
 import { ItemDateChip } from "./ItemDateChip";
 import { ItemDetails } from "./ItemDetails";
@@ -66,6 +69,7 @@ export function InlineEditorLayout({
   onEnter,
 }: InlineEditorLayoutProps) {
   const roundTick = useLookParts().tickBox === "round";
+  const phone = useMediaQuery(MOBILE_MEDIA_QUERY);
   const { draft, draftRef, update, clock, time, datePart } = state;
   const editorOpened = useLayoutStore((s) => s.editorOpened);
   const editorClosed = useLayoutStore((s) => s.editorClosed);
@@ -136,7 +140,6 @@ export function InlineEditorLayout({
     zone: clock.zone,
     fields,
     draftRef,
-    rootRef,
     titleRef,
     pickDay: state.pickDay,
     pickClock: state.pickClock,
@@ -239,6 +242,13 @@ export function InlineEditorLayout({
           </div>
         </motion.div>
       </div>
+      {phone && !exit.closing && (
+        <DetailStrip
+          options={picker.strip}
+          onPick={picker.onPick}
+          onHash={picker.hash.details.length > 0 ? picker.insertHash : undefined}
+        />
+      )}
     </div>
   );
 }

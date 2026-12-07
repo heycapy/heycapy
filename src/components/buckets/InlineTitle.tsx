@@ -4,9 +4,11 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
-import { ITEM_TITLE_MAX_LENGTH } from "@/constants";
+import { ITEM_TITLE_MAX_LENGTH, MOBILE_MEDIA_QUERY } from "@/constants";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   findHashToken,
   hashOptions,
@@ -21,6 +23,7 @@ import {
   type MentionOption,
 } from "@/lib/items/mention";
 import { HASH_LIST_MAX_PX, HASH_LIST_ROW_PX } from "./constants";
+import { EditorDrawer } from "./EditorDrawer";
 import { HashList, hashOptionId } from "./HashList";
 import { MentionList } from "./MentionList";
 
@@ -57,16 +60,22 @@ export function InlineTitle({
   const [closedHash, setClosedHash] = useState<number | null>(null);
   const [composing, setComposing] = useState(false);
   const [above, setAbove] = useState(false);
+  const phone = useMediaQuery(MOBILE_MEDIA_QUERY);
 
   const found = mention ? findMention(value, caret) : null;
   const options = found && mention ? mentionOptions(mention.members, found.query) : [];
   const listOpen = found !== null && options.length > 0 && closedOn !== value;
 
   const foundHash = hash ? findHashToken(value, caret, composing) : null;
-  const hashItems =
+  const hashMatches =
     foundHash && hash
       ? hashOptions(foundHash.query, { now: new Date(), date: hash.date, details: hash.details })
       : [];
+  // On a phone the strip already offers the days and times, so a bare # lists only the details
+  const hashItems =
+    phone && foundHash?.query === ""
+      ? hashMatches.filter((option) => option.kind === "detail")
+      : hashMatches;
   const hashOpen = foundHash !== null && hashItems.length > 0 && closedHash !== foundHash.start;
 
   const count = hashOpen ? hashItems.length : listOpen ? options.length : 0;
@@ -83,12 +92,12 @@ export function InlineTitle({
   // Near the bottom of the screen the list opens above the title, so it isn't off-screen
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!hashOpen || !el) return;
+    if (!hashOpen || !el || phone) return;
     const rect = el.getBoundingClientRect();
     const needed = Math.min(hashItems.length * HASH_LIST_ROW_PX + 16, HASH_LIST_MAX_PX);
     const below = window.innerHeight - rect.bottom;
     setAbove(below < needed && rect.top > below);
-  }, [hashOpen, hashItems.length, ref]);
+  }, [hashOpen, hashItems.length, phone, ref]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -181,16 +190,26 @@ export function InlineTitle({
         </div>
       )}
       {hashOpen && (
-        <div className={above ? "absolute inset-x-0 bottom-full z-20 pb-2" : "pt-2"}>
+        <HashListPlacement phone={phone} above={above}>
           <HashList
             id={listId}
             options={hashItems}
             highlighted={active}
+            bare={phone}
             onPick={pickHash}
             onHover={setHighlighted}
           />
-        </div>
+        </HashListPlacement>
       )}
     </div>
+  );
+}
+
+type HashListPlacementProps = { phone: boolean; above: boolean; children: ReactNode };
+
+function HashListPlacement({ phone, above, children }: HashListPlacementProps) {
+  if (phone) return <EditorDrawer label="details">{children}</EditorDrawer>;
+  return (
+    <div className={above ? "absolute inset-x-0 bottom-full z-20 pb-2" : "pt-2"}>{children}</div>
   );
 }
