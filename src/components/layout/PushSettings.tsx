@@ -62,7 +62,12 @@ async function currentSubscription(): Promise<PushSubscription | null> {
   return (await registration?.pushManager.getSubscription()) ?? null;
 }
 
-export function PushSettings({ pending }: { pending: boolean }) {
+type PushSettingsProps = {
+  pending: boolean;
+  onDevicesChange?: (any: boolean) => void;
+};
+
+export function PushSettings({ pending, onDevicesChange }: PushSettingsProps) {
   const [support, setSupport] = useState<Support>("checking");
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [devices, setDevices] = useState<PushDevice[]>([]);
@@ -97,6 +102,11 @@ export function PushSettings({ pending }: { pending: boolean }) {
   }, []);
 
   const thisDevice = devices.find((d) => d.endpoint === thisEndpoint);
+
+  const anyDevice = devices.length > 0;
+  useEffect(() => {
+    onDevicesChange?.(anyDevice);
+  }, [anyDevice, onDevicesChange]);
 
   function handleEnable() {
     setError("");

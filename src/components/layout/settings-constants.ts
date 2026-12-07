@@ -103,6 +103,9 @@ export const NOTIFICATION_SECTIONS = [
 ] as const;
 export type NotificationSection = (typeof NOTIFICATION_SECTIONS)[number];
 
+// What the tab opens on while no channel works: push is the quickest to switch on
+export const NO_CHANNEL_SECTION: NotificationSection = "push";
+
 export const CONTROL_SIZE_OPTIONS: { value: ControlSize; label: string }[] = [
   { value: CONTROL_SIZE.small, label: "small" },
   { value: CONTROL_SIZE.medium, label: "medium" },
@@ -142,8 +145,19 @@ export const LOOK_OPTIONS: { value: Look; label: string }[] = [
   { value: LOOK.modern, label: "modern" },
 ];
 
-export const FIRST_RUN_STEP = { theme: "theme", look: "look" } as const;
+export const FIRST_RUN_STEP = {
+  look: "look",
+  theme: "theme",
+  notifications: "notifications",
+  done: "done",
+} as const;
 export type FirstRunStep = (typeof FIRST_RUN_STEP)[keyof typeof FIRST_RUN_STEP];
+// The numbered steps; the done screen after them has no number
+export const FIRST_RUN_STEPS: readonly FirstRunStep[] = [
+  FIRST_RUN_STEP.look,
+  FIRST_RUN_STEP.theme,
+  FIRST_RUN_STEP.notifications,
+];
 
 export const LOOK_BLURB: Record<Look, string> = {
   original: "pixel icons and [bracketed] buttons",

@@ -40,7 +40,7 @@ test("warns app-wide once no channel works, and goes away when one does", async 
   await expect(
     page
       .getByRole("navigation", { name: "notification settings" })
-      .getByRole("button", { name: "email", exact: true })
+      .getByRole("button", { name: "push", exact: true })
   ).toHaveAttribute("aria-current", "true");
   await page.getByRole("button", { name: "[ x ]" }).first().click();
 

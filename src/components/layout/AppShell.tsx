@@ -8,6 +8,7 @@ import { DeliveryFailureBanner } from "./DeliveryFailureBanner";
 import { PurchaseReturn } from "./PurchaseReturn";
 import { NoChannelBanner } from "./NoChannelBanner";
 import { SearchDrawer } from "@/components/search/SearchDrawer";
+import { MOBILE_MEDIA_QUERY } from "@/constants";
 import { useUIStore } from "@/store/ui";
 import { useChatStore } from "@/store/chat";
 import { useDraftStore } from "@/store/drafts";
@@ -183,7 +184,8 @@ export function AppShell({
 
   useEffect(() => {
     if (guideFromServer.seen || pickingLook) return;
-    openSidePanel("guide");
+    // The guide opens by itself only on a phone; elsewhere it waits behind the header button
+    if (window.matchMedia(MOBILE_MEDIA_QUERY).matches) openSidePanel("guide");
     void markGuideSeenAction();
   }, [guideFromServer.seen, pickingLook, openSidePanel]);
 

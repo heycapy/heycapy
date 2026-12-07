@@ -10,6 +10,9 @@ type FirstRunLookStepProps = {
 };
 
 export function FirstRunLookStep({ look, onPick }: FirstRunLookStepProps) {
+  const options = [...LOOK_OPTIONS].sort(
+    (a, b) => Number(b.value === DEFAULT_LOOK) - Number(a.value === DEFAULT_LOOK)
+  );
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -19,7 +22,7 @@ export function FirstRunLookStep({ look, onPick }: FirstRunLookStepProps) {
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {LOOK_OPTIONS.map(({ value, label }) => (
+        {options.map(({ value, label }) => (
           <button
             key={value}
             type="button"
