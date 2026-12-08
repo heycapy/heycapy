@@ -8,6 +8,15 @@ import { E2E_STARTER_EMAIL_PREFIX, GUIDE_TASKS } from "@/lib/guide/constants";
 
 const TOTAL: number = GUIDE_TASKS.length;
 
+// The test browsers have no push service: in WebKit asking for the subscription freezes the whole
+// page, in Firefox it never answers. A real browser answers, so the lookup says "none" here
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if ("PushManager" in window)
+      PushManager.prototype.getSubscription = () => Promise.resolve(null);
+  });
+});
+
 function yourMenu(page: Page) {
   return page.getByRole("button", { name: "your menu", exact: true });
 }
