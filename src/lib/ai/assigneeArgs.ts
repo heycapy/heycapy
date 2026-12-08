@@ -2,7 +2,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, users, userSettings } from "@/lib/db/schema";
 import { memberName } from "@/lib/buckets/member-name";
-import { UNSET_TIMEZONE } from "@/lib/timezones/constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { CAPY_ASSIGNEE } from "@/constants";
 
 type Person = {

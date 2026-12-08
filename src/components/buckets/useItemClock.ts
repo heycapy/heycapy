@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { BucketMember } from "@/lib/buckets/members";
-import { UNSET_TIMEZONE } from "@/lib/timezones/constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { browserTimezone } from "@/lib/time";
 import { resolveAssignees } from "./assignee";
 

@@ -1,7 +1,7 @@
 import { isClosedStatus, ITEM_STATUS } from "@/constants";
 import { patchedDeadline, patchedRecurring } from "@/lib/items/patch-rules";
 import type { BucketMember } from "@/lib/buckets/members";
-import { UNSET_TIMEZONE } from "@/lib/timezones/constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import type { ItemId } from "@/types/ids";
 import type { ItemsRules } from "@/types/rules";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";

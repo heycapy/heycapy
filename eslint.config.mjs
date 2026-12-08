@@ -46,6 +46,30 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: ["packages/core/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/*"],
+              message: "Core cannot import the app; the app imports core.",
+            },
+            {
+              group: ["react", "react/*", "react-dom", "react-dom/*", "next", "next/*"],
+              message: "Core has no UI or framework code, so every platform can run it.",
+            },
+            {
+              group: ["drizzle-orm", "drizzle-orm/*", "better-sqlite3", "node:*"],
+              message: "Core has no database or Node APIs; a platform passes them in.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/components/ui/icon-sets/*.ts"],
     rules: { "no-restricted-imports": "off" },
   },
