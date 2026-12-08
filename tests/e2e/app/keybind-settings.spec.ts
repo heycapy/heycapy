@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import Database from "better-sqlite3";
 import { authState, specUserEmail } from "../helpers/auth";
 import { E2E_DATABASE_FILE } from "../helpers/env";
@@ -24,6 +24,16 @@ function tweaksDialog(page: Page) {
   return page.getByRole("dialog", { name: /tweaks/ });
 }
 
+// The key handler is attached while the page hydrates, and keys pressed before that go nowhere,
+// so a chord straight after a load is repeated until it lands
+async function pressChord(page: Page, prefix: string, key: string, landed: Locator) {
+  await expect(async () => {
+    await page.keyboard.press(prefix);
+    await page.keyboard.press(key);
+    await expect(landed).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
+}
+
 async function keybindingsTab(page: Page) {
   const tweaks = tweaksDialog(page);
   await expect(tweaks).toBeVisible();
@@ -33,8 +43,7 @@ async function keybindingsTab(page: Page) {
 
 async function openTweaks(page: Page, prefix = "Control+;") {
   await page.goto("/");
-  await page.keyboard.press(prefix);
-  await page.keyboard.press(",");
+  await pressChord(page, prefix, ",", tweaksDialog(page));
   return keybindingsTab(page);
 }
 
@@ -70,9 +79,12 @@ test("a suggested prefix is picked, saved, kept after a reload and reset", async
   await page.keyboard.press("Control+;");
   await page.keyboard.press("?");
   await expect(page.getByRole("dialog", { name: "keyboard shortcuts" })).toBeHidden();
-  await page.keyboard.press("Control+'");
-  await page.keyboard.press("?");
-  await expect(page.getByRole("dialog", { name: "keyboard shortcuts" })).toBeVisible();
+  await pressChord(
+    page,
+    "Control+'",
+    "?",
+    page.getByRole("dialog", { name: "keyboard shortcuts" })
+  );
   await page.keyboard.press("Escape");
 
   await resetPrefix(page, "Control+'");
@@ -238,8 +250,7 @@ test("key hints on buttons shows the keys on buttons, and hides them again", asy
   await expect(page.getByRole("button", { name: "chat with capy" }).locator("kbd")).toHaveText("c");
   await expect(hint("a")).toBeVisible();
 
-  await page.keyboard.press("Control+;");
-  await page.keyboard.press(",");
+  await pressChord(page, "Control+;", ",", tweaksDialog(page));
   const again = await keybindingsTab(page);
   await again
     .getByRole("group", { name: "key hints on buttons" })
@@ -303,9 +314,7 @@ test("the keys that add or save an item show on the add buttons when hints are o
   try {
     await page.reload();
     await expect(page.getByTestId("add-box").locator("kbd")).toHaveText("a");
-    await page.keyboard.press("Control+;");
-    await page.keyboard.press("a");
-    await expect(newItemForm(page)).toBeVisible();
+    await pressChord(page, "Control+;", "a", newItemForm(page));
     await expect(newItemForm(page).locator("kbd", { hasText: /^Ctrl\+Enter$/ })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(newItemForm(page)).toBeHidden();

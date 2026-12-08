@@ -4,7 +4,7 @@ import { OptionButton } from "@/components/ui/OptionButton";
 import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { useId, type Ref } from "react";
+import { useId, useRef, type Ref } from "react";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 type DetailChipProps = {
@@ -21,6 +21,7 @@ type DetailChipProps = {
   fieldKey?: string;
   ref?: Ref<HTMLButtonElement>;
   onClick: () => void;
+  onClear?: () => void;
 };
 
 export function DetailChip({
@@ -37,12 +38,18 @@ export function DetailChip({
   fieldKey,
   ref,
   onClick,
+  onClear,
 }: DetailChipProps) {
   const hintId = useId();
-  return (
+  const ownRef = useRef<HTMLButtonElement>(null);
+  const chip = (
     <Tooltip text={hint} className="max-w-full">
       <OptionButton
-        ref={ref}
+        ref={(el) => {
+          ownRef.current = el;
+          if (typeof ref === "function") ref(el);
+          else if (ref) ref.current = el;
+        }}
         data-field-key={fieldKey}
         active={open}
         pill
@@ -79,5 +86,23 @@ export function DetailChip({
         )}
       </OptionButton>
     </Tooltip>
+  );
+  return (
+    <span className="inline-flex max-w-full items-center gap-0.5">
+      {chip}
+      {onClear && set && (
+        <OptionButton
+          pill
+          aria-pressed={undefined}
+          aria-label={`remove ${name}`}
+          onClick={() => {
+            onClear();
+            ownRef.current?.focus();
+          }}
+        >
+          <Icon name="close" />
+        </OptionButton>
+      )}
+    </span>
   );
 }

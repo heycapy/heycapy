@@ -48,7 +48,7 @@ type SettingsSheetProps = {
 
 export function SettingsSheet({ open, initialTab, onClose }: SettingsSheetProps) {
   const { theme, setTheme } = useTheme();
-  const [tab, setTab] = useState<SettingsTab>("appearance");
+  const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);

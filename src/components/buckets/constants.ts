@@ -210,6 +210,13 @@ export type DetailPanelId = ItemDetailPanel | `field:${string}`;
 export const AUTO_CLOSE_FIELD_TYPES: readonly string[] = ["boolean", "select", "date"];
 export const OUTSIDE_TAP_CLICK_MS = 1000;
 export const DETAIL_EDITOR = "flex flex-col gap-3";
+export const EDITOR_CHROME_SELECTOR = "[data-editor-chrome]";
+export const DETAIL_STRIP_HEIGHT_PX = 56;
+export const HASH_LIST_ROW_PX = 28;
+// The list's max-h-64, and about one row, used to tell whether it fits below the title
+export const HASH_LIST_MAX_PX = 256;
+export const DETAIL_EDITOR_FOCUSABLE =
+  '[data-detail-editor] :is(input, textarea, select, button, [tabindex="0"])';
 export type OpenFocus = "title" | "notes";
 export const ITEM_LIST_SELECTOR = "[data-item-list]";
 export const INLINE_EDIT_SECONDS = 0.15;

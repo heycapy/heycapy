@@ -110,6 +110,7 @@ test("a repeating item moves only this time: the next one stays on schedule", as
   await openEditForm(page, title);
   const dialog = editForm(page);
   await openDetail(dialog, "repeat");
+  await dialog.getByRole("button", { name: "custom", exact: true }).click();
   await dialog.getByRole("button", { name: "on", exact: true }).click();
   await dialog.getByRole("button", { name: "week", exact: true }).click();
   await saveEdit(dialog);

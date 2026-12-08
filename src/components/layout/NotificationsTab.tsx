@@ -10,6 +10,7 @@ import {
   BOX,
   HINT,
   NOTIFICATION_SECTIONS,
+  NO_CHANNEL_SECTION,
   type NotificationSection,
 } from "./settings-constants";
 import { NtfySettings } from "./NtfySettings";
@@ -95,7 +96,7 @@ export function NotificationsTab({
   const [testDialogOpen, setTestDialogOpen] = useState(false);
   const [smtpPassFocused, setSmtpPassFocused] = useState(false);
   const [section, setSection] = useState<NotificationSection>(() =>
-    workingChannels.length === 0 ? "email" : "reminders"
+    workingChannels.length === 0 ? NO_CHANNEL_SECTION : "reminders"
   );
 
   const effectiveDeliverTo = notificationEmailTo || userEmail;

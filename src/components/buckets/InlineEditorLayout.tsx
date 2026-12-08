@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { motion } from "framer-motion";
+import { MOBILE_MEDIA_QUERY } from "@/constants";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { DoneButton } from "@/components/ui/DoneButton";
 import { SubmitKeyHint } from "@/components/ui/KeyHint";
+import { TextButton } from "@/components/ui/TextButton";
 import { IconButton } from "@/components/ui/IconButton";
 import { TimeField } from "@/components/ui/TimeField";
 import type { BucketMember } from "@/lib/buckets/members";
@@ -15,11 +18,14 @@ import { assigneeLabel, mentionAssignees } from "./assignee";
 import { fieldChips } from "./fieldChipText";
 import { InlineNotes } from "./InlineNotes";
 import { InlineTitle } from "./InlineTitle";
+import { buildDetails, type DetailsInput } from "./detailRegistry";
+import { DetailStrip } from "./DetailStrip";
 import { ItemAssigneeField, type AssigneeChoice } from "./ItemAssigneeField";
 import { ItemDateChip } from "./ItemDateChip";
 import { ItemDetails } from "./ItemDetails";
 import { ItemTimeHints } from "./ItemTimeHints";
 import { INLINE_EDIT_SECONDS, type OpenFocus } from "./constants";
+import { useHashPicker } from "./useHashPicker";
 import type { InlineDraftState } from "./useInlineDraft";
 import type { useEditorExit } from "./useEditorExit";
 
@@ -63,6 +69,7 @@ export function InlineEditorLayout({
   onEnter,
 }: InlineEditorLayoutProps) {
   const roundTick = useLookParts().tickBox === "round";
+  const phone = useMediaQuery(MOBILE_MEDIA_QUERY);
   const { draft, draftRef, update, clock, time, datePart } = state;
   const editorOpened = useLayoutStore((s) => s.editorOpened);
   const editorClosed = useLayoutStore((s) => s.editorClosed);
@@ -87,6 +94,57 @@ export function InlineEditorLayout({
           state.changeAssignees(mentionAssignees(members, draftRef.current.assigneeIds, userId)),
       }
     : undefined;
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const detailsInput: DetailsInput = {
+    dateSlot: (
+      <>
+        <ItemDateChip value={datePart} zone={clock.zone} onChange={state.pickDay} />
+        {datePart && <TimeField value={time} onChange={state.pickClock} allowAllDay />}
+      </>
+    ),
+    datePart,
+    allDay: !draft.deadline.includes("T"),
+    clock: shared && (
+      <ItemTimeHints
+        choice={choice}
+        deadline={draft.deadline}
+        clock={clock}
+        reminders={draft.reminders ?? bucketReminders}
+        onPickClock={state.pickZone}
+      />
+    ),
+    withStatus,
+    status: draft.status,
+    statuses,
+    recurring: draft.recurring,
+    reminders: draft.reminders,
+    bucketReminders,
+    assignee: shared
+      ? {
+          label: assigneeName,
+          set: assigneeName !== "everyone",
+          field: <ItemAssigneeField choice={choice} />,
+          clear: () => state.changeAssignees(members.map((m) => m.userId)),
+        }
+      : undefined,
+    fieldChips: fieldChips(fields, draft.properties, exit.attempted),
+    onFieldChange: state.setProperty,
+    onFieldClear: state.clearProperty,
+    onStatusChange: (status) => update({ ...draft, status }),
+    onRecurringChange: state.changeRepeat,
+    onRemindersChange: (reminders) => update({ ...draft, reminders }),
+  };
+  const picker = useHashPicker({
+    entries: buildDetails(detailsInput),
+    datePart,
+    zone: clock.zone,
+    fields,
+    draftRef,
+    titleRef,
+    pickDay: state.pickDay,
+    pickClock: state.pickClock,
+  });
+  const submit = () => picker.submit(onEnter, !!saveDisabled);
   const notes = (
     <InlineNotes
       value={draft.description}
@@ -103,7 +161,9 @@ export function InlineEditorLayout({
       role="group"
       aria-label={label}
       tabIndex={-1}
-      onKeyDown={exit.onKeyDown}
+      onKeyDown={(e) => {
+        if (!picker.onKeyDown(e)) exit.onKeyDown(e);
+      }}
       onClick={() => requestAnimationFrame(exit.keepFocus)}
       className="bg-muted/20 flex items-stretch gap-0 px-3 outline-none"
     >
@@ -123,19 +183,40 @@ export function InlineEditorLayout({
             <InlineTitle
               value={draft.title}
               autoFocus={focus === "title"}
+              inputRef={titleRef}
               mention={mention}
-              onChange={(title) => update({ ...draft, title })}
-              onEnter={onEnter}
+              hash={picker.hash}
+              onChange={(title) => update({ ...draftRef.current, title })}
+              onEnter={submit}
             />
           </div>
           <div className="-mt-1 -mr-0.5 flex items-center gap-1">
-            <SubmitKeyHint form className="ml-0" />
-            <DoneButton
-              label={saveLabel}
-              icon="arrow-up"
-              disabled={saveDisabled}
-              onClick={onEnter}
-            />
+            <div className="hidden items-center gap-1 sm:flex">
+              <SubmitKeyHint form className="ml-0" />
+              <TextButton
+                variant="ghost"
+                aria-label="cancel"
+                onClick={() => exit.finish(false, true)}
+              >
+                cancel
+              </TextButton>
+              <TextButton
+                variant="primary"
+                aria-label={saveLabel}
+                disabled={saveDisabled}
+                onClick={submit}
+              >
+                {saveLabel}
+              </TextButton>
+            </div>
+            <div className="sm:hidden">
+              <DoneButton
+                label={saveLabel}
+                icon="arrow-up"
+                disabled={saveDisabled}
+                onClick={submit}
+              />
+            </div>
           </div>
         </div>
         {notesStartOpen && notes}
@@ -154,49 +235,20 @@ export function InlineEditorLayout({
           {!notesStartOpen && notes}
           <div className="pt-2 pb-3">
             <ItemDetails
-              dateSlot={
-                <>
-                  <ItemDateChip value={datePart} zone={clock.zone} onChange={state.pickDay} />
-                  {datePart && <TimeField value={time} onChange={state.pickClock} allowAllDay />}
-                </>
-              }
-              datePart={datePart}
-              allDay={!draft.deadline.includes("T")}
-              clock={
-                shared && (
-                  <ItemTimeHints
-                    choice={choice}
-                    deadline={draft.deadline}
-                    clock={clock}
-                    reminders={draft.reminders ?? bucketReminders}
-                    onPickClock={state.pickZone}
-                  />
-                )
-              }
-              withStatus={withStatus}
-              status={draft.status}
-              statuses={statuses}
-              recurring={draft.recurring}
-              reminders={draft.reminders}
-              bucketReminders={bucketReminders}
-              assignee={
-                shared
-                  ? {
-                      label: assigneeName,
-                      set: assigneeName !== "everyone",
-                      field: <ItemAssigneeField choice={choice} />,
-                    }
-                  : undefined
-              }
-              fieldChips={fieldChips(fields, draft.properties, exit.attempted)}
-              onFieldChange={state.setProperty}
-              onStatusChange={(status) => update({ ...draft, status })}
-              onRecurringChange={state.changeRepeat}
-              onRemindersChange={(reminders) => update({ ...draft, reminders })}
+              {...detailsInput}
+              panelState={picker.panelState}
+              onEditorClosed={picker.onEditorClosed}
             />
           </div>
         </motion.div>
       </div>
+      {phone && !exit.closing && (
+        <DetailStrip
+          options={picker.strip}
+          onPick={picker.onPick}
+          onHash={picker.hash.details.length > 0 ? picker.insertHash : undefined}
+        />
+      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ export async function appearanceFor(userId: number) {
       reduceMotion: true,
       textSize: true,
       hand: true,
-      simpleView: true,
+      bucketSort: true,
     },
   });
   return settings ?? DEFAULT_APPEARANCE;

@@ -1,13 +1,21 @@
 import {
   CONTROL_SIZE,
   GEMINI_DEFAULT_MODEL,
+  BUCKET_SORT,
   HAND,
   LOOK,
   TEXT_SIZE,
   TICK_SOUND_OFF,
   type TranscriptionProvider,
 } from "@/constants";
-import type { ControlSize, Hand, Look, TextSize, TickSound } from "@/components/looks/constants";
+import type {
+  BucketSort,
+  ControlSize,
+  Hand,
+  Look,
+  TextSize,
+  TickSound,
+} from "@/components/looks/constants";
 import { SOUND_IDS, SOUNDS } from "@/lib/sounds";
 
 export const LABEL = "text-foreground font-ui text-xs font-medium";
@@ -95,6 +103,9 @@ export const NOTIFICATION_SECTIONS = [
 ] as const;
 export type NotificationSection = (typeof NOTIFICATION_SECTIONS)[number];
 
+// What the tab opens on while no channel works: push is the quickest to switch on
+export const NO_CHANNEL_SECTION: NotificationSection = "push";
+
 export const CONTROL_SIZE_OPTIONS: { value: ControlSize; label: string }[] = [
   { value: CONTROL_SIZE.small, label: "small" },
   { value: CONTROL_SIZE.medium, label: "medium" },
@@ -117,10 +128,41 @@ export const HAND_OPTIONS: { value: Hand; label: string }[] = [
   { value: HAND.left, label: "left-handed" },
 ];
 
+export const BUCKET_SORT_OPTIONS: { value: BucketSort; label: string }[] = [
+  { value: BUCKET_SORT.custom, label: "custom" },
+  { value: BUCKET_SORT.alpha, label: "a to z" },
+  { value: BUCKET_SORT.oldest, label: "oldest first" },
+];
+
+export const BUCKET_SORT_HINTS: Record<BucketSort, string> = {
+  [BUCKET_SORT.custom]: "drag the tabs yourself",
+  [BUCKET_SORT.alpha]: "by name, new buckets slot in by themselves",
+  [BUCKET_SORT.oldest]: "the order you made them, newest at the end",
+};
+
 export const LOOK_OPTIONS: { value: Look; label: string }[] = [
   { value: LOOK.original, label: "original" },
   { value: LOOK.modern, label: "modern" },
 ];
+
+export const FIRST_RUN_STEP = {
+  look: "look",
+  theme: "theme",
+  notifications: "notifications",
+  done: "done",
+} as const;
+export type FirstRunStep = (typeof FIRST_RUN_STEP)[keyof typeof FIRST_RUN_STEP];
+// The numbered steps; the done screen after them has no number
+export const FIRST_RUN_STEPS: readonly FirstRunStep[] = [
+  FIRST_RUN_STEP.look,
+  FIRST_RUN_STEP.theme,
+  FIRST_RUN_STEP.notifications,
+];
+
+export const LOOK_BLURB: Record<Look, string> = {
+  original: "pixel icons and [bracketed] buttons",
+  modern: "line icons, pill tabs and a floating add bar",
+};
 
 export const TONE_OPTIONS: { value: UserTone; label: string }[] = [
   { value: "chill", label: "chill" },

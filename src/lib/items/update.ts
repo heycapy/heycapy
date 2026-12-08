@@ -14,7 +14,7 @@ import {
   SETTABLE_ITEM_STATUSES,
   UNKNOWN_CLOCK_ERROR,
 } from "@/constants";
-import { findAccessibleItem } from "@/lib/buckets/access";
+import { findAccessibleBucket, findAccessibleItem } from "@/lib/buckets/access";
 import { isKnownTimezone } from "@/lib/timezones/valid";
 import {
   lastNotifiedAt,
@@ -25,6 +25,7 @@ import {
 import { allAreMembers, setItemAssignees } from "./assignees";
 import type { ItemPatch } from "./edit-draft";
 import { patchedDeadline, patchedRecurring } from "./patch-rules";
+import { propertiesError } from "./properties";
 import { createNextOccurrence } from "./recurrence";
 import { reminderResetForDeadline } from "./reminders";
 
@@ -74,6 +75,11 @@ export function updateItem(
       !SETTABLE_ITEM_STATUSES.includes(status)
     ) {
       return { ok: false, error: INVALID_STATUS_ERROR };
+    }
+    if (properties !== undefined) {
+      const bucket = findAccessibleBucket(tx, userId, item.bucketId);
+      const invalid = propertiesError(bucket?.fieldSchema, properties);
+      if (invalid) return { ok: false, error: invalid };
     }
     if (assigneeIds && !allAreMembers(tx, item.bucketId, assigneeIds)) {
       return { ok: false, error: NOT_A_MEMBER_ERROR };
