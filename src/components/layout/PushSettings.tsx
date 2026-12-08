@@ -89,11 +89,18 @@ export function PushSettings({ pending, onDevicesChange }: PushSettingsProps) {
     const detected = detectSupport();
     let cancelled = false;
     void (async () => {
-      const endpoint =
-        detected === "supported" ? ((await currentSubscription())?.endpoint ?? null) : null;
-      if (cancelled) return;
       setSupport(detected);
-      setThisEndpoint(endpoint);
+      // Nothing else waits for this device's subscription: some browsers (push turned off, or
+      // Firefox under test) never answer, which would leave the whole block empty
+      if (detected === "supported") {
+        currentSubscription()
+          .then((subscription) => {
+            if (!cancelled) setThisEndpoint(subscription?.endpoint ?? null);
+          })
+          .catch((err) => {
+            if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+          });
+      }
       await load();
     })();
     return () => {
