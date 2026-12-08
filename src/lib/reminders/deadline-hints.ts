@@ -5,7 +5,7 @@ import { memberName } from "@/lib/buckets/member-name";
 import { resolveDeadline } from "@/lib/items/deadline";
 import { NotificationRules } from "@/types/rules";
 import { memberChannels } from "@/lib/rules";
-import { UNSET_TIMEZONE } from "@/lib/timezones/constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { NIGHT_FROM_HOUR, NIGHT_TO_HOUR } from "./constants";
 import { afterQuietHours, nextDeadlineReminder, type QuietHours } from "./schedule";
 import { isAllDay, overdueFrom, toLocal } from "./zoned";

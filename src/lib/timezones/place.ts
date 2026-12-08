@@ -1,5 +1,6 @@
 import { getCountriesForTimezone, getTimezone } from "countries-and-timezones";
-import { SHORT_COUNTRY_NAMES, UNSET_TIMEZONE } from "./constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
+import { SHORT_COUNTRY_NAMES } from "./constants";
 
 // "India" for a country on one clock, "New York" for a country on several, null when not set
 export function placeName(timezone: string): string | null {

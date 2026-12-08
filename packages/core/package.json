@@ -1,0 +1,12 @@
+{
+  "name": "@heycapy/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./timezones": "./src/timezones.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

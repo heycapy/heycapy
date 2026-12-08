@@ -26,7 +26,7 @@ import { assigneeIdsByItem } from "@/lib/items/assignees";
 import { selectReminderRows, toReminderInputs } from "./refresh";
 import { heldByQuietHours } from "./schedule";
 import { memberName } from "@/lib/buckets/member-name";
-import { UNSET_TIMEZONE } from "@/lib/timezones/constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 
 type Item = typeof items.$inferSelect;
 type Reminder = typeof itemReminders.$inferSelect;

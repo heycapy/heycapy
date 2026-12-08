@@ -42,7 +42,7 @@ import { inLiveBucket } from "@/lib/buckets/live";
 import { memberName } from "@/lib/buckets/member-name";
 import { otherClock } from "@/lib/timezones/gap";
 import { placeName } from "@/lib/timezones/place";
-import { UNSET_TIMEZONE } from "@/lib/timezones/constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { assignEveryone, assigneeIdsByItem, setItemAssignees } from "@/lib/items/assignees";
 import { assigneeFromArgs, withMemberNames } from "./assigneeArgs";
 import {

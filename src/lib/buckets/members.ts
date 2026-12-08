@@ -9,7 +9,7 @@ import {
   users,
   userSettings,
 } from "@/lib/db/schema";
-import { UNSET_TIMEZONE } from "@/lib/timezones/constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { placeName } from "@/lib/timezones/place";
 import { channelDecisions, getChannelSettings } from "@/lib/notifications/channels";
 import { memberChannels } from "@/lib/rules";
