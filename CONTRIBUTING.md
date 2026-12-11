@@ -26,6 +26,7 @@ pnpm test:e2e
 
 - unit and integration tests are in `tests/unit` and `tests/integration` (vitest, the integration ones use a real SQLite file).
 - end to end tests are in `tests/e2e` (playwright). install the browsers once with `pnpm exec playwright install chromium firefox webkit`. `pnpm test:e2e` builds the app and starts it on port 3100 with its own database, so it never touches yours.
+- capy's AI has evals in `evals`, run on demand against a real model, so they cost money and aren't part of the checks above. they use the model `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` and `OLLAMA_URL` name, from your shell or `.env.local`. `pnpm eval` scores tool choice and input parsing with evalite (`pnpm exec evalite serve` from `evals` shows the results), `pnpm eval:guardrails` checks bulk delete, cross-bucket and prompt injection cases with promptfoo (`pnpm exec promptfoo view` shows them). run both when you change the system prompt, the tools or a provider.
 - the pre-commit hook (husky) runs all of the above plus the build, so a commit takes a while. that is on purpose.
 - a change that fixes a bug or adds behaviour needs a test that fails without it.
 
