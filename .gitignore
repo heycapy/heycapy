@@ -1,6 +1,7 @@
 
 # dependencies
 /node_modules
+/evals/node_modules
 /.pnp
 .pnp.*
 .yarn/*
