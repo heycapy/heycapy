@@ -6,6 +6,7 @@ import { codesShownOnScreen, createOtp, verifyOtp } from "@/lib/auth/otp";
 import { buildOtpEmail } from "@/lib/auth/otpEmail";
 import { sendEmail } from "@/lib/notifications/email";
 import { createSession } from "@/lib/auth/session";
+import { DEFAULT_LOOK } from "@/constants";
 import { db } from "@/lib/db";
 import { users, userSettings } from "@/lib/db/schema";
 import {
@@ -84,7 +85,10 @@ export async function verifyOtpAction(email: string, code: string): Promise<Veri
       })
       .returning();
     user = created;
-    await db.insert(userSettings).values({ userId: user.id });
+    await db.insert(userSettings).values({
+      userId: user.id,
+      ...(firstRun && { look: DEFAULT_LOOK }),
+    });
     await assignUsername(user.id);
     await seed(user.id);
     if (firstRun) {

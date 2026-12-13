@@ -19,6 +19,7 @@ import { refreshItemReminders, userTimezone } from "@/lib/reminders/refresh";
 import { allAreMembers, assignEveryone, setItemAssignees } from "./assignees";
 import { resolveDeadline } from "./deadline";
 import { onLastDayIfAnchored } from "./occurrence";
+import { propertiesError } from "./properties";
 import { initialReminderState } from "./reminders";
 
 export type NewItem = {
@@ -64,9 +65,10 @@ export function addItem(
   }
 
   return h.transaction((tx) => {
-    if (!findAccessibleBucket(tx, userId, bucketId)) {
-      return { ok: false, error: "Bucket not found" };
-    }
+    const bucket = findAccessibleBucket(tx, userId, bucketId);
+    if (!bucket) return { ok: false, error: "Bucket not found" };
+    const invalid = propertiesError(bucket.fieldSchema, properties);
+    if (invalid) return { ok: false, error: invalid };
     if (assigneeIds && !allAreMembers(tx, bucketId, assigneeIds)) {
       return { ok: false, error: NOT_A_MEMBER_ERROR };
     }

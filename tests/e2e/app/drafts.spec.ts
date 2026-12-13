@@ -144,6 +144,7 @@ test("turning repeat on in the form shows its options", async ({ page }) => {
   await page.getByRole("button", { name: "20", exact: true }).click();
 
   await openDetail(form, "repeat");
+  await form.getByRole("button", { name: "custom", exact: true }).click();
   await form.getByRole("button", { name: "on", exact: true }).click();
   await expect(form.getByText("every", { exact: true })).toBeVisible();
 });

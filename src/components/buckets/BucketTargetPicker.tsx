@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { MenuItem } from "@/components/ui/MenuItem";
 import { MENU_SURFACE } from "@/components/ui/constants";
 import { cn } from "@/lib/utils";
@@ -66,7 +67,7 @@ export function BucketTargetPicker({
         aria-expanded={open}
         aria-label={
           switcher
-            ? "change list"
+            ? `${nameOf(bucket)}, change list`
             : heading
               ? `${nameOf(bucket)}, change bucket`
               : `add to ${nameOf(bucket)}, change bucket`
@@ -75,14 +76,17 @@ export function BucketTargetPicker({
         className={cn(
           "font-ui text-foreground hover:bg-muted flex items-center transition-colors",
           switcher
-            ? "border-border min-h-14 rounded-full border-2 px-4 text-base font-semibold"
+            ? "min-h-14 max-w-full gap-2.5 px-1 text-2xl font-bold"
             : "rounded-control gap-1.5 px-1.5 py-1",
           heading && "max-w-full text-base font-medium",
           !heading && !switcher && "max-w-28 text-xs"
         )}
       >
         {switcher ? (
-          "change list"
+          <>
+            <span className="truncate">{nameOf(bucket)}</span>
+            <Icon name="list" className="text-muted-foreground shrink-0" />
+          </>
         ) : (
           <>
             {bucket && <Dot bucket={bucket} />}
@@ -97,7 +101,7 @@ export function BucketTargetPicker({
           className={cn(
             MENU_SURFACE,
             "absolute z-30 max-h-72 min-w-44 overflow-y-auto",
-            switcher ? "hand-left:right-auto hand-left:left-0 top-full right-0 mt-2" : "left-0",
+            switcher ? "top-full left-0 mt-2" : "left-0",
             heading ? "top-full mt-2" : !switcher && "bottom-full mb-2"
           )}
         >

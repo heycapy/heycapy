@@ -1,7 +1,7 @@
 import { formatDisplay } from "@/components/ui/DatePicker";
 import { dueClock, dueDate } from "@/lib/format-date";
 import type { FieldDef } from "@/types/rules";
-import type { FieldChip } from "./ItemDetails";
+import type { FieldChip } from "./detailRegistry";
 
 export function isFieldSet(value: unknown): boolean {
   if (value === undefined || value === null) return false;

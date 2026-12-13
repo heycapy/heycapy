@@ -6,12 +6,14 @@ import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { getSession } from "@/lib/auth/session";
 import { requireSession } from "./action-helpers";
 import { db } from "@/lib/db";
-import { bucketMembers, buckets } from "@/lib/db/schema";
+import { bucketMembers, buckets, userSettings } from "@/lib/db/schema";
 import { encryptValue, decryptValue, generateWebhookKey } from "@/lib/crypto";
 import { z } from "zod";
 import {
   BUCKET_NAME_MAX_LENGTH,
   BUCKET_ORDER_MAX,
+  BUCKET_SORT,
+  BUCKET_SORTS,
   DUPLICATE_BUCKET_NAME_ERROR,
   TELEGRAM_ALIAS_MAX_LENGTH,
   TELEGRAM_RESERVED_COMMANDS,
@@ -155,7 +157,12 @@ export async function reorderBucketsAction(orderedIds: number[]): Promise<Action
   const parsed = BucketOrder.safeParse(orderedIds);
   if (!parsed.success) return { ok: false, error: "Invalid bucket order" };
 
+  // Dragging a tab means the person now wants their own order, starting from the one they saw
   db.transaction((tx) => {
+    tx.update(userSettings)
+      .set({ bucketSort: BUCKET_SORT.custom })
+      .where(eq(userSettings.userId, session.userId))
+      .run();
     parsed.data.forEach((bucketId, i) =>
       tx
         .update(bucketMembers)
@@ -165,7 +172,19 @@ export async function reorderBucketsAction(orderedIds: number[]): Promise<Action
     );
   });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setBucketSortAction(sort: string): Promise<ActionResult> {
+  const session = await requireSession();
+  const parsed = z.enum(BUCKET_SORTS).safeParse(sort);
+  if (!parsed.success) return { ok: false, error: `Unknown bucket order "${sort}"` };
+  await db
+    .update(userSettings)
+    .set({ bucketSort: parsed.data })
+    .where(eq(userSettings.userId, session.userId));
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

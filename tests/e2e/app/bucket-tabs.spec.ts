@@ -8,7 +8,7 @@ import {
   openBucketOnPhone,
   uniqueName,
 } from "../helpers/buckets";
-import { settingsDialog } from "../helpers/settings";
+import { expectSelected, field, option, settingsDialog } from "../helpers/settings";
 import { login, uniqueEmail } from "../helpers/login";
 import { daysFromNow, enableWebhook, postItem } from "../helpers/webhook";
 
@@ -207,3 +207,46 @@ test("a tab held for a moment drags to a new place, kept after a reload", async 
   await bucketTab(page, names[1]).click();
   await expect(activeBucketTitle(page)).toHaveText(names[1]);
 });
+
+test("bucket order sorts the tabs a to z or oldest first, and dragging a tab switches back to custom", async ({
+  page,
+}) => {
+  await page.context().clearCookies();
+  await login(page, uniqueEmail("e2e-tab-sort"));
+  const stamp = Date.now();
+  const names = [`${stamp} Cc`, `${stamp} Aa`, `${stamp} Bb`];
+  for (const name of names) await createAndSelectBucket(page, name);
+  await expect.poll(() => tabOrder(page, names)).toEqual(names);
+
+  await page.getByRole("button", { name: "your menu", exact: true }).click();
+  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const order = field(tweaks, "bucket order");
+  await option(order, "a to z").click();
+  const alpha = [names[1], names[2], names[0]];
+  await expect.poll(() => tabOrder(page, names)).toEqual(alpha);
+  await page.reload();
+  await expect.poll(() => tabOrder(page, names)).toEqual(alpha);
+
+  await option(field(await openTweaks(page), "bucket order"), "oldest first").click();
+  await expect.poll(() => tabOrder(page, names)).toEqual(names);
+
+  await option(field(tweaks, "bucket order"), "a to z").click();
+  await expect.poll(() => tabOrder(page, names)).toEqual(alpha);
+  await page.keyboard.press("Escape");
+  await expect(tweaks).not.toBeVisible();
+  await dragTab(page, names[0], names[1], { hold: true });
+  const dragged = [names[0], names[1], names[2]];
+  await expect.poll(() => tabOrder(page, names)).toEqual(dragged);
+
+  const reopened = await openTweaks(page);
+  await expectSelected(option(field(reopened, "bucket order"), "custom"));
+  await page.reload();
+  await expect.poll(() => tabOrder(page, names)).toEqual(dragged);
+});
+
+async function openTweaks(page: Page) {
+  await page.getByRole("button", { name: "your menu", exact: true }).click();
+  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  return page.getByRole("dialog", { name: "tweaks" });
+}

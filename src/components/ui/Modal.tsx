@@ -24,6 +24,8 @@ type ModalProps = {
   onClose: () => void;
   variant?: ModalVariant;
   layer?: ModalLayer;
+  // false keeps the modal open on a tap outside it, so only its own buttons and Escape close it
+  dismissOnOutside?: boolean;
   // only when the title shown isn't the name a screen reader should hear
   label?: string;
   className?: string;
@@ -43,6 +45,7 @@ export function Modal({
   onClose,
   variant = "dialog",
   layer = "base",
+  dismissOnOutside = true,
   label,
   className,
   onExitComplete,
@@ -83,7 +86,7 @@ export function Modal({
               asChild
               forceMount
               aria-describedby={undefined}
-              onInteractOutside={side ? (e) => e.preventDefault() : undefined}
+              onInteractOutside={side || !dismissOnOutside ? (e) => e.preventDefault() : undefined}
               onEscapeKeyDown={(e) => {
                 // Escape closes an open picker or suggestion list first, not the whole modal
                 if (

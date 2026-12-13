@@ -63,7 +63,7 @@ test("on a phone the add button opens the new item in the list, the same row as 
 
   expect(await tapAndReadFocus(page, () => itemRow(page, name).tap())).toBe("TEXTAREA");
   const edit = inlineEditor(page);
-  const editTitle = edit.getByRole("textbox", { name: "title" });
+  const editTitle = edit.getByRole("combobox", { name: "title" });
   await expect(editTitle).toBeFocused();
   expect(await editTitle.evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe(
     name.length

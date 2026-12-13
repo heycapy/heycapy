@@ -2,7 +2,6 @@
 
 @custom-variant no-fine-pointer (@media not (any-pointer: fine));
 @custom-variant hand-left (&:where([data-hand="left"] *));
-@custom-variant simple (&:where([data-simple] *));
 
 @theme inline {
   --color-background: var(--background);
