@@ -1,4 +1,11 @@
-import { BOX, SECTION, HINT, LABEL } from "@/components/layout/settings-constants";
+import {
+  BOX,
+  SECTION,
+  HINT,
+  LABEL,
+  SETTINGS_PARTLY_LOADED,
+} from "@/components/layout/settings-constants";
+import { UNSAVED_OFFLINE } from "@/hooks/constants";
 import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn, toggled } from "@/lib/utils";
@@ -78,12 +85,15 @@ export function BucketSettingsForm({
 
   useEffect(() => {
     let cancelled = false;
-    void getNotifAvailabilityAction().then((result) => {
+    const failed = () => {
+      if (!cancelled) setError(SETTINGS_PARTLY_LOADED);
+    };
+    getNotifAvailabilityAction().then((result) => {
       if (!cancelled) setNotifAvailability(result);
-    });
-    void getBucketDefaultsAction().then((result) => {
+    }, failed);
+    getBucketDefaultsAction().then((result) => {
       if (!cancelled) setDefaults(result);
-    });
+    }, failed);
     return () => {
       cancelled = true;
     };
@@ -93,10 +103,21 @@ export function BucketSettingsForm({
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleSave() {
+  // A call that throws never reached the server, so say so instead of leaving the form waiting
+  function run(task: () => Promise<void>) {
     if (pending) return;
     setError("");
     startTransition(async () => {
+      try {
+        await task();
+      } catch {
+        setError(UNSAVED_OFFLINE);
+      }
+    });
+  }
+
+  function handleSave() {
+    run(async () => {
       const result = !bucket.isOwner
         ? await updateMyChannelsAction(bucket.id, channels)
         : await updateBucketSettingsAction(
@@ -131,8 +152,7 @@ export function BucketSettingsForm({
   }
 
   function handleArchive() {
-    if (pending) return;
-    startTransition(async () => {
+    run(async () => {
       await archiveBucketAction(bucket.id);
       router.refresh();
       onClose();
@@ -140,8 +160,7 @@ export function BucketSettingsForm({
   }
 
   function handleDelete() {
-    if (pending) return;
-    startTransition(async () => {
+    run(async () => {
       await deleteBucketAction(bucket.id);
       router.refresh();
       onClose();

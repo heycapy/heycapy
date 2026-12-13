@@ -57,7 +57,12 @@ async function openGroceries(page: Page, theme: string) {
   await selectBucket(page, GROCERIES);
 }
 
+// The tabs scroll the open one into view when they mount, and where that stops depends on when the fonts arrive
 async function snap(page: Page, name: string) {
+  await page
+    .getByRole("navigation", { name: "buckets" })
+    .locator(".scrollbar-hide")
+    .evaluateAll((strips) => strips.forEach((strip) => (strip.scrollLeft = 0)));
   await expect(page).toHaveScreenshot(`${name}.png`, {
     mask: [page.locator(`svg[viewBox="0 0 16 16"]`)],
     stylePath: HIDE_PLACEHOLDERS,

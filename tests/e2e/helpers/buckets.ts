@@ -192,6 +192,7 @@ export async function addMonthlyItemDueToday(page: Page, title: string): Promise
   await openDetail(dialog, "date");
   await page.getByRole("button", { name: String(new Date().getDate()), exact: true }).click();
   await openDetail(dialog, "repeat");
+  await dialog.getByRole("button", { name: "custom", exact: true }).click();
   await dialog.getByRole("button", { name: "on", exact: true }).click();
   await expect(dialog.getByRole("button", { name: "on", exact: true })).toHaveAttribute(
     "aria-pressed",

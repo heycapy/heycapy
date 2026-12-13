@@ -5,7 +5,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { CloseButton } from "./CloseButton";
-import { useLookParts } from "@/components/looks/LookProvider";
+import { useHand, useLookParts } from "@/components/looks/LookProvider";
+import { HAND } from "@/constants";
 import {
   DRAWER_DIM,
   DRAWER_DIM_FADE,
@@ -23,6 +24,8 @@ type ModalProps = {
   onClose: () => void;
   variant?: ModalVariant;
   layer?: ModalLayer;
+  // false keeps the modal open on a tap outside it, so only its own buttons and Escape close it
+  dismissOnOutside?: boolean;
   // only when the title shown isn't the name a screen reader should hear
   label?: string;
   className?: string;
@@ -42,6 +45,7 @@ export function Modal({
   onClose,
   variant = "dialog",
   layer = "base",
+  dismissOnOutside = true,
   label,
   className,
   onExitComplete,
@@ -49,6 +53,8 @@ export function Modal({
 }: ModalProps) {
   const panel = MODAL_PANELS[variant];
   const side = variant === "side";
+  const slidesFromLeft = useHand() === HAND.left && (side || variant === "sheet");
+  const panelStart = slidesFromLeft ? { ...panel.initial, x: "-100%" } : panel.initial;
   const z = MODAL_LAYERS[layer];
   // Radix only gives focus back to its own Trigger, and these open from our buttons
   const [returnTo, setReturnTo] = useState(() => (open ? focusedElement() : null));
@@ -80,7 +86,7 @@ export function Modal({
               asChild
               forceMount
               aria-describedby={undefined}
-              onInteractOutside={side ? (e) => e.preventDefault() : undefined}
+              onInteractOutside={side || !dismissOnOutside ? (e) => e.preventDefault() : undefined}
               onEscapeKeyDown={(e) => {
                 // Escape closes an open picker or suggestion list first, not the whole modal
                 if (
@@ -101,9 +107,9 @@ export function Modal({
               {...(label ? { "aria-labelledby": undefined, "aria-label": label } : {})}
             >
               <motion.div
-                initial={panel.initial}
+                initial={panelStart}
                 animate={panel.animate}
-                exit={panel.initial}
+                exit={panelStart}
                 transition={panel.transition}
                 data-modal-panel
                 // the drawer's holder covers the screen, so a tap on its empty part is a tap outside

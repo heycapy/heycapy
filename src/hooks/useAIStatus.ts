@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getAIStatusAction } from "@/app/(app)/actions";
+import { reach } from "@/hooks/connectivity";
 import { useUIStore } from "@/store/ui";
 import type { AIStatus } from "@/lib/ai/status";
 
@@ -11,8 +12,8 @@ export function useAIStatus(): AIStatus | null {
   useEffect(() => {
     if (!listed) return;
     let cancelled = false;
-    getAIStatusAction().then((result) => {
-      if (!cancelled && result.ok) setStatus(result.status);
+    reach(getAIStatusAction()).then((result) => {
+      if (!cancelled && result?.ok) setStatus(result.status);
     });
     return () => {
       cancelled = true;

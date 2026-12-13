@@ -1,6 +1,11 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
 import { POPOVER_SELECTOR } from "@/components/ui/constants";
-import { ITEM_LIST_SELECTOR, LONG_PRESS_SLOP, OUTSIDE_TAP_CLICK_MS } from "./constants";
+import {
+  EDITOR_CHROME_SELECTOR,
+  ITEM_LIST_SELECTOR,
+  LONG_PRESS_SLOP,
+  OUTSIDE_TAP_CLICK_MS,
+} from "./constants";
 
 type Press = { x: number; y: number; inside: boolean; popoverOpen: boolean };
 
@@ -21,7 +26,9 @@ export function useOutsideTap(
     function isInside(target: EventTarget | null) {
       return (
         target instanceof Element &&
-        (!!scope.current?.contains(target) || !!target.closest(POPOVER_SELECTOR))
+        (!!scope.current?.contains(target) ||
+          !!target.closest(POPOVER_SELECTOR) ||
+          !!target.closest(EDITOR_CHROME_SELECTOR))
       );
     }
 

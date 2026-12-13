@@ -18,7 +18,7 @@ function toggleDay(config: RecurringConfig, day: number): RecurringConfig {
   return { ...config, weekdays: next.length > 0 ? next : undefined };
 }
 
-type RecurringPickerProps = {
+export type RecurringPickerProps = {
   recurring: RecurringConfig | null | undefined;
   deadlineDay?: number;
   initialShowEndDate?: boolean;

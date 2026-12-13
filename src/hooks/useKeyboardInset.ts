@@ -9,7 +9,8 @@ export function useKeyboardInset(): number {
     if (!vv) return;
     const viewport = vv;
     function update() {
-      const covered = window.innerHeight - viewport.offsetTop - viewport.height;
+      // iOS Safari lets innerHeight drift while the page pans with the keyboard up, clientHeight stays the layout viewport
+      const covered = document.documentElement.clientHeight - viewport.offsetTop - viewport.height;
       setInset(covered >= KEYBOARD_MIN_PX ? Math.round(covered) : 0);
     }
     update();

@@ -46,6 +46,7 @@ import {
   CUSTOM_PROMPT_REQUIRED_ERROR,
   EMAIL_COLORS,
   CONTROL_SIZES,
+  HANDS,
   TEXT_SIZES,
   TICK_SOUNDS,
   LOOKS,
@@ -540,6 +541,31 @@ export async function setTextSizeAction(size: string): Promise<ActionResult> {
     .set({ textSize: parsed.data })
     .where(eq(userSettings.userId, session.userId));
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setHandAction(hand: string): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Unauthorized" };
+  const parsed = z.enum(HANDS).safeParse(hand);
+  if (!parsed.success) return { ok: false, error: `Unknown hand "${hand}"` };
+  await db
+    .update(userSettings)
+    .set({ hand: parsed.data })
+    .where(eq(userSettings.userId, session.userId));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setLastBucketAction(bucketId: number): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Unauthorized" };
+  const parsed = z.number().int().positive().safeParse(bucketId);
+  if (!parsed.success) return { ok: false, error: "Invalid bucket" };
+  await db
+    .update(userSettings)
+    .set({ lastBucketId: parsed.data })
+    .where(eq(userSettings.userId, session.userId));
   return { ok: true };
 }
 

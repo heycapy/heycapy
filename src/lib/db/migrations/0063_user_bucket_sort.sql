@@ -1,0 +1,1 @@
+ALTER TABLE `user_settings` ADD `bucket_sort` text DEFAULT 'custom' NOT NULL;

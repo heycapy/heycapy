@@ -164,6 +164,9 @@ export const LOOK = {
 
 export const LOOKS = [LOOK.original, LOOK.modern] as const;
 
+export const DEFAULT_LOOK = LOOK.modern;
+export const DEFAULT_THEME = "gruvbox-dark-2";
+
 export const CONTROL_SIZE = {
   small: "small",
   medium: "medium",
@@ -185,6 +188,21 @@ export const TEXT_SIZE = {
 } as const;
 
 export const TEXT_SIZES = [TEXT_SIZE.default, TEXT_SIZE.large, TEXT_SIZE.larger] as const;
+
+export const HAND = {
+  right: "right",
+  left: "left",
+} as const;
+
+export const HANDS = [HAND.right, HAND.left] as const;
+
+export const BUCKET_SORT = {
+  custom: "custom",
+  alpha: "alpha",
+  oldest: "oldest",
+} as const;
+
+export const BUCKET_SORTS = [BUCKET_SORT.custom, BUCKET_SORT.alpha, BUCKET_SORT.oldest] as const;
 
 export const ITEM_STATUS = {
   active: "active",

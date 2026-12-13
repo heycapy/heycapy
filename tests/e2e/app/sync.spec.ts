@@ -32,7 +32,7 @@ test("an edit made without a connection reaches the server when it is back", asy
   await page.route(UNREACHABLE, (route) => route.abort());
   const renamed = uniqueName("call the plumber");
   await openEditForm(page, title);
-  await inlineEditor(page).getByRole("textbox", { name: "title" }).fill(renamed);
+  await inlineEditor(page).getByRole("combobox", { name: "title" }).fill(renamed);
   await page.keyboard.press("Enter");
   await expect(itemRow(page, renamed)).toBeVisible();
   await expect(itemRow(page, title)).toHaveCount(0);

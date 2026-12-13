@@ -4,6 +4,7 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { Toaster } from "sonner";
 import type { ReactNode } from "react";
 import {
+  DEFAULT_THEME,
   TOAST_BOTTOM_OFFSET,
   TOAST_GAP,
   TOAST_PHONE_BOTTOM_OFFSET,
@@ -21,7 +22,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
       attribute="data-theme"
-      defaultTheme="gruvbox-dark-2"
+      defaultTheme={DEFAULT_THEME}
       themes={[
         "capy",
         "light",

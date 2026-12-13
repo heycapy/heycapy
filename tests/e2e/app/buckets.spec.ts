@@ -74,7 +74,7 @@ test.describe("items", () => {
     const title = uniqueName("buy oat milk");
     await addItem(page, title);
     await openEditForm(page, title);
-    await expect(page.getByRole("textbox", { name: "title" })).toHaveValue(title);
+    await expect(page.getByRole("combobox", { name: "title" })).toHaveValue(title);
     await expect(page.getByRole("dialog", { name: "edit item" })).toHaveCount(0);
   });
 
@@ -84,7 +84,7 @@ test.describe("items", () => {
     await addItem(page, title);
     await itemRow(page, title).click();
 
-    await page.getByRole("textbox", { name: "title" }).fill(updated);
+    await page.getByRole("combobox", { name: "title" }).fill(updated);
     await page.keyboard.press("Enter");
     await expect(itemRow(page, updated)).toBeVisible();
     await expect(itemRow(page, title)).not.toBeVisible();
@@ -96,7 +96,7 @@ test.describe("items", () => {
     await createAndSelectBucket(page, bucket);
     await addItem(page, title);
     await itemRow(page, title).click();
-    await page.getByRole("textbox", { name: "title" }).fill(uniqueName("buy almond milk"));
+    await page.getByRole("combobox", { name: "title" }).fill(uniqueName("buy almond milk"));
 
     const other = await context.newPage();
     await other.goto("/");

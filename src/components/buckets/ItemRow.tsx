@@ -203,7 +203,7 @@ export function ItemRow({
       id={anchor}
       data-just-added={justAdded || undefined}
       className={cn(
-        "group/row flex items-stretch gap-0 px-3 [transition:background-color_1s,opacity_300ms]",
+        "group/row hand-left:flex-row-reverse flex items-stretch gap-0 px-3 [transition:background-color_1s,opacity_300ms]",
         justAdded && "bg-primary/8",
         highlighted && "bg-primary/15",
         menuOpen && "bg-card [transition:opacity_300ms]",
@@ -213,7 +213,7 @@ export function ItemRow({
       {dragControls && (
         <IconButton
           icon="grip"
-          className="text-muted-foreground/60 flex cursor-grab touch-none items-center justify-center pr-2.5 active:cursor-grabbing"
+          className="text-muted-foreground/60 hand-left:pr-0 hand-left:pl-2.5 flex cursor-grab touch-none items-center justify-center pr-2.5 active:cursor-grabbing"
           onPointerDown={(e) => dragControls.start(e)}
           aria-label="drag to reorder"
         />
@@ -290,7 +290,7 @@ export function ItemRow({
             type="button"
             onClick={() => setReminderOpen(true)}
             aria-label="reminder failed"
-            className="text-destructive flex items-center pl-2 transition-opacity hover:opacity-70"
+            className="text-destructive hand-left:pr-2 hand-left:pl-0 flex items-center pl-2 transition-opacity hover:opacity-70"
           >
             <Icon name="warning" />
           </button>
@@ -310,7 +310,7 @@ export function ItemRow({
           }}
           aria-label="item menu"
           className={cn(
-            "-mr-3 flex items-center px-3 transition-[color,opacity]",
+            "hand-left:mr-0 hand-left:-ml-3 -mr-3 flex items-center px-3 transition-[color,opacity]",
             // Mouse users see it on hover, touch screens always; right-click and long-press open it too
             !menuOpen &&
               "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"

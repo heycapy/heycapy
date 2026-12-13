@@ -2,6 +2,31 @@
 
 all notable changes to heycapy. versions follow [semver](https://semver.org): a patch version (0.3.1) only fixes things, a minor version (0.4.0) adds features. the database migrates itself on start and migrations only go forward, so back up before upgrading (see the README).
 
+## 0.16.0
+
+type `#` in a title to set the details of an item, and a calmer first-run setup.
+
+### new
+
+- type `#` in an item's title and pick a detail without leaving the keyboard: today, tomorrow or the weekend, a time, a repeat, reminders, people, status, or one of the bucket's own fields. on a computer the picker opens right under the title, enter sets the value and the cursor goes back to the title, `esc` keeps the `#` as plain text. a required field you left empty opens its editor when you press enter to add the item
+- on a phone a strip above the keyboard offers the details that matter first (required fields, then today, tomorrow, weekend, then times once a day is set) and a `#` button for the rest. values open in a drawer from the bottom, and the keyboard stays open
+- the chips on an item are grouped as when and who, and the bucket's own fields. status, notes, copy title and delete moved into a `⋯` drawer, on the right on a computer and at the bottom on a phone
+- repeat has two ready-made choices, every day and every weekend, beside the custom one
+- a new account setting, `hand`: the side your thumb reaches. the add button, item controls and side panels move to it
+- the app remembers the bucket you were on, per account, and opens on it on every device instead of on today
+- a new setting for the order of the bucket tabs: your own drag order, a to z, or oldest first. dragging a tab while on another order switches back to your own
+- first-run setup is three steps: look, theme, and turning on push inside the dialog, then a short note from capy about where to find more settings. `keep default` skips a step and the dialog does not close when you tap outside it
+
+### changes
+
+- the getting-started guide opens by itself only on a phone; on a computer it waits behind the header button
+- the setup's push step shows its buttons at once, also in browsers whose push lookup never answers
+
+### upgrading
+
+- **back up first** (see the readme). five migrations run on start; they add settings columns to `user_settings` (`hand`, `last_bucket_id`, `bucket_sort`) and drop one that was never released. they need no action
+- `docker compose up -d --build`
+
 ## 0.15.0
 
 works offline, and tells you when something has not been sent.

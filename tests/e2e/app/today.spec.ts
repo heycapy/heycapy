@@ -28,7 +28,10 @@ async function bucketWithItems(page: Page, prefix: string, entries: [string, str
   return name;
 }
 
-test("a new session opens on today, and choosing a bucket leaves it", async ({ page, browser }) => {
+test("a new session opens on the bucket you left, and today is a tap away", async ({
+  page,
+  browser,
+}) => {
   await page.goto("/");
   const name = await bucketWithItems(page, "Bills", []);
   await expect(todayButton(page)).not.toHaveAttribute("aria-current");
@@ -36,8 +39,12 @@ test("a new session opens on today, and choosing a bucket leaves it", async ({ p
 
   const fresh = await browser.newContext({ storageState: authState("today") });
   const next = await fresh.newPage();
-  await next.goto("/");
-  await expect(todayButton(next)).toHaveAttribute("aria-current", "page");
+  await expect(async () => {
+    await next.goto("/");
+    await expect(activeBucketTitle(next)).toHaveText(name, { timeout: 1000 });
+  }).toPass();
+  await expect(todayButton(next)).not.toHaveAttribute("aria-current");
+  await todayButton(next).click();
   await expect(next.getByRole("heading", { name: "today" })).toBeVisible();
   await fresh.close();
 

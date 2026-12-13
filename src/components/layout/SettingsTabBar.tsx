@@ -12,6 +12,7 @@ type SettingsTabBarProps = {
 export function SettingsTabBar({ tab, hasCredits, adminUser, onTab }: SettingsTabBarProps) {
   const tabs: SettingsTab[] = [
     "appearance",
+    "accessibility",
     "keybindings",
     "ai",
     ...(hasCredits ? (["credits"] as const) : []),

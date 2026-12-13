@@ -125,6 +125,7 @@ test('ticking plays the picked sound, unticking and "off" stay quiet', async ({ 
   async function openTweaks() {
     await page.getByRole("button", { name: "your menu", exact: true }).click();
     await page.getByRole("button", { name: "tweaks", exact: true }).click();
+    await tweaks.getByRole("button", { name: "accessibility", exact: true }).click();
   }
 
   await openTweaks();

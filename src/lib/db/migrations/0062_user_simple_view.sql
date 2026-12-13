@@ -1,0 +1,1 @@
+ALTER TABLE `user_settings` ADD `simple_view` integer DEFAULT false NOT NULL;

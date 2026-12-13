@@ -1,73 +1,61 @@
 "use client";
 
-import { useState } from "react";
-import { Icon } from "@/components/ui/Icon";
-import { MenuItem } from "@/components/ui/MenuItem";
+import { useRef, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
-import { THEMES } from "./settings-constants";
-
-type Theme = (typeof THEMES)[number];
+import { ARROW_STEP, THEME_GRID_CLASS, THEMES } from "./settings-constants";
 
 type ThemePickerProps = {
   theme: string | undefined;
   onPick: (theme: string) => void;
 };
 
-function Dots({ theme }: { theme: Theme }) {
-  return (
-    <span aria-hidden className="flex shrink-0 gap-1">
-      {[theme.bg, theme.accent].map((color) => (
-        <span
-          key={color}
-          className="border-foreground/25 size-3 rounded-(--dot-radius) border"
-          style={{ backgroundColor: color }}
-        />
-      ))}
-    </span>
-  );
-}
-
 export function ThemePicker({ theme, onPick }: ThemePickerProps) {
-  const [open, setOpen] = useState(false);
-  const current = THEMES.find((t) => t.id === theme) ?? THEMES[0];
+  const tiles = useRef<(HTMLButtonElement | null)[]>([]);
+  const currentIndex = Math.max(
+    0,
+    THEMES.findIndex((t) => t.id === theme)
+  );
+
+  function onKeyDown(event: KeyboardEvent, index: number) {
+    const step = ARROW_STEP[event.key];
+    if (step === undefined) return;
+    const next = index + step;
+    if (next < 0 || next >= THEMES.length) return;
+    event.preventDefault();
+    tiles.current[next]?.focus();
+  }
 
   return (
-    <div className="flex flex-col gap-1">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-label={`theme, ${current.label}`}
-        onClick={() => setOpen((v) => !v)}
-        className="border-border border-frame rounded-control font-ui text-foreground flex w-full items-center gap-2 px-2 py-1.5 text-xs"
-      >
-        <Dots theme={current} />
-        <span className="flex-1 truncate text-left">{current.label}</span>
-        <Icon
-          name="chevron-right"
-          className={cn("text-muted-foreground transition-transform", open && "rotate-90")}
-        />
-      </button>
-      {open && (
-        <div role="group" aria-label="themes" className="flex max-h-64 flex-col overflow-y-auto">
-          {THEMES.map((t) => (
-            <MenuItem
-              key={t.id}
-              aria-pressed={t.id === current.id}
-              onClick={() => {
-                onPick(t.id);
-                setOpen(false);
-              }}
-              className={cn(
-                "gap-2",
-                t.id === current.id ? "text-foreground" : "text-muted-foreground"
-              )}
-            >
-              <Dots theme={t} />
-              <span className="truncate">{t.label}</span>
-            </MenuItem>
+    <div role="group" aria-label="theme" className={cn("grid gap-2", THEME_GRID_CLASS)}>
+      {THEMES.map((t, index) => (
+        <button
+          key={t.id}
+          ref={(el) => {
+            tiles.current[index] = el;
+          }}
+          type="button"
+          aria-label={t.label}
+          title={t.label}
+          aria-pressed={index === currentIndex}
+          tabIndex={index === currentIndex ? 0 : -1}
+          onClick={() => onPick(t.id)}
+          onKeyDown={(event) => onKeyDown(event, index)}
+          className={cn(
+            "rounded-control border-foreground/25 flex h-7 overflow-hidden border outline-offset-2",
+            "focus-visible:outline-foreground focus-visible:outline-2",
+            index === currentIndex && "outline-foreground outline-2"
+          )}
+        >
+          {[t.bg, t.fg, t.accent].map((color, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className="h-full flex-1"
+              style={{ backgroundColor: color }}
+            />
           ))}
-        </div>
-      )}
+        </button>
+      ))}
     </div>
   );
 }
