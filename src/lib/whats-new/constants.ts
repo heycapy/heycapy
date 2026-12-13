@@ -4,6 +4,19 @@ export type Release = { version: string; notes: ReleaseNote[] };
 
 export const RELEASES: [Release, ...Release[]] = [
   {
+    version: "0.16.0",
+    notes: [
+      {
+        title: "type # to set details",
+        text: "type # in a title to pick a date, time, repeat, person or any field without leaving the keyboard. on a phone a strip above the keyboard does the same.",
+      },
+      {
+        title: "your thumb, your bucket",
+        text: "tweaks › accessibility has a hand setting that moves the add button to your side. heycapy also opens on the bucket you were last on, and tweaks › appearance can sort your tabs.",
+      },
+    ],
+  },
+  {
     version: "0.15.0",
     notes: [
       {
