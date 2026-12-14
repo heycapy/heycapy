@@ -2,6 +2,24 @@
 
 all notable changes to heycapy. versions follow [semver](https://semver.org): a patch version (0.3.1) only fixes things, a minor version (0.4.0) adds features. the database migrates itself on start and migrations only go forward, so back up before upgrading (see the README).
 
+## 0.16.1
+
+the original look's side panels get their line back for a left hand, and a cleaner first-run setup.
+
+### changes
+
+- the first-run setup is easier to read: a progress strip at the top instead of "step 1 of 3", one heading and one line of help per step, and `keep default` and `skip for now` as quiet links under the choices, so the footer is only back and next
+- on a phone the look step shows two compact choices and one preview, so nothing falls below the screen. on a computer the two looks sit side by side with a preview each
+- turning on push in the setup is a single row with a switch. the last screen lists what you picked, and `skip for now` goes there instead of closing the dialog
+
+### fixes
+
+- in the original look with the left hand, tweaks, the guide, chat and the other side panels had their line on the screen edge and none against the list. the line is on the side that faces the list now, for either hand
+
+### upgrading
+
+- no migrations. `docker compose up -d --build`
+
 ## 0.16.0
 
 type `#` in a title to set the details of an item, and a calmer first-run setup.
@@ -12,13 +30,15 @@ type `#` in a title to set the details of an item, and a calmer first-run setup.
 - on a phone a strip above the keyboard offers the details that matter first (required fields, then today, tomorrow, weekend, then times once a day is set) and a `#` button for the rest. values open in a drawer from the bottom, and the keyboard stays open
 - the chips on an item are grouped as when and who, and the bucket's own fields. status, notes, copy title and delete moved into a `⋯` drawer, on the right on a computer and at the bottom on a phone
 - repeat has two ready-made choices, every day and every weekend, beside the custom one
-- a new account setting, `hand`: the side your thumb reaches. the add button, item controls and side panels move to it
+- tweaks has an accessibility tab. the comfort settings (text size, reduce motion and tick sound) moved there from appearance, next to a new setting, `hand`: the side your thumb reaches. the layout mirrors for a left hand, so the add button, item controls and side panels sit on that side
 - the app remembers the bucket you were on, per account, and opens on it on every device instead of on today
 - a new setting for the order of the bucket tabs: your own drag order, a to z, or oldest first. dragging a tab while on another order switches back to your own
 - first-run setup is three steps: look, theme, and turning on push inside the dialog, then a short note from capy about where to find more settings. `keep default` skips a step and the dialog does not close when you tap outside it
 
 ### changes
 
+- themes show as a grid of swatches in the theme picker
+- tweaks and a bucket's settings open offline without freezing
 - the getting-started guide opens by itself only on a phone; on a computer it waits behind the header button
 - the setup's push step shows its buttons at once, also in browsers whose push lookup never answers
 
