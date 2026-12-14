@@ -1,15 +1,17 @@
 import { DEFAULT_LOOK } from "@/constants";
 import { LookPreview } from "@/components/looks/LookPreview";
 import type { Look } from "@/components/looks/constants";
+import { TextButton } from "@/components/ui/TextButton";
 import { cn } from "@/lib/utils";
 import { HINT, LABEL, LOOK_BLURB, LOOK_OPTIONS } from "./settings-constants";
 
 type FirstRunLookStepProps = {
   look: Look;
   onPick: (look: Look) => void;
+  onKeepDefault: () => void;
 };
 
-export function FirstRunLookStep({ look, onPick }: FirstRunLookStepProps) {
+export function FirstRunLookStep({ look, onPick, onKeepDefault }: FirstRunLookStepProps) {
   const options = [...LOOK_OPTIONS].sort(
     (a, b) => Number(b.value === DEFAULT_LOOK) - Number(a.value === DEFAULT_LOOK)
   );
@@ -21,7 +23,7 @@ export function FirstRunLookStep({ look, onPick }: FirstRunLookStepProps) {
           how tabs, buttons and icons are drawn. change it any time in tweaks → appearance.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
         {options.map(({ value, label }) => (
           <button
             key={value}
@@ -42,12 +44,20 @@ export function FirstRunLookStep({ look, onPick }: FirstRunLookStepProps) {
                   <span className="text-muted-foreground"> · default</span>
                 )}
               </span>
-              <span className={HINT}>{LOOK_BLURB[value]}</span>
+              <span className={cn(HINT, "max-sm:hidden")}>{LOOK_BLURB[value]}</span>
             </span>
-            <LookPreview look={value} />
+            <span className="max-sm:hidden">
+              <LookPreview look={value} />
+            </span>
           </button>
         ))}
       </div>
+      <div className="sm:hidden">
+        <LookPreview look={look} />
+      </div>
+      <TextButton variant="ghost" onClick={onKeepDefault} className="self-start">
+        keep default
+      </TextButton>
     </>
   );
 }

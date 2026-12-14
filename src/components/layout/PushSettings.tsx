@@ -1,6 +1,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { TextButton } from "@/components/ui/TextButton";
 import { CloseButton } from "@/components/ui/CloseButton";
+import { Toggle } from "@/components/ui/Toggle";
 import {
   getPushSetupAction,
   removePushDeviceAction,
@@ -65,9 +66,11 @@ async function currentSubscription(): Promise<PushSubscription | null> {
 type PushSettingsProps = {
   pending: boolean;
   onDevicesChange?: (any: boolean) => void;
+  // one row for this device and nothing else, for the setup dialog
+  compact?: boolean;
 };
 
-export function PushSettings({ pending, onDevicesChange }: PushSettingsProps) {
+export function PushSettings({ pending, onDevicesChange, compact }: PushSettingsProps) {
   const [support, setSupport] = useState<Support>("checking");
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [devices, setDevices] = useState<PushDevice[]>([]);
@@ -163,6 +166,41 @@ export function PushSettings({ pending, onDevicesChange }: PushSettingsProps) {
         setError(err instanceof Error ? err.message : String(err));
       }
     });
+  }
+
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="rounded-control border-border flex items-center justify-between gap-3 border p-3">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className={LABEL}>push on this device</span>
+            <span className={HINT}>
+              {thisDevice
+                ? "on, this device will get your reminders"
+                : "notifications on this phone or computer, no extra app needed"}
+            </span>
+          </div>
+          {support === "supported" && (
+            <Toggle
+              label="push on this device"
+              value={thisDevice !== undefined}
+              disabled={working || pending || (!thisDevice && !publicKey)}
+              onChange={(on) => (on ? handleEnable() : thisDevice && handleRemove(thisDevice))}
+            />
+          )}
+        </div>
+        {support === "iosNeedsInstall" && (
+          <p className={HINT}>
+            on iPhone, push works from the home screen app: tap share → add to home screen, then
+            open heycapy from there and turn push on
+          </p>
+        )}
+        {support === "unsupported" && (
+          <p className={HINT}>this browser can&apos;t show push notifications</p>
+        )}
+        {error && <p className="text-destructive font-ui text-2xs">{error}</p>}
+      </div>
+    );
   }
 
   return (

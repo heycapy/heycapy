@@ -52,6 +52,21 @@ function action(dialog: Locator, name: string) {
   return dialog.getByRole("button", { name: new RegExp(`^(\\[ )?${name}( \\])?$`) });
 }
 
+async function expectStep(dialog: Locator, step: number) {
+  await expect(dialog.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuetext",
+    `step ${step} of 3`
+  );
+}
+
+// Skipping the last step lands on the all set screen, "start" is what closes it
+async function skipAndStart(dialog: Locator) {
+  await action(dialog, "skip for now").click();
+  await expect(dialog).toContainText("you're all set");
+  await action(dialog, "start").click();
+  await expect(dialog).toBeHidden();
+}
+
 function task(page: Page, title: string) {
   return guidePanel(page).getByRole("listitem", { name: title });
 }
@@ -336,7 +351,7 @@ test("a new account starts on the modern look, picks a look before anything else
   const email = await newAccount(page);
   const picker = lookPicker(page);
   await expect(guidePanel(page)).toBeHidden();
-  await expect(picker).toContainText("step 1 of 3");
+  await expectStep(picker, 1);
   await expect(page.locator("html")).toHaveAttribute("data-look", "modern");
   await expect(picker.getByRole("button", { name: "modern", exact: true })).toHaveAttribute(
     "aria-pressed",
@@ -355,11 +370,10 @@ test("a new account starts on the modern look, picks a look before anything else
   await expect(page.getByText(/^pick a theme and look · \+\d+ capy credits$/)).toBeVisible();
 
   await action(picker, "next").click();
-  await expect(picker).toContainText("step 2 of 3");
+  await expectStep(picker, 2);
   await action(picker, "next").click();
-  await expect(picker).toContainText("step 3 of 3");
-  await action(picker, "skip for now").click();
-  await expect(picker).toBeHidden();
+  await expectStep(picker, 3);
+  await skipAndStart(picker);
   await expect.poll(() => userFlag(email, "look_picked")).toBe(true);
 
   await page.reload();
@@ -380,8 +394,7 @@ test("the second step picks a theme, and it stays after a reload", async ({ page
     "true"
   );
   await action(picker, "next").click();
-  await action(picker, "skip for now").click();
-  await expect(picker).toBeHidden();
+  await skipAndStart(picker);
 
   await page.reload();
   await expect(activeBucketTitle(page)).toHaveText("reminders");
@@ -396,11 +409,10 @@ test("keep default on both steps keeps the look and theme and lets them in witho
   const theme = await page.locator("html").getAttribute("data-theme");
 
   await action(picker, "keep default").click();
-  await expect(picker).toContainText("step 2 of 3");
+  await expectStep(picker, 2);
   await action(picker, "keep default").click();
-  await expect(picker).toContainText("step 3 of 3");
-  await action(picker, "skip for now").click();
-  await expect(picker).toBeHidden();
+  await expectStep(picker, 3);
+  await skipAndStart(picker);
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme ?? "");
   await expect(page.locator("html")).toHaveAttribute("data-look", "modern");
@@ -422,8 +434,7 @@ test("keep default after trying a look and a theme puts the defaults back", asyn
   await picker.getByRole("button", { name: "nord", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "nord");
   await action(picker, "keep default").click();
-  await action(picker, "skip for now").click();
-  await expect(picker).toBeHidden();
+  await skipAndStart(picker);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme ?? "");
 });
 
@@ -433,11 +444,11 @@ test("back returns to the look step and keeps the pick", async ({ page }) => {
 
   await picker.getByRole("button", { name: "original", exact: true }).click();
   await action(picker, "next").click();
-  await expect(picker).toContainText("step 2 of 3");
+  await expectStep(picker, 2);
   await expect(action(picker, "back")).toBeVisible();
 
   await action(picker, "back").click();
-  await expect(picker).toContainText("step 1 of 3");
+  await expectStep(picker, 1);
   await expect(picker.getByRole("button", { name: "original", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true"
@@ -451,19 +462,18 @@ test("the third step turns push on inside the dialog, with tweaks left shut", as
 
   await action(picker, "next").click();
   await action(picker, "next").click();
-  await expect(picker).toContainText("step 3 of 3");
+  await expectStep(picker, 3);
   await expect(picker).toContainText("set up notifications");
-  await expect(picker.getByText("this device", { exact: true })).toBeVisible();
-  await expect(action(picker, "turn on")).toBeEnabled();
+  await expect(picker.getByRole("switch", { name: "push on this device" })).toBeEnabled();
+  await expect(picker.getByRole("switch", { name: "push on this device" })).not.toBeChecked();
   await expect(action(picker, "done")).toBeDisabled();
   await expect(tweaks).toBeHidden();
 
-  await action(picker, "skip for now").click();
-  await expect(picker).toBeHidden();
+  await skipAndStart(picker);
   await expect(tweaks).toBeHidden();
 });
 
-test("done after push is on shows capy's note and where to find more settings", async ({
+test("done after push is on shows what was picked and where to find more settings", async ({
   page,
 }) => {
   const email = await newAccount(page);
@@ -475,10 +485,11 @@ test("done after push is on shows capy's note and where to find more settings", 
   await expect(action(picker, "done")).toBeEnabled();
   await action(picker, "done").click();
 
-  await expect(picker).toContainText("all set");
+  await expect(picker.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "all set");
   await expect(picker).toContainText("you're all set");
-  await expect(picker).toContainText("capy will tap you on the shoulder");
-  await expect(picker).toContainText("click on the top right, open your menu, then tweaks");
+  await expect(picker.getByText("modern", { exact: true })).toBeVisible();
+  await expect(picker.getByText("on for this device")).toBeVisible();
+  await expect(picker).toContainText("open your menu at the top right, then tweaks");
   await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
 
   await action(picker, "start").click();

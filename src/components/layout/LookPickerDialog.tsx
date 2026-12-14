@@ -15,10 +15,12 @@ import {
   ACCENT_BUTTONS,
   FIRST_RUN_STEP,
   FIRST_RUN_STEPS,
+  THEMES,
   type FirstRunStep,
 } from "./settings-constants";
 import { FirstRunDoneStep } from "./FirstRunDoneStep";
 import { FirstRunLookStep } from "./FirstRunLookStep";
+import { FirstRunProgress } from "./FirstRunProgress";
 import { FirstRunNotificationsStep } from "./FirstRunNotificationsStep";
 import { FirstRunThemeStep } from "./FirstRunThemeStep";
 
@@ -55,9 +57,13 @@ export function LookPickerDialog({ open, onClose }: LookPickerDialogProps) {
     setStep(FIRST_RUN_STEPS[index + offset] ?? step);
   }
 
-  function keepDefault() {
-    if (step === FIRST_RUN_STEP.look && shown !== DEFAULT_LOOK) pick(DEFAULT_LOOK);
-    if (step === FIRST_RUN_STEP.theme && theme !== DEFAULT_THEME) pickTheme(DEFAULT_THEME);
+  function keepDefaultLook() {
+    if (shown !== DEFAULT_LOOK) pick(DEFAULT_LOOK);
+    goTo(1);
+  }
+
+  function keepDefaultTheme() {
+    if (theme !== DEFAULT_THEME) pickTheme(DEFAULT_THEME);
     goTo(1);
   }
 
@@ -75,32 +81,46 @@ export function LookPickerDialog({ open, onClose }: LookPickerDialogProps) {
           ACCENT_BUTTONS
         )}
       >
-        <ModalHeader
-          title="set up heycapy"
-          context={finished ? "all set" : `step ${index + 1} of ${FIRST_RUN_STEPS.length}`}
-          onClose={onClose}
+        <ModalHeader title="set up heycapy" onClose={onClose} />
+        <FirstRunProgress
+          step={finished ? FIRST_RUN_STEPS.length + 1 : index + 1}
+          total={FIRST_RUN_STEPS.length}
         />
         <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 py-4">
-          {step === FIRST_RUN_STEP.look && <FirstRunLookStep look={shown} onPick={pick} />}
-          {step === FIRST_RUN_STEP.theme && (
-            <FirstRunThemeStep theme={theme} look={shown} onPick={pickTheme} />
+          {step === FIRST_RUN_STEP.look && (
+            <FirstRunLookStep look={shown} onPick={pick} onKeepDefault={keepDefaultLook} />
           )}
-          {last && <FirstRunNotificationsStep onPushChange={setPushOn} />}
-          {finished && <FirstRunDoneStep />}
+          {step === FIRST_RUN_STEP.theme && (
+            <FirstRunThemeStep
+              theme={theme}
+              look={shown}
+              onPick={pickTheme}
+              onKeepDefault={keepDefaultTheme}
+            />
+          )}
+          {last && (
+            <FirstRunNotificationsStep
+              pushOn={pushOn}
+              onPushChange={setPushOn}
+              onSkip={() => setStep(FIRST_RUN_STEP.done)}
+            />
+          )}
+          {finished && (
+            <FirstRunDoneStep
+              look={shown}
+              theme={THEMES.find((t) => t.id === theme)?.label ?? DEFAULT_THEME}
+              pushOn={pushOn}
+            />
+          )}
         </div>
         <div className="border-border flex shrink-0 items-center justify-between gap-2 border-t px-3 py-2.5">
-          <div className="flex items-center gap-1">
-            {index > 0 && (
-              <TextButton variant="ghost" onClick={() => goTo(-1)}>
-                back
-              </TextButton>
-            )}
-            {!finished && (
-              <TextButton variant="ghost" onClick={last ? onClose : keepDefault}>
-                {last ? "skip for now" : "keep default"}
-              </TextButton>
-            )}
-          </div>
+          {index > 0 && !finished ? (
+            <TextButton variant="ghost" onClick={() => goTo(-1)}>
+              back
+            </TextButton>
+          ) : (
+            <span />
+          )}
           {finished ? (
             <TextButton variant="primary" onClick={onClose}>
               start

@@ -1,6 +1,7 @@
 import { DEFAULT_THEME } from "@/constants";
 import { LookPreview } from "@/components/looks/LookPreview";
 import type { Look } from "@/components/looks/constants";
+import { TextButton } from "@/components/ui/TextButton";
 import { HINT, LABEL, THEMES } from "./settings-constants";
 import { ThemePicker } from "./ThemePicker";
 
@@ -8,9 +9,10 @@ type FirstRunThemeStepProps = {
   theme: string | undefined;
   look: Look;
   onPick: (theme: string) => void;
+  onKeepDefault: () => void;
 };
 
-export function FirstRunThemeStep({ theme, look, onPick }: FirstRunThemeStepProps) {
+export function FirstRunThemeStep({ theme, look, onPick, onKeepDefault }: FirstRunThemeStepProps) {
   const current = THEMES.find((t) => t.id === theme);
   return (
     <>
@@ -24,6 +26,9 @@ export function FirstRunThemeStep({ theme, look, onPick }: FirstRunThemeStepProp
         {current?.id === DEFAULT_THEME && <span className="text-muted-foreground"> · default</span>}
       </p>
       <LookPreview look={look} />
+      <TextButton variant="ghost" onClick={onKeepDefault} className="self-start">
+        keep default
+      </TextButton>
     </>
   );
 }
