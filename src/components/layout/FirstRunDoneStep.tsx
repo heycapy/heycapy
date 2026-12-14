@@ -1,16 +1,32 @@
 import { HINT, LABEL } from "./settings-constants";
 
-export function FirstRunDoneStep() {
+type FirstRunDoneStepProps = {
+  look: string;
+  theme: string;
+  pushOn: boolean;
+};
+
+export function FirstRunDoneStep({ look, theme, pushOn }: FirstRunDoneStepProps) {
+  const rows = [
+    ["look", look],
+    ["theme", theme],
+    ["push", pushOn ? "on for this device" : "off"],
+  ];
   return (
     <div className="flex flex-col gap-3" role="status">
-      <h2 className={LABEL}>you&apos;re all set</h2>
-      <p className="text-foreground font-ui text-xs leading-relaxed">
-        capy will tap you on the shoulder when something is due. you&apos;ve got this, one small
-        thing at a time.
-      </p>
-      <p className={HINT}>
-        want more settings? click on the top right, open your menu, then tweaks.
-      </p>
+      <div className="flex flex-col gap-1">
+        <h2 className={LABEL}>you&apos;re all set</h2>
+        <p className={HINT}>these are your starting choices. change any of them later.</p>
+      </div>
+      <dl className="rounded-control border-border divide-border divide-y border">
+        {rows.map(([name, value]) => (
+          <div key={name} className="font-ui flex justify-between gap-3 px-3 py-2 text-xs">
+            <dt className="text-muted-foreground">{name}</dt>
+            <dd className="text-foreground text-right">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className={HINT}>more settings: open your menu at the top right, then tweaks.</p>
     </div>
   );
 }

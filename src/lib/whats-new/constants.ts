@@ -4,6 +4,19 @@ export type Release = { version: string; notes: ReleaseNote[] };
 
 export const RELEASES: [Release, ...Release[]] = [
   {
+    version: "0.16.1",
+    notes: [
+      {
+        title: "a cleaner first-run setup",
+        text: "a progress bar instead of step counts, quiet keep default and skip links, and push is one switch. on a phone the look choice fits the screen.",
+      },
+      {
+        title: "left hand, original look",
+        text: "side panels like tweaks have their line against the list again when your hand is set to left.",
+      },
+    ],
+  },
+  {
     version: "0.16.0",
     notes: [
       {

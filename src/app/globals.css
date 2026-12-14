@@ -299,6 +299,12 @@
   left: var(--dock-inset);
 }
 
+/* The original look draws a panel's line on its left edge, which is the screen edge once the panels sit on the left */
+[data-hand="left"][data-look="original"] {
+  --dock-border: 0 var(--frame-width) 0 0;
+  --edge-shadow: 4px 0 0 var(--border);
+}
+
 @utility rail {
   border-width: var(--rail-border);
   border-radius: var(--dock-radius);
