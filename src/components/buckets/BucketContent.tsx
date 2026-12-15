@@ -151,6 +151,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
         <ItemList
           loading={list.loading}
           items={shownItems}
+          adding={adding && members.length > 0}
           emptyText={
             activeFilter === "all"
               ? undefined

@@ -25,6 +25,8 @@ type ItemListProps = {
   loading: boolean;
   items: Item[];
   emptyText?: string;
+  // the new item row is open under an empty list, so the empty text would only sit above it
+  adding: boolean;
   orderedItemsRef: RefObject<Item[]>;
   draggable: boolean;
   readonly: boolean;
@@ -49,6 +51,7 @@ export function ItemList({
   loading,
   items,
   emptyText,
+  adding,
   orderedItemsRef,
   draggable,
   readonly,
@@ -72,6 +75,7 @@ export function ItemList({
   const { openId, focus, open, close } = useOpenItem();
 
   if (loading || items.length === 0) {
+    if (adding && !loading) return null;
     return (
       <p className="text-muted-foreground font-ui px-4 py-6 text-center text-xs">
         {loading
