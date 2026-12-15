@@ -8,7 +8,6 @@ import { PlaceTab } from "@/components/buckets/BucketTabs";
 import { TickBox } from "@/components/buckets/TickBox";
 import { ItemDue } from "@/components/buckets/ItemDue";
 import { Icon } from "@/components/ui/Icon";
-import { InputBar } from "@/components/ui/InputBar";
 import { TextButton } from "@/components/ui/TextButton";
 import { LookProvider, useLookParts } from "./LookProvider";
 import { LOOK_PREVIEW_BUCKET, LOOK_PREVIEW_ITEMS, type Look } from "./constants";
@@ -57,7 +56,13 @@ function PreviewList() {
   return (
     <div className={cn(framed && "border-border border-b-frame")}>
       {LOOK_PREVIEW_ITEMS.map((item) => (
-        <div key={item.title} className={cn("flex items-stretch px-3", item.done && "opacity-45")}>
+        <div
+          key={item.title}
+          className={cn(
+            "hand-left:flex-row-reverse flex items-stretch px-3",
+            item.done && "opacity-45"
+          )}
+        >
           <TickBox title={item.title} checked={item.done} color={PREVIEW_COLOR} />
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1 py-2.5">
             <span className="max-w-full truncate text-sm">{item.title}</span>
@@ -79,17 +84,13 @@ function PreviewList() {
 function PreviewAddBar() {
   const floating = useLookParts().footer === "floating";
   return (
-    <div className={cn("mt-3", floating ? "px-2.5 pb-1" : "border-border border-t-frame")}>
-      <InputBar
-        className={cn(
-          floating && "border-border rounded-panel border-frame shadow-raised bg-background"
-        )}
+    <div className={cn("mt-3 flex px-2.5 py-1", !floating && "border-border border-t-frame")}>
+      <div
+        data-testid="preview-add"
+        className="bg-primary text-primary-foreground hand-left:mr-auto hand-left:ml-0 ml-auto flex size-12 shrink-0 items-center justify-center rounded-(--chip-radius)"
       >
-        <Icon name="plus" className="shrink-0 text-(--p2)" />
-        <span className="text-muted-foreground/50 min-w-0 flex-1 truncate py-1 text-sm">
-          add to {LOOK_PREVIEW_BUCKET}
-        </span>
-      </InputBar>
+        <Icon name="plus" />
+      </div>
     </div>
   );
 }

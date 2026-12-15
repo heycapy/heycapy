@@ -82,6 +82,12 @@ export function LookPickerDialog({ open, onClose }: LookPickerDialogProps) {
     go(FIRST_RUN_STEPS[index + offset] ?? step);
   }
 
+  function goBack() {
+    go(
+      finished ? FIRST_RUN_STEPS[FIRST_RUN_STEPS.length - 1] : (FIRST_RUN_STEPS[index - 1] ?? step)
+    );
+  }
+
   function keepDefaultLook() {
     if (shown !== DEFAULT_LOOK) pick(DEFAULT_LOOK);
     goTo(1);
@@ -114,13 +120,10 @@ export function LookPickerDialog({ open, onClose }: LookPickerDialogProps) {
         <ModalHeader title="set up heycapy" onClose={onClose} />
         <FirstRunProgress
           step={finished ? FIRST_RUN_STEPS.length + 1 : index + 1}
-          filled={reached + 1}
           total={FIRST_RUN_STEPS.length}
         />
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          <div className="hidden md:flex">
-            <FirstRunSteps step={step} reached={reached} onGo={go} />
-          </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
+          <FirstRunSteps step={step} reached={reached} onGo={go} />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4 md:px-6">
             {step === FIRST_RUN_STEP.look && (
               <FirstRunLookStep look={shown} onPick={pick} onKeepDefault={keepDefaultLook} />
@@ -156,8 +159,8 @@ export function LookPickerDialog({ open, onClose }: LookPickerDialogProps) {
           </div>
         </div>
         <div className="border-border flex shrink-0 items-center justify-between gap-2 border-t px-3 py-2.5">
-          {index > 0 && !finished ? (
-            <TextButton variant="ghost" onClick={() => goTo(-1)}>
+          {index > 0 || finished ? (
+            <TextButton variant="ghost" onClick={goBack}>
               back
             </TextButton>
           ) : (

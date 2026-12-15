@@ -593,6 +593,47 @@ test("the preview shows the add button on the hand's side, with no input box", a
   expect(await centre()).toBeLessThan(await middle());
 });
 
+test("on a phone the steps reached are buttons too, and jump back keeping their ticks", async ({
+  page,
+}) => {
+  await newAccount(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const picker = lookPicker(page);
+  const steps = picker.getByRole("navigation", { name: "setup steps" });
+
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await expectStep(picker, 3);
+  await expect(steps.getByRole("button", { name: "look" })).toBeVisible();
+  await expect(steps.getByRole("button", { name: "notifications" })).toHaveCount(0);
+
+  await steps.getByRole("button", { name: "look" }).click();
+  await expectStep(picker, 1);
+  await expect(steps.getByRole("button", { name: "theme" })).toContainText("done");
+  await expect(steps.getByRole("button", { name: "hand" })).toBeVisible();
+  const box = await picker.boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
+});
+
+test("on a phone the all set screen has a back button to the last step", async ({ page }) => {
+  await newAccount(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const picker = lookPicker(page);
+
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await expectStep(picker, 4);
+  await action(picker, "skip for now").click();
+  await expect(picker).toContainText("you're all set");
+
+  await action(picker, "back").click();
+  await expectStep(picker, 4);
+  await expect(picker).toContainText("set up notifications");
+  await action(picker, "back").click();
+  await expectStep(picker, 3);
+});
+
 test("the theme step offers a short list of dark and light themes, named", async ({ page }) => {
   await newAccount(page);
   const picker = lookPicker(page);
@@ -628,14 +669,14 @@ test("every step reached is a button and keeps its tick when you go back, the on
     "aria-pressed",
     "true"
   );
-  await expect(steps.getByRole("button", { name: "theme" })).toContainText("✓");
+  await expect(steps.getByRole("button", { name: "theme" })).toContainText("done");
   await expect(steps.getByRole("button", { name: "hand" })).toBeVisible();
   await expect(steps.getByRole("button", { name: "notifications" })).toHaveCount(0);
 
   await steps.getByRole("button", { name: "hand" }).click();
   await expectStep(picker, 3);
-  await expect(steps.getByRole("button", { name: "look" })).toContainText("✓");
-  await expect(steps.getByRole("button", { name: "theme" })).toContainText("✓");
+  await expect(steps.getByRole("button", { name: "look" })).toContainText("done");
+  await expect(steps.getByRole("button", { name: "theme" })).toContainText("done");
 });
 
 test("a wide screen shows a labelled preview beside the choices, a phone only the choices", async ({
