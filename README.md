@@ -31,15 +31,15 @@
 ## screenshots
 
 <p align="center">
-  <img src=".github/assets/demo.gif" width="900" alt="the same demo in two looks and two themes (the modern look in melange, then the original look in kanagawa), one after the other: adding an item to a shared home bucket from the add button, editing another one in place (a new time and a note), ticking the electricity bill done, then one casual message to capy in the chat beside the list: it adds call grandma for sunday evening, moves the plumber call to 4pm and assigns it to kavita">
+  <img src=".github/assets/demo.gif" width="900" alt="the same demo in two looks and two themes (the modern look in melange, then the original look in kanagawa), one after the other: adding an item to a shared home bucket from the add button and typing # in its title to set tomorrow and 6 pm without leaving the keyboard, editing another one in place (a note and a new time, again with #), ticking the electricity bill done, then one casual message to capy in the chat beside the list: it adds call grandma for sunday evening, moves the plumber call to 4pm and assigns it to kavita">
 </p>
 
 <p align="center">
-  <img src=".github/assets/screenshots/trip-and-health.png" width="900" alt="a trip bucket for east india shared with kavita and sam, its own fields, a note on the homestay, items assigned to each of them and capy adding an activity for sam from chat, in the modern look (kanagawa light theme), next to a health bucket with daily vitamins, gym days and a dentist checkup with a note, in focus mode on a phone, just the bucket's name, its items and the add button (kanagawa theme)">
+  <img src=".github/assets/screenshots/trip-and-health.png" width="900" alt="a trip bucket for east india shared with kavita and sam, its own fields, items assigned to each of them and capy adding an activity for sam from chat, in the modern look (kanagawa light theme), next to a health bucket on a phone in focus mode with a new item open and the strip above the keyboard offering 9 am, noon, 3 pm, 6 pm and a # button for the other details (kanagawa theme)">
 </p>
 
 <p align="center">
-  <img src=".github/assets/screenshots/shared-home.png" width="900" alt="a home bucket shared with family, chores assigned to kavita and sam, one item open for editing in place with its notes, date, time, repeat, reminders and assignee, in the original look (kanagawa theme), next to a birthdays bucket with a gift field on each item on a phone, with a new birthday being added in its own row at the end of the list (melange theme)">
+  <img src=".github/assets/screenshots/shared-home.png" width="900" alt="a home bucket shared with family, chores assigned to kavita and sam, a new item being typed with a # in its title and the list of details open under it (today, tomorrow, weekend, 3 pm, 6 pm, assignee), in the original look (kanagawa theme), next to a birthdays bucket with a gift field on each item on a phone (melange theme)">
 </p>
 
 ## run it locally
