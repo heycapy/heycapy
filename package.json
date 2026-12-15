@@ -1,7 +1,8 @@
 {
   "name": "heycapy",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
     "build": "eslint && tsc --noEmit && next build",

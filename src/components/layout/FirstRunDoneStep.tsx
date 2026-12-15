@@ -3,13 +3,15 @@ import { HINT, LABEL } from "./settings-constants";
 type FirstRunDoneStepProps = {
   look: string;
   theme: string;
+  hand: string;
   pushOn: boolean;
 };
 
-export function FirstRunDoneStep({ look, theme, pushOn }: FirstRunDoneStepProps) {
+export function FirstRunDoneStep({ look, theme, hand, pushOn }: FirstRunDoneStepProps) {
   const rows = [
     ["look", look],
     ["theme", theme],
+    ["hand", hand],
     ["push", pushOn ? "on for this device" : "off"],
   ];
   return (
@@ -26,7 +28,9 @@ export function FirstRunDoneStep({ look, theme, pushOn }: FirstRunDoneStepProps)
           </div>
         ))}
       </dl>
-      <p className={HINT}>more settings: open your menu at the top right, then tweaks.</p>
+      <p className={`${HINT} max-sm:hidden`}>
+        more settings: open your menu at the top right, then tweaks.
+      </p>
     </div>
   );
 }

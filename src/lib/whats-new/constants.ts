@@ -4,6 +4,19 @@ export type Release = { version: string; notes: ReleaseNote[] };
 
 export const RELEASES: [Release, ...Release[]] = [
   {
+    version: "0.16.2",
+    notes: [
+      {
+        title: "a clearer first-run setup",
+        text: "a step list you can click to go back, a hand step, a short list of themes and a preview that mirrors for the left hand.",
+      },
+      {
+        title: "left hand fixes",
+        text: "editing or adding an item keeps the tick box on its side, and an empty bucket no longer shows 'no items yet' above the add form.",
+      },
+    ],
+  },
+  {
     version: "0.16.1",
     notes: [
       {

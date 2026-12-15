@@ -41,4 +41,4 @@ pnpm test:e2e
 
 ## license
 
-by contributing you agree that your work is released under the [MIT license](LICENSE).
+by contributing you agree that your work is released under the [GNU AGPL-3.0](LICENSE).

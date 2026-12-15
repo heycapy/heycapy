@@ -14,18 +14,40 @@ export function databaseFilePath(): string {
   return url.startsWith("file:") ? url.slice("file:".length) : url;
 }
 
-const sqlite = new Database(databaseFilePath());
-sqlite.pragma("journal_mode = WAL");
-sqlite.pragma("foreign_keys = ON");
+type Connection = { sqlite: Database.Database; db: DB };
 
-export const db: DB = drizzle(sqlite, { schema });
+let connection: Connection | undefined;
+
+function connect(): Connection {
+  if (!connection) {
+    const sqlite = new Database(databaseFilePath());
+    sqlite.pragma("journal_mode = WAL");
+    sqlite.pragma("foreign_keys = ON");
+    connection = { sqlite, db: drizzle(sqlite, { schema }) };
+  }
+  return connection;
+}
+
+// Opened on first use, not on import: `next build` loads every route in several workers at once,
+// and they race to switch the fresh file to WAL, which fails with SQLITE_BUSY.
+// Every operation is forwarded, so the proxy behaves as the connection itself, spies included
+export const db: DB = new Proxy({} as DB, {
+  get: (_, key) => Reflect.get(connect().db, key),
+  set: (_, key, value) => Reflect.set(connect().db, key, value),
+  has: (_, key) => Reflect.has(connect().db, key),
+  deleteProperty: (_, key) => Reflect.deleteProperty(connect().db, key),
+  defineProperty: (_, key, descriptor) => Reflect.defineProperty(connect().db, key, descriptor),
+  getOwnPropertyDescriptor: (_, key) => Reflect.getOwnPropertyDescriptor(connect().db, key),
+  ownKeys: () => Reflect.ownKeys(connect().db),
+  getPrototypeOf: () => Reflect.getPrototypeOf(connect().db),
+});
 
 // Daily copy next to the database, keeps the newest few
 export async function backupDatabase(now = new Date()): Promise<string> {
   const dir = path.join(path.dirname(path.resolve(databaseFilePath())), "backups");
   mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `heycapy-${now.toISOString().slice(0, 10)}.db`);
-  await sqlite.backup(file);
+  await connect().sqlite.backup(file);
   // A single self-contained file is what a restore copies back
   const copy = new Database(file);
   copy.pragma("journal_mode = DELETE");

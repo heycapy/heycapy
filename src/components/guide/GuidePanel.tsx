@@ -1,5 +1,6 @@
 "use client";
 
+import { TickMark } from "@/components/buckets/TickBox";
 import { SidePanel } from "@/components/ui/SidePanel";
 import { TextButton } from "@/components/ui/TextButton";
 import { ACCENT_BUTTONS } from "@/components/layout/settings-constants";
@@ -56,9 +57,9 @@ export function GuidePanel({ open, guide, onClose, onHint, onHiddenChange }: Gui
             >
               <span
                 aria-hidden
-                className={cn("w-3 shrink-0", task.done ? "text-primary" : "text-muted-foreground")}
+                className={cn("shrink-0", task.done ? "text-primary" : "text-muted-foreground")}
               >
-                {task.done ? "✓" : "·"}
+                <TickMark checked={task.done} />
               </span>
               <span
                 className={cn(
@@ -75,7 +76,7 @@ export function GuidePanel({ open, guide, onClose, onHint, onHiddenChange }: Gui
                   +{credits}
                 </span>
               )}
-              <TextButton onClick={() => onHint(task)} className="shrink-0">
+              <TextButton onClick={() => onHint(task)} className="min-h-7 shrink-0">
                 hint
               </TextButton>
             </li>

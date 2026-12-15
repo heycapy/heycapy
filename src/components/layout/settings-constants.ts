@@ -1,5 +1,6 @@
 import {
   CONTROL_SIZE,
+  DEFAULT_THEME,
   GEMINI_DEFAULT_MODEL,
   BUCKET_SORT,
   HAND,
@@ -128,6 +129,11 @@ export const HAND_OPTIONS: { value: Hand; label: string }[] = [
   { value: HAND.left, label: "left-handed" },
 ];
 
+export const HAND_BLURB: Record<Hand, string> = {
+  right: "the add button and side panels sit on the right",
+  left: "the add button and side panels sit on the left",
+};
+
 export const BUCKET_SORT_OPTIONS: { value: BucketSort; label: string }[] = [
   { value: BUCKET_SORT.custom, label: "custom" },
   { value: BUCKET_SORT.alpha, label: "a to z" },
@@ -148,6 +154,7 @@ export const LOOK_OPTIONS: { value: Look; label: string }[] = [
 export const FIRST_RUN_STEP = {
   look: "look",
   theme: "theme",
+  hand: "hand",
   notifications: "notifications",
   done: "done",
 } as const;
@@ -156,7 +163,21 @@ export type FirstRunStep = (typeof FIRST_RUN_STEP)[keyof typeof FIRST_RUN_STEP];
 export const FIRST_RUN_STEPS: readonly FirstRunStep[] = [
   FIRST_RUN_STEP.look,
   FIRST_RUN_STEP.theme,
+  FIRST_RUN_STEP.hand,
   FIRST_RUN_STEP.notifications,
+];
+
+// A short list in this order, dark themes then light ones; the rest are in tweaks
+export const FIRST_RUN_THEME_IDS: readonly string[] = [
+  DEFAULT_THEME,
+  "dark",
+  "tokyonight",
+  "rosepine-dark",
+  "nord",
+  "catppuccin-mocha",
+  "light",
+  "capy",
+  "gruvbox-light",
 ];
 
 export const LOOK_BLURB: Record<Look, string> = {

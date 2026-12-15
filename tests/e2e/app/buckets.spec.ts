@@ -135,9 +135,12 @@ test.describe("items", () => {
     await expect(page.getByText(ITEM_GONE_ERROR)).toBeVisible();
   });
 
-  test("item add form closes on cancel without adding", async ({ page }) => {
+  test("the add form replaces the empty text, and cancelling it brings the text back", async ({
+    page,
+  }) => {
     await page.getByRole("button", { name: "add item", exact: true }).click();
     await expect(newItemForm(page)).toBeVisible();
+    await expect(page.getByText("no items yet")).not.toBeVisible();
     await newItemForm(page).locator("textarea").first().fill("should not be saved");
     await page.keyboard.press("Escape");
     await expect(newItemForm(page)).not.toBeVisible();

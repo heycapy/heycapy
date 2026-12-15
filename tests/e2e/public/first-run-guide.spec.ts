@@ -5,6 +5,7 @@ import { login, uniqueEmail } from "../helpers/login";
 import { activeBucketTitle, addItem, newItemForm } from "../helpers/buckets";
 import { NOTIFY_MS } from "@/components/ui/constants";
 import { E2E_STARTER_EMAIL_PREFIX, GUIDE_TASKS } from "@/lib/guide/constants";
+import { FIRST_RUN_STEPS, FIRST_RUN_THEME_IDS } from "@/components/layout/settings-constants";
 
 const TOTAL: number = GUIDE_TASKS.length;
 
@@ -55,7 +56,7 @@ function action(dialog: Locator, name: string) {
 async function expectStep(dialog: Locator, step: number) {
   await expect(dialog.getByRole("progressbar")).toHaveAttribute(
     "aria-valuetext",
-    `step ${step} of 3`
+    `step ${step} of ${FIRST_RUN_STEPS.length}`
   );
 }
 
@@ -191,6 +192,40 @@ test.describe("on a phone", () => {
     await page.reload();
     await expect(activeBucketTitle(page)).toHaveText("reminders");
     await expect(guidePanel(page)).toBeHidden();
+  });
+});
+
+test.describe("on a phone, the guide's list", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("draws each task's state as a checkbox and keeps the hint buttons small", async ({
+    page,
+  }) => {
+    await newAccount(page);
+    await closeButton(lookPicker(page)).click();
+    const first = task(page, "add a reminder");
+    await expect(first.locator("[role=checkbox], svg").first()).toBeVisible();
+    await expect(first).not.toContainText("·");
+    const box = await first.getByRole("button", { name: "hint", exact: true }).boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(30);
+  });
+
+  test("keeps a gap between one hint button and the next", async ({ page }) => {
+    await newAccount(page);
+    await closeButton(lookPicker(page)).click();
+    const hints = guidePanel(page).getByRole("button", { name: "hint", exact: true });
+    await expect(hints.first()).toBeVisible();
+
+    const boxes = await hints.evaluateAll((els) =>
+      els.map((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return { top, bottom };
+      })
+    );
+    expect(boxes.length).toBeGreaterThan(5);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].top - boxes[i - 1].bottom).toBeGreaterThanOrEqual(4);
+    }
   });
 });
 
@@ -373,6 +408,8 @@ test("a new account starts on the modern look, picks a look before anything else
   await expectStep(picker, 2);
   await action(picker, "next").click();
   await expectStep(picker, 3);
+  await action(picker, "next").click();
+  await expectStep(picker, 4);
   await skipAndStart(picker);
   await expect.poll(() => userFlag(email, "look_picked")).toBe(true);
 
@@ -394,6 +431,7 @@ test("the second step picks a theme, and it stays after a reload", async ({ page
     "true"
   );
   await action(picker, "next").click();
+  await action(picker, "next").click();
   await skipAndStart(picker);
 
   await page.reload();
@@ -401,7 +439,7 @@ test("the second step picks a theme, and it stays after a reload", async ({ page
   await expect(page.locator("html")).toHaveAttribute("data-theme", "nord");
 });
 
-test("keep default on both steps keeps the look and theme and lets them in without a pick", async ({
+test("keep default on every step keeps the look, theme and hand and lets them in without a pick", async ({
   page,
 }) => {
   const email = await newAccount(page);
@@ -412,6 +450,8 @@ test("keep default on both steps keeps the look and theme and lets them in witho
   await expectStep(picker, 2);
   await action(picker, "keep default").click();
   await expectStep(picker, 3);
+  await action(picker, "keep default").click();
+  await expectStep(picker, 4);
   await skipAndStart(picker);
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme ?? "");
@@ -433,6 +473,7 @@ test("keep default after trying a look and a theme puts the defaults back", asyn
 
   await picker.getByRole("button", { name: "nord", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "nord");
+  await action(picker, "keep default").click();
   await action(picker, "keep default").click();
   await skipAndStart(picker);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme ?? "");
@@ -462,7 +503,8 @@ test("the third step turns push on inside the dialog, with tweaks left shut", as
 
   await action(picker, "next").click();
   await action(picker, "next").click();
-  await expectStep(picker, 3);
+  await action(picker, "next").click();
+  await expectStep(picker, 4);
   await expect(picker).toContainText("set up notifications");
   await expect(picker.getByRole("switch", { name: "push on this device" })).toBeEnabled();
   await expect(picker.getByRole("switch", { name: "push on this device" })).not.toBeChecked();
@@ -482,12 +524,14 @@ test("done after push is on shows what was picked and where to find more setting
 
   await action(picker, "next").click();
   await action(picker, "next").click();
+  await action(picker, "next").click();
   await expect(action(picker, "done")).toBeEnabled();
   await action(picker, "done").click();
 
   await expect(picker.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "all set");
   await expect(picker).toContainText("you're all set");
   await expect(picker.getByText("modern", { exact: true })).toBeVisible();
+  await expect(picker.getByText("right-handed", { exact: true })).toBeVisible();
   await expect(picker.getByText("on for this device")).toBeVisible();
   await expect(picker).toContainText("open your menu at the top right, then tweaks");
   await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
@@ -501,6 +545,188 @@ test("done after push is on shows what was picked and where to find more setting
   await expect(
     page.getByRole("alert").filter({ hasText: "no notification channel works" })
   ).toBeHidden();
+});
+
+test("the hand step moves the app at once and keeps the pick after a reload", async ({ page }) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+  const html = page.locator("html");
+
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await expectStep(picker, 3);
+  await expect(picker.getByRole("button", { name: "right-handed" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+
+  await picker.getByRole("button", { name: "left-handed" }).click();
+  await expect(html).toHaveAttribute("data-hand", "left");
+  await action(picker, "keep default").click();
+  await expect(html).toHaveAttribute("data-hand", "right");
+
+  await action(picker, "back").click();
+  await picker.getByRole("button", { name: "left-handed" }).click();
+  await action(picker, "next").click();
+  await skipAndStart(picker);
+  await page.reload();
+  await expect(activeBucketTitle(page)).toHaveText("reminders");
+  await expect(html).toHaveAttribute("data-hand", "left");
+});
+
+test("the preview mirrors with the hand: the tick box crosses to the other side of the text", async ({
+  page,
+}) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+  const preview = picker.getByRole("complementary", { name: "preview" });
+  const tick = preview.locator("[role=checkbox]").first();
+  const text = preview.getByText("pay rent");
+  const centre = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    if (!box) throw new Error("not on screen");
+    return box.x + box.width / 2;
+  };
+
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  expect(await centre(tick)).toBeLessThan(await centre(text));
+
+  await picker.getByRole("button", { name: "left-handed" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
+  expect(await centre(tick)).toBeGreaterThan(await centre(text));
+  const row = await preview.getByText("pay rent").locator("xpath=ancestor::div[1]").boundingBox();
+  const box = await tick.boundingBox();
+  expect(row && box && row.x + row.width - (box.x + box.width)).toBeLessThan(24);
+});
+
+test("the preview shows the add button on the hand's side, with no input box", async ({ page }) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+  const preview = picker.getByRole("complementary", { name: "preview" });
+  const add = preview.getByTestId("preview-add");
+  const middle = async () => {
+    const box = await preview.boundingBox();
+    if (!box) throw new Error("not on screen");
+    return box.x + box.width / 2;
+  };
+  const centre = async () => {
+    const box = await add.boundingBox();
+    if (!box) throw new Error("not on screen");
+    return box.x + box.width / 2;
+  };
+
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await expect(add).toBeVisible();
+  await expect(preview).not.toContainText("add to");
+  expect(await centre()).toBeGreaterThan(await middle());
+
+  await picker.getByRole("button", { name: "left-handed" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
+  expect(await centre()).toBeLessThan(await middle());
+});
+
+test("on a phone the steps reached are buttons too, and jump back keeping their ticks", async ({
+  page,
+}) => {
+  await newAccount(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const picker = lookPicker(page);
+  const steps = picker.getByRole("navigation", { name: "setup steps" });
+
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await expectStep(picker, 3);
+  await expect(steps.getByRole("button", { name: "look" })).toBeVisible();
+  await expect(steps.getByRole("button", { name: "notifications" })).toHaveCount(0);
+
+  await steps.getByRole("button", { name: "look" }).click();
+  await expectStep(picker, 1);
+  await expect(steps.getByRole("button", { name: "theme" })).toContainText("done");
+  await expect(steps.getByRole("button", { name: "hand" })).toBeVisible();
+  const box = await picker.boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
+});
+
+test("on a phone the all set screen has a back button to the last step", async ({ page }) => {
+  await newAccount(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const picker = lookPicker(page);
+
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await expectStep(picker, 4);
+  await action(picker, "skip for now").click();
+  await expect(picker).toContainText("you're all set");
+
+  await action(picker, "back").click();
+  await expectStep(picker, 4);
+  await expect(picker).toContainText("set up notifications");
+  await action(picker, "back").click();
+  await expectStep(picker, 3);
+});
+
+test("the theme step offers a short list of dark and light themes, named", async ({ page }) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+
+  await action(picker, "next").click();
+  const themes = picker.getByRole("group", { name: "theme" }).getByRole("button");
+  await expect(themes).toHaveCount(FIRST_RUN_THEME_IDS.length);
+  await expect(themes.filter({ hasText: "nord" })).toBeVisible();
+  await expect(themes.filter({ hasText: /^light$/ })).toHaveCount(1);
+  await expect(themes.filter({ hasText: "terminal" })).toHaveCount(0);
+});
+
+test("every step reached is a button and keeps its tick when you go back, the ones ahead are not", async ({
+  page,
+}) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+  const steps = picker.getByRole("navigation", { name: "setup steps" });
+
+  await expect(steps.getByRole("button")).toHaveCount(0);
+  await picker.getByRole("button", { name: "original", exact: true }).click();
+  await action(picker, "next").click();
+  await action(picker, "next").click();
+  await expectStep(picker, 3);
+  await expect(steps.getByRole("button")).toHaveCount(2);
+  await expect(steps.getByRole("button", { name: "look" })).toBeVisible();
+  await expect(steps.getByRole("button", { name: "theme" })).toBeVisible();
+  await expect(steps).toContainText("notifications");
+
+  await steps.getByRole("button", { name: "look" }).click();
+  await expectStep(picker, 1);
+  await expect(picker.getByRole("button", { name: "original", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(steps.getByRole("button", { name: "theme" })).toContainText("done");
+  await expect(steps.getByRole("button", { name: "hand" })).toBeVisible();
+  await expect(steps.getByRole("button", { name: "notifications" })).toHaveCount(0);
+
+  await steps.getByRole("button", { name: "hand" }).click();
+  await expectStep(picker, 3);
+  await expect(steps.getByRole("button", { name: "look" })).toContainText("done");
+  await expect(steps.getByRole("button", { name: "theme" })).toContainText("done");
+});
+
+test("a wide screen shows a labelled preview beside the choices, a phone only the choices", async ({
+  page,
+}) => {
+  await newAccount(page);
+  const picker = lookPicker(page);
+  const preview = picker.getByRole("complementary", { name: "preview" });
+
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("this is only a preview of how heycapy will look");
+  await expect(preview).not.toContainText("examples, not yours");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(preview).toBeHidden();
+  await expect(picker).toBeVisible();
 });
 
 test("only the setup dialog is open for a new account, with tweaks shut", async ({ page }) => {

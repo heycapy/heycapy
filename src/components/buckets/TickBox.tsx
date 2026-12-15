@@ -48,6 +48,16 @@ export function TickBox({ title, checked, color, onToggle }: TickBoxProps) {
   );
 }
 
+// The box drawn on its own for places that show a state, not a button: the look decides how it is drawn
+export function TickMark({ checked }: { checked: boolean }) {
+  const round = useLookParts().tickBox === "round";
+  return round ? (
+    <RoundTick checked={checked} hover={false} pop={false} />
+  ) : (
+    <PixelTick checked={checked} hover={false} pop={false} />
+  );
+}
+
 type TickProps = { checked: boolean; hover: boolean; pop: boolean };
 
 function PixelTick({ checked, hover, pop }: TickProps) {
