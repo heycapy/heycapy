@@ -165,7 +165,7 @@ export function InlineEditorLayout({
         if (!picker.onKeyDown(e)) exit.onKeyDown(e);
       }}
       onClick={() => requestAnimationFrame(exit.keepFocus)}
-      className="bg-muted/20 flex items-stretch gap-0 px-3 outline-none"
+      className="bg-muted/20 hand-left:flex-row-reverse flex items-stretch gap-0 px-3 outline-none"
     >
       {draggable && (
         <IconButton
@@ -173,7 +173,7 @@ export function InlineEditorLayout({
           disabled
           tabIndex={-1}
           aria-label="drag to reorder"
-          className="invisible flex items-center justify-center pr-2.5"
+          className="hand-left:pr-0 hand-left:pl-2.5 invisible flex items-center justify-center pr-2.5"
         />
       )}
       {tick}

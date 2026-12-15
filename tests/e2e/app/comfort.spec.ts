@@ -2,11 +2,15 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import {
   addItem,
+  addItemButton,
   bucketTab,
   createAndSelectBucket,
+  inlineEditor,
   itemRow,
   itemRowContainer,
   itemTick,
+  newItemForm,
+  openEditForm,
   selectBucket,
   uniqueName,
 } from "../helpers/buckets";
@@ -84,6 +88,37 @@ test("left-handed moves the tick box and the add button to the other side and st
   await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
   await expectSelected(option(field(await openTweaks(page), "hand"), "left-handed"));
   await option(field(tweaks, "hand"), "right-handed").click();
+  await expect(page.locator("html")).toHaveAttribute("data-hand", "right");
+});
+
+test("left-handed keeps the tick box on its side while an item is edited or added", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await createAndSelectBucket(page, uniqueName("Hand edit"));
+  const title = uniqueName("pay rent");
+  await addItem(page, title);
+  const tweaks = await openTweaks(page);
+  await option(field(tweaks, "hand"), "left-handed").click();
+  await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
+  await page.keyboard.press("Escape");
+  await expect(tweaks).not.toBeVisible();
+
+  const resting = await centreX(itemTick(page, title));
+  await openEditForm(page, title);
+  const editing = inlineEditor(page);
+  expect(await centreX(editing.getByRole("checkbox"))).toBeGreaterThan(await centreX(editing));
+  expect(await centreX(editing.getByRole("checkbox"))).toBeCloseTo(resting, -1);
+  await page.keyboard.press("Escape");
+  await expect(editing).toBeHidden();
+
+  await addItemButton(page).click();
+  const adding = newItemForm(page);
+  await expect(adding).toBeVisible();
+  expect(await centreX(adding.locator("[role=checkbox]"))).toBeGreaterThan(await centreX(adding));
+  await page.keyboard.press("Escape");
+
+  await option(field(await openTweaks(page), "hand"), "right-handed").click();
   await expect(page.locator("html")).toHaveAttribute("data-hand", "right");
 });
 
