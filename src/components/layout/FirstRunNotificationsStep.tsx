@@ -20,7 +20,9 @@ export function FirstRunNotificationsStep({
         <p className={HINT}>reminders only reach you once a channel works. push is the quickest.</p>
       </div>
       <PushSettings compact pending={false} onDevicesChange={onPushChange} />
-      <p className={HINT}>email, telegram and webhooks are in tweaks → notifications.</p>
+      <p className={`${HINT} max-sm:hidden`}>
+        email, telegram and webhooks are in tweaks → notifications.
+      </p>
       {!pushOn && (
         <TextButton variant="ghost" onClick={onSkip} className="self-start">
           skip for now
