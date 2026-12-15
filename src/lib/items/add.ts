@@ -20,6 +20,7 @@ import { allAreMembers, assignEveryone, setItemAssignees } from "./assignees";
 import { resolveDeadline } from "./deadline";
 import { onLastDayIfAnchored } from "./occurrence";
 import { propertiesError } from "./properties";
+import { createNextOccurrence } from "./recurrence";
 import { initialReminderState } from "./reminders";
 
 export type NewItem = {
@@ -107,6 +108,7 @@ export function addItem(
     if (assigneeIds) setItemAssignees(tx, created.id, assigneeIds);
     else assignEveryone(tx, created.id, bucketId);
     refreshItemReminders(tx, [created.id]);
+    if (status === ITEM_STATUS.completed) createNextOccurrence(tx, created.id, now);
     return { ok: true, id: created.id };
   });
 }
