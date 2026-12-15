@@ -195,6 +195,40 @@ test.describe("on a phone", () => {
   });
 });
 
+test.describe("on a phone, the guide's list", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("draws each task's state as a checkbox and keeps the hint buttons small", async ({
+    page,
+  }) => {
+    await newAccount(page);
+    await closeButton(lookPicker(page)).click();
+    const first = task(page, "add a reminder");
+    await expect(first.locator("[role=checkbox], svg").first()).toBeVisible();
+    await expect(first).not.toContainText("·");
+    const box = await first.getByRole("button", { name: "hint", exact: true }).boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(30);
+  });
+
+  test("keeps a gap between one hint button and the next", async ({ page }) => {
+    await newAccount(page);
+    await closeButton(lookPicker(page)).click();
+    const hints = guidePanel(page).getByRole("button", { name: "hint", exact: true });
+    await expect(hints.first()).toBeVisible();
+
+    const boxes = await hints.evaluateAll((els) =>
+      els.map((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return { top, bottom };
+      })
+    );
+    expect(boxes.length).toBeGreaterThan(5);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].top - boxes[i - 1].bottom).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
 test("a new account starts on reminders, and a done task ticks and pays", async ({ page }) => {
   await signUp(page);
   await expectGuideDone(page, 0);
