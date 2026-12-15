@@ -2,6 +2,25 @@
 
 all notable changes to heycapy. versions follow [semver](https://semver.org): a patch version (0.3.1) only fixes things, a minor version (0.4.0) adds features. the database migrates itself on start and migrations only go forward, so back up before upgrading (see the README).
 
+## 0.16.2
+
+a clearer first-run setup, and a few left-hand and empty-list fixes.
+
+### changes
+
+- the first-run setup has a step list you can click to go back to any step you already did, a hand step (right or left), a short list of themes (dark and light), and a preview that says it is only a preview. the preview mirrors for the left hand, and the add button is shown without an input box. the last screen has a back button too, and on a phone the steps are small checkboxes
+- the getting started list draws each task as the same checkbox as the setup steps, and its hint buttons are smaller with a gap between them
+
+### fixes
+
+- left hand: editing or adding an item keeps the tick box on its own side instead of sliding next to the text
+- opening the add form on an empty bucket no longer shows "no items yet" above it
+- `pnpm build` could fail at random with a `SQLITE_BUSY` error because the build opened the database in several workers at once. the database now opens on first use
+
+### upgrading
+
+- no migrations. `docker compose up -d --build`
+
 ## 0.16.1
 
 the original look's side panels get their line back for a left hand, and a cleaner first-run setup.
