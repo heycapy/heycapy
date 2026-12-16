@@ -1,6 +1,6 @@
 import { clockTimeIn } from "@/lib/format-date";
 import { offsetMinutes } from "@/lib/reminders/zoned";
-import { UNSET_TIMEZONE } from "./constants";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 
 export function timeGap(theirs: string, yours: string, now: Date): string | null {
   if (theirs === UNSET_TIMEZONE || yours === UNSET_TIMEZONE) return null;
