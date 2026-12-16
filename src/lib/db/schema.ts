@@ -2,7 +2,6 @@ import { newItemId } from "@/lib/items/item-id";
 import {
   CONTROL_SIZE,
   CONTROL_SIZES,
-  ITEM_STATUS,
   LOOK,
   LOOKS,
   DEFAULT_TICK_SOUND,
@@ -26,6 +25,7 @@ import {
 import { sql } from "drizzle-orm";
 import type { BucketSchema } from "@/types/rules";
 import type { StoredKeybinds } from "@/lib/keybinds/schema";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 // users
 

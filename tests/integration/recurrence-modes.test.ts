@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import type { RecurrenceMode } from "@/types/rules";
 import { completeItem } from "@/lib/reminders/quick-actions";
 import {
@@ -15,6 +15,7 @@ import {
   reminderOf,
 } from "./helpers";
 import { callsTo, connectOwnChat, say, stubTelegram } from "./telegram-helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const MAR_10_9AM = new Date("2026-03-10T09:00:00Z");
 const DAILY = JSON.stringify({ enabled: true, frequency: "daily", interval: 1, endDate: null });

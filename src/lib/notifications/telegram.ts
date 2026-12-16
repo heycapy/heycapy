@@ -1,7 +1,8 @@
 import type { ItemId } from "@/types/ids";
 import { TELEGRAM_API_BASE } from "@/constants";
 import { errorMessage } from "@/lib/errors";
-import { QUICK_REMIND_OPTIONS, TELEGRAM_KEYBOARD, type QuickRemindChoice } from "./constants";
+import { TELEGRAM_KEYBOARD } from "./constants";
+import { QUICK_REMIND_OPTIONS, type QuickRemindChoice } from "@heycapy/core/reminders/constants";
 
 export type InlineButton = { text: string; callback_data: string };
 

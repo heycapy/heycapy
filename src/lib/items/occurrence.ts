@@ -1,4 +1,3 @@
-import { LAST_DAY_OF_MONTH } from "@/constants";
 import { RecurringConfig } from "@/types/rules";
 import {
   addLocalDays,
@@ -8,6 +7,7 @@ import {
   localDateToDate,
   toLocal,
 } from "@heycapy/core/time/zoned";
+import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 
 export function parseRecurring(raw: string | null): RecurringConfig | null {
   if (!raw) return null;

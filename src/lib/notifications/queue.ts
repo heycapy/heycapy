@@ -1,5 +1,5 @@
 import type { ItemId } from "@/types/ids";
-import { isClosedStatus } from "@/constants";
+
 import { and, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -38,6 +38,7 @@ import {
   NTFY_REMIND_BUTTONS,
   PUSH_REMIND_BUTTONS,
 } from "./constants";
+import { isClosedStatus } from "@heycapy/core/items/status";
 
 export type NotificationMedium = "email" | "ntfy" | "telegram" | "push" | "webhook";
 

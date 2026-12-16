@@ -4,7 +4,8 @@ import { bucketMembers, buckets, items, users } from "@/lib/db/schema";
 import { inLiveBucket } from "@/lib/buckets/live";
 import { memberBucketIds } from "@/lib/buckets/access";
 import { memberName } from "@/lib/buckets/member-name";
-import { CAPY_NAME, ITEM_STATUS, VOICE_HINT_ITEMS, VOICE_HINT_MAX_LENGTH } from "@/constants";
+import { CAPY_NAME, VOICE_HINT_ITEMS, VOICE_HINT_MAX_LENGTH } from "@/constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type VoiceContext = { assistant: string; names: string[] };
 

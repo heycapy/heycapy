@@ -1,4 +1,3 @@
-import { DATE_SHORTCUTS } from "@/constants";
 import { addLocalDays, localDateString } from "@heycapy/core/time/zoned";
 import {
   buildDeadline,
@@ -10,6 +9,7 @@ import {
 } from "@heycapy/core/time/editor";
 import { isLastDayRepeat } from "@/lib/items/occurrence";
 import type { FieldDef, RecurringConfig } from "@/types/rules";
+import { DATE_SHORTCUTS } from "@heycapy/core/items/constants";
 
 // What a save changes: a field left out stays as it is, `null` clears it
 export type ItemPatch = {

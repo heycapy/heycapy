@@ -1,3 +1,5 @@
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
+
 import { SOUND_IDS, type SoundId } from "@/lib/sounds";
 
 export const APP_NAME = "HeyCapy";
@@ -18,17 +20,11 @@ export const QUICK_DATES = [
   { label: "due tomorrow", days: 1 },
   { label: "due next week", days: 7 },
 ] as const;
-export const DATE_SHORTCUTS = [
-  { label: "today", days: 0 },
-  { label: "tomorrow", days: 1 },
-  { label: "next week", days: 7 },
-] as const;
 // An item's row says "in 2d" in the normal text colour up to here, muted after
 export const DUE_NEAR_DAYS = 2;
 // Within this many days the row names the weekday, further out the date
 export const DUE_WEEKDAY_DAYS = 6;
 export const WORK_WEEK = [1, 2, 3, 4, 5];
-export const LAST_DAY_OF_MONTH = 31;
 export const TRASH_RETENTION_DAYS = 30;
 // A device that was away longer than this downloads everything again, it can no longer be told what was deleted
 export const TOMBSTONE_RETENTION_DAYS = 90;
@@ -204,12 +200,6 @@ export const BUCKET_SORT = {
 
 export const BUCKET_SORTS = [BUCKET_SORT.custom, BUCKET_SORT.alpha, BUCKET_SORT.oldest] as const;
 
-export const ITEM_STATUS = {
-  active: "active",
-  completed: "completed",
-  missed: "missed",
-} as const;
-
 // "missed" is only ever set by the scheduler
 export const SETTABLE_ITEM_STATUSES: readonly string[] = [
   ITEM_STATUS.active,
@@ -217,13 +207,6 @@ export const SETTABLE_ITEM_STATUSES: readonly string[] = [
 ];
 
 export const REMOVED_ON_HOLD_STATUS = "on hold";
-
-// No longer open: done, or a repeating occurrence that passed without being done
-export const CLOSED_ITEM_STATUSES: readonly string[] = [ITEM_STATUS.completed, ITEM_STATUS.missed];
-
-export function isClosedStatus(status: string): boolean {
-  return CLOSED_ITEM_STATUSES.includes(status);
-}
 
 // Sent by /api/events when a connection opens, carrying the server's NEXT_DEPLOYMENT_ID
 export const SERVER_VERSION_EVENT = "version";

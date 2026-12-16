@@ -1,8 +1,11 @@
-import { DEFAULT_REMINDER_BUTTONS, type QuickRemindChoice } from "@/lib/notifications/constants";
 import { daysToDisplayStr } from "@/lib/duration";
 import type { RepeatMode, SortBy } from "./constants";
 import type { buckets } from "@/lib/db/schema";
 import { FOLLOWABLE_SETTINGS, type FollowableSetting, type RecurrenceMode } from "@/types/rules";
+import {
+  DEFAULT_REMINDER_BUTTONS,
+  type QuickRemindChoice,
+} from "@heycapy/core/reminders/constants";
 
 type BucketRow = typeof buckets.$inferSelect;
 

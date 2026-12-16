@@ -6,7 +6,10 @@
   "exports": {
     "./timezones": "./src/timezones.ts",
     "./time/zoned": "./src/time/zoned.ts",
-    "./time/editor": "./src/time/editor.ts"
+    "./time/editor": "./src/time/editor.ts",
+    "./items/constants": "./src/items/constants.ts",
+    "./items/status": "./src/items/status.ts",
+    "./reminders/constants": "./src/reminders/constants.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

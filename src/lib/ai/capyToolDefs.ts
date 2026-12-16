@@ -6,7 +6,11 @@ import {
   SETTABLE_ITEM_STATUSES,
   WEEKDAY_NAMES,
 } from "@/constants";
-import { MAX_REMINDER_OFFSET_MINS, MAX_REMINDERS_PER_ITEM } from "@/lib/reminders/constants";
+
+import {
+  MAX_REMINDER_OFFSET_MINS,
+  MAX_REMINDERS_PER_ITEM,
+} from "@heycapy/core/reminders/constants";
 
 const ITEM_RESULT =
   "Each item comes with everything the item form shows: its custom field values (properties, " +

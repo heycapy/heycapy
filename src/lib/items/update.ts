@@ -8,7 +8,6 @@ import {
   INVALID_STATUS_ERROR,
   ITEM_DESCRIPTION_MAX_LENGTH,
   ITEM_GONE_ERROR,
-  ITEM_STATUS,
   ITEM_TITLE_MAX_LENGTH,
   NOT_A_MEMBER_ERROR,
   SETTABLE_ITEM_STATUSES,
@@ -28,6 +27,7 @@ import { patchedDeadline, patchedRecurring } from "./patch-rules";
 import { propertiesError } from "./properties";
 import { createNextOccurrence } from "./recurrence";
 import { reminderResetForDeadline } from "./reminders";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export function updateItem(
   h: DbHandle,

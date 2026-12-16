@@ -1,10 +1,5 @@
-import { isClosedStatus } from "@/constants";
 import type { MemberChannels, NotificationRules } from "@/types/rules";
-import {
-  ALL_DAY_REMINDER_MINS,
-  MAX_DELIVERY_WINDOW_JUMPS,
-  OVERDUE_FIRST_ALERT_DEFAULT_MINS,
-} from "./constants";
+
 import {
   addLocalDays,
   atLocalClock,
@@ -15,6 +10,12 @@ import {
   sameDateOn,
   toLocal,
 } from "@heycapy/core/time/zoned";
+import {
+  ALL_DAY_REMINDER_MINS,
+  MAX_DELIVERY_WINDOW_JUMPS,
+  OVERDUE_FIRST_ALERT_DEFAULT_MINS,
+} from "@heycapy/core/reminders/constants";
+import { isClosedStatus } from "@heycapy/core/items/status";
 
 export type ReminderInputs = {
   deadline: Date | null;

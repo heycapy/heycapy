@@ -8,8 +8,9 @@ import {
   pickTime,
   timeOf,
 } from "@/lib/items/edit-draft";
-import { LAST_DAY_OF_MONTH } from "@/constants";
+
 import type { FieldDef, RecurringConfig } from "@/types/rules";
+import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 
 const LONDON = "Europe/London";
 const INDIA = "Asia/Kolkata";

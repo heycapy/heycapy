@@ -11,12 +11,7 @@ import {
   WEBHOOK_RATE_LIMIT_WINDOW_MS,
 } from "@/lib/notifications/constants";
 import { errorMessage } from "@/lib/errors";
-import {
-  ITEM_STATUS,
-  ITEM_TITLE_MAX_LENGTH,
-  REMOVED_ON_HOLD_STATUS,
-  SETTABLE_ITEM_STATUSES,
-} from "@/constants";
+import { ITEM_TITLE_MAX_LENGTH, REMOVED_ON_HOLD_STATUS, SETTABLE_ITEM_STATUSES } from "@/constants";
 import {
   channelDecisions,
   getChannelSettings,
@@ -28,6 +23,7 @@ import { assignEveryone } from "@/lib/items/assignees";
 import { refreshItemReminders, reminderContext } from "@/lib/reminders/refresh";
 import { parseLocalDateTime } from "@heycapy/core/time/zoned";
 import { dueOn } from "@/lib/items/deadline";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const rateLimitMap = new Map<string, number[]>();
 

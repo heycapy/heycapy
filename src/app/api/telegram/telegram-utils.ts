@@ -1,5 +1,5 @@
 import type { ItemId } from "@/types/ids";
-import { ITEM_STATUS } from "@/constants";
+
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items, userSettings } from "@/lib/db/schema";
@@ -19,6 +19,7 @@ import {
 import { bucketPeople, sharedBucketIds } from "./telegram-assign";
 import type { TelegramBotConfig } from "@/components/buckets/constants";
 import { DEFAULT_TELEGRAM_BOT_CONFIG } from "@/components/buckets/constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type TelegramUpdate = {
   message?: { text?: string; chat?: { id: number } };

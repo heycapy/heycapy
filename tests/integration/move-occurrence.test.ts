@@ -4,7 +4,7 @@ import type * as SessionModule from "@/lib/auth/session";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import type { RecurrenceMode } from "@/types/rules";
 import { completeItem } from "@/lib/reminders/quick-actions";
 import { moveOccurrence, skipOccurrence } from "@/lib/items/recurrence";
@@ -19,6 +19,7 @@ import {
   useSchedulerEnvironment,
 } from "./helpers";
 import { callsTo, connectOwnChat, stubTelegram, tap } from "./telegram-helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "" }));
 vi.mock("@/lib/auth/session", async (importOriginal) => ({

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DAY_MS } from "@/lib/account/constants";
-import { ITEM_STATUS } from "@/constants";
+
 import { cn } from "@/lib/utils";
 import { PlaceTab } from "@/components/buckets/BucketTabs";
 import { TickBox } from "@/components/buckets/TickBox";
@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { TextButton } from "@/components/ui/TextButton";
 import { LookProvider, useLookParts } from "./LookProvider";
 import { LOOK_PREVIEW_BUCKET, LOOK_PREVIEW_ITEMS, type Look } from "./constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const PREVIEW_COLOR = "var(--p2)";
 

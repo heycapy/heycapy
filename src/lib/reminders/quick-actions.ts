@@ -1,5 +1,5 @@
 import type { ItemId } from "@/types/ids";
-import { ITEM_STATUS } from "@/constants";
+
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { itemActions, itemReminders, items, userSettings } from "@/lib/db/schema";
@@ -8,11 +8,13 @@ import { formatWhen } from "@/lib/format-date";
 import { syncTelegramReminder } from "@/lib/notifications/telegram-sync";
 import { createNextOccurrence } from "@/lib/items/recurrence";
 import { memberBucketIds } from "@/lib/buckets/access";
-import type { QuickRemindChoice } from "@/lib/notifications/constants";
+
 import { refreshItemReminders, selectReminderRows, toReminderInputs } from "./refresh";
 import type { ReminderActionClaim } from "./action-token";
 import { nextDeadlineReminder, nextOverdueAlert, remindAgainAt } from "./schedule";
 import { addLocalDays } from "@heycapy/core/time/zoned";
+import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type ActionSource = (typeof itemActions.$inferInsert)["source"];
 

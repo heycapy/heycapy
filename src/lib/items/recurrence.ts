@@ -1,7 +1,7 @@
 import type { ItemId } from "@/types/ids";
 import type { ActionResult } from "@/types/result";
 import type { RecurringConfig } from "@/types/rules";
-import { CLOSED_ITEM_STATUSES, ITEM_STATUS } from "@/constants";
+
 import { and, eq, isNotNull, isNull, lt, notInArray } from "drizzle-orm";
 import type { DbHandle } from "@/lib/db/handle";
 import { buckets, items } from "@/lib/db/schema";
@@ -26,6 +26,7 @@ import {
   seriesDate,
   withAnchor,
 } from "./occurrence";
+import { CLOSED_ITEM_STATUSES, ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type Item = typeof items.$inferSelect;
 

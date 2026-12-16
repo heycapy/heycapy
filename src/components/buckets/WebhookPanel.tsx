@@ -5,9 +5,10 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { getWebhookKeyAction, rotateWebhookKeyAction } from "@/app/(app)/actions";
 import type { buckets } from "@/lib/db/schema";
 import { BucketSchema } from "@/types/rules";
-import { ITEM_STATUS, WEBHOOK_KEY_MASK } from "@/constants";
+import { WEBHOOK_KEY_MASK } from "@/constants";
 import { HINT, LABEL } from "@/components/layout/settings-constants";
 import { IconButton } from "@/components/ui/IconButton";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type BucketRow = typeof buckets.$inferSelect;
 

@@ -2,7 +2,7 @@ import { UnsentDot } from "./UnsentDot";
 import { Icon } from "@/components/ui/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatShortTime } from "@/lib/format-date";
-import { ITEM_STATUS } from "@/constants";
+
 import { ITEM_HIGHLIGHT_MS, JUST_ADDED_MS, TICK_SAVE_FAILED, type OpenFocus } from "./constants";
 import { notify } from "@/components/ui/notify";
 import { useUIStore } from "@/store/ui";
@@ -26,6 +26,7 @@ import { AssigneeStack } from "./AssigneeStack";
 import { ItemDue } from "./ItemDue";
 import { MODAL_PANEL_SELECTOR } from "@/components/ui/constants";
 import { IconButton } from "@/components/ui/IconButton";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type ItemAssignee = { userId: number; name: string; avatar: string | null; isYou: boolean };
 

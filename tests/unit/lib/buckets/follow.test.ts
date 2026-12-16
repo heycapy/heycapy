@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { followedRules, keepFollowing, type FollowableValues } from "@/lib/buckets/follow";
-import { OVERDUE_FIRST_ALERT_DEFAULT_MINS } from "@/lib/reminders/constants";
+
+import { OVERDUE_FIRST_ALERT_DEFAULT_MINS } from "@heycapy/core/reminders/constants";
 
 const values: FollowableValues = {
   defaultReminders: [1440, 0],

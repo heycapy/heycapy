@@ -1,6 +1,7 @@
-import { DUE_NEAR_DAYS, DUE_WEEKDAY_DAYS, ITEM_STATUS, WEEKDAY_SHORT_NAMES } from "@/constants";
+import { DUE_NEAR_DAYS, DUE_WEEKDAY_DAYS, WEEKDAY_SHORT_NAMES } from "@/constants";
 import { dueClock, dueDate } from "@/lib/format-date";
 import { daysFromToday } from "./relative-day";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type DueTone = "late" | "today" | "near" | "later" | "closed";
 

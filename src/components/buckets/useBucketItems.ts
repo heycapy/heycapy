@@ -1,5 +1,5 @@
 import type { ItemId } from "@/types/ids";
-import { isClosedStatus } from "@/constants";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { notify } from "@/components/ui/notify";
 import { getReminderBadgesAction, moveItemAction } from "@/app/(app)/actions";
@@ -16,6 +16,7 @@ import { queueMutation, subscribeToChanges, syncNow } from "@/hooks/useSync";
 import type { ItemPatch } from "@/lib/items/edit-draft";
 import { offerUndoDelete } from "./undoDelete";
 import { isTick, offerUndoTick } from "./undoTick";
+import { isClosedStatus } from "@heycapy/core/items/status";
 
 type Item = ListItem;
 type Loaded = { items: Item[]; reminderBadges: Record<ItemId, ReminderBadge> };

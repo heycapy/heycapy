@@ -31,9 +31,7 @@ import { confirmDelete, nextTurnId } from "./deleteGuard";
 import { encryptValue, generateWebhookKey } from "@/lib/crypto";
 import {
   BUCKET_NAME_MAX_LENGTH,
-  CLOSED_ITEM_STATUSES,
   ITEM_DESCRIPTION_MAX_LENGTH,
-  ITEM_STATUS,
   SETTABLE_ITEM_STATUSES,
   WEEKDAY_SHORT_NAMES,
 } from "@/constants";
@@ -67,6 +65,7 @@ import {
   executeBucketSettingsTool,
 } from "./bucketSettingsTools";
 import { BUCKET_FIELD_TOOLS, executeBucketFieldTool, fieldsFromArgs } from "./bucketFieldTools";
+import { CLOSED_ITEM_STATUSES, ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export const CAPY_TOOLS = [
   ...ITEM_AND_BUCKET_TOOLS,

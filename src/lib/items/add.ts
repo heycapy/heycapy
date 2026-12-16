@@ -7,7 +7,6 @@ import { items } from "@/lib/db/schema";
 import {
   INVALID_STATUS_ERROR,
   ITEM_DESCRIPTION_MAX_LENGTH,
-  ITEM_STATUS,
   ITEM_TITLE_MAX_LENGTH,
   NOT_A_MEMBER_ERROR,
   SETTABLE_ITEM_STATUSES,
@@ -22,6 +21,7 @@ import { onLastDayIfAnchored } from "./occurrence";
 import { propertiesError } from "./properties";
 import { createNextOccurrence } from "./recurrence";
 import { initialReminderState } from "./reminders";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type NewItem = {
   id?: ItemId;

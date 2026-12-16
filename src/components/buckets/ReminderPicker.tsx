@@ -2,9 +2,13 @@ import { useState, type ReactNode } from "react";
 import { TextButton } from "@/components/ui/TextButton";
 import { OptionButton } from "@/components/ui/OptionButton";
 import { describeReminder } from "@/lib/items/reminder-label";
-import { MAX_REMINDER_OFFSET_MINS, MAX_REMINDERS_PER_ITEM } from "@/lib/reminders/constants";
+
 import { CUSTOM_REMINDER_UNITS, REMINDER_PRESETS } from "./constants";
 import { HINT, LABEL, MUTED } from "@/components/layout/settings-constants";
+import {
+  MAX_REMINDER_OFFSET_MINS,
+  MAX_REMINDERS_PER_ITEM,
+} from "@heycapy/core/reminders/constants";
 
 type ReminderPickerProps = {
   reminders: number[];

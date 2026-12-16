@@ -1,9 +1,10 @@
 import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
-import { CLOSED_ITEM_STATUSES } from "@/constants";
+
 import { db } from "@/lib/db";
 import { buckets, items } from "@/lib/db/schema";
 import { memberBucketIds } from "@/lib/buckets/access";
 import { inLiveBucket } from "@/lib/buckets/live";
+import { CLOSED_ITEM_STATUSES } from "@heycapy/core/items/constants";
 
 export type OpenItem = { bucketId: number; deadline: Date | null; deadlineTimezone: string | null };
 

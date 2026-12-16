@@ -2,11 +2,12 @@ import { eq } from "drizzle-orm";
 import type { ItemId } from "@/types/ids";
 import type { DbHandle } from "@/lib/db/handle";
 import { items } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import { findAccessibleItem } from "@/lib/buckets/access";
 import { refreshItemReminders } from "@/lib/reminders/refresh";
 import { initialReminderState } from "./reminders";
 import { createNextOccurrence } from "./recurrence";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 // Reopening an item whose date has passed sends only the overdue alert, like adding one would.
 // Returns the new status, or null when the person can't reach the item
