@@ -23,7 +23,7 @@ import { parseNotificationDefaults } from "@/lib/buckets/follow";
 import { MemberChannels, NotificationDefaults } from "@/types/rules";
 import { isKnownTimezone } from "@/lib/timezones/valid";
 import { placeName } from "@/lib/timezones/place";
-import { parseClock } from "@/lib/reminders/zoned";
+import { parseClock } from "@heycapy/core/time/zoned";
 import { ALL_CHANNELS, getChannelSettings, workingChannels } from "@/lib/notifications/channels";
 import { sendNotificationEmail } from "@/lib/notifications/email";
 import { sendNtfy } from "@/lib/notifications/ntfy";

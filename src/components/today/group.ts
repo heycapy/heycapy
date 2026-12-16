@@ -1,6 +1,6 @@
 import type { ListItem } from "@/lib/reminders/status";
 import { relativeTime } from "@/lib/items/relative-day";
-import { itemDeadline } from "@/lib/time";
+import { itemDeadline } from "@heycapy/core/time/editor";
 import type { CrossBucketSection } from "./CrossBucketList";
 
 type Item = ListItem;

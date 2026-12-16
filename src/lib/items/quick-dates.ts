@@ -1,5 +1,5 @@
 import { QUICK_DATES } from "@/constants";
-import { buildDeadline, deadlineDate, defaultTimeFor } from "@/lib/time";
+import { buildDeadline, deadlineDate, defaultTimeFor } from "@heycapy/core/time/editor";
 
 export type QuickDate = { label: string; value: string; at: Date; allDay: boolean };
 

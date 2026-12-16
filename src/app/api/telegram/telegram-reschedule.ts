@@ -24,7 +24,7 @@ import {
   localDateToDate,
   onViewerClock,
   toLocal,
-} from "@/lib/reminders/zoned";
+} from "@heycapy/core/time/zoned";
 import {
   getBucketTelegramConfig,
   parseTimeStringExtended,

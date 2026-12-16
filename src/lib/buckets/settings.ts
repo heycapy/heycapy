@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { bucketMembers, buckets, outgoingWebhooks } from "@/lib/db/schema";
 import { findBucketByName } from "@/lib/db/buckets";
 import { refreshBucketReminders } from "@/lib/reminders/refresh";
-import { parseClock } from "@/lib/reminders/zoned";
+import { parseClock } from "@heycapy/core/time/zoned";
 import { QUICK_REMIND_VALUES } from "@/lib/notifications/constants";
 import { BUCKET_NAME_MAX_LENGTH, DUPLICATE_BUCKET_NAME_ERROR } from "@/constants";
 import { getMemberChannels } from "@/lib/notifications/channels";

@@ -17,7 +17,7 @@ import type { BucketMember } from "@/lib/buckets/members";
 import { memberName } from "@/lib/buckets/member-name";
 import { ITEM_STATUS } from "@/constants";
 import { otherClock } from "@/lib/timezones/gap";
-import { itemDeadline } from "@/lib/time";
+import { itemDeadline } from "@heycapy/core/time/editor";
 
 type Item = ListItem;
 

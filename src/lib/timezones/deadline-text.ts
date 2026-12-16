@@ -1,5 +1,5 @@
 import { formatDeadline, formatWhen, timeIn } from "@/lib/format-date";
-import { isAllDay, localDateString, offsetMinutes } from "@/lib/reminders/zoned";
+import { isAllDay, localDateString, offsetMinutes } from "@heycapy/core/time/zoned";
 import { placeName } from "./place";
 
 const placeOf = (timezone: string) => placeName(timezone) ?? "UTC";

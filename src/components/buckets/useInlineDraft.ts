@@ -9,7 +9,7 @@ import {
   type InlineDraft,
 } from "@/lib/items/edit-draft";
 import type { BucketMember } from "@/lib/buckets/members";
-import { deadlineDate, moveClock, timeOfDeadline } from "@/lib/time";
+import { deadlineDate, moveClock, timeOfDeadline } from "@heycapy/core/time/editor";
 import type { RecurringConfig } from "@/types/rules";
 import { useItemClock } from "./useItemClock";
 

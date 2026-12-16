@@ -1,5 +1,5 @@
 import { relativeTime } from "@/lib/items/relative-day";
-import { itemDeadline } from "@/lib/time";
+import { itemDeadline } from "@heycapy/core/time/editor";
 import type { OpenItem } from "@/lib/items/open-items";
 
 // Late means what it means in today's list, so a tab's mark matches the rows it holds

@@ -8,7 +8,7 @@ import { memberChannels } from "@/lib/rules";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { NIGHT_FROM_HOUR, NIGHT_TO_HOUR } from "./constants";
 import { afterQuietHours, nextDeadlineReminder, type QuietHours } from "./schedule";
-import { isAllDay, overdueFrom, toLocal } from "./zoned";
+import { isAllDay, overdueFrom, toLocal } from "@heycapy/core/time/zoned";
 
 export type DeadlineHint = {
   name: string;

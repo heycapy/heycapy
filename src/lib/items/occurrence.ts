@@ -7,7 +7,7 @@ import {
   localDateTimeToDate,
   localDateToDate,
   toLocal,
-} from "@/lib/reminders/zoned";
+} from "@heycapy/core/time/zoned";
 
 export function parseRecurring(raw: string | null): RecurringConfig | null {
   if (!raw) return null;

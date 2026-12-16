@@ -6,7 +6,7 @@ import { getReminderBadgesAction, moveItemAction } from "@/app/(app)/actions";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
 import { useUIStore } from "@/store/ui";
 import { reach } from "@/hooks/connectivity";
-import { browserTimezone } from "@/lib/time";
+import { browserTimezone } from "@heycapy/core/time/editor";
 import { parseItemsRules } from "@/lib/rules";
 import { META_CURSOR, META_USER_ID } from "@/lib/sync/client/constants";
 import { readQueue } from "@/lib/sync/client/queue";

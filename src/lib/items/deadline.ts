@@ -1,4 +1,9 @@
-import { isAllDay, localDateString, parseLocalDateTime, sameDateOn } from "@/lib/reminders/zoned";
+import {
+  isAllDay,
+  localDateString,
+  parseLocalDateTime,
+  sameDateOn,
+} from "@heycapy/core/time/zoned";
 
 export type Due = { deadline: Date | null; deadlineTimezone: string | null };
 

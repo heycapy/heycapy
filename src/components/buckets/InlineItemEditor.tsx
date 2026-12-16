@@ -6,7 +6,7 @@ import type { BucketMember } from "@/lib/buckets/members";
 import { inlinePatch, type InlineDraft, type ItemPatch } from "@/lib/items/edit-draft";
 import { parseRecurring } from "@/lib/items/occurrence";
 import type { ListItem } from "@/lib/reminders/status";
-import { deadlineValue } from "@/lib/time";
+import { deadlineValue } from "@heycapy/core/time/editor";
 import type { FieldDef, StatusDef } from "@/types/rules";
 import { cn } from "@/lib/utils";
 import { InlineEditorLayout } from "./InlineEditorLayout";

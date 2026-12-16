@@ -1,5 +1,5 @@
 import { DATE_SHORTCUTS } from "@/constants";
-import { addLocalDays, localDateString } from "@/lib/reminders/zoned";
+import { addLocalDays, localDateString } from "@heycapy/core/time/zoned";
 import {
   buildDeadline,
   deadlineDate,
@@ -7,7 +7,7 @@ import {
   lastDayOfMonth,
   timeOfDeadline,
   type Ampm,
-} from "@/lib/time";
+} from "@heycapy/core/time/editor";
 import { isLastDayRepeat } from "@/lib/items/occurrence";
 import type { FieldDef, RecurringConfig } from "@/types/rules";
 

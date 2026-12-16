@@ -1,5 +1,5 @@
 import { clockTimeIn } from "@/lib/format-date";
-import { offsetMinutes } from "@/lib/reminders/zoned";
+import { offsetMinutes } from "@heycapy/core/time/zoned";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 
 export function timeGap(theirs: string, yours: string, now: Date): string | null {

@@ -1,4 +1,4 @@
-import { browserTimezone } from "@/lib/time";
+import { browserTimezone } from "@heycapy/core/time/editor";
 import { resolveDeadline } from "@/lib/items/deadline";
 import type { ItemPatch } from "@/lib/items/edit-draft";
 import type { ListItem } from "@/lib/reminders/status";

@@ -19,7 +19,7 @@ import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
 import { ReminderInfoDialog } from "./ReminderInfoDialog";
 import type { MenuAt } from "./ItemMenu";
 import { pendingRemindAgainAt } from "@/lib/reminders/remind-again";
-import { itemDeadline } from "@/lib/time";
+import { itemDeadline } from "@heycapy/core/time/editor";
 import { parseRecurring } from "@/lib/items/occurrence";
 import { repeatLabel } from "@/lib/items/repeat-label";
 import { AssigneeStack } from "./AssigneeStack";

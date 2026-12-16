@@ -15,7 +15,12 @@ import {
 } from "@/lib/notifications/telegram";
 import { assigneeLabels } from "./telegram-assign";
 import { escapeHtml } from "@/lib/notifications/telegram-message";
-import { addLocalDays, localDateString, onViewerClock, overdueFrom } from "@/lib/reminders/zoned";
+import {
+  addLocalDays,
+  localDateString,
+  onViewerClock,
+  overdueFrom,
+} from "@heycapy/core/time/zoned";
 
 type Ctx = { botToken: string; chatId: string; userId: number; timezone: string };
 

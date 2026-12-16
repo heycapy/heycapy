@@ -12,7 +12,7 @@ import type { QuickRemindChoice } from "@/lib/notifications/constants";
 import { refreshItemReminders, selectReminderRows, toReminderInputs } from "./refresh";
 import type { ReminderActionClaim } from "./action-token";
 import { nextDeadlineReminder, nextOverdueAlert, remindAgainAt } from "./schedule";
-import { addLocalDays } from "./zoned";
+import { addLocalDays } from "@heycapy/core/time/zoned";
 
 export type ActionSource = (typeof itemActions.$inferInsert)["source"];
 

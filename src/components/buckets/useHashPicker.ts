@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent, type RefObject, type SetStateAction } fro
 import { firstMissingRequired, type InlineDraft } from "@/lib/items/edit-draft";
 import { hashOptions, hashTimeValue, stripOptions, type HashOption } from "@/lib/items/hash-token";
 import { ITEM_TITLE_MAX_LENGTH } from "@/constants";
-import { deadlineDate } from "@/lib/time";
+import { deadlineDate } from "@heycapy/core/time/editor";
 import type { TimeValue } from "@/components/ui/TimeField";
 import type { FieldDef } from "@/types/rules";
 import type { DetailEntry } from "./detailRegistry";

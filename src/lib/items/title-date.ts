@@ -6,7 +6,7 @@ import {
   TITLE_DATE_MORNING_HOUR,
   TITLE_DATE_TIME_WORDS,
 } from "@/constants";
-import { buildDeadline, deadlineDate, defaultTimeFor } from "@/lib/time";
+import { buildDeadline, deadlineDate, defaultTimeFor } from "@heycapy/core/time/editor";
 
 export type TitleDate = {
   start: number;

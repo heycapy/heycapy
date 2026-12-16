@@ -15,7 +15,7 @@ import {
   fromLocal,
   parseLocalDateTime,
   toLocal,
-} from "@/lib/reminders/zoned";
+} from "@heycapy/core/time/zoned";
 import { bucketPeople, sharedBucketIds } from "./telegram-assign";
 import type { TelegramBotConfig } from "@/components/buckets/constants";
 import { DEFAULT_TELEGRAM_BOT_CONFIG } from "@/components/buckets/constants";

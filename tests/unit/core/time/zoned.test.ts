@@ -9,7 +9,7 @@ import {
   parseLocalDateTime,
   toLocal,
   utcOffset,
-} from "@/lib/reminders/zoned";
+} from "@heycapy/core/time/zoned";
 
 const NY = "America/New_York";
 

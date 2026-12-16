@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { TimeField, type Ampm } from "@/components/ui/TimeField";
-import { toH12, toH24 } from "@/lib/time";
+import { toH12, toH24 } from "@heycapy/core/time/editor";
 import type { FieldDef } from "@/types/rules";
 import { FIELD_INPUT } from "./constants";
 import { IconButton } from "@/components/ui/IconButton";

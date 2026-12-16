@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./timezones": "./src/timezones.ts"
+    "./timezones": "./src/timezones.ts",
+    "./time/zoned": "./src/time/zoned.ts",
+    "./time/editor": "./src/time/editor.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

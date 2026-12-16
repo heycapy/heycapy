@@ -14,7 +14,7 @@ import {
   parseClock,
   sameDateOn,
   toLocal,
-} from "./zoned";
+} from "@heycapy/core/time/zoned";
 
 export type ReminderInputs = {
   deadline: Date | null;

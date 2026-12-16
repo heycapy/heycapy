@@ -10,7 +10,7 @@ import {
   onViewerClock,
   parseLocalDateTime,
   toLocal,
-} from "@/lib/reminders/zoned";
+} from "@heycapy/core/time/zoned";
 import { dueOn, resolveDeadline, type Due } from "@/lib/items/deadline";
 import { revalidatePath } from "next/cache";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql, notInArray } from "drizzle-orm";

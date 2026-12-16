@@ -26,7 +26,7 @@ import { initialReminderState } from "@/lib/items/reminders";
 import { dataEvents } from "@/lib/events";
 import { assignEveryone } from "@/lib/items/assignees";
 import { refreshItemReminders, reminderContext } from "@/lib/reminders/refresh";
-import { parseLocalDateTime } from "@/lib/reminders/zoned";
+import { parseLocalDateTime } from "@heycapy/core/time/zoned";
 import { dueOn } from "@/lib/items/deadline";
 
 const rateLimitMap = new Map<string, number[]>();

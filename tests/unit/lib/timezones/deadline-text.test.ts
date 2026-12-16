@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDateToDate } from "@/lib/reminders/zoned";
+import { localDateToDate } from "@heycapy/core/time/zoned";
 import { deadlineOnBothClocks } from "@/lib/timezones/deadline-text";
 
 const INDIA = "Asia/Kolkata";
