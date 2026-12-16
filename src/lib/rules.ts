@@ -1,4 +1,4 @@
-import { ItemsRules, MemberChannels, NotificationRules } from "@/types/rules";
+import { ItemsRules, MemberChannels, NotificationRules } from "@heycapy/core/rules/schemas";
 
 import { QUICK_REMIND_VALUES, type QuickRemindChoice } from "@heycapy/core/reminders/constants";
 

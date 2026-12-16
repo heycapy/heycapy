@@ -4,7 +4,7 @@ import { OptionButton } from "@/components/ui/OptionButton";
 import { OptionGroup } from "@/components/ui/OptionGroup";
 import { TimePicker } from "@/components/ui/TimePicker";
 
-import type { FollowableSetting } from "@/types/rules";
+import type { FollowableSetting } from "@heycapy/core/rules/schemas";
 import { ReminderPicker } from "./ReminderPicker";
 import { REPEAT_OPTIONS, type RepeatMode } from "./constants";
 import { HINT, LABEL } from "@/components/layout/settings-constants";

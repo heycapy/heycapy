@@ -1,6 +1,6 @@
 import { formatDeadline, formatWhen } from "@/lib/format-date";
 import { deadlineOnBothClocks } from "@/lib/timezones/deadline-text";
-import type { Due } from "@/lib/items/deadline";
+import type { Due } from "@heycapy/core/items/deadline";
 import { overdueFrom } from "@heycapy/core/time/zoned";
 
 export type ItemAlert = {

@@ -1,5 +1,5 @@
 import type { ReminderContext } from "@/lib/reminders/refresh";
-import { reminderBase, reminderTimes } from "@/lib/reminders/schedule";
+import { reminderBase, reminderTimes } from "@heycapy/core/reminders/schedule";
 import { overdueFrom } from "@heycapy/core/time/zoned";
 
 type ReminderState = { deadline: Date | null; notifiedAt: Date | null };

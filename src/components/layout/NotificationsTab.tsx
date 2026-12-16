@@ -20,7 +20,7 @@ import { TelegramSettings } from "./TelegramSettings";
 import { WebhookSettings } from "./WebhookSettings";
 import { SmtpTestDialog } from "./SmtpTestDialog";
 import { BucketDefaultsSettings } from "./BucketDefaultsSettings";
-import type { NotificationDefaults } from "@/types/rules";
+import type { NotificationDefaults } from "@heycapy/core/rules/schemas";
 
 type NotificationsTabProps = {
   notificationsEmail: boolean;

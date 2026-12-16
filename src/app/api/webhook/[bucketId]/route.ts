@@ -1,10 +1,10 @@
 import { recordSystemError } from "@/lib/system-errors";
 import { parseNotificationRules } from "@/lib/rules";
-import { afterQuietHours } from "@/lib/reminders/schedule";
+import { afterQuietHours } from "@heycapy/core/reminders/schedule";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
 import { decryptValue } from "@/lib/crypto";
-import { BucketSchema, buildPropertyValidator } from "@/types/rules";
+import { BucketSchema, buildPropertyValidator } from "@heycapy/core/rules/schemas";
 import { enqueueNotification, processPending } from "@/lib/notifications/queue";
 import {
   WEBHOOK_RATE_LIMIT_MAX,
@@ -22,7 +22,7 @@ import { dataEvents } from "@/lib/events";
 import { assignEveryone } from "@/lib/items/assignees";
 import { refreshItemReminders, reminderContext } from "@/lib/reminders/refresh";
 import { parseLocalDateTime } from "@heycapy/core/time/zoned";
-import { dueOn } from "@/lib/items/deadline";
+import { dueOn } from "@heycapy/core/items/deadline";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const rateLimitMap = new Map<string, number[]>();

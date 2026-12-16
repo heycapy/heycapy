@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Modal, ModalHeader } from "@/components/ui/Modal";
 import { TextButton } from "@/components/ui/TextButton";
 import { updateBucketSchemaAction } from "@/app/(app)/actions";
-import type { FieldDef, BucketSchema } from "@/types/rules";
+import type { FieldDef, BucketSchema } from "@heycapy/core/rules/schemas";
 import type { buckets } from "@/lib/db/schema";
 import { useScrollToFirst } from "@/hooks/useScrollToFirst";
 import { FieldsSection } from "./SchemaEditorSections";

@@ -1,4 +1,4 @@
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { REPEAT_PRESETS, type RepeatPresetId } from "./constants";
 
 const sameDays = (a: readonly number[] = [], b: readonly number[] = []) =>

@@ -18,7 +18,7 @@ import {
   MemberChannels,
   NotificationRules,
   ReminderOffsets,
-} from "@/types/rules";
+} from "@heycapy/core/rules/schemas";
 import { bucketValues, defaultValues, followedRules, keepFollowing, sameChannels } from "./follow";
 import type { ActionResult } from "@/types/result";
 import { SETTING_LABELS } from "./constants";

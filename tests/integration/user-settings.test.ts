@@ -1,4 +1,4 @@
-import { NotificationDefaults } from "@/types/rules";
+import { NotificationDefaults } from "@heycapy/core/rules/schemas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as AIModule from "@/lib/ai";
 import { eq } from "drizzle-orm";

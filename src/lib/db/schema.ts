@@ -23,7 +23,7 @@ import {
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
-import type { BucketSchema } from "@/types/rules";
+import type { BucketSchema } from "@heycapy/core/rules/schemas";
 import type { StoredKeybinds } from "@/lib/keybinds/schema";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 

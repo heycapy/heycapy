@@ -13,7 +13,7 @@ import { readQueue } from "@/lib/sync/client/queue";
 import { listBucketItems, localBadges, withServerBadges } from "@/lib/sync/client/read";
 import { readMeta, readRecords } from "@/lib/sync/client/store";
 import { queueMutation, subscribeToChanges, syncNow } from "@/hooks/useSync";
-import type { ItemPatch } from "@/lib/items/edit-draft";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import { offerUndoDelete } from "./undoDelete";
 import { isTick, offerUndoTick } from "./undoTick";
 import { isClosedStatus } from "@heycapy/core/items/status";

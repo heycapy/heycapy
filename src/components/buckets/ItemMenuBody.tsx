@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { clockTime, formatShort, formatWeekdayDate } from "@/lib/format-date";
 import { deadlineDate, itemDeadline } from "@heycapy/core/time/editor";
 import { deadlineOn, quickDates } from "@/lib/items/quick-dates";
-import { parseRecurring } from "@/lib/items/occurrence";
+import { parseRecurring } from "@heycapy/core/items/occurrence";
 import { repeatLabel } from "@/lib/items/repeat-label";
 import type { ReminderBadge } from "@/lib/reminders/status";
 import { ItemReminderInfo } from "./ItemReminderInfo";

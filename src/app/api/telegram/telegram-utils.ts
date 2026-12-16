@@ -8,7 +8,7 @@ import { bucketsChanged } from "@/lib/events";
 import { initialReminderState } from "@/lib/items/reminders";
 import { assignEveryone } from "@/lib/items/assignees";
 import { refreshItemReminders, userTimezone } from "@/lib/reminders/refresh";
-import { dueOn } from "@/lib/items/deadline";
+import { dueOn } from "@heycapy/core/items/deadline";
 import {
   addLocalDays,
   atLocalClock,

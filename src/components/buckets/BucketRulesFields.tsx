@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { cn, toggled } from "@/lib/utils";
-import type { FollowableSetting, NotificationDefaults } from "@/types/rules";
+import type { FollowableSetting, NotificationDefaults } from "@heycapy/core/rules/schemas";
 import { BucketRulesPanel } from "./BucketRulesPanel";
 import { FollowTag } from "./FollowTag";
 import type { BucketSettingsValues } from "./parseBucketSettings";

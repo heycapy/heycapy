@@ -2,7 +2,7 @@ import { useState } from "react";
 import { OptionButton } from "@/components/ui/OptionButton";
 import { REPEAT_PRESETS } from "@/lib/items/constants";
 import { repeatPreset } from "@/lib/items/repeat-presets";
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { RecurringPicker, type RecurringPickerProps } from "./RecurringPicker";
 
 const CUSTOM_START: RecurringConfig = {

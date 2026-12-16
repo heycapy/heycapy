@@ -10,9 +10,9 @@ import { ItemMenu, type MenuAt } from "./ItemMenu";
 import { InlineItemEditor } from "./InlineItemEditor";
 import type { OpenFocus } from "./constants";
 import { useOpenItem } from "./useOpenItem";
-import type { ItemPatch } from "@/lib/items/edit-draft";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
-import type { StatusDef, FieldDef } from "@/types/rules";
+import type { StatusDef, FieldDef } from "@heycapy/core/rules/schemas";
 import type { BucketMember } from "@/lib/buckets/members";
 import { memberName } from "@/lib/buckets/member-name";
 

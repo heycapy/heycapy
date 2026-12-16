@@ -3,11 +3,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type { BucketMember } from "@/lib/buckets/members";
-import { inlinePatch, type InlineDraft, type ItemPatch } from "@/lib/items/edit-draft";
-import { parseRecurring } from "@/lib/items/occurrence";
+import { inlinePatch, type InlineDraft, type ItemPatch } from "@heycapy/core/items/edit-draft";
+import { parseRecurring } from "@heycapy/core/items/occurrence";
 import type { ListItem } from "@/lib/reminders/status";
 import { deadlineValue } from "@heycapy/core/time/editor";
-import type { FieldDef, StatusDef } from "@/types/rules";
+import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { cn } from "@/lib/utils";
 import { InlineEditorLayout } from "./InlineEditorLayout";
 import { TickBox } from "./TickBox";

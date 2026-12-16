@@ -1,4 +1,4 @@
-import type { MemberChannels, NotificationRules } from "@/types/rules";
+import type { MemberChannels, NotificationRules } from "../rules/schemas";
 
 import {
   addLocalDays,
@@ -9,13 +9,13 @@ import {
   parseClock,
   sameDateOn,
   toLocal,
-} from "@heycapy/core/time/zoned";
+} from "../time/zoned";
 import {
   ALL_DAY_REMINDER_MINS,
   MAX_DELIVERY_WINDOW_JUMPS,
   OVERDUE_FIRST_ALERT_DEFAULT_MINS,
-} from "@heycapy/core/reminders/constants";
-import { isClosedStatus } from "@heycapy/core/items/status";
+} from "./constants";
+import { isClosedStatus } from "../items/status";
 
 export type ReminderInputs = {
   deadline: Date | null;

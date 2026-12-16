@@ -3,7 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items } from "@/lib/db/schema";
 
-import type { RecurrenceMode } from "@/types/rules";
+import type { RecurrenceMode } from "@heycapy/core/rules/schemas";
 import { completeItem } from "@/lib/reminders/quick-actions";
 import {
   resetSchedulerEnvironment,

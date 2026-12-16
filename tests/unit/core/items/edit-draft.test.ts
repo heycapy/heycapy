@@ -7,9 +7,9 @@ import {
   pickRepeat,
   pickTime,
   timeOf,
-} from "@/lib/items/edit-draft";
+} from "@heycapy/core/items/edit-draft";
 
-import type { FieldDef, RecurringConfig } from "@/types/rules";
+import type { FieldDef, RecurringConfig } from "@heycapy/core/rules/schemas";
 import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 
 const LONDON = "Europe/London";

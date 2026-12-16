@@ -1,4 +1,4 @@
-import type { FieldDef } from "@/types/rules";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { DoneButton } from "@/components/ui/DoneButton";
 import { LABEL } from "@/components/layout/settings-constants";
 import { cn } from "@/lib/utils";

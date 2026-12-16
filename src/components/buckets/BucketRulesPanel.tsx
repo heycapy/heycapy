@@ -5,7 +5,7 @@ import { DurationInput } from "@/components/ui/DurationInput";
 import { OverdueFields, WhenToRemindFields, type FollowTagFor } from "./NotificationRuleFields";
 import type { SortBy, RepeatMode } from "./constants";
 import { SORT_OPTIONS, RECURRENCE_MODE_OPTIONS } from "./constants";
-import type { RecurrenceMode } from "@/types/rules";
+import type { RecurrenceMode } from "@heycapy/core/rules/schemas";
 import { BOX, SECTION, HINT, LABEL } from "@/components/layout/settings-constants";
 import { QUICK_REMIND_VALUES, type QuickRemindChoice } from "@heycapy/core/reminders/constants";
 

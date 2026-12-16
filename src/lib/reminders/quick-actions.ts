@@ -11,7 +11,11 @@ import { memberBucketIds } from "@/lib/buckets/access";
 
 import { refreshItemReminders, selectReminderRows, toReminderInputs } from "./refresh";
 import type { ReminderActionClaim } from "./action-token";
-import { nextDeadlineReminder, nextOverdueAlert, remindAgainAt } from "./schedule";
+import {
+  nextDeadlineReminder,
+  nextOverdueAlert,
+  remindAgainAt,
+} from "@heycapy/core/reminders/schedule";
 import { addLocalDays } from "@heycapy/core/time/zoned";
 import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";

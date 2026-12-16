@@ -7,8 +7,8 @@ import {
   onLastDayIfAnchored,
   parseRecurring,
   withAnchor,
-} from "@/lib/items/occurrence";
-import type { RecurringConfig } from "@/types/rules";
+} from "@heycapy/core/items/occurrence";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
 const now = new Date("2026-03-10T12:00:00Z");
 const monthly: RecurringConfig = {

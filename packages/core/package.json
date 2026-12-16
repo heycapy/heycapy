@@ -9,9 +9,18 @@
     "./time/editor": "./src/time/editor.ts",
     "./items/constants": "./src/items/constants.ts",
     "./items/status": "./src/items/status.ts",
-    "./reminders/constants": "./src/reminders/constants.ts"
+    "./reminders/constants": "./src/reminders/constants.ts",
+    "./reminders/schedule": "./src/reminders/schedule.ts",
+    "./items/occurrence": "./src/items/occurrence.ts",
+    "./items/deadline": "./src/items/deadline.ts",
+    "./items/edit-draft": "./src/items/edit-draft.ts",
+    "./items/patch-rules": "./src/items/patch-rules.ts",
+    "./rules/schemas": "./src/rules/schemas.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "4.6.5"
   }
 }

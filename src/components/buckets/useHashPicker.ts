@@ -1,10 +1,10 @@
 import { useState, type KeyboardEvent, type RefObject, type SetStateAction } from "react";
-import { firstMissingRequired, type InlineDraft } from "@/lib/items/edit-draft";
+import { firstMissingRequired, type InlineDraft } from "@heycapy/core/items/edit-draft";
 import { hashOptions, hashTimeValue, stripOptions, type HashOption } from "@/lib/items/hash-token";
 import { ITEM_TITLE_MAX_LENGTH } from "@/constants";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { TimeValue } from "@/components/ui/TimeField";
-import type { FieldDef } from "@/types/rules";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 import type { DetailEntry } from "./detailRegistry";
 import { DETAIL_EDITOR_FOCUSABLE, type DetailPanelId } from "./constants";
 import type { HashPicker } from "./InlineTitle";

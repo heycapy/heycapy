@@ -1,6 +1,6 @@
 import { DatePicker } from "@/components/ui/DatePicker";
 import { OptionButton } from "@/components/ui/OptionButton";
-import type { FieldDef } from "@/types/rules";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { FIELD_INPUT } from "./constants";
 import {
   CurrencyFieldInput,

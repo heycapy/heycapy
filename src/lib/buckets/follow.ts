@@ -3,7 +3,7 @@ import {
   NotificationRules,
   type FollowableSetting,
   type MemberChannels,
-} from "@/types/rules";
+} from "@heycapy/core/rules/schemas";
 import { OVERDUE_FIRST_ALERT_DEFAULT_MINS } from "@heycapy/core/reminders/constants";
 
 export type OverdueSettings = {

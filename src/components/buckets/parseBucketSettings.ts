@@ -1,7 +1,11 @@
 import { daysToDisplayStr } from "@/lib/duration";
 import type { RepeatMode, SortBy } from "./constants";
 import type { buckets } from "@/lib/db/schema";
-import { FOLLOWABLE_SETTINGS, type FollowableSetting, type RecurrenceMode } from "@/types/rules";
+import {
+  FOLLOWABLE_SETTINGS,
+  type FollowableSetting,
+  type RecurrenceMode,
+} from "@heycapy/core/rules/schemas";
 import {
   DEFAULT_REMINDER_BUTTONS,
   type QuickRemindChoice,

@@ -6,7 +6,7 @@ import { useLookParts } from "@/components/looks/LookProvider";
 import { ItemRow } from "@/components/buckets/ItemRow";
 import { CrossBucketEditor } from "./CrossBucketEditor";
 import { useOpenItem } from "@/components/buckets/useOpenItem";
-import type { ItemPatch } from "@/lib/items/edit-draft";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import { itemAssignee } from "@/components/buckets/assignee";
 import { parseFields } from "@/components/buckets/fields";
 import { DEFAULT_BUCKET_STATUSES } from "@/components/buckets/constants";

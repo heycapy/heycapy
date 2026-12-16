@@ -4,7 +4,7 @@ import { TextButton } from "@/components/ui/TextButton";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { getWebhookKeyAction, rotateWebhookKeyAction } from "@/app/(app)/actions";
 import type { buckets } from "@/lib/db/schema";
-import { BucketSchema } from "@/types/rules";
+import { BucketSchema } from "@heycapy/core/rules/schemas";
 import { WEBHOOK_KEY_MASK } from "@/constants";
 import { HINT, LABEL } from "@/components/layout/settings-constants";
 import { IconButton } from "@/components/ui/IconButton";

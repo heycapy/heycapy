@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/ui/icons";
 
-import type { RecurrenceMode, StatusDef } from "@/types/rules";
+import type { RecurrenceMode, StatusDef } from "@heycapy/core/rules/schemas";
 import { REMINDER_UNITS } from "@/lib/reminders/constants";
 import type { BucketMember } from "@/lib/buckets/members";
 import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";

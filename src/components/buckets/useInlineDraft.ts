@@ -7,10 +7,10 @@ import {
   timeOf,
   type ClockTime,
   type InlineDraft,
-} from "@/lib/items/edit-draft";
+} from "@heycapy/core/items/edit-draft";
 import type { BucketMember } from "@/lib/buckets/members";
 import { deadlineDate, moveClock, timeOfDeadline } from "@heycapy/core/time/editor";
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { useItemClock } from "./useItemClock";
 
 export function useInlineDraft(

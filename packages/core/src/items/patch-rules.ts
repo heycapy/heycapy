@@ -1,4 +1,4 @@
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "../rules/schemas";
 import { resolveDeadline, type Due } from "./deadline";
 import { onLastDayIfAnchored, parseRecurring } from "./occurrence";
 

@@ -17,7 +17,11 @@ import {
 import { parseBucketSettings } from "@/components/buckets/parseBucketSettings";
 import { MEDIUM_OPTIONS, RECURRENCE_MODE_OPTIONS } from "@/components/buckets/constants";
 import type { buckets } from "@/lib/db/schema";
-import { FOLLOWABLE_SETTINGS, type FollowableSetting, type MemberChannels } from "@/types/rules";
+import {
+  FOLLOWABLE_SETTINGS,
+  type FollowableSetting,
+  type MemberChannels,
+} from "@heycapy/core/rules/schemas";
 import type { Tool } from "./types";
 import { withMemberNames } from "./assigneeArgs";
 import {

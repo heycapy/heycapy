@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { REPEAT_PRESETS } from "@/lib/items/constants";
 import { describeRepeat, repeatLabel } from "@/lib/items/repeat-label";
 import { repeatPreset } from "@/lib/items/repeat-presets";
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
 const daily: RecurringConfig = { enabled: true, frequency: "daily", interval: 1, endDate: null };
 const weekend: RecurringConfig = {

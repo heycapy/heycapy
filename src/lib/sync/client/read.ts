@@ -1,8 +1,8 @@
-import { patchedDeadline, patchedRecurring } from "@/lib/items/patch-rules";
+import { patchedDeadline, patchedRecurring } from "@heycapy/core/items/patch-rules";
 import type { BucketMember } from "@/lib/buckets/members";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import type { ItemId } from "@/types/ids";
-import type { ItemsRules } from "@/types/rules";
+import type { ItemsRules } from "@heycapy/core/rules/schemas";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
 import type { NewMutation, QueueEntry, StoredRecord, WireRecord } from "./types";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";

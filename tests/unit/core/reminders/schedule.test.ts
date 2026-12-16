@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { NotificationRules, ReminderOffsets } from "@/types/rules";
+import { NotificationRules, ReminderOffsets } from "@heycapy/core/rules/schemas";
 import {
   nextDeadlineReminder,
   nextOverdueAlert,
   type ReminderInputs,
-} from "@/lib/reminders/schedule";
+} from "@heycapy/core/reminders/schedule";
 
 const deadline = new Date("2026-06-10T13:00:00Z"); // 09:00 in New York
 

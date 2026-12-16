@@ -6,7 +6,7 @@ import { Calendar } from "@/components/ui/Calendar";
 import { formatDisplay } from "@/components/ui/DatePicker";
 import { OptionButton } from "@/components/ui/OptionButton";
 import { usePopover } from "@/components/ui/usePopover";
-import { dateShortcuts } from "@/lib/items/edit-draft";
+import { dateShortcuts } from "@heycapy/core/items/edit-draft";
 import { cn } from "@/lib/utils";
 import { DetailChip } from "./DetailChip";
 

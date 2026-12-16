@@ -4,7 +4,7 @@ import type { DbHandle } from "@/lib/db/handle";
 import { ITEM_GONE_ERROR } from "@/constants";
 import { findAccessibleItem } from "@/lib/buckets/access";
 import { userTimezone } from "@/lib/reminders/refresh";
-import { resolveDeadline } from "./deadline";
+import { resolveDeadline } from "@heycapy/core/items/deadline";
 import { moveOccurrence } from "./recurrence";
 
 export function moveItem(

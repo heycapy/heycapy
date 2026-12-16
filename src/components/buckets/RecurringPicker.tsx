@@ -6,7 +6,7 @@ import { TextButton } from "@/components/ui/TextButton";
 import { WEEKDAY_NAMES, WORK_WEEK } from "@/constants";
 import { describeRepeat } from "@/lib/items/repeat-label";
 import { RECURRING_FREQUENCIES } from "./constants";
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { LABEL, MUTED } from "@/components/layout/settings-constants";
 import { smoothScroll } from "@/lib/motion";
 import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";

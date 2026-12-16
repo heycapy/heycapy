@@ -2,7 +2,7 @@ import { InlineItemEditor } from "@/components/buckets/InlineItemEditor";
 import { parseFields } from "@/components/buckets/fields";
 import { DEFAULT_BUCKET_STATUSES, type OpenFocus } from "@/components/buckets/constants";
 import { useBucketMembers } from "@/components/buckets/useBucketMembers";
-import type { ItemPatch } from "@/lib/items/edit-draft";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import type { ItemBucket } from "@/lib/items/today";
 import type { ListItem } from "@/lib/reminders/status";
 

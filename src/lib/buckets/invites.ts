@@ -5,7 +5,7 @@ import { bucketInvites, bucketMembers, buckets, inviteAttempts } from "@/lib/db/
 import { ownedBucketIds } from "@/lib/buckets/access";
 import { inLiveBucket } from "@/lib/buckets/live";
 import { normalizeInviteCode } from "./invite-code";
-import type { MemberChannels } from "@/types/rules";
+import type { MemberChannels } from "@heycapy/core/rules/schemas";
 import {
   BUCKET_MEMBERS_MAX,
   INVITE_ACTIVE_MAX,

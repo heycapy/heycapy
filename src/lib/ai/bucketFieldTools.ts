@@ -4,7 +4,7 @@ import { findAccessibleBucket } from "@/lib/buckets/access";
 import { checkFields, fieldKey, type FieldsCheck } from "@/lib/buckets/field-schema";
 import { saveBucketFields } from "@/lib/buckets/save-fields";
 import { CURRENCY_OPTIONS } from "@/components/buckets/constants";
-import { FIELD_TYPES, type FieldDef } from "@/types/rules";
+import { FIELD_TYPES, type FieldDef } from "@heycapy/core/rules/schemas";
 import { parseFields } from "@/components/buckets/fields";
 import type { Tool } from "./types";
 

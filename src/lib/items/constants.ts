@@ -1,4 +1,4 @@
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
 export const HASH_WHEN = [
   { id: "today", days: 0 },

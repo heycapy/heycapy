@@ -31,7 +31,7 @@ import {
 import { BUCKET_NAME_MAX_LENGTH } from "@/constants";
 import type { ViewerBucket } from "@/lib/buckets/access";
 import { memberChannels } from "@/lib/rules";
-import type { MemberChannels } from "@/types/rules";
+import type { MemberChannels } from "@heycapy/core/rules/schemas";
 import { FollowTag } from "./FollowTag";
 import { BucketMembersPanel } from "./BucketMembersPanel";
 import { Tab } from "@/components/ui/Tab";

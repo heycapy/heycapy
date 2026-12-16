@@ -13,11 +13,15 @@ import {
   userSettings,
 } from "@/lib/db/schema";
 import { memberBucketIds } from "@/lib/buckets/access";
-import { NotificationRules } from "@/types/rules";
+import { NotificationRules } from "@heycapy/core/rules/schemas";
 import { errorMessage } from "@/lib/errors";
 import { bucketsChanged } from "@/lib/events";
 import { RECONCILE_BATCH_SIZE } from "./constants";
-import { nextDeadlineReminder, nextOverdueAlert, type ReminderInputs } from "./schedule";
+import {
+  nextDeadlineReminder,
+  nextOverdueAlert,
+  type ReminderInputs,
+} from "@heycapy/core/reminders/schedule";
 
 export const ownerMember = alias(bucketMembers, "owner_member");
 

@@ -2,12 +2,16 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, buckets, users, userSettings } from "@/lib/db/schema";
 import { memberName } from "@/lib/buckets/member-name";
-import { resolveDeadline } from "@/lib/items/deadline";
-import { NotificationRules } from "@/types/rules";
+import { resolveDeadline } from "@heycapy/core/items/deadline";
+import { NotificationRules } from "@heycapy/core/rules/schemas";
 import { memberChannels } from "@/lib/rules";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { NIGHT_FROM_HOUR, NIGHT_TO_HOUR } from "./constants";
-import { afterQuietHours, nextDeadlineReminder, type QuietHours } from "./schedule";
+import {
+  afterQuietHours,
+  nextDeadlineReminder,
+  type QuietHours,
+} from "@heycapy/core/reminders/schedule";
 import { isAllDay, overdueFrom, toLocal } from "@heycapy/core/time/zoned";
 
 export type DeadlineHint = {

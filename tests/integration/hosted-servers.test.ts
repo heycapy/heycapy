@@ -1,7 +1,7 @@
 import type { LookupAddress } from "node:dns";
 import type * as dnsPromises from "node:dns/promises";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { NotificationDefaults } from "@/types/rules";
+import { NotificationDefaults } from "@heycapy/core/rules/schemas";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { notificationQueue, userSettings } from "@/lib/db/schema";

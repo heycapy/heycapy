@@ -26,7 +26,7 @@ import {
   nextDeadlineReminder,
   nextOverdueAlert,
   type ReminderInputs,
-} from "@/lib/reminders/schedule";
+} from "@heycapy/core/reminders/schedule";
 import {
   bucketOwnerMember,
   ownerMember,

@@ -1,5 +1,5 @@
 import { WEEKDAY_NAMES } from "@/constants";
-import { RecurringConfig } from "@/types/rules";
+import { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 
 const REPEAT_ARGS = [

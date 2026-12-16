@@ -6,7 +6,7 @@ import {
   QUICK_REMIND_VALUES,
   MAX_REMINDER_OFFSET_MINS,
   MAX_REMINDERS_PER_ITEM,
-} from "@heycapy/core/reminders/constants";
+} from "../reminders/constants";
 
 // zod/mini ships without error messages, and webhook callers and capy read them
 z.config(en());

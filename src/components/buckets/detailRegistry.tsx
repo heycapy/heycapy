@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { IconName } from "@/components/ui/icons";
 import { describeReminder } from "@/lib/items/reminder-label";
 import { describeRepeat } from "@/lib/items/repeat-label";
-import type { FieldDef, RecurringConfig, StatusDef } from "@/types/rules";
+import type { FieldDef, RecurringConfig, StatusDef } from "@heycapy/core/rules/schemas";
 import { ItemFieldChipPanel } from "./ItemFieldChipPanel";
 import { ItemStatusField } from "./ItemStatusField";
 import { RepeatChoice } from "./RepeatChoice";

@@ -20,7 +20,7 @@ import {
   getNotificationDefaults,
 } from "@/lib/notifications/defaults";
 import { parseNotificationDefaults } from "@/lib/buckets/follow";
-import { MemberChannels, NotificationDefaults } from "@/types/rules";
+import { MemberChannels, NotificationDefaults } from "@heycapy/core/rules/schemas";
 import { isKnownTimezone } from "@/lib/timezones/valid";
 import { placeName } from "@/lib/timezones/place";
 import { parseClock } from "@heycapy/core/time/zoned";
