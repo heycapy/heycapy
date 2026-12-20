@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { RecurringConfig, buildPropertyValidator, type FieldDef } from "@/types/rules";
+import {
+  RecurringConfig,
+  buildPropertyValidator,
+  type FieldDef,
+} from "@heycapy/core/rules/schemas";
 
 it("keeps zod's own error messages, which webhook callers and capy read", () => {
   const repeat = RecurringConfig.safeParse({ frequency: "weekly", interval: 0 });

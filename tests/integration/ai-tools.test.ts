@@ -4,7 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
 import { describeFields, executeToolCall } from "@/lib/ai/capyTools";
-import type { FieldDef } from "@/types/rules";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 import {
   HOUR,
   resetSchedulerEnvironment,

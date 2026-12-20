@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { buildDetails, type DetailsInput } from "@/components/buckets/detailRegistry";
 import { fieldChips } from "@/components/buckets/fieldChipText";
-import type { FieldDef } from "@/types/rules";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 
 const base: DetailsInput = {
   dateSlot: null,

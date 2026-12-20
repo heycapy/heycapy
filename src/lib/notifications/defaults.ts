@@ -4,7 +4,11 @@ import { bucketMembers, buckets, userSettings } from "@/lib/db/schema";
 import { defaultValues, followedRules, parseNotificationDefaults } from "@/lib/buckets/follow";
 import { memberChannels, parseNotificationRules } from "@/lib/rules";
 import { refreshUserReminders } from "@/lib/reminders/refresh";
-import { MemberChannels, type BucketSchema, type NotificationDefaults } from "@/types/rules";
+import {
+  MemberChannels,
+  type BucketSchema,
+  type NotificationDefaults,
+} from "@heycapy/core/rules/schemas";
 import { getChannelSettings, workingChannels } from "./channels";
 
 export function parseObject(raw: unknown): Record<string, unknown> {

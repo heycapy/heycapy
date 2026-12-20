@@ -1,4 +1,4 @@
-import { isAllDay, localDateString, parseLocalDateTime, sameDateOn } from "@/lib/reminders/zoned";
+import { isAllDay, localDateString, parseLocalDateTime, sameDateOn } from "../time/zoned";
 
 export type Due = { deadline: Date | null; deadlineTimezone: string | null };
 

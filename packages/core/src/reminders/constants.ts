@@ -1,0 +1,24 @@
+export const OVERDUE_FIRST_ALERT_DEFAULT_MINS = 60;
+// When an all-day item reminds, unless the bucket sets "remind at"
+export const ALL_DAY_REMINDER_MINS = 9 * 60;
+// Moving a time out of one blocked window can land it in another, so it takes a few jumps,
+// real settings need 1–2, and the limit stops a day with no allowed time from looping forever
+export const MAX_DELIVERY_WINDOW_JUMPS = 4;
+export const MAX_REMINDERS_PER_ITEM = 4;
+export const MAX_REMINDER_OFFSET_MINS = 90 * 24 * 60;
+
+export const QUICK_REMIND_OPTIONS = [
+  { value: "15", label: "15 min" },
+  { value: "30", label: "30 min" },
+  { value: "60", label: "1 hour" },
+  { value: "tomorrow", label: "Tomorrow" },
+] as const;
+
+export type QuickRemindChoice = (typeof QUICK_REMIND_OPTIONS)[number]["value"];
+export const QUICK_REMIND_VALUES = [
+  "15",
+  "30",
+  "60",
+  "tomorrow",
+] as const satisfies readonly QuickRemindChoice[];
+export const DEFAULT_REMINDER_BUTTONS: QuickRemindChoice[] = ["60", "tomorrow"];

@@ -1,6 +1,6 @@
 import type { ItemId } from "@/types/ids";
 import { formatDeadline } from "@/lib/format-date";
-import { CLOSED_ITEM_STATUSES } from "@/constants";
+
 import { and, asc, eq, gte, inArray, isNull, lt, lte, type SQL, notInArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items } from "@/lib/db/schema";
@@ -15,7 +15,13 @@ import {
 } from "@/lib/notifications/telegram";
 import { assigneeLabels } from "./telegram-assign";
 import { escapeHtml } from "@/lib/notifications/telegram-message";
-import { addLocalDays, localDateString, onViewerClock, overdueFrom } from "@/lib/reminders/zoned";
+import {
+  addLocalDays,
+  localDateString,
+  onViewerClock,
+  overdueFrom,
+} from "@heycapy/core/time/zoned";
+import { CLOSED_ITEM_STATUSES } from "@heycapy/core/items/constants";
 
 type Ctx = { botToken: string; chatId: string; userId: number; timezone: string };
 

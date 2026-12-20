@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, isNull, notInArray } from "drizzle-orm";
 import { db } from "./index";
 import { templates } from "./schema";
-import type { BucketSchema } from "@/types/rules";
+import type { BucketSchema } from "@heycapy/core/rules/schemas";
 
 type BuiltinTemplate = {
   name: string;

@@ -1,5 +1,4 @@
-import { DATE_SHORTCUTS } from "@/constants";
-import { addLocalDays, localDateString } from "@/lib/reminders/zoned";
+import { addLocalDays, localDateString } from "../time/zoned";
 import {
   buildDeadline,
   deadlineDate,
@@ -7,9 +6,10 @@ import {
   lastDayOfMonth,
   timeOfDeadline,
   type Ampm,
-} from "@/lib/time";
-import { isLastDayRepeat } from "@/lib/items/occurrence";
-import type { FieldDef, RecurringConfig } from "@/types/rules";
+} from "../time/editor";
+import { isLastDayRepeat } from "./occurrence";
+import type { FieldDef, RecurringConfig } from "../rules/schemas";
+import { DATE_SHORTCUTS } from "./constants";
 
 // What a save changes: a field left out stays as it is, `null` clears it
 export type ItemPatch = {

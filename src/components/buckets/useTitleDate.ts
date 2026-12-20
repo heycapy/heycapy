@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { InlineDraft } from "@/lib/items/edit-draft";
+import type { InlineDraft } from "@heycapy/core/items/edit-draft";
 import { findTitleDate } from "@/lib/items/title-date";
 import type { InlineDraftState } from "./useInlineDraft";
 

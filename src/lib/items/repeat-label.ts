@@ -1,7 +1,7 @@
 import { WEEKDAY_NAMES, WORK_WEEK } from "@/constants";
 import { WEEKEND } from "./constants";
-import { isLastDayRepeat } from "./occurrence";
-import type { RecurringConfig } from "@/types/rules";
+import { isLastDayRepeat } from "@heycapy/core/items/occurrence";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
 const UNITS: Record<RecurringConfig["frequency"], string> = {
   daily: "day",

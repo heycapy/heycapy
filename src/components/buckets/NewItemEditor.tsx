@@ -3,8 +3,8 @@
 import { useRef, useState } from "react";
 import { notify } from "@/components/ui/notify";
 import type { BucketMember } from "@/lib/buckets/members";
-import type { InlineDraft } from "@/lib/items/edit-draft";
-import type { FieldDef, StatusDef } from "@/types/rules";
+import type { InlineDraft } from "@heycapy/core/items/edit-draft";
+import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { EMPTY_DRAFT, isEmptyDraft, useDraftStore, type ItemDraft } from "@/store/drafts";
 import { useUIStore } from "@/store/ui";
 import { queueMutation } from "@/hooks/useSync";

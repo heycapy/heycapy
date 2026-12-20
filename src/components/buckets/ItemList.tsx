@@ -10,14 +10,15 @@ import { ItemMenu, type MenuAt } from "./ItemMenu";
 import { InlineItemEditor } from "./InlineItemEditor";
 import type { OpenFocus } from "./constants";
 import { useOpenItem } from "./useOpenItem";
-import type { ItemPatch } from "@/lib/items/edit-draft";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
-import type { StatusDef, FieldDef } from "@/types/rules";
+import type { StatusDef, FieldDef } from "@heycapy/core/rules/schemas";
 import type { BucketMember } from "@/lib/buckets/members";
 import { memberName } from "@/lib/buckets/member-name";
-import { ITEM_STATUS } from "@/constants";
+
 import { otherClock } from "@/lib/timezones/gap";
-import { itemDeadline } from "@/lib/time";
+import { itemDeadline } from "@heycapy/core/time/editor";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type Item = ListItem;
 

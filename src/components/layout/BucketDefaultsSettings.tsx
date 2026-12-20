@@ -3,7 +3,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { OverdueFields, WhenToRemindFields } from "@/components/buckets/NotificationRuleFields";
 import { MEDIUM_OPTIONS } from "@/components/buckets/constants";
 import { toggled } from "@/lib/utils";
-import type { NotificationDefaults } from "@/types/rules";
+import type { NotificationDefaults } from "@heycapy/core/rules/schemas";
 import { BOX, LABEL, SECTION, HINT } from "./settings-constants";
 
 // where, when to remind and if it's overdue, the sections a bucket's own settings have

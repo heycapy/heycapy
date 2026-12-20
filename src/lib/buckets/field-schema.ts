@@ -1,4 +1,4 @@
-import { BucketSchema, buildPropertyValidator, type FieldDef } from "@/types/rules";
+import { BucketSchema, buildPropertyValidator, type FieldDef } from "@heycapy/core/rules/schemas";
 
 export function fieldKey(label: string): string {
   return label

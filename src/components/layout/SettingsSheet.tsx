@@ -26,7 +26,7 @@ import { CloseWarning, SaveBar, useUnsavedChanges } from "./UnsavedChanges";
 import { DEFAULT_QUIET_FROM, DEFAULT_QUIET_TO, type UserTone } from "./settings-constants";
 import type { userSettings } from "@/lib/db/schema";
 import { pickedThemeAction } from "@/app/(app)/guide-actions";
-import { NotificationDefaults } from "@/types/rules";
+import { NotificationDefaults } from "@heycapy/core/rules/schemas";
 
 type Settings = typeof userSettings.$inferSelect;
 export type SettingsTab =

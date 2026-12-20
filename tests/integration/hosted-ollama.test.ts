@@ -1,4 +1,4 @@
-import { NotificationDefaults } from "@/types/rules";
+import { NotificationDefaults } from "@heycapy/core/rules/schemas";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { LookupAddress } from "node:dns";
 import type * as dnsPromises from "node:dns/promises";

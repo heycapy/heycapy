@@ -4,7 +4,7 @@ import type * as SessionModule from "@/lib/auth/session";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, itemAssignees, items, users } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import {
   addItemAction,
   assignItemAction,
@@ -22,6 +22,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "" }));
 vi.mock("@/lib/auth/session", async (importOriginal) => ({

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets } from "@/lib/db/schema";
-import type { BucketSchema, FieldDef } from "@/types/rules";
+import type { BucketSchema, FieldDef } from "@heycapy/core/rules/schemas";
 
 function storedSchema(raw: unknown): Record<string, unknown> {
   if (!raw) return {};

@@ -3,12 +3,13 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { OptionButton } from "@/components/ui/OptionButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { TextButton } from "@/components/ui/TextButton";
-import { LAST_DAY_OF_MONTH, WEEKDAY_NAMES, WORK_WEEK } from "@/constants";
+import { WEEKDAY_NAMES, WORK_WEEK } from "@/constants";
 import { describeRepeat } from "@/lib/items/repeat-label";
 import { RECURRING_FREQUENCIES } from "./constants";
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { LABEL, MUTED } from "@/components/layout/settings-constants";
 import { smoothScroll } from "@/lib/motion";
+import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 

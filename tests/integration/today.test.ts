@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import { listToday, searchItems } from "@/lib/items/today";
 import {
   HOUR,
@@ -11,6 +11,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const T0 = new Date("2026-03-10T12:00:00Z");
 const DAY = 24 * HOUR;

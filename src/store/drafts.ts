@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
 export type ItemDraft = {
   title: string;

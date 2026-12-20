@@ -5,8 +5,8 @@ import { db } from "@/lib/db";
 import { bucketMembers, buckets, outgoingWebhooks } from "@/lib/db/schema";
 import { findBucketByName } from "@/lib/db/buckets";
 import { refreshBucketReminders } from "@/lib/reminders/refresh";
-import { parseClock } from "@/lib/reminders/zoned";
-import { QUICK_REMIND_VALUES } from "@/lib/notifications/constants";
+import { parseClock } from "@heycapy/core/time/zoned";
+
 import { BUCKET_NAME_MAX_LENGTH, DUPLICATE_BUCKET_NAME_ERROR } from "@/constants";
 import { getMemberChannels } from "@/lib/notifications/channels";
 import { defaultChannels, getNotificationDefaults } from "@/lib/notifications/defaults";
@@ -18,10 +18,11 @@ import {
   MemberChannels,
   NotificationRules,
   ReminderOffsets,
-} from "@/types/rules";
+} from "@heycapy/core/rules/schemas";
 import { bucketValues, defaultValues, followedRules, keepFollowing, sameChannels } from "./follow";
 import type { ActionResult } from "@/types/result";
 import { SETTING_LABELS } from "./constants";
+import { QUICK_REMIND_VALUES } from "@heycapy/core/reminders/constants";
 
 const itemsShape = ItemsRules.shape;
 const notificationsShape = NotificationRules.shape;

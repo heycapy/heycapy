@@ -7,7 +7,7 @@ import { processPending } from "@/lib/notifications/queue";
 import { getChannelFailures } from "@/lib/notifications/failures";
 import { getMemberChannels } from "@/lib/notifications/channels";
 import { defaultChannels } from "@/lib/notifications/defaults";
-import { NotificationDefaults } from "@/types/rules";
+import { NotificationDefaults } from "@heycapy/core/rules/schemas";
 import { newWebhookSecret } from "@/lib/notifications/webhook";
 import { saveBucketSettings } from "@/lib/buckets/settings";
 import { sendTestWebhookAction } from "@/app/(app)/webhook-actions";

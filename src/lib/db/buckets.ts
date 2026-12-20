@@ -8,7 +8,11 @@ import {
   getNotificationDefaults,
   parseObject,
 } from "@/lib/notifications/defaults";
-import { FOLLOWABLE_SETTINGS, type BucketSchema, type FollowableSetting } from "@/types/rules";
+import {
+  FOLLOWABLE_SETTINGS,
+  type BucketSchema,
+  type FollowableSetting,
+} from "@heycapy/core/rules/schemas";
 
 type NewBucket = Omit<typeof buckets.$inferInsert, "notificationsRules">;
 

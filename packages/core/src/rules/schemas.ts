@@ -1,7 +1,12 @@
 import * as z from "zod/mini";
 import { en } from "zod/locales";
-import { DEFAULT_REMINDER_BUTTONS, QUICK_REMIND_VALUES } from "@/lib/notifications/constants";
-import { MAX_REMINDER_OFFSET_MINS, MAX_REMINDERS_PER_ITEM } from "@/lib/reminders/constants";
+
+import {
+  DEFAULT_REMINDER_BUTTONS,
+  QUICK_REMIND_VALUES,
+  MAX_REMINDER_OFFSET_MINS,
+  MAX_REMINDERS_PER_ITEM,
+} from "../reminders/constants";
 
 // zod/mini ships without error messages, and webhook callers and capy read them
 z.config(en());

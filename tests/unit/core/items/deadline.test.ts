@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { onClock, resolveDeadline } from "@/lib/items/deadline";
+import { onClock, resolveDeadline } from "@heycapy/core/items/deadline";
 
 const INDIA = "Asia/Kolkata";
 const LONDON = "Europe/London";

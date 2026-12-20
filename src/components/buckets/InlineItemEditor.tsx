@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { ITEM_STATUS } from "@/constants";
+
 import type { BucketMember } from "@/lib/buckets/members";
-import { inlinePatch, type InlineDraft, type ItemPatch } from "@/lib/items/edit-draft";
-import { parseRecurring } from "@/lib/items/occurrence";
+import { inlinePatch, type InlineDraft, type ItemPatch } from "@heycapy/core/items/edit-draft";
+import { parseRecurring } from "@heycapy/core/items/occurrence";
 import type { ListItem } from "@/lib/reminders/status";
-import { deadlineValue } from "@/lib/time";
-import type { FieldDef, StatusDef } from "@/types/rules";
+import { deadlineValue } from "@heycapy/core/time/editor";
+import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { cn } from "@/lib/utils";
 import { InlineEditorLayout } from "./InlineEditorLayout";
 import { TickBox } from "./TickBox";
 import type { OpenFocus } from "./constants";
 import { useEditorExit } from "./useEditorExit";
 import { useInlineDraft } from "./useInlineDraft";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type InlineItemEditorProps = {
   item: ListItem;

@@ -1,10 +1,5 @@
-import { isClosedStatus } from "@/constants";
-import type { MemberChannels, NotificationRules } from "@/types/rules";
-import {
-  ALL_DAY_REMINDER_MINS,
-  MAX_DELIVERY_WINDOW_JUMPS,
-  OVERDUE_FIRST_ALERT_DEFAULT_MINS,
-} from "./constants";
+import type { MemberChannels, NotificationRules } from "../rules/schemas";
+
 import {
   addLocalDays,
   atLocalClock,
@@ -14,7 +9,13 @@ import {
   parseClock,
   sameDateOn,
   toLocal,
-} from "./zoned";
+} from "../time/zoned";
+import {
+  ALL_DAY_REMINDER_MINS,
+  MAX_DELIVERY_WINDOW_JUMPS,
+  OVERDUE_FIRST_ALERT_DEFAULT_MINS,
+} from "./constants";
+import { isClosedStatus } from "../items/status";
 
 export type ReminderInputs = {
   deadline: Date | null;

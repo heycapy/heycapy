@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { itemAssignees, itemReminders, items, syncState } from "@/lib/db/schema";
-import { ITEM_GONE_ERROR, ITEM_STATUS, NOT_A_MEMBER_ERROR } from "@/constants";
+import { ITEM_GONE_ERROR, NOT_A_MEMBER_ERROR } from "@/constants";
 import { updateItem } from "@/lib/items/update";
 import {
   HOUR,
@@ -13,6 +13,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const T0 = new Date("2026-03-10T12:00:00Z");
 const MONTHLY = { enabled: true, frequency: "monthly", interval: 1 } as const;

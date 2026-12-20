@@ -2,7 +2,7 @@ import { and, eq, getTableColumns, getTableName, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, outgoingWebhooks, pushSubscriptions, userSettings } from "@/lib/db/schema";
 import { memberChannels } from "@/lib/rules";
-import type { MemberChannels } from "@/types/rules";
+import type { MemberChannels } from "@heycapy/core/rules/schemas";
 import type { NotificationMedium } from "./queue";
 
 export type UserWebhook = { id: number; name: string; isDefault: boolean };

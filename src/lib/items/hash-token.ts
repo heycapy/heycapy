@@ -1,4 +1,4 @@
-import { toH12, type Ampm } from "@/lib/time";
+import { toH12, type Ampm } from "@heycapy/core/time/editor";
 import {
   HASH_TIMES,
   HASH_TYPED_TIME,

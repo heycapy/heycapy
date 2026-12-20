@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items, userSettings } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import { enqueue, processPending } from "@/lib/notifications/queue";
 import { verifyReminderAction } from "@/lib/reminders/action-token";
 import { confirmReminderAction } from "@/app/(public)/r/[token]/actions";
@@ -15,6 +15,7 @@ import {
   useSchedulerEnvironment,
 } from "./helpers";
 import { startNtfyServer, type NtfyServer } from "./ntfy-server";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const sendNotificationEmail = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/notifications/email", () => ({ sendNotificationEmail }));

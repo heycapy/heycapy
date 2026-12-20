@@ -1,5 +1,4 @@
-import { LAST_DAY_OF_MONTH } from "@/constants";
-import { RecurringConfig } from "@/types/rules";
+import { RecurringConfig } from "../rules/schemas";
 import {
   addLocalDays,
   fromLocal,
@@ -7,7 +6,8 @@ import {
   localDateTimeToDate,
   localDateToDate,
   toLocal,
-} from "@/lib/reminders/zoned";
+} from "../time/zoned";
+import { LAST_DAY_OF_MONTH } from "./constants";
 
 export function parseRecurring(raw: string | null): RecurringConfig | null {
   if (!raw) return null;

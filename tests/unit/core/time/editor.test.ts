@@ -10,7 +10,7 @@ import {
   lastDayOfMonth,
   moveClock,
   timeOfDeadline,
-} from "@/lib/time";
+} from "@heycapy/core/time/editor";
 
 describe("toH24", () => {
   it("converts 12am to 0", () => expect(toH24(12, "am")).toBe(0));

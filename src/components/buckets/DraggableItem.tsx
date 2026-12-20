@@ -6,7 +6,7 @@ import type { MenuAt } from "./ItemMenu";
 import type { OpenFocus } from "./constants";
 import { reorderItemsAction } from "@/app/(app)/actions";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
-import type { StatusDef, FieldDef } from "@/types/rules";
+import type { StatusDef, FieldDef } from "@heycapy/core/rules/schemas";
 
 type Item = ListItem;
 

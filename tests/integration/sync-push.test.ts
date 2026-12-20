@@ -5,7 +5,6 @@ import { db } from "@/lib/db";
 import { itemAssignees, items, syncDevices, users } from "@/lib/db/schema";
 import {
   ITEM_GONE_ERROR,
-  ITEM_STATUS,
   PUSH_MAX_MUTATIONS,
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
@@ -22,6 +21,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "", signedIn: true }));
 vi.mock("@/lib/auth/session", async (importOriginal) => ({

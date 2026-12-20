@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import type { BucketMember } from "@/lib/buckets/members";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
-import { browserTimezone } from "@/lib/time";
+import { browserTimezone } from "@heycapy/core/time/editor";
 import { resolveAssignees } from "./assignee";
 
 export type ClockOption = { timezone: string; place: string };

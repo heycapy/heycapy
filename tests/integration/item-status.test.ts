@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import { addItemAction, updateItemAction } from "@/app/(app)/item-actions";
 import {
   resetSchedulerEnvironment,
@@ -12,6 +12,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "" }));
 vi.mock("@/lib/auth/session", () => ({ getSession: async () => session }));

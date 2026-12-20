@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import { newItemId } from "@/lib/items/item-id";
 import type { NewMutation, QueueEntry } from "@/lib/sync/client/types";
 import { planEnqueue } from "@/lib/sync/client/queue";
@@ -15,6 +15,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const T0 = new Date("2026-03-10T12:00:00Z");
 const WEEKLY = { enabled: true, frequency: "weekly", interval: 1, endDate: null } as const;

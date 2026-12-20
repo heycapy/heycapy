@@ -1,5 +1,5 @@
 import type { ItemId } from "@/types/ids";
-import { ITEM_STATUS, isClosedStatus } from "@/constants";
+
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -24,9 +24,11 @@ import type { NotificationMedium } from "@/lib/notifications/queue";
 import { pendingRemindAgainAt } from "./remind-again";
 import { assigneeIdsByItem } from "@/lib/items/assignees";
 import { selectReminderRows, toReminderInputs } from "./refresh";
-import { heldByQuietHours } from "./schedule";
+import { heldByQuietHours } from "@heycapy/core/reminders/schedule";
 import { memberName } from "@/lib/buckets/member-name";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
+import { isClosedStatus } from "@heycapy/core/items/status";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type Item = typeof items.$inferSelect;
 type Reminder = typeof itemReminders.$inferSelect;

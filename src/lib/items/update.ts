@@ -1,14 +1,13 @@
 import { eq } from "drizzle-orm";
 import type { ItemId } from "@/types/ids";
 import type { ActionResult } from "@/types/result";
-import { RecurringConfig, ReminderOffsets } from "@/types/rules";
+import { RecurringConfig, ReminderOffsets } from "@heycapy/core/rules/schemas";
 import type { DbHandle } from "@/lib/db/handle";
 import { items } from "@/lib/db/schema";
 import {
   INVALID_STATUS_ERROR,
   ITEM_DESCRIPTION_MAX_LENGTH,
   ITEM_GONE_ERROR,
-  ITEM_STATUS,
   ITEM_TITLE_MAX_LENGTH,
   NOT_A_MEMBER_ERROR,
   SETTABLE_ITEM_STATUSES,
@@ -23,11 +22,12 @@ import {
   userTimezone,
 } from "@/lib/reminders/refresh";
 import { allAreMembers, setItemAssignees } from "./assignees";
-import type { ItemPatch } from "./edit-draft";
-import { patchedDeadline, patchedRecurring } from "./patch-rules";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
+import { patchedDeadline, patchedRecurring } from "@heycapy/core/items/patch-rules";
 import { propertiesError } from "./properties";
 import { createNextOccurrence } from "./recurrence";
 import { reminderResetForDeadline } from "./reminders";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export function updateItem(
   h: DbHandle,

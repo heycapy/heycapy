@@ -2,7 +2,7 @@ import { UnsentDot } from "./UnsentDot";
 import { Icon } from "@/components/ui/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { formatShortTime } from "@/lib/format-date";
-import { ITEM_STATUS } from "@/constants";
+
 import { ITEM_HIGHLIGHT_MS, JUST_ADDED_MS, TICK_SAVE_FAILED, type OpenFocus } from "./constants";
 import { notify } from "@/components/ui/notify";
 import { useUIStore } from "@/store/ui";
@@ -14,18 +14,19 @@ import { useEffect, useRef, useState } from "react";
 import type { DragControls } from "framer-motion";
 import { smoothScroll } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import type { StatusDef, FieldDef } from "@/types/rules";
+import type { StatusDef, FieldDef } from "@heycapy/core/rules/schemas";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
 import { ReminderInfoDialog } from "./ReminderInfoDialog";
 import type { MenuAt } from "./ItemMenu";
 import { pendingRemindAgainAt } from "@/lib/reminders/remind-again";
-import { itemDeadline } from "@/lib/time";
-import { parseRecurring } from "@/lib/items/occurrence";
+import { itemDeadline } from "@heycapy/core/time/editor";
+import { parseRecurring } from "@heycapy/core/items/occurrence";
 import { repeatLabel } from "@/lib/items/repeat-label";
 import { AssigneeStack } from "./AssigneeStack";
 import { ItemDue } from "./ItemDue";
 import { MODAL_PANEL_SELECTOR } from "@/components/ui/constants";
 import { IconButton } from "@/components/ui/IconButton";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type ItemAssignee = { userId: number; name: string; avatar: string | null; isYou: boolean };
 

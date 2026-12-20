@@ -1,6 +1,7 @@
 import { notify } from "@/components/ui/notify";
-import { ITEM_STATUS } from "@/constants";
+
 import { UNDO_TICK_MS } from "./constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type Ticked = { title: string; status: string; recurring: string | null };
 

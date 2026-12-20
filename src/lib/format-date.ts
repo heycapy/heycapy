@@ -1,5 +1,5 @@
 import { RELATIVE_DAY_NAMES, MONTH_SHORT_NAMES, WEEKDAY_SHORT_NAMES } from "@/constants";
-import { isAllDay, onViewerClock, toLocal } from "@/lib/reminders/zoned";
+import { isAllDay, onViewerClock, toLocal } from "@heycapy/core/time/zoned";
 
 function localDayNumber(date: Date, timezone: string): number {
   const l = toLocal(date, timezone);

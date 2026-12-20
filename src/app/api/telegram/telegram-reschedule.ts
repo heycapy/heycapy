@@ -1,7 +1,7 @@
 import type { ItemId } from "@/types/ids";
 import { bucketReminderButtons } from "@/lib/rules";
 import { formatSlot, formatWhen } from "@/lib/format-date";
-import { isClosedStatus } from "@/constants";
+
 import { and, eq, inArray } from "drizzle-orm";
 import { memberBucketIds } from "@/lib/buckets/access";
 import { db } from "@/lib/db";
@@ -24,7 +24,7 @@ import {
   localDateToDate,
   onViewerClock,
   toLocal,
-} from "@/lib/reminders/zoned";
+} from "@heycapy/core/time/zoned";
 import {
   getBucketTelegramConfig,
   parseTimeStringExtended,
@@ -33,6 +33,7 @@ import {
 } from "./telegram-utils";
 import { buildCalendarRows, showItemActionMenu } from "./telegram-manage";
 import { moveOccurrence } from "@/lib/items/recurrence";
+import { isClosedStatus } from "@heycapy/core/items/status";
 
 type Ctx = { botToken: string; chatId: string; userId: number; timezone: string };
 

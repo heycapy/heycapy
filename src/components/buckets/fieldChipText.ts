@@ -1,6 +1,6 @@
 import { formatDisplay } from "@/components/ui/DatePicker";
 import { dueClock, dueDate } from "@/lib/format-date";
-import type { FieldDef } from "@/types/rules";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 import type { FieldChip } from "./detailRegistry";
 
 export function isFieldSet(value: unknown): boolean {

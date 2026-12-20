@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getTodayAction, searchItemsAction } from "@/app/(app)/actions";
 import { withPatch } from "@/components/buckets/optimistic";
 import { saveItemPatch } from "@/components/buckets/savePatch";
-import type { ItemPatch } from "@/lib/items/edit-draft";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import type { CrossBucketItems } from "@/lib/items/today";
 import type { ListItem } from "@/lib/reminders/status";
 import type { ActionResult } from "@/types/result";

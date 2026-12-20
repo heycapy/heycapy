@@ -1,4 +1,4 @@
-import { BucketSchema, type FieldDef } from "@/types/rules";
+import { BucketSchema, type FieldDef } from "@heycapy/core/rules/schemas";
 
 export function parseFields(fieldSchema: unknown): FieldDef[] {
   try {

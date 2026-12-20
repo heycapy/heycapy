@@ -1,10 +1,10 @@
 import { db } from "@/lib/db";
 import { parseItemId } from "@/lib/items/item-id";
 import type { ItemId } from "@/types/ids";
-import { ITEM_STATUS } from "@/constants";
+
 import { findAccessibleItem } from "@/lib/buckets/access";
 import { dataEvents } from "@/lib/events";
-import { QUICK_REMIND_OPTIONS, type QuickRemindChoice } from "@/lib/notifications/constants";
+
 import { editTelegramHtml } from "@/lib/notifications/telegram";
 import {
   itemDoneHtml,
@@ -13,6 +13,8 @@ import {
 } from "@/lib/notifications/telegram-message";
 import { completeItem, remindItemAgain } from "@/lib/reminders/quick-actions";
 import { startReschedule } from "./telegram-reschedule";
+import { QUICK_REMIND_OPTIONS, type QuickRemindChoice } from "@heycapy/core/reminders/constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type Ctx = { botToken: string; chatId: string; userId: number; timezone: string };
 

@@ -1,6 +1,6 @@
 import type { ItemId } from "@/types/ids";
 import { and, asc, eq, inArray, isNotNull, isNull, like, lt, notInArray, sql } from "drizzle-orm";
-import { CLOSED_ITEM_STATUSES, SEARCH_RESULTS_MAX, TODAY_FETCH_AHEAD_DAYS } from "@/constants";
+import { SEARCH_RESULTS_MAX, TODAY_FETCH_AHEAD_DAYS } from "@/constants";
 import { db } from "@/lib/db";
 import { buckets, items, users } from "@/lib/db/schema";
 import { memberBucketIds } from "@/lib/buckets/access";
@@ -12,6 +12,7 @@ import {
   type ReminderBadge,
 } from "@/lib/reminders/status";
 import { parseItemsRules, parseNotificationRules } from "@/lib/rules";
+import { CLOSED_ITEM_STATUSES } from "@heycapy/core/items/constants";
 
 type Item = typeof items.$inferSelect;
 

@@ -1,7 +1,7 @@
 import type { ItemId } from "@/types/ids";
 import type { ActionResult } from "@/types/result";
-import type { RecurringConfig } from "@/types/rules";
-import { CLOSED_ITEM_STATUSES, ITEM_STATUS } from "@/constants";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
+
 import { and, eq, isNotNull, isNull, lt, notInArray } from "drizzle-orm";
 import type { DbHandle } from "@/lib/db/handle";
 import { buckets, items } from "@/lib/db/schema";
@@ -16,7 +16,7 @@ import {
 } from "@/lib/reminders/refresh";
 import { reminderResetForDeadline } from "./reminders";
 import { copyAssignees } from "./assignees";
-import { onClock } from "./deadline";
+import { onClock } from "@heycapy/core/items/deadline";
 import {
   followingOccurrence,
   nextAfterCompletion,
@@ -25,7 +25,8 @@ import {
   parseRecurring,
   seriesDate,
   withAnchor,
-} from "./occurrence";
+} from "@heycapy/core/items/occurrence";
+import { CLOSED_ITEM_STATUSES, ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type Item = typeof items.$inferSelect;
 

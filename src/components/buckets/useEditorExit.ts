@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import { firstMissingRequired, type InlineDraft } from "@/lib/items/edit-draft";
+import { firstMissingRequired, type InlineDraft } from "@heycapy/core/items/edit-draft";
 import { smoothScroll } from "@/lib/motion";
-import type { FieldDef } from "@/types/rules";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { useOutsideTap } from "./useOutsideTap";
 
 type EditorExitOptions = {

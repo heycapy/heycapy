@@ -10,8 +10,8 @@ import {
   onViewerClock,
   parseLocalDateTime,
   toLocal,
-} from "@/lib/reminders/zoned";
-import { dueOn, resolveDeadline, type Due } from "@/lib/items/deadline";
+} from "@heycapy/core/time/zoned";
+import { dueOn, resolveDeadline, type Due } from "@heycapy/core/items/deadline";
 import { revalidatePath } from "next/cache";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql, notInArray } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -25,15 +25,13 @@ import {
 } from "@/lib/reminders/refresh";
 import { createNextOccurrence } from "@/lib/items/recurrence";
 import { toggleItemCompleted } from "@/lib/items/complete";
-import { onLastDayIfAnchored, parseRecurring } from "@/lib/items/occurrence";
+import { onLastDayIfAnchored, parseRecurring } from "@heycapy/core/items/occurrence";
 import { repeatFromArgs } from "./repeatArgs";
 import { confirmDelete, nextTurnId } from "./deleteGuard";
 import { encryptValue, generateWebhookKey } from "@/lib/crypto";
 import {
   BUCKET_NAME_MAX_LENGTH,
-  CLOSED_ITEM_STATUSES,
   ITEM_DESCRIPTION_MAX_LENGTH,
-  ITEM_STATUS,
   SETTABLE_ITEM_STATUSES,
   WEEKDAY_SHORT_NAMES,
 } from "@/constants";
@@ -56,7 +54,7 @@ import {
   buildPropertyValidator,
   type BucketSchema,
   type FieldDef,
-} from "@/types/rules";
+} from "@heycapy/core/rules/schemas";
 import { parseFields } from "@/components/buckets/fields";
 import type { ToolCall } from "./types";
 
@@ -67,6 +65,7 @@ import {
   executeBucketSettingsTool,
 } from "./bucketSettingsTools";
 import { BUCKET_FIELD_TOOLS, executeBucketFieldTool, fieldsFromArgs } from "./bucketFieldTools";
+import { CLOSED_ITEM_STATUSES, ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export const CAPY_TOOLS = [
   ...ITEM_AND_BUCKET_TOOLS,

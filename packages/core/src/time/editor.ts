@@ -1,4 +1,4 @@
-import { fromLocal, isAllDay, localDateString, toLocal } from "@/lib/reminders/zoned";
+import { fromLocal, isAllDay, localDateString, toLocal } from "./zoned";
 
 export const browserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 

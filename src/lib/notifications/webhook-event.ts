@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items, type notificationQueue } from "@/lib/db/schema";
 import { publicAppUrl } from "@/lib/app-url";
-import { isAllDay } from "@/lib/reminders/zoned";
+import { isAllDay } from "@heycapy/core/time/zoned";
 import type { WebhookEvent } from "./webhook-app";
 
 type Job = typeof notificationQueue.$inferSelect;

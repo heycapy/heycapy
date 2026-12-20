@@ -1,7 +1,7 @@
-import { ITEM_STATUS } from "@/constants";
 import { OptionButton } from "@/components/ui/OptionButton";
-import type { StatusDef } from "@/types/rules";
+import type { StatusDef } from "@heycapy/core/rules/schemas";
 import { LABEL } from "@/components/layout/settings-constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 type ItemStatusFieldProps = {
   status: string;

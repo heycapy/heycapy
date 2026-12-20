@@ -1,5 +1,5 @@
 import { formatWhen } from "@/lib/format-date";
-import { CLOSED_ITEM_STATUSES } from "@/constants";
+
 import { and, inArray, isNull, sql, notInArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
@@ -13,6 +13,7 @@ import {
 } from "./telegram-utils";
 import { dataEvents } from "@/lib/events";
 import { TELEGRAM_BUCKET_GONE } from "@/lib/notifications/constants";
+import { CLOSED_ITEM_STATUSES } from "@heycapy/core/items/constants";
 
 export async function cmdBuckets(
   botToken: string,

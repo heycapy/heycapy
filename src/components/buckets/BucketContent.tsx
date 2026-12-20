@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import { parseItemsRules, parseNotificationRules } from "@/lib/rules";
-import { ITEM_STATUS, isClosedStatus } from "@/constants";
+
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { ItemList } from "./ItemList";
 import type { SettingsTab } from "./BucketSettingsForm";
@@ -23,6 +23,8 @@ import { queueMutation } from "@/hooks/useSync";
 import { loadBucketSettings } from "@/components/layout/panels";
 import { memberName } from "@/lib/buckets/member-name";
 import { MembersBar, type MemberFilter } from "./MembersBar";
+import { isClosedStatus } from "@heycapy/core/items/status";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const BucketSettings = dynamic(loadBucketSettings, { ssr: false });
 

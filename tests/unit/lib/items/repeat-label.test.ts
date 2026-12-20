@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { describeRepeat, repeatLabel } from "@/lib/items/repeat-label";
-import type { RecurringConfig } from "@/types/rules";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
 const weekly: RecurringConfig = { enabled: true, frequency: "weekly", interval: 1, endDate: null };
 

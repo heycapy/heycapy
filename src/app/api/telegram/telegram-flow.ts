@@ -1,5 +1,5 @@
 import { formatSlot, formatWhen } from "@/lib/format-date";
-import { toLocal } from "@/lib/reminders/zoned";
+import { toLocal } from "@heycapy/core/time/zoned";
 import {
   sendTelegram,
   sendTelegramWithQuickActions,

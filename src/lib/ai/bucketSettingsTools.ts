@@ -7,8 +7,7 @@ import {
   workingChannels,
   type UserWebhook,
 } from "@/lib/notifications/channels";
-import { QUICK_REMIND_VALUES } from "@/lib/notifications/constants";
-import { MAX_REMINDER_OFFSET_MINS, MAX_REMINDERS_PER_ITEM } from "@/lib/reminders/constants";
+
 import {
   saveBucketSettings,
   saveMemberChannels,
@@ -18,9 +17,18 @@ import {
 import { parseBucketSettings } from "@/components/buckets/parseBucketSettings";
 import { MEDIUM_OPTIONS, RECURRENCE_MODE_OPTIONS } from "@/components/buckets/constants";
 import type { buckets } from "@/lib/db/schema";
-import { FOLLOWABLE_SETTINGS, type FollowableSetting, type MemberChannels } from "@/types/rules";
+import {
+  FOLLOWABLE_SETTINGS,
+  type FollowableSetting,
+  type MemberChannels,
+} from "@heycapy/core/rules/schemas";
 import type { Tool } from "./types";
 import { withMemberNames } from "./assigneeArgs";
+import {
+  QUICK_REMIND_VALUES,
+  MAX_REMINDER_OFFSET_MINS,
+  MAX_REMINDERS_PER_ITEM,
+} from "@heycapy/core/reminders/constants";
 
 type BucketRow = typeof buckets.$inferSelect;
 

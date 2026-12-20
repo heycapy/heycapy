@@ -1,5 +1,5 @@
-import { isClosedStatus } from "@/constants";
 import type { items } from "@/lib/db/schema";
+import { isClosedStatus } from "@heycapy/core/items/status";
 
 type Item = Pick<typeof items.$inferSelect, "status" | "remindNotBefore"> & {
   nextReminderAt?: Date | null;

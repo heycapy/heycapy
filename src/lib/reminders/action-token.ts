@@ -1,8 +1,10 @@
 import { parseItemId } from "@/lib/items/item-id";
 import type { ItemId } from "@/types/ids";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { QUICK_REMIND_VALUES, REMINDER_ACTION_TTL_MS } from "@/lib/notifications/constants";
-import type { QuickRemindChoice } from "@/lib/notifications/constants";
+import { REMINDER_ACTION_TTL_MS } from "@/lib/notifications/constants";
+
+import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
+import { QUICK_REMIND_VALUES } from "@heycapy/core/reminders/constants";
 
 export type ReminderAction = "done" | QuickRemindChoice;
 export type ReminderChannel = "email" | "ntfy" | "push";

@@ -12,7 +12,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { TimeField } from "@/components/ui/TimeField";
 import type { BucketMember } from "@/lib/buckets/members";
 import { useLayoutStore } from "@/store/layout";
-import type { FieldDef, StatusDef } from "@/types/rules";
+import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { cn } from "@/lib/utils";
 import { assigneeLabel, mentionAssignees } from "./assignee";
 import { fieldChips } from "./fieldChipText";

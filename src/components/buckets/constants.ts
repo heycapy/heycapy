@@ -1,9 +1,10 @@
 import type { IconName } from "@/components/ui/icons";
-import { ITEM_STATUS } from "@/constants";
-import type { QuickRemindChoice } from "@/lib/notifications/constants";
-import type { RecurrenceMode, StatusDef } from "@/types/rules";
+
+import type { RecurrenceMode, StatusDef } from "@heycapy/core/rules/schemas";
 import { REMINDER_UNITS } from "@/lib/reminders/constants";
 import type { BucketMember } from "@/lib/buckets/members";
+import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type SortBy = "deadline" | "created_at" | "manual";
 export type NotificationMedium = "ntfy" | "email" | "telegram" | "push";

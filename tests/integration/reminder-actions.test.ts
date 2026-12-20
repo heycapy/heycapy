@@ -5,7 +5,7 @@ import type * as WebPushModule from "web-push";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items, notificationQueue, pushSubscriptions } from "@/lib/db/schema";
-import { ITEM_STATUS } from "@/constants";
+
 import { signReminderAction, verifyReminderAction } from "@/lib/reminders/action-token";
 import { POST } from "@/app/api/reminder-action/route";
 import { bucketReminderButtons } from "@/lib/rules";
@@ -20,6 +20,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const sendNotification = vi.hoisted(() => vi.fn());
 vi.mock("web-push", async (importOriginal) => {

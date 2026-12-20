@@ -1,6 +1,6 @@
-import { browserTimezone } from "@/lib/time";
-import { resolveDeadline } from "@/lib/items/deadline";
-import type { ItemPatch } from "@/lib/items/edit-draft";
+import { browserTimezone } from "@heycapy/core/time/editor";
+import { resolveDeadline } from "@heycapy/core/items/deadline";
+import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import type { ListItem } from "@/lib/reminders/status";
 
 // The item as the list shows it once a save lands, until the server's copy replaces it

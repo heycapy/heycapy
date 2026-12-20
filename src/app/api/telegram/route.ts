@@ -58,7 +58,7 @@ import {
   localDateString,
   localDateTimeToDate,
   localDateToDate,
-} from "@/lib/reminders/zoned";
+} from "@heycapy/core/time/zoned";
 import { parseListKind, showItemListPage } from "./telegram-lists";
 import {
   abandonReschedule,

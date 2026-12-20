@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, items, syncState } from "@/lib/db/schema";
-import { ITEM_GONE_ERROR, ITEM_STATUS, NOT_A_MEMBER_ERROR } from "@/constants";
+import { ITEM_GONE_ERROR, NOT_A_MEMBER_ERROR } from "@/constants";
 import { deleteItemForever } from "@/lib/items/trash";
 import type { RawMutation } from "@/lib/sync/protocol";
 import { applyPush } from "@/lib/sync/push";
@@ -14,6 +14,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 // Several devices make random edits, online and offline, with sends that fail halfway, answers that
 // never arrive and people being added to and removed from buckets. When every device has synced they
