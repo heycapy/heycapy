@@ -4,12 +4,13 @@ import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import type { ItemId } from "@/types/ids";
 import type { ItemsRules } from "@heycapy/core/rules/schemas";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
-import type { NewMutation, QueueEntry, StoredRecord, WireRecord } from "./types";
+import type { PullRecord } from "@heycapy/core/sync/wire";
+import type { NewMutation, QueueEntry, StoredRecord } from "./types";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import { isClosedStatus } from "@heycapy/core/items/status";
 
-type ItemData = Extract<WireRecord, { entity: "item" }>["data"];
-type ReminderData = Extract<WireRecord, { entity: "item_reminder" }>["data"];
+type ItemData = Extract<PullRecord, { entity: "item" }>["data"];
+type ReminderData = Extract<PullRecord, { entity: "item_reminder" }>["data"];
 
 const date = (value: string | null) => (value === null ? null : new Date(value));
 

@@ -15,7 +15,8 @@
     "./items/deadline": "./src/items/deadline.ts",
     "./items/edit-draft": "./src/items/edit-draft.ts",
     "./items/patch-rules": "./src/items/patch-rules.ts",
-    "./rules/schemas": "./src/rules/schemas.ts"
+    "./rules/schemas": "./src/rules/schemas.ts",
+    "./sync/wire": "./src/sync/wire.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

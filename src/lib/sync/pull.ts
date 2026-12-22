@@ -11,71 +11,20 @@ import {
 } from "@/lib/db/schema";
 import { memberBucketIds } from "@/lib/buckets/access";
 import { assigneeIdsByItem } from "@/lib/items/assignees";
+import type {
+  PullRecord,
+  PullResult,
+  PullTombstone,
+  WireBucket,
+  WireItem,
+  WireItemReminder,
+} from "@heycapy/core/sync/wire";
 
 type Bucket = typeof buckets.$inferSelect;
 type Item = typeof items.$inferSelect;
+type Reminder = typeof itemReminders.$inferSelect;
 
-export type PullRecord =
-  | { entity: "bucket"; id: number; rev: number; data: BucketData }
-  | { entity: "bucket_member"; id: number; rev: number; data: MemberData }
-  | { entity: "item"; id: string; rev: number; data: Item & { assigneeIds: number[] } }
-  | { entity: "item_reminder"; id: string; rev: number; data: ReminderData };
-
-// What a member's screen needs, named one by one so a column added later is not sent by default:
-// the owner's integration settings (Telegram, webhook, MCP) stay on the server
-type BucketData = Pick<
-  Bucket,
-  | "id"
-  | "userId"
-  | "name"
-  | "icon"
-  | "color"
-  | "notificationsRules"
-  | "itemsRules"
-  | "personalityRules"
-  | "fieldSchema"
-  | "isPrivate"
-  | "sortOrder"
-  | "archivedAt"
-  | "deletedAt"
-  | "createdAt"
-  | "updatedAt"
->;
-type MemberData = {
-  bucketId: number;
-  userId: number;
-  role: "owner" | "member";
-  sortOrder: number | null;
-  // Only your own: where a person's reminders go is theirs
-  channels: string | null;
-  username: string | null;
-  avatar: string | null;
-};
-type ReminderData = {
-  itemId: string;
-  notifiedAt: Date | null;
-  overdueNotifiedAt: Date | null;
-  nextReminderAt: Date | null;
-  nextOverdueAt: Date | null;
-};
-
-export type PullTombstone = {
-  entity: "bucket" | "bucket_member" | "item" | "item_reminder";
-  id: string;
-  rev: number;
-  bucketId: number | null;
-  userId: number | null;
-};
-
-export type PullResult =
-  | { reset: true }
-  | {
-      reset: false;
-      cursor: number;
-      more: boolean;
-      tombstones: PullTombstone[];
-      records: PullRecord[];
-    };
+const iso = (date: Date | null) => (date === null ? null : date.toISOString());
 
 // The client applies every tombstone of a page before any record. A page holds the changes in
 // revision order, then the older rows of any bucket the person joined in it, so only the order
@@ -150,29 +99,35 @@ function isTombstone(change: PullRecord | PullTombstone): change is PullTombston
   return !("data" in change);
 }
 
+// What a member's screen needs, named one by one: the owner's integration settings (Telegram,
+// webhook, MCP) stay on the server
+function bucketData(row: Bucket): WireBucket {
+  return {
+    id: row.id,
+    userId: row.userId,
+    name: row.name,
+    icon: row.icon,
+    color: row.color,
+    notificationsRules: row.notificationsRules,
+    itemsRules: row.itemsRules,
+    personalityRules: row.personalityRules,
+    fieldSchema: row.fieldSchema,
+    isPrivate: row.isPrivate,
+    sortOrder: row.sortOrder,
+    archivedAt: iso(row.archivedAt),
+    deletedAt: iso(row.deletedAt),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
 function bucketRows(h: DbHandle, where: ReturnType<typeof and>, limit?: number): PullRecord[] {
   const query = h.select().from(buckets).where(where).orderBy(asc(buckets.rev));
   return (limit ? query.limit(limit) : query).all().map((row) => ({
     entity: "bucket",
     id: row.id,
     rev: row.rev,
-    data: {
-      id: row.id,
-      userId: row.userId,
-      name: row.name,
-      icon: row.icon,
-      color: row.color,
-      notificationsRules: row.notificationsRules,
-      itemsRules: row.itemsRules,
-      personalityRules: row.personalityRules,
-      fieldSchema: row.fieldSchema,
-      isPrivate: row.isPrivate,
-      sortOrder: row.sortOrder,
-      archivedAt: row.archivedAt,
-      deletedAt: row.deletedAt,
-      createdAt: row.createdAt,
-      updatedAt: row.updatedAt,
-    },
+    data: bucketData(row),
   }));
 }
 
@@ -204,6 +159,38 @@ function memberRows(
   }));
 }
 
+function itemData(row: Item, assigneeIds: number[]): WireItem {
+  return {
+    id: row.id,
+    bucketId: row.bucketId,
+    userId: row.userId,
+    title: row.title,
+    description: row.description,
+    deadline: iso(row.deadline),
+    deadlineTimezone: row.deadlineTimezone,
+    scheduledAt: iso(row.scheduledAt),
+    status: row.status,
+    properties: row.properties,
+    externalId: row.externalId,
+    externalUrl: row.externalUrl,
+    reminderOffsets: row.reminderOffsets,
+    notifiedAt: iso(row.notifiedAt),
+    overdueNotifiedAt: iso(row.overdueNotifiedAt),
+    remindNotBefore: iso(row.remindNotBefore),
+    sortOrder: row.sortOrder,
+    recurring: row.recurring,
+    source: row.source,
+    completedAt: iso(row.completedAt),
+    completedBy: row.completedBy,
+    deletedAt: iso(row.deletedAt),
+    deletedBy: row.deletedBy,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    rev: row.rev,
+    assigneeIds,
+  };
+}
+
 function itemRows(h: DbHandle, where: ReturnType<typeof and>, limit?: number): PullRecord[] {
   const query = h.select().from(items).where(where).orderBy(asc(items.rev));
   const rows = (limit ? query.limit(limit) : query).all();
@@ -215,8 +202,18 @@ function itemRows(h: DbHandle, where: ReturnType<typeof and>, limit?: number): P
     entity: "item",
     id: row.id,
     rev: row.rev,
-    data: { ...row, assigneeIds: assignees.get(row.id) ?? [] },
+    data: itemData(row, assignees.get(row.id) ?? []),
   }));
+}
+
+function reminderData(reminder: Reminder): WireItemReminder {
+  return {
+    itemId: reminder.itemId,
+    notifiedAt: iso(reminder.notifiedAt),
+    overdueNotifiedAt: iso(reminder.overdueNotifiedAt),
+    nextReminderAt: iso(reminder.nextReminderAt),
+    nextOverdueAt: iso(reminder.nextOverdueAt),
+  };
 }
 
 function reminderRows(
@@ -235,13 +232,7 @@ function reminderRows(
     entity: "item_reminder",
     id: reminder.itemId,
     rev: reminder.rev,
-    data: {
-      itemId: reminder.itemId,
-      notifiedAt: reminder.notifiedAt,
-      overdueNotifiedAt: reminder.overdueNotifiedAt,
-      nextReminderAt: reminder.nextReminderAt,
-      nextOverdueAt: reminder.nextOverdueAt,
-    },
+    data: reminderData(reminder),
   }));
 }
 

@@ -1,38 +1,38 @@
 import { describe, expect, it } from "vitest";
 import { applyPage, recordKey } from "@/lib/sync/client/apply";
-import type { PullPage, StoredRecord, WireRecord } from "@/lib/sync/client/types";
-import type { PullTombstone } from "@/lib/sync/pull";
+import type { PullPage, PullRecord, PullTombstone } from "@heycapy/core/sync/wire";
+import type { StoredRecord } from "@/lib/sync/client/types";
 
 const ME = 1;
 const A = "00000000-0000-7000-8000-00000000000a";
 const B = "00000000-0000-7000-8000-00000000000b";
 
-const bucket = (id: number): WireRecord => ({
+const bucket = (id: number): PullRecord => ({
   entity: "bucket",
   id,
   rev: 1,
-  data: { id, name: `bucket ${id}` } as Extract<WireRecord, { entity: "bucket" }>["data"],
+  data: { id, name: `bucket ${id}` } as Extract<PullRecord, { entity: "bucket" }>["data"],
 });
-const member = (id: number, bucketId: number, userId: number): WireRecord => ({
+const member = (id: number, bucketId: number, userId: number): PullRecord => ({
   entity: "bucket_member",
   id,
   rev: 1,
-  data: { bucketId, userId } as Extract<WireRecord, { entity: "bucket_member" }>["data"],
+  data: { bucketId, userId } as Extract<PullRecord, { entity: "bucket_member" }>["data"],
 });
-const item = (id: string, bucketId: number, title = "t"): WireRecord => ({
+const item = (id: string, bucketId: number, title = "t"): PullRecord => ({
   entity: "item",
   id,
   rev: 1,
-  data: { id, bucketId, title } as Extract<WireRecord, { entity: "item" }>["data"],
+  data: { id, bucketId, title } as Extract<PullRecord, { entity: "item" }>["data"],
 });
-const reminder = (itemId: string): WireRecord => ({
+const reminder = (itemId: string): PullRecord => ({
   entity: "item_reminder",
   id: itemId,
   rev: 1,
-  data: { itemId } as Extract<WireRecord, { entity: "item_reminder" }>["data"],
+  data: { itemId } as Extract<PullRecord, { entity: "item_reminder" }>["data"],
 });
 
-const stored = (r: WireRecord): StoredRecord => {
+const stored = (r: PullRecord): StoredRecord => {
   const bucketId =
     r.entity === "bucket" ? r.id : r.entity === "item_reminder" ? null : r.data.bucketId;
   return { ...r, key: recordKey(r.entity, r.id), bucketId };
@@ -43,7 +43,7 @@ const tombstone = (t: Partial<PullTombstone> & Pick<PullTombstone, "entity" | "i
   userId: null,
   ...t,
 });
-const page = (records: WireRecord[], tombstones: PullTombstone[] = []): PullPage => ({
+const page = (records: PullRecord[], tombstones: PullTombstone[] = []): PullPage => ({
   reset: false,
   cursor: 5,
   more: false,
@@ -51,7 +51,7 @@ const page = (records: WireRecord[], tombstones: PullTombstone[] = []): PullPage
   tombstones,
 });
 
-function run(existing: WireRecord[], p: PullPage) {
+function run(existing: PullRecord[], p: PullPage) {
   const { puts, deletes } = applyPage(existing.map(stored), p, ME);
   const map = new Map(existing.map((r) => [recordKey(r.entity, r.id), stored(r)]));
   for (const k of deletes) map.delete(k);

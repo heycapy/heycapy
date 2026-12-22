@@ -3,22 +3,22 @@ import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it } from "vitest";
 import { META_CURSOR, META_SCHEMA, META_USER_ID } from "@/lib/sync/client/constants";
 import { applyPullPage, readMeta, readRecords, resetRecords } from "@/lib/sync/client/store";
-import type { PullPage, WireRecord } from "@/lib/sync/client/types";
+import type { PullPage, PullRecord } from "@heycapy/core/sync/wire";
 
 const A = "00000000-0000-7000-8000-00000000000a";
-const bucket: WireRecord = {
+const bucket: PullRecord = {
   entity: "bucket",
   id: 1,
   rev: 1,
-  data: { id: 1, name: "home" } as Extract<WireRecord, { entity: "bucket" }>["data"],
+  data: { id: 1, name: "home" } as Extract<PullRecord, { entity: "bucket" }>["data"],
 };
-const item = (title: string): WireRecord => ({
+const item = (title: string): PullRecord => ({
   entity: "item",
   id: A,
   rev: 2,
-  data: { id: A, bucketId: 1, title } as Extract<WireRecord, { entity: "item" }>["data"],
+  data: { id: A, bucketId: 1, title } as Extract<PullRecord, { entity: "item" }>["data"],
 });
-const page = (cursor: number, records: WireRecord[], tombstones: PullPage["tombstones"] = []) => ({
+const page = (cursor: number, records: PullRecord[], tombstones: PullPage["tombstones"] = []) => ({
   reset: false as const,
   cursor,
   more: false,
@@ -57,7 +57,7 @@ describe("sync store", () => {
   it("leaves the rows and the cursor as they were when the write fails", async () => {
     await applyPullPage(page(4, [bucket]), 9, 1);
     const unclonable = { id: A, bucketId: 1, fn: () => 1 };
-    const broken = { ...item("x"), data: unclonable } as unknown as WireRecord;
+    const broken = { ...item("x"), data: unclonable } as unknown as PullRecord;
     await expect(applyPullPage(page(8, [broken]), 9, 1)).rejects.toBeDefined();
     expect((await readRecords()).map((r) => r.key)).toEqual(["bucket:1"]);
     expect(await readMeta(META_CURSOR)).toBe(4);

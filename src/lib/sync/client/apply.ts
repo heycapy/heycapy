@@ -1,13 +1,13 @@
-import type { PullTombstone } from "@/lib/sync/pull";
-import type { PullPage, StoredRecord, WireRecord } from "./types";
+import type { PullPage, PullRecord, PullTombstone } from "@heycapy/core/sync/wire";
+import type { StoredRecord } from "./types";
 
 export type Change = { puts: StoredRecord[]; deletes: string[] };
 
-type Entity = WireRecord["entity"];
+type Entity = PullRecord["entity"];
 
 export const recordKey = (entity: Entity, id: string | number) => `${entity}:${id}`;
 
-function toStored(record: WireRecord): StoredRecord {
+function toStored(record: PullRecord): StoredRecord {
   const key = recordKey(record.entity, record.id);
   switch (record.entity) {
     case "bucket":

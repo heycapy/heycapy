@@ -26,7 +26,8 @@ import {
   resetRecords,
   withDatabase,
 } from "./store";
-import type { NewMutation, PullPage, QueueEntry } from "./types";
+import type { PullPage } from "@heycapy/core/sync/wire";
+import type { NewMutation, QueueEntry } from "./types";
 
 export type Transport = (path: string, init?: RequestInit) => Promise<Response>;
 

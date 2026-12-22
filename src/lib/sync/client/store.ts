@@ -11,7 +11,8 @@ import {
   SYNC_DB_VERSION,
 } from "./constants";
 import { applyPage } from "./apply";
-import type { PullPage, StoredRecord } from "./types";
+import type { PullPage } from "@heycapy/core/sync/wire";
+import type { StoredRecord } from "./types";
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

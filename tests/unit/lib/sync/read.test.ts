@@ -7,9 +7,10 @@ import {
   withServerBadges,
   type QueuedChanges,
 } from "@/lib/sync/client/read";
-import type { NewMutation, StoredRecord, WireRecord } from "@/lib/sync/client/types";
+import type { PullRecord } from "@heycapy/core/sync/wire";
+import type { NewMutation, StoredRecord } from "@/lib/sync/client/types";
 
-type ItemData = Extract<WireRecord, { entity: "item" }>["data"];
+type ItemData = Extract<PullRecord, { entity: "item" }>["data"];
 
 const id = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
 

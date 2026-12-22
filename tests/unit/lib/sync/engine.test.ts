@@ -7,7 +7,8 @@ import { browserTransport, syncOnce, type Transport } from "@/lib/sync/client/en
 import { enqueue, readQueue } from "@/lib/sync/client/queue";
 import { readRejections } from "@/lib/sync/client/rejections";
 import { applyPullPage, readMeta, readRecords } from "@/lib/sync/client/store";
-import type { NewMutation, PullPage, WireRecord } from "@/lib/sync/client/types";
+import type { PullPage, PullRecord } from "@heycapy/core/sync/wire";
+import type { NewMutation } from "@/lib/sync/client/types";
 
 const ME = 1;
 const A = "00000000-0000-7000-8000-00000000000a";
@@ -23,11 +24,11 @@ const empty = (cursor = 0, schema = 1) => ({
   records: [],
   tombstones: [],
 });
-const bucket: WireRecord = {
+const bucket: PullRecord = {
   entity: "bucket",
   id: 1,
   rev: 1,
-  data: { id: 1, name: "home" } as Extract<WireRecord, { entity: "bucket" }>["data"],
+  data: { id: 1, name: "home" } as Extract<PullRecord, { entity: "bucket" }>["data"],
 };
 const create = (id: string): NewMutation => ({
   type: "item.create",

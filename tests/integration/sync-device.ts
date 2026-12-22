@@ -1,7 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, buckets, itemReminders, items } from "@/lib/db/schema";
-import { pull, type PullRecord, type PullTombstone } from "@/lib/sync/pull";
+import type { PullRecord, PullTombstone } from "@heycapy/core/sync/wire";
+import { pull } from "@/lib/sync/pull";
 
 export function fetchPage(userId: number, cursor: number, limit = 1000) {
   const result = pull(db, userId, cursor, limit);
