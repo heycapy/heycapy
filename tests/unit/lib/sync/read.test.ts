@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recordKey } from "@/lib/sync/client/apply";
+import { recordKey } from "@heycapy/core/sync/apply";
 import {
   listBucketItems,
   membersOf,
@@ -8,7 +8,7 @@ import {
   type QueuedChanges,
 } from "@/lib/sync/client/read";
 import type { PullRecord } from "@heycapy/core/sync/wire";
-import type { NewMutation, StoredRecord } from "@/lib/sync/client/types";
+import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 
 type ItemData = Extract<PullRecord, { entity: "item" }>["data"];
 

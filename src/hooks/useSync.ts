@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { useUIStore } from "@/store/ui";
-import { browserTransport } from "@/lib/sync/client/engine";
+
 import { cancelUnsentDelete, enqueue } from "@/lib/sync/client/queue";
 import { keepStorage } from "@/lib/sync/client/persist";
 import { createSyncRuntime } from "@/lib/sync/client/runtime";
-import type { NewMutation } from "@/lib/sync/client/types";
+import type { NewMutation } from "@heycapy/core/sync/types";
+import { browserTransport } from "@/lib/sync/client/transport";
 
 type Runtime = ReturnType<typeof createSyncRuntime>;
 

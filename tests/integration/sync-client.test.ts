@@ -9,7 +9,7 @@ import { items } from "@/lib/db/schema";
 import { newItemId } from "@/lib/items/item-id";
 import { GET as pullRoute } from "@/app/api/v1/sync/pull/route";
 import { POST as pushRoute } from "@/app/api/v1/sync/push/route";
-import { syncOnce, type Transport } from "@/lib/sync/client/engine";
+
 import { enqueue, readQueue } from "@/lib/sync/client/queue";
 import { readRecords } from "@/lib/sync/client/store";
 import {
@@ -21,6 +21,9 @@ import {
   useSchedulerEnvironment,
 } from "./helpers";
 import { SYNC_PROTOCOL_HEADER, SYNC_PROTOCOL_VERSION } from "@heycapy/core/sync/constants";
+import { type Transport } from "@heycapy/core/sync/ports";
+import { indexedDbStorage } from "@/lib/sync/client/storage";
+import { syncOnce } from "@heycapy/core/sync/engine";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "", signedIn: true }));
 vi.mock("@/lib/auth/session", async (importOriginal) => ({
@@ -61,7 +64,7 @@ describe("the client engine against the real endpoints", () => {
     await seedItem(other, theirs, { deadline: new Date(T0.getTime() + 3_600_000) });
     session.userId = me;
 
-    expect((await syncOnce(transport, me)).status).toBe("ok");
+    expect((await syncOnce(indexedDbStorage, transport, me)).status).toBe("ok");
 
     expect((await localItems()).map((r) => r.id)).toEqual([id]);
     const keys = (await readRecords()).map((r) => r.key);
@@ -73,7 +76,7 @@ describe("the client engine against the real endpoints", () => {
     const me = await seedUser();
     const bucketId = await seedBucket(me);
     session.userId = me;
-    await syncOnce(transport, me);
+    await syncOnce(indexedDbStorage, transport, me);
 
     const kept = newItemId();
     const gone = newItemId();
@@ -81,14 +84,14 @@ describe("the client engine against the real endpoints", () => {
     await enqueue({ type: "item.create", id: gone, bucketId, title: "never mind", deadline: null });
     await enqueue({ type: "item.patch", id: kept, patch: { title: "pay the rent" } });
 
-    expect(await syncOnce(transport, me)).toEqual({ status: "ok", rejected: [] });
+    expect(await syncOnce(indexedDbStorage, transport, me)).toEqual({ status: "ok", rejected: [] });
 
     expect(await readQueue()).toEqual([]);
     expect(db.select().from(items).where(eq(items.id, kept)).get()?.title).toBe("pay the rent");
     expect((await localItems()).map((r) => r.id)).toEqual([kept, gone].sort());
 
     await enqueue({ type: "item.delete", id: gone });
-    await syncOnce(transport, me);
+    await syncOnce(indexedDbStorage, transport, me);
     // Trash is not a delete: the row stays, marked, on the server and on the device
     expect(db.select().from(items).where(eq(items.id, gone)).get()?.deletedAt).not.toBeNull();
     const local = await localItems();
@@ -103,7 +106,7 @@ describe("the client engine against the real endpoints", () => {
     const id = newItemId();
     await enqueue({ type: "item.create", id, bucketId, title: "x", deadline: null });
     await enqueue({ type: "item.delete", id });
-    await syncOnce(transport, me);
+    await syncOnce(indexedDbStorage, transport, me);
     expect(db.select().from(items).where(eq(items.id, id)).get()).toBeUndefined();
     expect(await readQueue()).toEqual([]);
   });
@@ -125,7 +128,7 @@ describe("the client engine against the real endpoints", () => {
     });
     await enqueue({ type: "item.create", id: fine, bucketId, title: "b", deadline: null });
 
-    const outcome = await syncOnce(transport, me);
+    const outcome = await syncOnce(indexedDbStorage, transport, me);
 
     expect(outcome.status).toBe("ok");
     expect(outcome.rejected).toHaveLength(1);
@@ -141,7 +144,7 @@ describe("the client engine against the real endpoints", () => {
     await seedMember(bucketId, friend);
     const id = await seedItem(owner, bucketId, { deadline: new Date(T0.getTime() + 3_600_000) });
     session.userId = friend;
-    await syncOnce(transport, friend);
+    await syncOnce(indexedDbStorage, transport, friend);
     expect((await localItems()).map((r) => r.id)).toEqual([id]);
 
     const { bucketMembers } = await import("@/lib/db/schema");
@@ -149,7 +152,7 @@ describe("the client engine against the real endpoints", () => {
     db.delete(bucketMembers)
       .where(and(eq(bucketMembers.bucketId, bucketId), eq(bucketMembers.userId, friend)))
       .run();
-    await syncOnce(transport, friend);
+    await syncOnce(indexedDbStorage, transport, friend);
 
     expect(await readRecords()).toEqual([]);
   });
@@ -160,7 +163,7 @@ describe("the client engine against the real endpoints", () => {
     session.userId = me;
     await enqueue({ type: "item.create", id: newItemId(), bucketId, title: "x", deadline: null });
     session.signedIn = false;
-    expect((await syncOnce(transport, me)).status).toBe("signedOut");
+    expect((await syncOnce(indexedDbStorage, transport, me)).status).toBe("signedOut");
     expect(await readQueue()).toHaveLength(1);
   });
 });

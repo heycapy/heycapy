@@ -18,7 +18,13 @@
     "./rules/schemas": "./src/rules/schemas.ts",
     "./sync/wire": "./src/sync/wire.ts",
     "./sync/constants": "./src/sync/constants.ts",
-    "./sync/protocol": "./src/sync/protocol.ts"
+    "./sync/protocol": "./src/sync/protocol.ts",
+    "./sync/apply": "./src/sync/apply.ts",
+    "./sync/engine": "./src/sync/engine.ts",
+    "./sync/ports": "./src/sync/ports.ts",
+    "./sync/queue": "./src/sync/queue.ts",
+    "./sync/rejections": "./src/sync/rejections.ts",
+    "./sync/types": "./src/sync/types.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

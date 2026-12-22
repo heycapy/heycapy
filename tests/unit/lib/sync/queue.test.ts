@@ -1,14 +1,9 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  cancelUnsentDelete,
-  enqueue,
-  markSent,
-  planEnqueue,
-  readQueue,
-} from "@/lib/sync/client/queue";
-import type { NewMutation, QueueEntry } from "@/lib/sync/client/types";
+import { cancelUnsentDelete, enqueue, markSent, readQueue } from "@/lib/sync/client/queue";
+import type { NewMutation, QueueEntry } from "@heycapy/core/sync/types";
+import { planEnqueue } from "@heycapy/core/sync/queue";
 
 const A = "00000000-0000-7000-8000-00000000000a";
 const B = "00000000-0000-7000-8000-00000000000b";

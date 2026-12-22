@@ -5,8 +5,9 @@ import {
   SYNC_NOW_TIMEOUT_MS,
   SYNC_STALL_MS,
 } from "@/lib/sync/client/constants";
-import type { SyncOutcome } from "@/lib/sync/client/engine";
+
 import { createSyncRuntime, retryDelay } from "@/lib/sync/client/runtime";
+import type { SyncOutcome } from "@heycapy/core/sync/engine";
 
 const ok: SyncOutcome = { status: "ok", rejected: [] };
 const retry: SyncOutcome = { status: "retry", rejected: [] };

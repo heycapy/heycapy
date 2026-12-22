@@ -1,4 +1,5 @@
-import type { PullPage, PullRecord, PullTombstone } from "@heycapy/core/sync/wire";
+import { SYNC_ENTITIES } from "./constants";
+import type { PullPage, PullRecord, PullTombstone } from "./wire";
 import type { StoredRecord } from "./types";
 
 export type Change = { puts: StoredRecord[]; deletes: string[] };
@@ -42,8 +43,11 @@ export function applyPage(existing: StoredRecord[], page: PullPage, userId: numb
     }
   };
 
-  for (const t of page.tombstones) applyTombstone(t);
+  for (const t of page.tombstones) {
+    if (SYNC_ENTITIES.includes(t.entity)) applyTombstone(t);
+  }
   for (const r of page.records) {
+    if (!SYNC_ENTITIES.includes(r.entity)) continue;
     const stored = toStored(r);
     working.set(stored.key, stored);
     touched.add(stored.key);

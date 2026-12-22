@@ -5,7 +5,7 @@ import type { ItemId } from "@/types/ids";
 import type { ItemsRules } from "@heycapy/core/rules/schemas";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
 import type { PullRecord } from "@heycapy/core/sync/wire";
-import type { NewMutation, QueueEntry, StoredRecord } from "./types";
+import type { NewMutation, QueueEntry, StoredRecord } from "@heycapy/core/sync/types";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import { isClosedStatus } from "@heycapy/core/items/status";
 

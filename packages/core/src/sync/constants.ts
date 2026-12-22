@@ -6,3 +6,11 @@ export const SYNC_PROTOCOL_VERSION = 1;
 export const SYNC_MIN_PROTOCOL_VERSION = 1;
 export const SYNC_SCHEMA_VERSION = 1;
 export const SYNC_PROTOCOL_HEADER = "x-sync-protocol";
+// A newer server may send kinds this version has never heard of: they are skipped and the cursor
+// still moves on, so adding a kind is not a protocol change
+export const SYNC_ENTITIES: readonly string[] = [
+  "bucket",
+  "bucket_member",
+  "item",
+  "item_reminder",
+];

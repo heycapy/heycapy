@@ -1,13 +1,9 @@
 import { useEffect, useState } from "react";
 import { notify } from "@/components/ui/notify";
-import {
-  dismissRejections,
-  readRejections,
-  rejectionMessage,
-  takeNewRejections,
-} from "@/lib/sync/client/rejections";
-import type { StoredRejection } from "@/lib/sync/client/types";
+import { dismissRejections, readRejections, takeNewRejections } from "@/lib/sync/client/rejections";
+import type { StoredRejection } from "@heycapy/core/sync/types";
 import { announceChange, subscribeToChanges } from "./useSync";
+import { rejectionMessage } from "@heycapy/core/sync/rejections";
 
 // Tells the person once about changes the server refused. Only the tab in front does, so a
 // refusal is not lost in a background tab, and each is toasted once even with several tabs open.

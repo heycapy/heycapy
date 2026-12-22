@@ -1,61 +1,7 @@
 import { QUEUE_STORE, REJECTIONS_STORE } from "./constants";
 import { committed, requestResult, withDatabase } from "./store";
-import type { NewMutation, QueueEntry, StoredRejection } from "./types";
-
-export type EnqueuePlan = { put: QueueEntry[]; remove: number[]; add: NewMutation | null };
-
-type Patch = Extract<NewMutation, { type: "item.patch" }>["patch"];
-type Create = Extract<NewMutation, { type: "item.create" }>;
-
-function foldIntoCreate(create: Create, patch: Patch): Create {
-  const { description, ...rest } = patch;
-  const folded: Create = { ...create, ...rest };
-  if (description !== undefined) {
-    if (description === null) delete folded.description;
-    else folded.description = description;
-  }
-  return folded;
-}
-
-// Edits to one item before sending merge, and a create followed by a delete cancels out. Only
-// entries never sent are touched: the server may already have applied a sent one, and a change
-// folded into it would be skipped as a duplicate
-export function planEnqueue(entries: QueueEntry[], mutation: NewMutation): EnqueuePlan {
-  const unsent = entries.filter((e) => !e.sent && e.mutation.id === mutation.id);
-  const last = unsent.at(-1);
-
-  if (mutation.type === "item.create") return { put: [], remove: [], add: mutation };
-
-  if (mutation.type === "item.patch") {
-    if (last?.mutation.type === "item.create") {
-      return {
-        put: [{ ...last, mutation: foldIntoCreate(last.mutation, mutation.patch) }],
-        remove: [],
-        add: null,
-      };
-    }
-    if (last?.mutation.type === "item.patch") {
-      return {
-        put: [
-          {
-            ...last,
-            mutation: { ...last.mutation, patch: { ...last.mutation.patch, ...mutation.patch } },
-          },
-        ],
-        remove: [],
-        add: null,
-      };
-    }
-    return { put: [], remove: [], add: mutation };
-  }
-
-  const created = unsent.some((e) => e.mutation.type === "item.create");
-  return {
-    put: [],
-    remove: unsent.map((e) => e.seq),
-    add: created ? null : mutation,
-  };
-}
+import { planEnqueue } from "@heycapy/core/sync/queue";
+import type { NewMutation, NewRejection, QueueEntry } from "@heycapy/core/sync/types";
 
 export function enqueue(mutation: NewMutation): Promise<void> {
   return withDatabase((db) => {
@@ -91,8 +37,6 @@ export function markSent(seqs: number[]): Promise<void> {
     return committed(transaction);
   });
 }
-
-export type NewRejection = Omit<StoredRejection, "id" | "notified">;
 
 // What the server answered: the entries leave the queue and the refusals are kept in the same
 // transaction, so a refusal is never lost between the two

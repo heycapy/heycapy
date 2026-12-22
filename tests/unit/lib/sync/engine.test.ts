@@ -3,13 +3,17 @@ import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { META_CURSOR, META_DEVICE_ID, META_SCHEMA } from "@/lib/sync/client/constants";
-import { browserTransport, syncOnce, type Transport } from "@/lib/sync/client/engine";
+
 import { enqueue, readQueue } from "@/lib/sync/client/queue";
 import { readRejections } from "@/lib/sync/client/rejections";
 import { applyPullPage, readMeta, readRecords } from "@/lib/sync/client/store";
 import type { PullPage, PullRecord } from "@heycapy/core/sync/wire";
-import type { NewMutation } from "@/lib/sync/client/types";
+import type { NewMutation } from "@heycapy/core/sync/types";
 import { SYNC_PROTOCOL_HEADER } from "@heycapy/core/sync/constants";
+import type { Transport } from "@heycapy/core/sync/ports";
+import { indexedDbStorage } from "@/lib/sync/client/storage";
+import { syncOnce } from "@heycapy/core/sync/engine";
+import { browserTransport } from "@/lib/sync/client/transport";
 
 const ME = 1;
 const A = "00000000-0000-7000-8000-00000000000a";
@@ -62,7 +66,7 @@ describe("syncOnce", () => {
     await enqueue(create(B));
     const { transport, calls } = scripted((c) => (c.body ? applied(c) : json(empty(7))));
 
-    expect(await syncOnce(transport, ME)).toEqual({ status: "ok", rejected: [] });
+    expect(await syncOnce(indexedDbStorage, transport, ME)).toEqual({ status: "ok", rejected: [] });
 
     expect(calls.map((c) => c.path)).toEqual([
       "/api/v1/sync/push",
@@ -77,9 +81,9 @@ describe("syncOnce", () => {
   it("uses the same device id on every round", async () => {
     await enqueue(create(A));
     const { transport, calls } = scripted((c) => (c.body ? applied(c) : json(empty())));
-    await syncOnce(transport, ME);
+    await syncOnce(indexedDbStorage, transport, ME);
     await enqueue(create(B));
-    await syncOnce(transport, ME);
+    await syncOnce(indexedDbStorage, transport, ME);
     const ids = calls.flatMap((c) => (c.body ? [c.body.deviceId] : []));
     expect(new Set(ids).size).toBe(1);
   });
@@ -97,7 +101,7 @@ describe("syncOnce", () => {
           })
         : json(empty())
     );
-    const outcome = await syncOnce(transport, ME);
+    const outcome = await syncOnce(indexedDbStorage, transport, ME);
     expect(outcome).toEqual({
       status: "ok",
       rejected: [{ mutation: create(A), reason: "no longer a member" }],
@@ -109,12 +113,12 @@ describe("syncOnce", () => {
   it("keeps a change whose answer never arrived, and sends the same seq again", async () => {
     await enqueue(create(A));
     const lost = scripted(() => Promise.reject(new TypeError("offline")));
-    expect((await syncOnce(lost.transport, ME)).status).toBe("retry");
+    expect((await syncOnce(indexedDbStorage, lost.transport, ME)).status).toBe("retry");
     expect((await readQueue()).map((e) => [e.seq, e.sent])).toEqual([[1, true]]);
 
     await enqueue({ type: "item.patch", id: A, patch: { title: "edited" } });
     const back = scripted((c) => (c.body ? applied(c) : json(empty())));
-    expect((await syncOnce(back.transport, ME)).status).toBe("ok");
+    expect((await syncOnce(indexedDbStorage, back.transport, ME)).status).toBe("ok");
     const sent = back.calls[0].body?.mutations as { seq: number; type: string; title?: string }[];
     expect(sent.map((m) => [m.seq, m.type])).toEqual([
       [1, "item.create"],
@@ -126,21 +130,44 @@ describe("syncOnce", () => {
   it("retries on a server error and keeps the queue", async () => {
     await enqueue(create(A));
     const { transport } = scripted(() => json({ error: "boom" }, 500));
-    expect((await syncOnce(transport, ME)).status).toBe("retry");
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("retry");
     expect(await readQueue()).toHaveLength(1);
   });
 
   it("stops on 426 without pulling", async () => {
     const { transport, calls } = scripted(() => json({ minProtocol: 2 }, 426));
-    expect((await syncOnce(transport, ME)).status).toBe("upgrade");
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("upgrade");
     expect(calls).toHaveLength(1);
   });
 
-  it("treats a redirect to the login page as signed out", async () => {
-    const redirect = new Response(null);
-    Object.defineProperty(redirect, "type", { value: "opaqueredirect" });
-    const { transport } = scripted(() => redirect);
-    expect((await syncOnce(transport, ME)).status).toBe("signedOut");
+  it("treats a 401 as signed out", async () => {
+    const { transport } = scripted(() => json({}, 401));
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("signedOut");
+  });
+
+  it("skips records and tombstones of a kind it does not know and still moves the cursor", async () => {
+    const { transport } = scripted(() =>
+      json({
+        ...empty(8),
+        records: [bucket, { entity: "label", id: 3, rev: 2, data: { name: "x" } }],
+        tombstones: [{ entity: "label", id: "3", rev: 3, bucketId: null, userId: null }],
+      })
+    );
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("ok");
+    expect((await readRecords()).map((r) => r.key)).toEqual(["bucket:1"]);
+    expect(await readMeta(META_CURSOR)).toBe(8);
+  });
+
+  it("saves that a change was sent before the request goes out", async () => {
+    await enqueue(create(A));
+    const { transport } = scripted((c) => (c.body ? applied(c) : json(empty())));
+    const seen: boolean[] = [];
+    const spy: Transport = async (path, init) => {
+      if (init?.body) seen.push(...(await readQueue()).map((e) => e.sent));
+      return transport(path, init);
+    };
+    await syncOnce(indexedDbStorage, spy, ME);
+    expect(seen).toEqual([true]);
   });
 
   it("follows pages until there are no more", async () => {
@@ -149,7 +176,7 @@ describe("syncOnce", () => {
         ? json({ ...empty(4), more: true, records: [bucket] })
         : json(empty(9))
     );
-    await syncOnce(transport, ME);
+    await syncOnce(indexedDbStorage, transport, ME);
     expect(calls.map((c) => c.path)).toEqual([
       "/api/v1/sync/pull?cursor=0&limit=500",
       "/api/v1/sync/pull?cursor=4&limit=500",
@@ -172,7 +199,7 @@ describe("syncOnce", () => {
       if (c.body) return applied(c);
       return c.path.includes("cursor=50") ? json({ reset: true }) : json(empty(3));
     });
-    expect((await syncOnce(run.transport, ME)).status).toBe("ok");
+    expect((await syncOnce(indexedDbStorage, run.transport, ME)).status).toBe("ok");
     expect(run.calls.map((c) => c.path).slice(1)).toEqual([
       "/api/v1/sync/pull?cursor=50&limit=500",
       "/api/v1/sync/pull?cursor=0&limit=500",
@@ -190,7 +217,7 @@ describe("syncOnce", () => {
     await enqueue(create(A));
     await (async () => {
       const hold = scripted(() => Promise.reject(new TypeError("offline")));
-      await syncOnce(hold.transport, ME);
+      await syncOnce(indexedDbStorage, hold.transport, ME);
     })();
     const { transport, calls } = scripted((c) => {
       if (c.body) return applied(c);
@@ -198,7 +225,7 @@ describe("syncOnce", () => {
         ? json(empty(8, 2))
         : json({ ...empty(8, 2), records: [] });
     });
-    expect((await syncOnce(transport, ME)).status).toBe("ok");
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("ok");
     expect(calls.map((c) => c.path).filter((p) => p.includes("pull"))).toEqual([
       "/api/v1/sync/pull?cursor=5&limit=500",
       "/api/v1/sync/pull?cursor=0&limit=500",
@@ -215,7 +242,7 @@ describe("syncOnce", () => {
     );
     await enqueue(create(A));
     const { transport, calls } = scripted(() => json(empty(2)));
-    await syncOnce(transport, 2);
+    await syncOnce(indexedDbStorage, transport, 2);
     expect(calls.map((c) => c.path)).toEqual(["/api/v1/sync/pull?cursor=0&limit=500"]);
     expect(await readQueue()).toEqual([]);
     expect(await readRecords()).toEqual([]);
@@ -226,7 +253,7 @@ describe("syncOnce", () => {
       await enqueue(create(`00000000-0000-7000-8000-${String(i).padStart(12, "0")}`));
     }
     const { transport, calls } = scripted((c) => (c.body ? applied(c) : json(empty())));
-    await syncOnce(transport, ME);
+    await syncOnce(indexedDbStorage, transport, ME);
     const sizes = calls.flatMap((c) => (c.body ? [c.body.mutations.length] : []));
     expect(sizes).toEqual([100, 20]);
   });
@@ -240,6 +267,14 @@ describe("browserTransport", () => {
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(init.redirect).toBe("manual");
     expect((init.headers as Record<string, string>)[SYNC_PROTOCOL_HEADER]).toBe("1");
+    vi.unstubAllGlobals();
+  });
+
+  it("reports a redirect to the login page as a 401", async () => {
+    const redirect = new Response(null);
+    Object.defineProperty(redirect, "type", { value: "opaqueredirect" });
+    vi.stubGlobal("fetch", async () => redirect);
+    expect((await browserTransport("/api/v1/sync/pull")).status).toBe(401);
     vi.unstubAllGlobals();
   });
 });

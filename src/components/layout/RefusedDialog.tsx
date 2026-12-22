@@ -1,7 +1,8 @@
 import { Modal, ModalTitle } from "@/components/ui/Modal";
 import { TextButton } from "@/components/ui/TextButton";
-import type { StoredRejection } from "@/lib/sync/client/types";
-import { rejectionMessage } from "@/lib/sync/client/rejections";
+import type { StoredRejection } from "@heycapy/core/sync/types";
+
+import { rejectionMessage } from "@heycapy/core/sync/rejections";
 
 type RefusedDialogProps = {
   refused: StoredRejection[];

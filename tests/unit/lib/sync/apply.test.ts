@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { applyPage, recordKey } from "@/lib/sync/client/apply";
+import { applyPage, recordKey } from "@heycapy/core/sync/apply";
 import type { PullPage, PullRecord, PullTombstone } from "@heycapy/core/sync/wire";
-import type { StoredRecord } from "@/lib/sync/client/types";
+import type { StoredRecord } from "@heycapy/core/sync/types";
 
 const ME = 1;
 const A = "00000000-0000-7000-8000-00000000000a";

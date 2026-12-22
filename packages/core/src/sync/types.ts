@@ -1,5 +1,5 @@
-import type { PullRecord } from "@heycapy/core/sync/wire";
-import type { Mutation } from "@heycapy/core/sync/protocol";
+import type { PullRecord } from "./wire";
+import type { Mutation } from "./protocol";
 
 export type StoredRecord = PullRecord & { key: string; bucketId: number | null };
 
@@ -19,3 +19,5 @@ export type StoredRejection = {
   title: string | null;
   notified: boolean;
 };
+
+export type NewRejection = Omit<StoredRejection, "id" | "notified">;

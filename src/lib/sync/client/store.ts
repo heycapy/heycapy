@@ -1,5 +1,6 @@
 import {
   META_CURSOR,
+  META_DEVICE_ID,
   META_SCHEMA,
   META_STORE,
   META_USER_ID,
@@ -10,9 +11,9 @@ import {
   SYNC_DB,
   SYNC_DB_VERSION,
 } from "./constants";
-import { applyPage } from "./apply";
+import { applyPage } from "@heycapy/core/sync/apply";
 import type { PullPage } from "@heycapy/core/sync/wire";
-import type { StoredRecord } from "./types";
+import type { StoredRecord } from "@heycapy/core/sync/types";
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -70,6 +71,29 @@ export function readMeta<T>(key: string): Promise<T | undefined> {
   return withDatabase((db) =>
     requestResult<T | undefined>(db.transaction(META_STORE).objectStore(META_STORE).get(key))
   );
+}
+
+export async function deviceId(): Promise<string> {
+  const saved = await readMeta<string>(META_DEVICE_ID);
+  if (saved) return saved;
+  const made = crypto.randomUUID();
+  await withDatabase((db) => {
+    const transaction = db.transaction(META_STORE, "readwrite");
+    transaction.objectStore(META_STORE).put(made, META_DEVICE_ID);
+    return committed(transaction);
+  });
+  return made;
+}
+
+// Another person's cache and queue must not survive into this one's session
+export function wipeLocalData(): Promise<void> {
+  return withDatabase((db) => {
+    const transaction = db.transaction([RECORDS_STORE, META_STORE, QUEUE_STORE], "readwrite");
+    transaction.objectStore(RECORDS_STORE).clear();
+    transaction.objectStore(META_STORE).clear();
+    transaction.objectStore(QUEUE_STORE).clear();
+    return committed(transaction);
+  });
 }
 
 export function readRecords(): Promise<StoredRecord[]> {

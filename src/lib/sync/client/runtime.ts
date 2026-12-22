@@ -6,7 +6,10 @@ import {
   SYNC_NOW_TIMEOUT_MS,
   SYNC_STALL_MS,
 } from "./constants";
-import { syncOnce, type SyncOutcome, type Transport } from "./engine";
+
+import type { Transport } from "@heycapy/core/sync/ports";
+import { syncOnce, type SyncOutcome } from "@heycapy/core/sync/engine";
+import { indexedDbStorage } from "./storage";
 
 type Status = SyncOutcome["status"];
 type Message =
@@ -21,7 +24,7 @@ export type SyncRuntimeOptions = {
   createChannel: (name: string) => Pick<BroadcastChannel, "postMessage" | "close"> & {
     onmessage: ((event: MessageEvent<Message>) => void) | null;
   };
-  round?: typeof syncOnce;
+  round?: (transport: Transport, userId: number) => Promise<SyncOutcome>;
   onOutcome?: (outcome: SyncOutcome) => void;
 };
 
@@ -33,7 +36,7 @@ export const retryDelay = (failures: number) =>
 // same queue twice
 export function createSyncRuntime(options: SyncRuntimeOptions) {
   const { userId, transport, locks, createChannel, onOutcome } = options;
-  const round = options.round ?? syncOnce;
+  const round = options.round ?? ((t, u) => syncOnce(indexedDbStorage, t, u));
   const channel = createChannel(SYNC_CHANNEL);
   const listeners = new Set<() => void>();
   const abort = new AbortController();

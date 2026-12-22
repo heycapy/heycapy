@@ -1,18 +1,13 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { recordKey } from "@/lib/sync/client/apply";
+import { recordKey } from "@heycapy/core/sync/apply";
 import { keepStorage } from "@/lib/sync/client/persist";
 import { readQueue, settle, enqueue } from "@/lib/sync/client/queue";
-import {
-  dismissRejections,
-  readRejections,
-  rejectionMessage,
-  rejectionTitle,
-  takeNewRejections,
-} from "@/lib/sync/client/rejections";
+import { dismissRejections, readRejections, takeNewRejections } from "@/lib/sync/client/rejections";
 import { readRecords } from "@/lib/sync/client/store";
-import type { NewMutation, StoredRecord } from "@/lib/sync/client/types";
+import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
+import { rejectionMessage, rejectionTitle } from "@heycapy/core/sync/rejections";
 
 const A = "00000000-0000-7000-8000-00000000000a";
 
