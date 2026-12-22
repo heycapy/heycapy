@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
-import { SYNC_PROTOCOL_HEADER, SYNC_PROTOCOL_VERSION } from "@/constants";
+
 import { newItemId } from "@/lib/items/item-id";
 import { GET as pullRoute } from "@/app/api/v1/sync/pull/route";
 import { POST as pushRoute } from "@/app/api/v1/sync/push/route";
@@ -20,6 +20,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { SYNC_PROTOCOL_HEADER, SYNC_PROTOCOL_VERSION } from "@heycapy/core/sync/constants";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "", signedIn: true }));
 vi.mock("@/lib/auth/session", async (importOriginal) => ({

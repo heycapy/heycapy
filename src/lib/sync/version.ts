@@ -3,7 +3,7 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
   SYNC_SCHEMA_VERSION,
-} from "@/constants";
+} from "@heycapy/core/sync/constants";
 
 export const syncVersions = { protocol: SYNC_PROTOCOL_VERSION, schema: SYNC_SCHEMA_VERSION };
 

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { bucketMembers, items, syncState } from "@/lib/db/schema";
 import { ITEM_GONE_ERROR, NOT_A_MEMBER_ERROR } from "@/constants";
 import { deleteItemForever } from "@/lib/items/trash";
-import type { RawMutation } from "@/lib/sync/protocol";
+import type { RawMutation } from "@heycapy/core/sync/protocol";
 import { applyPush } from "@/lib/sync/push";
 import { Device, visible } from "./sync-device";
 import {

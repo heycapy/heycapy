@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SYNC_PROTOCOL_HEADER } from "@/constants";
+
 import { META_CURSOR, META_DEVICE_ID, META_SCHEMA } from "@/lib/sync/client/constants";
 import { browserTransport, syncOnce, type Transport } from "@/lib/sync/client/engine";
 import { enqueue, readQueue } from "@/lib/sync/client/queue";
@@ -9,6 +9,7 @@ import { readRejections } from "@/lib/sync/client/rejections";
 import { applyPullPage, readMeta, readRecords } from "@/lib/sync/client/store";
 import type { PullPage, PullRecord } from "@heycapy/core/sync/wire";
 import type { NewMutation } from "@/lib/sync/client/types";
+import { SYNC_PROTOCOL_HEADER } from "@heycapy/core/sync/constants";
 
 const ME = 1;
 const A = "00000000-0000-7000-8000-00000000000a";

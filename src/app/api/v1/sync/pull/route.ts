@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireApiSession } from "@/lib/auth/session";
-import { PULL_DEFAULT_LIMIT, PULL_MAX_LIMIT } from "@/constants";
+
 import { pull } from "@/lib/sync/pull";
 import { checkProtocol, syncVersions } from "@/lib/sync/version";
+import { PULL_DEFAULT_LIMIT, PULL_MAX_LIMIT } from "@heycapy/core/sync/constants";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

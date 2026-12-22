@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { bucketMembers, buckets, itemReminders, items, syncState } from "@/lib/db/schema";
-import { SYNC_PROTOCOL_HEADER, SYNC_PROTOCOL_VERSION } from "@/constants";
+
 import { executeToolCall } from "@/lib/ai/capyTools";
 import { setItemAssignees } from "@/lib/items/assignees";
 import { deleteItemForever } from "@/lib/items/trash";
@@ -20,6 +20,7 @@ import {
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
+import { SYNC_PROTOCOL_HEADER, SYNC_PROTOCOL_VERSION } from "@heycapy/core/sync/constants";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "", signedIn: true }));
 vi.mock("@/lib/auth/session", async (importOriginal) => ({

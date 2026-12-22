@@ -1,11 +1,4 @@
-import {
-  PULL_DEFAULT_LIMIT,
-  PUSH_MAX_BYTES,
-  PUSH_MAX_MUTATIONS,
-  SYNC_PROTOCOL_HEADER,
-  SYNC_PROTOCOL_VERSION,
-} from "@/constants";
-import type { PushResult } from "@/lib/sync/protocol";
+import type { PushResult } from "@heycapy/core/sync/protocol";
 import {
   META_CURSOR,
   META_DEVICE_ID,
@@ -28,6 +21,13 @@ import {
 } from "./store";
 import type { PullPage } from "@heycapy/core/sync/wire";
 import type { NewMutation, QueueEntry } from "./types";
+import {
+  PULL_DEFAULT_LIMIT,
+  PUSH_MAX_BYTES,
+  PUSH_MAX_MUTATIONS,
+  SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_VERSION,
+} from "@heycapy/core/sync/constants";
 
 export type Transport = (path: string, init?: RequestInit) => Promise<Response>;
 

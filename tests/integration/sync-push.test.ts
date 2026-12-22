@@ -3,12 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { itemAssignees, items, syncDevices, users } from "@/lib/db/schema";
-import {
-  ITEM_GONE_ERROR,
-  PUSH_MAX_MUTATIONS,
-  SYNC_PROTOCOL_HEADER,
-  SYNC_PROTOCOL_VERSION,
-} from "@/constants";
+import { ITEM_GONE_ERROR } from "@/constants";
 import { newItemId } from "@/lib/items/item-id";
 import { applyPush } from "@/lib/sync/push";
 import { POST } from "@/app/api/v1/sync/push/route";
@@ -22,6 +17,11 @@ import {
   useSchedulerEnvironment,
 } from "./helpers";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
+import {
+  PUSH_MAX_MUTATIONS,
+  SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_VERSION,
+} from "@heycapy/core/sync/constants";
 
 const session = vi.hoisted(() => ({ userId: 0, email: "", signedIn: true }));
 vi.mock("@/lib/auth/session", async (importOriginal) => ({

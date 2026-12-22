@@ -1,9 +1,10 @@
 import { db } from "@/lib/db";
 import { requireApiSession } from "@/lib/auth/session";
-import { PUSH_MAX_BYTES } from "@/constants";
-import { PushEnvelope } from "@/lib/sync/protocol";
+
+import { PushEnvelope } from "@heycapy/core/sync/protocol";
 import { applyPush } from "@/lib/sync/push";
 import { checkProtocol } from "@/lib/sync/version";
+import { PUSH_MAX_BYTES } from "@heycapy/core/sync/constants";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

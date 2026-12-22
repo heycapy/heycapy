@@ -16,7 +16,9 @@
     "./items/edit-draft": "./src/items/edit-draft.ts",
     "./items/patch-rules": "./src/items/patch-rules.ts",
     "./rules/schemas": "./src/rules/schemas.ts",
-    "./sync/wire": "./src/sync/wire.ts"
+    "./sync/wire": "./src/sync/wire.ts",
+    "./sync/constants": "./src/sync/constants.ts",
+    "./sync/protocol": "./src/sync/protocol.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

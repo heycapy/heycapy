@@ -6,7 +6,7 @@ import { addItem } from "@/lib/items/add";
 import { deleteItem } from "@/lib/items/delete";
 import { updateItem } from "@/lib/items/update";
 import { ITEM_GONE_ERROR } from "@/constants";
-import { Mutation, type PushResult, type RawMutation } from "./protocol";
+import { Mutation, type PushResult, type RawMutation } from "@heycapy/core/sync/protocol";
 
 const INVALID_CHANGE = "This change isn't valid";
 const UNKNOWN_CHANGE = "This change isn't supported";

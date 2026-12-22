@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { PUSH_MAX_MUTATIONS } from "@/constants";
+import { RecurringConfig } from "../rules/schemas";
+
+import { PUSH_MAX_MUTATIONS } from "./constants";
 
 export const PushEnvelope = z.object({
   deviceId: z.uuid(),

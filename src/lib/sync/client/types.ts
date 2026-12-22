@@ -1,5 +1,5 @@
 import type { PullRecord } from "@heycapy/core/sync/wire";
-import type { Mutation } from "@/lib/sync/protocol";
+import type { Mutation } from "@heycapy/core/sync/protocol";
 
 export type StoredRecord = PullRecord & { key: string; bucketId: number | null };
 
