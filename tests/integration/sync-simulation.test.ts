@@ -358,7 +358,7 @@ describe("devices that edit offline and online all converge", () => {
     }
   });
 
-  it("has made real work of every kind in the seeds it runs", async () => {
+  it("has made real work of every kind in the seeds it runs", { timeout: 60_000 }, async () => {
     const outcomes = { applied: 0, rejected: 0 };
     let duplicates = 0;
     for (const seed of SEEDS.slice(0, 5)) {

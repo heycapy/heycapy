@@ -13,8 +13,10 @@ vi.stubGlobal("matchMedia", (query: string) => ({
   removeEventListener: () => {},
 }));
 
-beforeAll(() => {
+beforeAll(async () => {
   Element.prototype.scrollTo = () => {};
+  // Loaded lazily by the list: the first load would count against the first test's wait
+  await import("@/components/capy/ChatMarkdown");
 });
 afterEach(() => {
   cleanup();
