@@ -33,8 +33,9 @@ function withoutStaleCookie(response: NextResponse, token: string | undefined): 
   return response;
 }
 
+// /api/v1 checks its own auth: an app with a token has no cookie, and gets a 401, not a login page
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|robots\\.txt$|opengraph-image|.*\\.png$|api/telegram|api/webhook|api/reminder-action|api/dodo|api/feedback|api/e2e|api/health).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|robots\\.txt$|opengraph-image|.*\\.png$|api/telegram|api/webhook|api/reminder-action|api/dodo|api/feedback|api/e2e|api/health|api/v1/).*)",
   ],
 };

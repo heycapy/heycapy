@@ -194,6 +194,25 @@ export const otps = sqliteTable("otps", {
     .default(sql`(unixepoch())`),
 });
 
+// api_tokens — one per signed in native device. Only the hash is kept, revoking deletes the row
+
+export const apiTokens = sqliteTable(
+  "api_tokens",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    deviceName: text("device_name").notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    lastUsedAt: integer("last_used_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (t) => [index("idx_api_tokens_user_id").on(t.userId)]
+);
+
 // buckets
 
 export const buckets = sqliteTable(

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { requireApiSession } from "@/lib/auth/session";
+import { requireV1Session } from "@/lib/auth/v1-session";
 
 import { PushEnvelope } from "@heycapy/core/sync/protocol";
 import { applyPush } from "@/lib/sync/push";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const [session, authErr] = await requireApiSession();
+  const [session, authErr] = await requireV1Session(request);
   if (authErr) return authErr;
   const gate = checkProtocol(request);
   if (gate) return gate;

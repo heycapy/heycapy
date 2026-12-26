@@ -19,21 +19,26 @@ import {
 
 const EmailSchema = z.email();
 
-export type SendCodeResult = { ok: true; devCode?: string } | { ok: false; error: string };
+export type LoginRefusal = {
+  ok: false;
+  reason: "invalid" | "limited" | "wrongCode" | "failed";
+  error: string;
+};
+
+export type SendCodeResult = { ok: true; devCode?: string } | LoginRefusal;
 
 export type VerifyCodeResult =
-  | { ok: true; user: { id: number; email: string }; starterBucketId?: number }
-  | { ok: false; error: string };
+  { ok: true; user: { id: number; email: string }; starterBucketId?: number } | LoginRefusal;
 
 export async function sendLoginCode(email: string): Promise<SendCodeResult> {
   if (!EmailSchema.safeParse(email).success) {
-    return { ok: false, error: "Enter a valid email address." };
+    return { ok: false, reason: "invalid", error: "Enter a valid email address." };
   }
 
   const isDev = codesShownOnScreen();
 
   if (!(await allowCodeSend(email))) {
-    return { ok: false, error: "Too many attempts. Try again in 5 minutes." };
+    return { ok: false, reason: "limited", error: "Too many attempts. Try again in 5 minutes." };
   }
 
   const code = await createOtp(email);
@@ -47,7 +52,7 @@ export async function sendLoginCode(email: string): Promise<SendCodeResult> {
     const emailPayload = await buildOtpEmail(code);
     await sendEmail({ to: email, ...emailPayload });
   } catch {
-    return { ok: false, error: "Failed to send code. Please try again." };
+    return { ok: false, reason: "failed", error: "Failed to send code. Please try again." };
   }
 
   return { ok: true };
@@ -56,16 +61,20 @@ export async function sendLoginCode(email: string): Promise<SendCodeResult> {
 // A right code proves the email: the person is found, or made on first sign in
 export async function verifyLoginCode(email: string, code: string): Promise<VerifyCodeResult> {
   if (!EmailSchema.safeParse(email).success) {
-    return { ok: false, error: "Invalid request." };
+    return { ok: false, reason: "invalid", error: "Invalid request." };
   }
 
   if (await isCodeEntryLocked(email)) {
-    return { ok: false, error: "Too many failed attempts. Try again in 15 minutes." };
+    return {
+      ok: false,
+      reason: "limited",
+      error: "Too many failed attempts. Try again in 15 minutes.",
+    };
   }
 
   if (!(await verifyOtp(email, code))) {
     await recordCodeFailure(email);
-    return { ok: false, error: "Invalid or expired code. Try again." };
+    return { ok: false, reason: "wrongCode", error: "Invalid or expired code. Try again." };
   }
 
   await recordCodeSuccess(email);

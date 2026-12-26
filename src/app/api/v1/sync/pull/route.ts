@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { requireApiSession } from "@/lib/auth/session";
+import { requireV1Session } from "@/lib/auth/v1-session";
 
 import { pull } from "@/lib/sync/pull";
 import { checkProtocol, syncVersions } from "@/lib/sync/version";
@@ -15,7 +15,7 @@ const Query = z.object({
 });
 
 export async function GET(request: Request) {
-  const [session, authErr] = await requireApiSession();
+  const [session, authErr] = await requireV1Session(request);
   if (authErr) return authErr;
   const gate = checkProtocol(request);
   if (gate) return gate;

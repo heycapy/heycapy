@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getSession, deleteSession } from "@/lib/auth/session";
+import { revokeAllApiTokens } from "@/lib/auth/api-tokens";
 import { isAdmin } from "@/lib/auth/admin";
 import { isHosted } from "@/lib/credits";
 import { db } from "@/lib/db";
@@ -323,10 +324,13 @@ export async function logoutAction() {
 export async function logoutEverywhereAction() {
   const session = await getSession();
   if (session) {
-    await db
-      .update(users)
-      .set({ sessionVersion: sql`${users.sessionVersion} + 1` })
-      .where(eq(users.id, session.userId));
+    db.transaction((tx) => {
+      tx.update(users)
+        .set({ sessionVersion: sql`${users.sessionVersion} + 1` })
+        .where(eq(users.id, session.userId))
+        .run();
+      revokeAllApiTokens(tx, session.userId);
+    });
   }
   await deleteSession();
   redirect("/login");
