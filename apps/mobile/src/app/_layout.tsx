@@ -31,7 +31,7 @@ function Screens() {
       }}
     >
       <Stack.Protected guard={session !== null}>
-        <Stack.Screen name="(app)/index" />
+        <Stack.Screen name="(app)" />
       </Stack.Protected>
       <Stack.Protected guard={session === null}>
         <Stack.Screen name="sign-in" />

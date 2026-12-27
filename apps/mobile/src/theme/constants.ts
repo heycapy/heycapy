@@ -10,6 +10,9 @@ export const COLORS = {
   border: "#3e3832",
 } as const;
 
+// By a bucket's colorIndex
+export const BUCKET_COLORS = ["#d22d2d", "#59a136", "#3f84a6", "#a659a6", "#d05e25"] as const;
+
 export const SPACE = { small: 8, medium: 16, large: 24 } as const;
 // Apple's smallest comfortable tap target is 44
 export const CONTROL_HEIGHT = 48;

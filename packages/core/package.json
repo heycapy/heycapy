@@ -9,6 +9,7 @@
     "./time/constants": "./src/time/constants.ts",
     "./time/zoned": "./src/time/zoned.ts",
     "./time/editor": "./src/time/editor.ts",
+    "./buckets/list": "./src/buckets/list.ts",
     "./items/constants": "./src/items/constants.ts",
     "./items/status": "./src/items/status.ts",
     "./reminders/constants": "./src/reminders/constants.ts",

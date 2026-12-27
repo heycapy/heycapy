@@ -1,3 +1,5 @@
+import type { SyncStatus } from "./runner";
+
 export const SYNC_DB = "heycapy-sync.db";
 
 export const META = {
@@ -25,3 +27,15 @@ export const MIGRATIONS = [
      notified INTEGER NOT NULL DEFAULT 0
    );`,
 ];
+
+export const SYNC_CALL_TIMEOUT_MS = 30_000;
+// While the app is open: how often it asks for what changed elsewhere, and how long it waits after
+// a round that failed, doubling up to the same time
+export const SYNC_EVERY_MS = 30_000;
+export const SYNC_RETRY_MS = 2_000;
+
+export const SYNC_NOTICES: Partial<Record<SyncStatus, string>> = {
+  retry: "can't reach heycapy · showing what's saved on this phone",
+  upgrade: "update the app to keep syncing · showing what's saved on this phone",
+  failed: "this phone can't read or save its copy of your buckets",
+};
