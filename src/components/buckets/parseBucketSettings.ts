@@ -1,4 +1,4 @@
-import { daysToDisplayStr } from "@/lib/duration";
+import { daysToDisplayStr } from "@heycapy/core/time/duration";
 import type { RepeatMode, SortBy } from "./constants";
 import type { buckets } from "@/lib/db/schema";
 import {

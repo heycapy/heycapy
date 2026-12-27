@@ -1,5 +1,10 @@
-import { ItemsRules, MemberChannels, NotificationRules } from "./schemas";
-
+import {
+  BucketSchema,
+  ItemsRules,
+  MemberChannels,
+  NotificationRules,
+  type FieldDef,
+} from "./schemas";
 import { QUICK_REMIND_VALUES, type QuickRemindChoice } from "../reminders/constants";
 
 function parseJson(raw: string | null | undefined): Record<string, unknown> {
@@ -37,4 +42,14 @@ export function parseItemsRules(raw: string | null | undefined): Partial<ItemsRu
   return Object.fromEntries(
     Object.entries(parsed.data).filter(([key]) => key in set)
   ) as Partial<ItemsRules>;
+}
+
+export function parseFields(fieldSchema: unknown): FieldDef[] {
+  try {
+    if (!fieldSchema) return [];
+    const raw = fieldSchema as string;
+    return BucketSchema.parse(typeof raw === "string" ? JSON.parse(raw) : raw).fields;
+  } catch {
+    return [];
+  }
 }

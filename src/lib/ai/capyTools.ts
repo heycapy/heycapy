@@ -30,11 +30,7 @@ import { onLastDayIfAnchored, parseRecurring } from "@heycapy/core/items/occurre
 import { repeatFromArgs } from "./repeatArgs";
 import { confirmDelete, nextTurnId } from "./deleteGuard";
 import { encryptValue, generateWebhookKey } from "@/lib/crypto";
-import {
-  BUCKET_NAME_MAX_LENGTH,
-  ITEM_DESCRIPTION_MAX_LENGTH,
-  SETTABLE_ITEM_STATUSES,
-} from "@/constants";
+import { BUCKET_NAME_MAX_LENGTH, SETTABLE_ITEM_STATUSES } from "@/constants";
 import { buckets, items, users, userSettings } from "@/lib/db/schema";
 import { inLiveBucket } from "@/lib/buckets/live";
 import { memberName } from "@/lib/buckets/member-name";
@@ -55,7 +51,7 @@ import {
   type BucketSchema,
   type FieldDef,
 } from "@heycapy/core/rules/schemas";
-import { parseFields } from "@/components/buckets/fields";
+import { parseFields } from "@heycapy/core/rules/parse";
 import type { ToolCall } from "./types";
 
 import { ITEM_AND_BUCKET_TOOLS } from "./capyToolDefs";
@@ -65,7 +61,11 @@ import {
   executeBucketSettingsTool,
 } from "./bucketSettingsTools";
 import { BUCKET_FIELD_TOOLS, executeBucketFieldTool, fieldsFromArgs } from "./bucketFieldTools";
-import { CLOSED_ITEM_STATUSES, ITEM_STATUS } from "@heycapy/core/items/constants";
+import {
+  CLOSED_ITEM_STATUSES,
+  ITEM_STATUS,
+  ITEM_DESCRIPTION_MAX_LENGTH,
+} from "@heycapy/core/items/constants";
 
 export const CAPY_TOOLS = [
   ...ITEM_AND_BUCKET_TOOLS,

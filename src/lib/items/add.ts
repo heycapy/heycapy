@@ -6,8 +6,6 @@ import type { DbHandle } from "@/lib/db/handle";
 import { items } from "@/lib/db/schema";
 import {
   INVALID_STATUS_ERROR,
-  ITEM_DESCRIPTION_MAX_LENGTH,
-  ITEM_TITLE_MAX_LENGTH,
   NOT_A_MEMBER_ERROR,
   SETTABLE_ITEM_STATUSES,
   UNKNOWN_CLOCK_ERROR,
@@ -18,10 +16,14 @@ import { refreshItemReminders, userTimezone } from "@/lib/reminders/refresh";
 import { allAreMembers, assignEveryone, setItemAssignees } from "./assignees";
 import { resolveDeadline } from "@heycapy/core/items/deadline";
 import { onLastDayIfAnchored } from "@heycapy/core/items/occurrence";
-import { propertiesError } from "./properties";
+import { propertiesError } from "@heycapy/core/items/properties";
 import { createNextOccurrence } from "./recurrence";
 import { initialReminderState } from "./reminders";
-import { ITEM_STATUS } from "@heycapy/core/items/constants";
+import {
+  ITEM_STATUS,
+  ITEM_DESCRIPTION_MAX_LENGTH,
+  ITEM_TITLE_MAX_LENGTH,
+} from "@heycapy/core/items/constants";
 
 export type NewItem = {
   id?: ItemId;

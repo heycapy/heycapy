@@ -19,7 +19,7 @@ import {
   savedSettingsKey,
   type BucketSettingsValues,
 } from "./parseBucketSettings";
-import { parseDurationToDays } from "@/lib/duration";
+import { parseDurationToDays } from "@heycapy/core/time/duration";
 import {
   updateBucketSettingsAction,
   updateMyChannelsAction,

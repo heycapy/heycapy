@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
+import { parseFields, parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { ItemList } from "./ItemList";
@@ -8,10 +8,9 @@ import { RemindersOffNotice } from "./RemindersOffNotice";
 import { TimezonesNotice } from "./TimezonesNotice";
 import { useBucketItems } from "./useBucketItems";
 import { useBucketMembers } from "./useBucketMembers";
-import { defaultDeadline } from "./defaultDeadline";
+import { defaultDeadline } from "@heycapy/core/items/default-deadline";
 import { DEFAULT_BUCKET_STATUSES } from "./constants";
 import type { ViewerBucket } from "@/lib/buckets/access";
-import { parseFields } from "./fields";
 import { useUIStore } from "@/store/ui";
 import { useLayoutStore } from "@/store/layout";
 import { placesOf } from "@/lib/timezones/gap";

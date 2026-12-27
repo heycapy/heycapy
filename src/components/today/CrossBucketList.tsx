@@ -8,7 +8,7 @@ import { CrossBucketEditor } from "./CrossBucketEditor";
 import { useOpenItem } from "@/components/buckets/useOpenItem";
 import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import { itemAssignee } from "@/components/buckets/assignee";
-import { parseFields } from "@/components/buckets/fields";
+import { parseFields } from "@heycapy/core/rules/parse";
 import { DEFAULT_BUCKET_STATUSES } from "@/components/buckets/constants";
 import { bucketColor } from "@/components/buckets/bucket-color";
 import { deleteItemAction, moveItemAction, updateItemAction } from "@/app/(app)/actions";

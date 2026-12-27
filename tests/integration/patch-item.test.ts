@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
 import { addItemAction, patchItemAction } from "@/app/(app)/item-actions";
-import { ITEM_DESCRIPTION_MAX_LENGTH } from "@/constants";
+import { ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { assigneeIdsByItem } from "@/lib/items/assignees";
 import {
   reminderOf,

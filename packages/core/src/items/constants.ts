@@ -7,6 +7,10 @@ export const ITEM_STATUS = {
 // No longer open: done, or a repeating occurrence that passed without being done
 export const CLOSED_ITEM_STATUSES: readonly string[] = [ITEM_STATUS.completed, ITEM_STATUS.missed];
 
+export const ITEM_TITLE_MAX_LENGTH = 500;
+// Shown in the app as notes
+export const ITEM_DESCRIPTION_MAX_LENGTH = 2000;
+
 export const DATE_SHORTCUTS = [
   { label: "today", days: 0 },
   { label: "tomorrow", days: 1 },

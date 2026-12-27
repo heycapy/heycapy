@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, buckets } from "@/lib/db/schema";
 import { executeToolCall } from "@/lib/ai/capyTools";
-import { parseFields } from "@/components/buckets/fields";
+import { parseFields } from "@heycapy/core/rules/parse";
 import {
   resetSchedulerEnvironment,
   seedBucket,

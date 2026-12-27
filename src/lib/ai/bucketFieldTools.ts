@@ -5,7 +5,7 @@ import { checkFields, fieldKey, type FieldsCheck } from "@/lib/buckets/field-sch
 import { saveBucketFields } from "@/lib/buckets/save-fields";
 import { CURRENCY_OPTIONS } from "@/components/buckets/constants";
 import { FIELD_TYPES, type FieldDef } from "@heycapy/core/rules/schemas";
-import { parseFields } from "@/components/buckets/fields";
+import { parseFields } from "@heycapy/core/rules/parse";
 import type { Tool } from "./types";
 
 const FIELD_INPUT = {

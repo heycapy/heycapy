@@ -4,7 +4,7 @@ import {
   parseDurationToDays,
   daysToDisplayStr,
   durationPreview,
-} from "@/lib/duration";
+} from "@heycapy/core/time/duration";
 
 function daysFromToday(n: number): string {
   const d = new Date();

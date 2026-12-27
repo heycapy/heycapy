@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { ITEM_DESCRIPTION_MAX_LENGTH } from "@/constants";
+import { ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
 
 const COUNTER_FROM = Math.floor(ITEM_DESCRIPTION_MAX_LENGTH * 0.9);
 

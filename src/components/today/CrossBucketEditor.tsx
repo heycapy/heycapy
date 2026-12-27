@@ -1,5 +1,5 @@
 import { InlineItemEditor } from "@/components/buckets/InlineItemEditor";
-import { parseFields } from "@/components/buckets/fields";
+import { parseFields } from "@heycapy/core/rules/parse";
 import { DEFAULT_BUCKET_STATUSES, type OpenFocus } from "@/components/buckets/constants";
 import { useBucketMembers } from "@/components/buckets/useBucketMembers";
 import type { ItemPatch } from "@heycapy/core/items/edit-draft";

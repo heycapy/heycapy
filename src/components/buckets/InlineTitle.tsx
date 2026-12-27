@@ -7,7 +7,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ITEM_TITLE_MAX_LENGTH, MOBILE_MEDIA_QUERY } from "@/constants";
+import { MOBILE_MEDIA_QUERY } from "@/constants";
+import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   findHashToken,

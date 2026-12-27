@@ -1,6 +1,6 @@
-import { parseFields } from "@/components/buckets/fields";
-import { buildPropertyValidator } from "@heycapy/core/rules/schemas";
-import { firstMissingRequired } from "@heycapy/core/items/edit-draft";
+import { parseFields } from "../rules/parse";
+import { buildPropertyValidator } from "../rules/schemas";
+import { firstMissingRequired } from "./edit-draft";
 
 // The values a save sets, checked against the bucket's fields. A bucket without fields keeps any
 // values, and a value left from a removed field is kept as it is

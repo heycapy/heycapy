@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { durationPreview } from "@/lib/duration";
+import { durationPreview } from "@heycapy/core/time/duration";
 
 const INPUT =
   "border-b border-border w-full bg-transparent py-1.5 font-ui text-xs outline-none placeholder:text-muted-foreground/50 focus:border-foreground disabled:opacity-50";
