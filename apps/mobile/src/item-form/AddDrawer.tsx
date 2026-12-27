@@ -67,7 +67,11 @@ export function AddDrawer({
   const toggle = (id: PanelId) => onOpen(panel === id ? null : id);
 
   return (
-    <View style={[styles.drawer, { paddingBottom: SPACE.medium + (panel ? bottom : 0) }]}>
+    <View
+      // An iPhone's sheet stretches a scroll view over all of itself when no real view is around it
+      collapsable={false}
+      style={[styles.drawer, { paddingBottom: SPACE.medium + (panel ? bottom : 0) }]}
+    >
       <TextInput
         accessibilityLabel="title"
         value={draft.title}
