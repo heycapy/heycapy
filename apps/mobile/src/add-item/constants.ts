@@ -2,6 +2,7 @@ export const SAVE_FAILED = "couldn't keep the item on this phone · check that i
 export const BUCKET_GONE = "this bucket is gone, or you can't add to it any more";
 // A member who has not picked a name
 export const NAMELESS = "someone";
+export const TITLE_HAS_DATE = "its date moves to due";
 export const TITLE_MISSING = "give it a title first";
 
 export const REPEAT_INTERVAL_DIGITS = 3;

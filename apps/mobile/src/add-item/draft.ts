@@ -2,6 +2,7 @@ import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { defaultDeadline } from "@heycapy/core/items/default-deadline";
 import { pickRepeat } from "@heycapy/core/items/edit-draft";
 import { propertiesError } from "@heycapy/core/items/properties";
+import { findTitleDate } from "@heycapy/core/items/title-date";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import type { FieldDef, RecurringConfig } from "@heycapy/core/rules/schemas";
 import type { NewMutation } from "@heycapy/core/sync/types";
@@ -14,6 +15,9 @@ export type Draft = {
   title: string;
   notes: string;
   due: When;
+  duePicked: boolean;
+  // While the due date comes from the title: what it was before
+  dueBefore: When | null;
   recurring: RecurringConfig | null;
   // null until picked: the bucket's own
   reminders: number[] | null;
@@ -25,6 +29,8 @@ export const newDraft = (bucket: SyncedBucket): Draft => ({
   title: "",
   notes: "",
   due: defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
+  duePicked: false,
+  dueBefore: null,
   recurring: null,
   reminders: null,
   assigned: null,
@@ -50,7 +56,8 @@ type Built = { ok: true; mutation: NewMutation } | { ok: false; error: string };
 
 // The same checks the server makes, so a mistake shows while the form is still open
 export function buildItem(bucket: SyncedBucket, draft: Draft, people: Person[], id: string): Built {
-  const title = draft.title.trim();
+  const typed = draft.dueBefore === null ? null : findTitleDate(draft.title);
+  const title = (typed?.title ?? draft.title).trim();
   if (!title) return { ok: false, error: TITLE_MISSING };
   const filled = Object.entries(draft.properties)
     .map(([key, value]) => [key, typeof value === "string" ? value.trim() : value] as const)

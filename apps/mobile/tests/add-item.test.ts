@@ -5,7 +5,8 @@ import type { StoredRecord } from "@heycapy/core/sync/types";
 import { Mutation } from "@heycapy/core/sync/protocol";
 import { CUSTOM_REPEAT, LAST_DAY_OF_MONTH, REPEAT_PRESETS } from "@heycapy/core/items/constants";
 import { buildItem, fieldHint, newDraft, parseNumber, withDue, withRepeat } from "@/add-item/draft";
-import { assignedIds, clockFor, peopleIn, toggled, withAssigned } from "@/add-item/people";
+import { assignedIds, clockFor, peopleIn, toggled } from "@/add-item/people";
+import { withAssigned, withTitle } from "@/add-item/title";
 import {
   allDay,
   asDate,
@@ -50,6 +51,8 @@ describe("buildItem", () => {
     recurring: null,
     reminders: null,
     assigned: null,
+    duePicked: false,
+    dueBefore: null,
     properties: {},
   };
 
@@ -227,11 +230,12 @@ describe("people", () => {
 
   it("keeps the time on the clock when an item becomes one other person's", () => {
     const nineHere = "2026-12-30T03:30:00.000Z";
-    const forSam = withAssigned({ due: nineHere, assigned: null }, people, [2]);
-    expect(forSam).toEqual({ due: "2026-12-30T09:00:00.000Z", assigned: [2] });
-    expect(withAssigned(forSam, people, null).due).toBe(nineHere);
-    const allDayItem = withAssigned({ due: "2026-12-30", assigned: null }, people, [2]);
-    expect(allDayItem.due).toBe("2026-12-30");
+    const draft = { ...newDraft(bucket()), due: nineHere, duePicked: true };
+    const forSam = withAssigned(draft, people, [2], NOON);
+    expect(forSam).toMatchObject({ due: "2026-12-30T09:00:00.000Z", assigned: [2] });
+    expect(withAssigned(forSam, people, null, NOON).due).toBe(nineHere);
+    const wholeDay = { ...draft, due: "2026-12-30" };
+    expect(withAssigned(wholeDay, people, [2], NOON).due).toBe("2026-12-30");
   });
 
   it("shows and changes a time on their clock with the phone's own picker", () => {
@@ -258,5 +262,51 @@ describe("people", () => {
     expect(sent([1, 2])).toEqual([[1, 2], undefined]);
     expect(sent([])).toEqual([[], undefined]);
     expect(sent(null)).toEqual([undefined, undefined]);
+  });
+
+  it("reads a date typed in the title again when the clock changes", () => {
+    const draft = newDraft(bucket());
+    const at5 = withTitle(draft, "call tomorrow 5pm", ZONE, NOON);
+    expect(at5.due).toBe("2026-12-28T11:30:00.000Z");
+    expect(withAssigned(at5, people, [2], NOON).due).toBe("2026-12-28T17:00:00.000Z");
+    const soon = withTitle(draft, "call in 30 min", ZONE, NOON);
+    expect(withAssigned(soon, people, [2], NOON).due).toBe(soon.due);
+  });
+});
+
+describe("a date typed in the title", () => {
+  const start = { ...newDraft(bucket()), due: "2026-12-30" };
+  const type = (title: string, draft = start) => withTitle(draft, title, ZONE, NOON);
+
+  it("sets the due date and leaves the title when the item is added", () => {
+    const typed = type("pay rent tomorrow 5pm");
+    expect(typed.due).toBe("2026-12-28T11:30:00.000Z");
+    expect(buildItem(bucket(), typed, [], ID)).toMatchObject({
+      ok: true,
+      mutation: { title: "pay rent", deadline: "2026-12-28T11:30:00.000Z" },
+    });
+  });
+
+  it("gives the earlier date back when the words are deleted", () => {
+    const typed = type("pay rent friday", type("pay rent tomorrow"));
+    expect(typed.dueBefore).toBe("2026-12-30");
+    expect(type("pay rent", typed)).toEqual({ ...start, title: "pay rent" });
+  });
+
+  it("changes nothing once a date was picked, and stays in the title", () => {
+    const picked = { ...start, duePicked: true };
+    const typed = type("pay rent tomorrow", picked);
+    expect(typed.due).toBe("2026-12-30");
+    expect(buildItem(bucket(), typed, [], ID)).toMatchObject({
+      mutation: { title: "pay rent tomorrow", deadline: "2026-12-30" },
+    });
+  });
+
+  it("drops a repeat only when no date is left", () => {
+    const daily = { ...CUSTOM_REPEAT, frequency: "daily" as const };
+    const noDate = { ...start, due: "" };
+    const typed = { ...type("water plants tomorrow", noDate), recurring: daily };
+    expect(type("water plants friday", typed).recurring).toEqual(daily);
+    expect(type("water plants", typed)).toMatchObject({ due: "", recurring: null });
   });
 });

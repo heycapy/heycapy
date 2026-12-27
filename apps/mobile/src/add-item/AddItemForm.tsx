@@ -10,15 +10,16 @@ import { TextField } from "@/components/TextField";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
 import { AssigneeInput } from "./AssigneeInput";
-import { SAVE_FAILED } from "./constants";
+import { SAVE_FAILED, TITLE_HAS_DATE } from "./constants";
 import { buildItem, fieldHint, newDraft, withDue, withRepeat, type Draft } from "./draft";
 import { dropDraft, keepDraft, readDraft } from "./drafts";
 import { FieldInput } from "./FieldInput";
 import { FormRow } from "./FormRow";
 import { newItemId } from "./item-id";
-import { clockFor, otherClock, withAssigned, type Person } from "./people";
+import { clockFor, otherClock, type Person } from "./people";
 import { ReminderInput } from "./ReminderInput";
 import { RepeatInput } from "./RepeatInput";
+import { withAssigned, withTitle } from "./title";
 import { cityOf } from "./when";
 import { WhenInput } from "./WhenInput";
 
@@ -75,11 +76,11 @@ export function AddItemForm({ bucket, people, onClose }: AddItemFormProps) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
       >
-        <FormRow label="title">
+        <FormRow label="title" hint={draft.dueBefore === null ? undefined : TITLE_HAS_DATE}>
           <TextField
             label="title"
             value={draft.title}
-            onChangeText={(title) => update({ title })}
+            onChangeText={(title) => update(withTitle(draft, title, zone, new Date()))}
             maxLength={ITEM_TITLE_MAX_LENGTH}
             autoFocus
             returnKeyType="done"
@@ -91,7 +92,7 @@ export function AddItemForm({ bucket, people, onClose }: AddItemFormProps) {
             <AssigneeInput
               people={people}
               value={draft.assigned}
-              onChange={(assigned) => update(withAssigned(draft, people, assigned))}
+              onChange={(assigned) => update(withAssigned(draft, people, assigned, new Date()))}
             />
           </FormRow>
         )}
@@ -102,7 +103,9 @@ export function AddItemForm({ bucket, people, onClose }: AddItemFormProps) {
             time="optional"
             shortcuts
             zone={zone}
-            onChange={(due) => update(withDue(draft, due, zone))}
+            onChange={(due) =>
+              update({ ...withDue(draft, due, zone), duePicked: true, dueBefore: null })
+            }
           />
         </FormRow>
         {draft.due !== "" && (

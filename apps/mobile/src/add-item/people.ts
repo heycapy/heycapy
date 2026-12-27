@@ -1,9 +1,8 @@
 import { assigneeClock } from "@heycapy/core/items/clock";
 import type { StoredRecord } from "@heycapy/core/sync/types";
-import { browserTimezone, moveClock } from "@heycapy/core/time/editor";
+import { browserTimezone } from "@heycapy/core/time/editor";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { NAMELESS } from "./constants";
-import type { When } from "./when";
 
 export type Person = { userId: number; name: string; isYou: boolean; timezone: string };
 // null for everyone, whoever that is by the time the item is added
@@ -35,13 +34,3 @@ export const otherClock = (people: Person[], assigned: Assigned): string | null 
 
 export const clockFor = (people: Person[], assigned: Assigned): string =>
   otherClock(people, assigned) ?? browserTimezone();
-
-// 9:00 stays 9:00 when the clock it is read on changes
-export function withAssigned(
-  draft: { due: When; assigned: Assigned },
-  people: Person[],
-  assigned: Assigned
-): { due: When; assigned: Assigned } {
-  const due = moveClock(draft.due, clockFor(people, draft.assigned), clockFor(people, assigned));
-  return { due, assigned };
-}
