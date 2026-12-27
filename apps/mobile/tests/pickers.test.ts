@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
+import { clockText, moved, withHour, withMinute, withPm } from "@/item-form/clock-time";
 import { monthName, moveMonth, spokenDay, weekdayOf, weeksOf } from "@/item-form/month";
-import { isChoice, repeatChoices } from "@/item-form/repeat-choices";
+import { isChoice, isCustom, repeatChoices } from "@/item-form/repeat-choices";
 
 describe("the calendar", () => {
   it("starts weeks on monday and fills only the month's own days", () => {
@@ -40,39 +41,36 @@ describe("repeat choices", () => {
   const chosen = (day: string, value: RecurringConfig) =>
     repeatChoices(day, value)
       .filter((choice) => isChoice(choice, value, day))
-      .map(({ label, hint }) => [label, hint].filter(Boolean).join(" "));
+      .map(({ label }) => label);
 
   it("say which day of the due date they fall on", () => {
-    expect(repeatChoices("2026-12-22", null).map(({ hint }) => hint)).toEqual([
-      undefined,
-      "mon to fri",
-      "sat and sun",
-      "on tue",
-      "on the 22nd",
-      "on 22 december",
+    expect(repeatChoices("2026-12-22", null).map(({ label }) => label)).toEqual([
+      "every day",
+      "every weekday",
+      "every tue",
+      "monthly on the 22nd",
+      "every 22 dec",
     ]);
-    const nth = (day: string) => repeatChoices(day, null)[4]?.hint;
+    const nth = (day: string) => repeatChoices(day, null)[3]?.label;
     expect(["01", "03", "11", "13", "21", "31"].map((d) => nth(`2026-12-${d}`))).toEqual([
-      "on the 1st",
-      "on the 3rd",
-      "on the 11th",
-      "on the 13th",
-      "on the 21st",
-      "on the last day",
+      "monthly on the 1st",
+      "monthly on the 3rd",
+      "monthly on the 11th",
+      "monthly on the 13th",
+      "monthly on the 21st",
+      "monthly on the last day",
     ]);
   });
 
   it("tick exactly the one a repeat is", () => {
     const day = "2026-12-30";
     expect(chosen(day, repeat({ frequency: "daily" }))).toEqual(["every day"]);
-    expect(chosen(day, repeat({ frequency: "weekly" }))).toEqual(["every week on wed"]);
-    expect(chosen(day, repeat({ frequency: "weekly", weekdays: [3] }))).toEqual([
-      "every week on wed",
-    ]);
+    expect(chosen(day, repeat({ frequency: "weekly" }))).toEqual(["every wed"]);
+    expect(chosen(day, repeat({ frequency: "weekly", weekdays: [3] }))).toEqual(["every wed"]);
     expect(chosen(day, repeat({ frequency: "weekly", weekdays: [5, 1, 2, 3, 4] }))).toEqual([
-      "every weekday mon to fri",
+      "every weekday",
     ]);
-    expect(chosen(day, repeat({ anchorDay: 30 }))).toEqual(["every month on the 30th"]);
+    expect(chosen(day, repeat({ anchorDay: 30 }))).toEqual(["monthly on the 30th"]);
   });
 
   it("leave an interval, an end or other days to custom", () => {
@@ -84,8 +82,19 @@ describe("repeat choices", () => {
 
   it("offer both days when the item was moved off its own", () => {
     const value = repeat({ anchorDay: 31 });
-    const months = repeatChoices("2027-02-28", value).filter((c) => c.label === "every month");
-    expect(months.map(({ hint }) => hint)).toEqual(["on the 28th", "on the last day"]);
-    expect(chosen("2027-02-28", value)).toEqual(["every month on the last day"]);
+    expect(repeatChoices("2027-02-28", value).map(({ label }) => label)).toEqual(
+      expect.arrayContaining(["monthly on the 28th", "monthly on the last day"])
+    );
+    expect(chosen("2027-02-28", value)).toEqual(["monthly on the last day"]);
+    expect(isCustom(value, "2027-02-28")).toBe(false);
+    expect(isCustom(repeat({ interval: 2 }), "2027-02-28")).toBe(true);
   });
+});
+
+it("the clock changes one part at a time", () => {
+  const time = 7 * 60 + 45;
+  expect([withHour(time, 12), withHour(time + 720, 12)]).toEqual([45, 720 + 45]);
+  expect([withMinute(time, 0), withPm(time, true), withPm(time, false)]).toEqual([420, 1185, 465]);
+  expect([moved(0, -1), moved(1439, 1)]).toEqual([1439, 0]);
+  expect([0, 720, 1080, 465].map(clockText)).toEqual(["12 am", "12 pm", "6 pm", "7:45 am"]);
 });

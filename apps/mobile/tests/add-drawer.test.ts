@@ -29,10 +29,10 @@ const details = (changed: Partial<Draft>, among = people) =>
   detailsOf(bucket, draft(changed), among, ZONE, NOON);
 
 describe("the buttons under the title", () => {
-  it("offer repeat and reminders only with a date, and people only when shared", () => {
+  it("offer reminders only with a date, and people only when shared", () => {
     const ids = (changed: Partial<Draft>, among: Person[]) =>
       details(changed, among).map(({ id }) => id);
-    expect(ids({}, [you])).toEqual(["due", "more"]);
+    expect(ids({}, [you])).toEqual(["due", "repeat", "more"]);
     expect(ids({ due: "2026-12-28" }, people)).toEqual([
       "due",
       "repeat",

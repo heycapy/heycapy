@@ -19,6 +19,8 @@ export function draftOf(item: SyncedItem, people: Person[]): Draft {
     duePicked: true,
     dueBefore: null,
     recurring: recurring?.enabled ? recurring : null,
+    repeatPicked: true,
+    repeatTyped: false,
     reminders: item.reminderOffsets,
     assigned: people.every((p) => item.assigneeIds.includes(p.userId)) ? null : item.assigneeIds,
     properties: item.properties ? (JSON.parse(item.properties) as Record<string, unknown>) : {},

@@ -1,12 +1,21 @@
 import { useState } from "react";
 import { Keyboard, Pressable, StyleSheet, View } from "react-native";
-import { browserTimezone } from "@heycapy/core/time/editor";
+import { browserTimezone, deadlineDate } from "@heycapy/core/time/editor";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
-import { dayText, timeText, type TimeRule, type When } from "./when";
-import { WhenInput } from "./WhenInput";
+import { Calendar } from "./Calendar";
+import { Clock } from "./Clock";
+import {
+  dayText,
+  minutesOf,
+  timeText,
+  withDay,
+  withMinutes,
+  type TimeRule,
+  type When,
+} from "./when";
 
 type DateFieldProps = {
   label: string;
@@ -22,6 +31,8 @@ export function DateField({ label, value, time, empty = "pick a date", onChange 
   const { radius } = useLookParts();
   const [open, setOpen] = useState(false);
   const zone = browserTimezone();
+  const now = new Date();
+  const day = value ? deadlineDate(value, zone) : "";
   const shown = value
     ? [dayText(value, zone), value.includes("T") && timeText(value, zone)].filter(Boolean).join(" ")
     : empty;
@@ -44,14 +55,19 @@ export function DateField({ label, value, time, empty = "pick a date", onChange 
         <Icon name="calendar" color={open ? "primary" : "mutedForeground"} />
       </Pressable>
       {open && (
-        <WhenInput
-          label={label}
-          value={value}
-          time={time}
-          onChange={(when) => {
-            onChange(when);
-            if (time === "never" || !when) setOpen(false);
+        <Calendar
+          value={day}
+          today={deadlineDate(now.toISOString(), zone)}
+          onPick={(picked) => {
+            onChange(picked === day ? "" : withDay(value, picked, time, zone, now));
+            if (time === "never") setOpen(false);
           }}
+        />
+      )}
+      {open && time === "required" && (
+        <Clock
+          value={minutesOf(value, zone)}
+          onPick={(picked) => onChange(withMinutes(value, picked, zone, now))}
         />
       )}
     </View>

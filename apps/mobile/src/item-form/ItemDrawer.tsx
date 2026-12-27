@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
+import { deadlineDate } from "@heycapy/core/time/editor";
 import { bucketColor } from "@/buckets/color";
 import { TickMark } from "@/buckets/TickMark";
 import { Group } from "@/components/Group";
@@ -10,11 +11,15 @@ import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
-import { DetailInput } from "./DetailInput";
+import { DetailInput, type InputId } from "./DetailInput";
 import { DetailRow } from "./DetailRow";
-import { detailsOf, type DetailId } from "./details";
+import { detailsOf } from "./details";
 import type { Draft } from "./draft";
-import { clockFor, type Person } from "./people";
+import { clockFor, otherClock, type Person } from "./people";
+import { isCustom } from "./repeat-choices";
+import { withPickedDue } from "./title";
+import { cityOf } from "./when";
+import { WhenRows } from "./WhenRows";
 
 type ItemDrawerProps = {
   bucket: SyncedBucket;
@@ -40,20 +45,32 @@ export function ItemDrawer({
 }: ItemDrawerProps) {
   const { font } = useLookParts();
   const { bottom } = useSafeAreaInsets();
-  const [open, setOpen] = useState<DetailId | null>(null);
+  const [open, setOpen] = useState<InputId | null>(null);
   const zone = clockFor(people, draft.assigned);
-  const rows = detailsOf(bucket, draft, people, zone, new Date()).filter(({ id }) => id !== "more");
-  const input = (id: DetailId): ReactNode => (
+  const theirs = otherClock(people, draft.assigned);
+  const rows = detailsOf(bucket, draft, people, zone, new Date());
+
+  function toggle(id: InputId) {
+    Keyboard.dismiss();
+    setOpen(open === id ? null : id);
+  }
+
+  const input = (id: InputId): ReactNode => (
     <DetailInput
       id={id}
       bucket={bucket}
       people={people}
       draft={draft}
-      labelled={id === "more"}
       onChange={onChange}
-      onDone={() => setOpen(null)}
+      onOpen={setOpen}
     />
   );
+  // What is set there already shows without another tap
+  const customRepeat =
+    open === "custom repeat" ||
+    (open === "repeat" &&
+      draft.recurring !== null &&
+      isCustom(draft.recurring, deadlineDate(draft.due, zone)));
 
   return (
     <ScrollView
@@ -93,17 +110,40 @@ export function ItemDrawer({
           {error}
         </Text>
       )}
+      {theirs && (
+        <Text size="small" color="mutedForeground">
+          on their clock, {cityOf(theirs)}
+        </Text>
+      )}
+      <WhenRows
+        value={draft.due}
+        zone={zone}
+        open={open === "calendar" || open === "clock" ? open : null}
+        onOpen={toggle}
+        onChange={(due) => onChange(withPickedDue(draft, due, zone))}
+      />
+      {(open === "calendar" || open === "clock") && input(open)}
       <Group>
-        {rows.map((detail) => (
-          <DetailRow
-            key={detail.id}
-            detail={detail}
-            open={open === detail.id}
-            onPress={() => setOpen(open === detail.id ? null : detail.id)}
-          >
-            {input(detail.id)}
-          </DetailRow>
-        ))}
+        {rows.map((detail) => {
+          const { id } = detail;
+          if (id === "due" || id === "more") return null;
+          const unfolded =
+            open === id ||
+            (id === "repeat" && open === "custom repeat") ||
+            (id === "reminders" && open === "custom reminder");
+          return (
+            <DetailRow
+              key={id}
+              detail={detail}
+              open={unfolded}
+              onPress={() => (unfolded ? setOpen(null) : toggle(id))}
+            >
+              {input(id)}
+              {id === "repeat" && customRepeat && input("custom repeat")}
+              {id === "reminders" && open === "custom reminder" && input("custom reminder")}
+            </DetailRow>
+          );
+        })}
       </Group>
       {input("more")}
       {onDelete && (

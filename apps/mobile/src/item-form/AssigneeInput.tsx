@@ -1,5 +1,4 @@
-import { ChoiceList } from "@/components/ChoiceList";
-import { ChoiceRow } from "@/components/ChoiceRow";
+import { ChoiceGrid } from "@/components/ChoiceGrid";
 import { assignedIds, toggled, type Assigned, type Person } from "./people";
 
 type AssigneeInputProps = {
@@ -11,16 +10,15 @@ type AssigneeInputProps = {
 export function AssigneeInput({ people, value, onChange }: AssigneeInputProps) {
   const ids = assignedIds(people, value);
   return (
-    <ChoiceList label="for">
-      {people.map(({ userId, name }) => (
-        <ChoiceRow
-          key={userId}
-          role="checkbox"
-          label={name}
-          selected={ids.includes(userId)}
-          onPress={() => onChange(toggled(people, value, userId))}
-        />
-      ))}
-    </ChoiceList>
+    <ChoiceGrid
+      label="for"
+      many
+      choices={people.map(({ userId, name }) => ({
+        key: String(userId),
+        label: name,
+        selected: ids.includes(userId),
+        onPress: () => onChange(toggled(people, value, userId)),
+      }))}
+    />
   );
 }

@@ -20,10 +20,12 @@ import {
   asDate,
   cityOf,
   dayText,
+  minutesOf,
+  nextDays,
   timeText,
+  timesFor,
   withDay,
-  withSomeTime,
-  withTime,
+  withMinutes,
 } from "@/item-form/when";
 
 const ID = "01900000-0000-7000-8000-000000000001";
@@ -63,6 +65,8 @@ describe("buildItem", () => {
     assigned: null,
     duePicked: false,
     dueBefore: null,
+    repeatPicked: false,
+    repeatTyped: false,
     properties: {},
   };
 
@@ -180,24 +184,37 @@ it("says what a field needs", () => {
 describe("when", () => {
   const nine = "2026-12-30T03:30:00.000Z";
 
-  it("a new day starts at nine, and keeps the time when the day changes", () => {
-    expect(withDay("", "2026-12-30", "optional", ZONE, NOON)).toBe(nine);
+  it("a picked day is a whole day, and keeps a time when the day changes", () => {
+    expect(withDay("", "2026-12-30", "optional", ZONE, NOON)).toBe("2026-12-30");
+    expect(withDay("2026-12-30", "2026-12-31", "optional", ZONE, NOON)).toBe("2026-12-31");
     expect(withDay(nine, "2026-12-31", "optional", ZONE, NOON)).toBe("2026-12-31T03:30:00.000Z");
+    expect(allDay(nine, ZONE)).toBe("2026-12-30");
+    expect(withDay("", "2026-12-30", "required", ZONE, NOON)).toBe(nine);
   });
 
-  it("an all-day date stays all day when the day changes", () => {
-    const day = allDay(nine, ZONE);
-    expect(day).toBe("2026-12-30");
-    expect(withDay(day, "2026-12-31", "optional", ZONE, NOON)).toBe("2026-12-31");
-    expect(withSomeTime(day, ZONE, NOON)).toBe(nine);
+  it("a time goes on the day it has, also midnight and late in the evening", () => {
+    expect(withMinutes("2026-12-30", 540, ZONE, NOON)).toBe(nine);
+    expect(withMinutes(nine, 17 * 60 + 45, ZONE, NOON)).toBe("2026-12-30T12:15:00.000Z");
+    expect(withMinutes(nine, 5, ZONE, NOON)).toBe("2026-12-29T18:35:00.000Z");
+    expect([nine, "2026-12-30", ""].map((when) => minutesOf(when, ZONE))).toEqual([
+      540,
+      null,
+      null,
+    ]);
   });
 
-  it("a time can be set, also midnight and late in the evening", () => {
-    expect(withTime(nine, new Date(2026, 0, 1, 17, 45), ZONE)).toBe("2026-12-30T12:15:00.000Z");
-    expect(withTime(nine, new Date(2026, 0, 1, 0, 5), ZONE)).toBe("2026-12-29T18:35:00.000Z");
-    const late = new Date("2026-12-27T18:15:00.000Z");
-    expect(withSomeTime("2026-12-27", ZONE, late)).toContain("T");
-    expect(withDay("", "2026-12-27", "required", ZONE, late)).toContain("T");
+  it("a time without a day is the next one to come", () => {
+    // It is noon
+    expect(withMinutes("", 18 * 60, ZONE, NOON)).toBe("2026-12-27T12:30:00.000Z");
+    expect(withMinutes("", 9 * 60, ZONE, NOON)).toBe("2026-12-28T03:30:00.000Z");
+  });
+
+  it("offers the days from today on, and only times still to come", () => {
+    const days = nextDays(new Date("2026-12-26T20:00:00.000Z"), ZONE);
+    expect([days[0], days.at(-1), days.length]).toEqual(["2026-12-27", "2027-01-02", 7]);
+    expect(timesFor("2026-12-28", ZONE, NOON)).toEqual([540, 720, 900, 1080, 1260]);
+    expect(timesFor("2026-12-27", ZONE, NOON)).toEqual([900, 1080, 1260]);
+    expect(timesFor("2026-12-30T11:35:00.000Z", ZONE, NOON)).toContain(17 * 60 + 5);
   });
 
   it("a date field holds only the day", () => {
@@ -251,7 +268,7 @@ describe("people", () => {
     const due = "2026-12-30T09:00:00.000Z";
     expect([dayText(due, zone), timeText(due, zone)]).toEqual(["Wed 30/12/26", "9:00 am"]);
     expect(asDate(due, zone)).toEqual(new Date(2026, 11, 30, 9, 0));
-    expect(withTime(due, new Date(2026, 11, 30, 23, 30), zone)).toBe("2026-12-30T23:30:00.000Z");
+    expect(withMinutes(due, 23 * 60 + 30, zone, NOON)).toBe("2026-12-30T23:30:00.000Z");
     expect(withDay(due, "2026-12-31", "optional", zone, NOON)).toBe("2026-12-31T09:00:00.000Z");
     expect(cityOf("America/New_York")).toBe("New York");
   });

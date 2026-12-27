@@ -1,16 +1,17 @@
 import { pickDate, pickTime, timeOf } from "@heycapy/core/items/edit-draft";
 import { dueClock, dueDate } from "@heycapy/core/items/due-label";
 import { WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
-import { deadlineDate, defaultTimeFor, timeOfDeadline, toH12 } from "@heycapy/core/time/editor";
-import { toLocal } from "@heycapy/core/time/zoned";
-import { MORNING } from "./constants";
+import { deadlineDate, timeOfDeadline, toH12 } from "@heycapy/core/time/editor";
+import { addLocalDays, localDateString, toLocal } from "@heycapy/core/time/zoned";
+import type { Minutes } from "./clock-time";
+import { DAYS_OFFERED, MORNING, TIME_CHOICES } from "./constants";
 
 // "" for none, "YYYY-MM-DD" for a whole day, else the exact moment
 export type When = string;
 // Whether a time can be set with the date, has to be, or can't
 export type TimeRule = "optional" | "required" | "never";
 
-// What the clock and calendar in `zone` show, as a date the phone's own pickers show the same
+// What the clock and calendar in `zone` show, as a date that reads the same on this phone
 export function asDate(when: When, zone: string): Date {
   if (when.includes("T")) {
     const { year, month, day, hour, minute } = toLocal(new Date(when), zone);
@@ -22,21 +23,39 @@ export function asDate(when: When, zone: string): Date {
 
 export function withDay(when: When, day: string, rule: TimeRule, zone: string, now: Date): When {
   if (rule === "never") return day;
-  if (!when && rule === "required") return pickTime(day, MORNING, zone);
+  if (!when) return rule === "required" ? pickTime(day, MORNING, zone) : day;
   const time = timeOf(when, zone, timeOfDeadline(when, zone));
   return pickDate({ deadline: when, recurring: null }, day, time, zone, now).deadline;
 }
 
-export function withTime(when: When, time: Date, zone: string): When {
-  const { hour, ampm } = toH12(time.getHours());
-  const min = String(time.getMinutes()).padStart(2, "0");
-  return pickTime(when, { hour, min, ampm }, zone);
+export function minutesOf(when: When, zone: string): Minutes | null {
+  if (!when.includes("T")) return null;
+  const { hour, minute } = toLocal(new Date(when), zone);
+  return hour * 60 + minute;
 }
 
-// The time an all-day date starts from when a time is added to it
-export function withSomeTime(when: When, zone: string, now: Date): When {
-  const time = defaultTimeFor(deadlineDate(when, zone), now, zone);
-  return pickTime(when, time.hour ? time : MORNING, zone);
+const minutesNow = (now: Date, zone: string): Minutes => minutesOf(now.toISOString(), zone) ?? 0;
+
+// Without a day it is the next time the clock shows it
+export function withMinutes(when: When, time: Minutes, zone: string, now: Date): When {
+  const [today = "", tomorrow = ""] = nextDays(now, zone);
+  const day = when ? deadlineDate(when, zone) : time > minutesNow(now, zone) ? today : tomorrow;
+  const { hour, ampm } = toH12(Math.floor(time / 60));
+  return pickTime(day, { hour, min: String(time % 60).padStart(2, "0"), ampm }, zone);
+}
+
+export const nextDays = (now: Date, zone: string): string[] =>
+  Array.from({ length: DAYS_OFFERED }, (_, days) =>
+    localDateString(addLocalDays(now, days, zone), zone)
+  );
+
+// Those still to come today, and the one it has
+export function timesFor(when: When, zone: string, now: Date): Minutes[] {
+  const [today] = nextDays(now, zone);
+  const isToday = when !== "" && deadlineDate(when, zone) === today;
+  const offered = TIME_CHOICES.filter((time) => !isToday || time > minutesNow(now, zone));
+  const own = minutesOf(when, zone);
+  return [...new Set(own === null ? offered : [...offered, own])].sort((a, b) => a - b);
 }
 
 export const allDay = (when: When, zone: string): When => deadlineDate(when, zone);

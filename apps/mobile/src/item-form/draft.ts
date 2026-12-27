@@ -10,6 +10,7 @@ import { browserTimezone, timeOfDeadline } from "@heycapy/core/time/editor";
 import { localDateString } from "@heycapy/core/time/zoned";
 import { TITLE_MISSING } from "./constants";
 import { assignedIds, otherClock, type Assigned, type Person } from "./people";
+import { findTitleRepeat } from "./typed-repeat";
 import type { When } from "./when";
 
 export type Draft = {
@@ -20,6 +21,9 @@ export type Draft = {
   // While the due date comes from the title: what it was before
   dueBefore: When | null;
   recurring: RecurringConfig | null;
+  repeatPicked: boolean;
+  // While the repeat comes from the title
+  repeatTyped: boolean;
   // null until picked: the bucket's own
   reminders: number[] | null;
   assigned: Assigned;
@@ -35,6 +39,8 @@ export const newDraft = (bucket: SyncedBucket, dueToday = false): Draft => ({
   duePicked: false,
   dueBefore: null,
   recurring: null,
+  repeatPicked: false,
+  repeatTyped: false,
   reminders: null,
   assigned: null,
   properties: {},
@@ -65,12 +71,19 @@ export const filledIn = (properties: Record<string, unknown>): Record<string, un
       .filter(([, value]) => !isBlank(value))
   );
 
+// The title without the words that set the date and the repeat
+export function titleOf({ title, dueBefore, repeatTyped }: Draft): string {
+  const repeat = repeatTyped ? findTitleRepeat(title) : null;
+  if (dueBefore === null) return (repeat?.title ?? title).trim();
+  const date = findTitleDate(repeat?.dated ?? title);
+  return (date?.title ?? repeat?.title ?? title).trim();
+}
+
 type Built = { ok: true; mutation: NewMutation } | { ok: false; error: string };
 
 // The same checks the server makes, so a mistake shows while the form is still open
 export function buildItem(bucket: SyncedBucket, draft: Draft, people: Person[], id: string): Built {
-  const typed = draft.dueBefore === null ? null : findTitleDate(draft.title);
-  const title = (typed?.title ?? draft.title).trim();
+  const title = titleOf(draft);
   if (!title) return { ok: false, error: TITLE_MISSING };
   const filled = filledIn(draft.properties);
   const properties = Object.keys(filled).length > 0 ? filled : null;

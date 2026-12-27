@@ -4,6 +4,16 @@ export const BUCKET_GONE = "this bucket is gone, or you can't change it any more
 export const NAMELESS = "someone";
 export const TITLE_MISSING = "give it a title first";
 
+// Indexed like Date.getDay(). Short names are left out of titles when they are also words, like "sat"
+export const WEEKDAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+] as const;
 export const MONTH_NAMES = [
   "january",
   "february",
@@ -24,6 +34,14 @@ export const PANEL_HEIGHT = 0.6;
 
 export const MAX_REPEAT_INTERVAL = 999;
 export const FIRST_REMINDER_UNIT_MINS = 60;
+// The reminders offered before any others, in minutes before
+export const REMINDER_CHOICES = [0, 15, 60, 1440, 10080];
+
+// The times offered next to the days, in minutes since midnight
+export const TIME_CHOICES = [9 * 60, 12 * 60, 15 * 60, 18 * 60, 21 * 60];
+export const DAYS_OFFERED = 7;
+// Where the clock starts from without a time
+export const FIRST_CLOCK_TIME = 18 * 60;
 
 export const MORNING = { hour: "9", min: "00", ampm: "am" } as const;
 

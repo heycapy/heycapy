@@ -17,11 +17,12 @@ export type Detail = { id: DetailId; icon: IconName; name: string; value: string
 export const remindersOf = (bucket: SyncedBucket, draft: Draft): number[] =>
   draft.reminders ?? parseNotificationRules(bucket.notificationsRules).defaultReminders;
 
-// Without a date there is nothing to repeat or remind about
+// Without a date there is nothing to remind about
 export function detailIds(draft: Draft, people: Person[]): DetailId[] {
   return [
     "due",
-    ...(draft.due ? (["repeat", "reminders"] as const) : []),
+    "repeat",
+    ...(draft.due ? (["reminders"] as const) : []),
     ...(people.length > 1 ? (["for"] as const) : []),
     "more",
   ];

@@ -43,6 +43,10 @@ export function monthName(month: Month): string {
   return `${MONTH_NAMES[number - 1] ?? ""} ${year}`;
 }
 
+// "dec"
+export const shortMonth = (day: Day): string =>
+  (MONTH_NAMES[Number(day.slice(5, 7)) - 1] ?? "").slice(0, 3);
+
 // "wed 30 december 2026"
 export const spokenDay = (day: Day): string =>
   `${WEEKDAY_NAMES[weekdayOf(day)] ?? ""} ${dayNumber(day)} ${monthName(monthOf(day))}`;

@@ -1,90 +1,108 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
-import { ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
+import { CUSTOM_REPEAT, ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
+import { withReminder } from "@heycapy/core/reminders/custom";
 import { parseFields } from "@heycapy/core/rules/parse";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import { TextField } from "@/components/TextField";
 import { AssigneeInput } from "./AssigneeInput";
-import { remindersOf, type DetailId } from "./details";
-import { fieldHint, withDue, withRepeat, type Draft } from "./draft";
+import { Calendar } from "./Calendar";
+import { Clock } from "./Clock";
+import { CustomReminder } from "./CustomReminder";
+import { CustomRepeat } from "./CustomRepeat";
+import { remindersOf } from "./details";
+import { fieldHint, type Draft } from "./draft";
 import { FieldInput } from "./FieldInput";
 import { FormRow } from "./FormRow";
-import { clockFor, otherClock, type Person } from "./people";
+import { clockFor, type Person } from "./people";
 import { ReminderInput } from "./ReminderInput";
 import { RepeatInput } from "./RepeatInput";
-import { withAssigned } from "./title";
-import { cityOf } from "./when";
-import { WhenInput } from "./WhenInput";
+import { withAssigned, withPickedDue, withPickedRepeat } from "./title";
+import { minutesOf, nextDays, withDay, withMinutes, type When } from "./when";
+import type { WhenPanel } from "./WhenRows";
+
+export type InputId =
+  WhenPanel | "repeat" | "custom repeat" | "reminders" | "custom reminder" | "for" | "more";
 
 type DetailInputProps = {
-  id: DetailId;
+  id: InputId;
   bucket: SyncedBucket;
   people: Person[];
   draft: Draft;
-  // Left off where its name is already above it
-  labelled?: boolean;
   onChange: (changed: Partial<Draft>) => void;
-  // Picked, with nothing more to set here
-  onDone: () => void;
+  onOpen: (id: InputId | null) => void;
 };
 
-export function DetailInput({
-  id,
-  bucket,
-  people,
-  draft,
-  labelled = true,
-  onChange,
-  onDone,
-}: DetailInputProps) {
+export function DetailInput({ id, bucket, people, draft, onChange, onOpen }: DetailInputProps) {
   const zone = clockFor(people, draft.assigned);
-  const theirs = otherClock(people, draft.assigned);
-  const label = labelled ? id : undefined;
+  const now = new Date();
+  const [today = ""] = nextDays(now, zone);
+  const day = draft.due ? deadlineDate(draft.due, zone) : "";
+  const setDue = (due: When) => onChange(withPickedDue(draft, due, zone));
+  const setRepeat = (recurring: RecurringConfig | null) =>
+    onChange(withPickedRepeat(draft, recurring, zone, now));
+
   switch (id) {
-    case "due":
+    case "calendar":
       return (
-        <FormRow label={label} hint={theirs ? `on their clock, ${cityOf(theirs)}` : undefined}>
-          <WhenInput
-            label="due"
-            value={draft.due}
-            time="optional"
-            shortcuts
-            zone={zone}
-            onChange={(due) =>
-              onChange({ ...withDue(draft, due, zone), duePicked: true, dueBefore: null })
-            }
-          />
-        </FormRow>
+        <Calendar
+          value={day}
+          today={today}
+          onPick={(picked) => {
+            setDue(picked === day ? "" : withDay(draft.due, picked, "optional", zone, now));
+            onOpen(null);
+          }}
+        />
+      );
+    case "clock":
+      return (
+        <Clock
+          value={minutesOf(draft.due, zone)}
+          onPick={(time) => setDue(withMinutes(draft.due, time, zone, now))}
+        />
       );
     case "repeat":
       return (
-        <FormRow label={label}>
-          <RepeatInput
-            value={draft.recurring}
-            day={deadlineDate(draft.due, zone)}
-            onDone={onDone}
-            onChange={(recurring) => onChange(withRepeat(draft.due, recurring, zone))}
-          />
-        </FormRow>
+        <RepeatInput
+          value={draft.recurring}
+          day={day || today}
+          onPick={(recurring) => {
+            setRepeat(recurring);
+            onOpen(null);
+          }}
+          onCustom={() => {
+            if (!draft.recurring) setRepeat(CUSTOM_REPEAT);
+            onOpen("custom repeat");
+          }}
+        />
       );
+    case "custom repeat":
+      return draft.recurring && <CustomRepeat value={draft.recurring} onChange={setRepeat} />;
     case "reminders":
       return (
-        <FormRow label={label} hint={draft.reminders ? undefined : "as set for the bucket"}>
-          <ReminderInput
-            value={remindersOf(bucket, draft)}
-            allDay={!draft.due.includes("T")}
-            onChange={(reminders) => onChange({ reminders })}
-          />
-        </FormRow>
+        <ReminderInput
+          value={remindersOf(bucket, draft)}
+          allDay={!draft.due.includes("T")}
+          onChange={(reminders) => onChange({ reminders })}
+          onCustom={() => onOpen("custom reminder")}
+        />
+      );
+    case "custom reminder":
+      return (
+        <CustomReminder
+          onAdd={(mins) => {
+            onChange({ reminders: withReminder(remindersOf(bucket, draft), mins) });
+            onOpen(null);
+          }}
+        />
       );
     case "for":
       return (
-        <FormRow label={label} hint={draft.assigned?.length === 0 ? "no one" : undefined}>
-          <AssigneeInput
-            people={people}
-            value={draft.assigned}
-            onChange={(assigned) => onChange(withAssigned(draft, people, assigned, new Date()))}
-          />
-        </FormRow>
+        <AssigneeInput
+          people={people}
+          value={draft.assigned}
+          onChange={(assigned) => onChange(withAssigned(draft, people, assigned, now))}
+        />
       );
     case "more":
       return (

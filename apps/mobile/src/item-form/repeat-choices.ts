@@ -1,10 +1,9 @@
 import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { WEEKDAY_NAMES, WEEKEND, WORK_WEEK } from "@heycapy/core/time/constants";
-import { MONTH_NAMES } from "./constants";
-import { dayNumber, weekdayOf } from "./month";
+import { WEEKDAY_NAMES, WORK_WEEK } from "@heycapy/core/time/constants";
+import { dayNumber, shortMonth, weekdayOf } from "./month";
 
-export type RepeatChoice = { label: string; hint?: string; config: RecurringConfig };
+export type RepeatChoice = { label: string; config: RecurringConfig };
 
 const every = (
   frequency: RecurringConfig["frequency"],
@@ -23,26 +22,20 @@ const inMonth = (date: number) =>
 // day, like the 31st in February, is offered both
 export function repeatChoices(day: string, value: RecurringConfig | null): RepeatChoice[] {
   const date = dayNumber(day);
-  const month = MONTH_NAMES[Number(day.slice(5, 7)) - 1] ?? "";
-  const dated = (frequency: "monthly" | "yearly", label: string, hint: (n: number) => string) => {
+  const dated = (frequency: "monthly" | "yearly", label: (n: number) => string) => {
     const own = value?.frequency === frequency ? value.anchorDay : undefined;
-    const choices: RepeatChoice[] = [{ label, hint: hint(date), config: every(frequency) }];
+    const choices: RepeatChoice[] = [{ label: label(date), config: every(frequency) }];
     if (own !== undefined && own !== date) {
-      choices.push({ label, hint: hint(own), config: every(frequency, { anchorDay: own }) });
+      choices.push({ label: label(own), config: every(frequency, { anchorDay: own }) });
     }
     return choices;
   };
   return [
     { label: "every day", config: every("daily") },
-    {
-      label: "every weekday",
-      hint: "mon to fri",
-      config: every("weekly", { weekdays: WORK_WEEK }),
-    },
-    { label: "every weekend", hint: "sat and sun", config: every("weekly", { weekdays: WEEKEND }) },
-    { label: "every week", hint: `on ${WEEKDAY_NAMES[weekdayOf(day)]}`, config: every("weekly") },
-    ...dated("monthly", "every month", inMonth),
-    ...dated("yearly", "every year", (n) => `on ${n} ${month}`),
+    { label: "every weekday", config: every("weekly", { weekdays: WORK_WEEK }) },
+    { label: `every ${WEEKDAY_NAMES[weekdayOf(day)]}`, config: every("weekly") },
+    ...dated("monthly", (n) => `monthly ${inMonth(n)}`),
+    ...dated("yearly", (n) => `every ${n} ${shortMonth(day)}`),
   ];
 }
 
@@ -60,3 +53,6 @@ export const isChoice = ({ config }: RepeatChoice, value: RecurringConfig, day: 
   value.interval === config.interval &&
   !value.endDate &&
   daysOf(value, day) === daysOf(config, day);
+
+export const isCustom = (value: RecurringConfig, day: string): boolean =>
+  !repeatChoices(day, value).some((choice) => isChoice(choice, value, day));

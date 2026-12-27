@@ -1,18 +1,66 @@
 import { findTitleDate } from "@heycapy/core/items/title-date";
-import { moveClock } from "@heycapy/core/time/editor";
-import { withDue, type Draft } from "./draft";
+import type { RecurringConfig } from "@heycapy/core/rules/schemas";
+import { deadlineDate, moveClock } from "@heycapy/core/time/editor";
+import { titleOf, withDue, withRepeat, type Draft } from "./draft";
+import { weekdayOf } from "./month";
 import { clockFor, type Assigned, type Person } from "./people";
+import { findTitleRepeat } from "./typed-repeat";
+import { nextDays, type When } from "./when";
 
-// A date typed in the title sets the due date, until one is picked by hand
+function firstDay({ weekdays }: RecurringConfig, zone: string, now: Date): When {
+  const [today = "", ...later] = nextDays(now, zone);
+  if (!weekdays?.length) return today;
+  return [today, ...later].find((day) => weekdays.includes(weekdayOf(day))) ?? today;
+}
+
+// A date or a repeat typed in the title is set, until one is picked by hand
 export function withTitle(draft: Draft, title: string, zone: string, now: Date): Draft {
-  if (draft.duePicked) return { ...draft, title };
-  const found = findTitleDate(title, now, zone);
-  if (found) {
-    const dueBefore = draft.dueBefore ?? draft.due;
-    return { ...draft, title, dueBefore, ...withDue(draft, found.deadline, zone) };
-  }
-  if (draft.dueBefore === null) return { ...draft, title };
-  return { ...draft, title, dueBefore: null, ...withDue(draft, draft.dueBefore, zone) };
+  const repeat = draft.repeatPicked ? null : findTitleRepeat(title);
+  const date = draft.duePicked ? null : findTitleDate(repeat?.dated ?? title, now, zone);
+  const recurring = repeat?.config ?? (draft.repeatTyped ? null : draft.recurring);
+  const before = draft.dueBefore ?? draft.due;
+  // A repeat needs a day to start on
+  const start = repeat && !before && !draft.duePicked ? firstDay(repeat.config, zone, now) : null;
+  const typed = date?.deadline ?? start;
+  const due = typed ?? before;
+  return {
+    ...draft,
+    title,
+    repeatTyped: repeat !== null,
+    dueBefore: typed === null ? null : before,
+    ...withRepeat(due, due ? recurring : null, zone),
+  };
+}
+
+export function withPickedDue(draft: Draft, due: When, zone: string): Draft {
+  const typed = draft.dueBefore !== null;
+  const sameDay = due !== "" && deadlineDate(due, zone) === deadlineDate(draft.due, zone);
+  // "call friday" with only a time picked still means that friday, so its words have done their work
+  const settled: Draft =
+    typed && sameDay
+      ? {
+          ...draft,
+          title: titleOf(draft),
+          repeatPicked: draft.repeatPicked || draft.repeatTyped,
+          repeatTyped: false,
+        }
+      : draft;
+  return { ...settled, duePicked: true, dueBefore: null, ...withDue(settled, due, zone) };
+}
+
+export function withPickedRepeat(
+  draft: Draft,
+  recurring: RecurringConfig | null,
+  zone: string,
+  now: Date
+): Draft {
+  const due = draft.due || (recurring ? firstDay(recurring, zone, now) : "");
+  return {
+    ...draft,
+    repeatPicked: true,
+    repeatTyped: false,
+    ...withRepeat(due, recurring, zone),
+  };
 }
 
 // 9:00 stays 9:00 when the clock it is read on changes, and a typed date is read again on it

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
-import { ChoiceList } from "@/components/ChoiceList";
-import { ChoiceRow } from "@/components/ChoiceRow";
+import { ChoiceGrid } from "@/components/ChoiceGrid";
 import { Segments } from "@/components/Segments";
 import { TextField } from "@/components/TextField";
 import { DateField } from "./DateField";
@@ -104,16 +103,15 @@ function OptionsInput({ field, value, onChange }: FieldInputProps) {
   }
 
   return (
-    <ChoiceList label={field.label}>
-      {field.options?.map((option) => (
-        <ChoiceRow
-          key={option}
-          role={many ? "checkbox" : "radio"}
-          label={option}
-          selected={picked.includes(option)}
-          onPress={() => toggle(option)}
-        />
-      ))}
-    </ChoiceList>
+    <ChoiceGrid
+      label={field.label}
+      many={many}
+      choices={(field.options ?? []).map((option) => ({
+        key: option,
+        label: option,
+        selected: picked.includes(option),
+        onPress: () => toggle(option),
+      }))}
+    />
   );
 }
