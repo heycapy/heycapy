@@ -110,6 +110,51 @@ describe("syncOnce", () => {
     expect(await readRejections()).toMatchObject([{ title: A, reason: "no longer a member" }]);
   });
 
+  it("sends a change again under a new device id when its number was used before", async () => {
+    await enqueue(create(A));
+    await enqueue(create(B));
+    let first = true;
+    const { transport, calls } = scripted((c) => {
+      if (!c.body) return json(empty());
+      if (!first) return applied(c);
+      first = false;
+      return json({
+        results: [
+          { seq: 1, result: "duplicate" },
+          { seq: 2, result: "applied" },
+        ],
+      });
+    });
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("ok");
+    const pushes = calls.flatMap((c) => (c.body ? [c.body] : []));
+    expect(pushes.map((p) => p.mutations.map((m) => m.seq))).toEqual([[1, 2], [1]]);
+    expect(pushes[1].deviceId).not.toBe(pushes[0].deviceId);
+    expect(await readQueue()).toEqual([]);
+  });
+
+  it("believes a duplicate the second time, so it never sends for ever", async () => {
+    await enqueue(create(A));
+    const { transport, calls } = scripted((c) =>
+      c.body ? json({ results: [{ seq: 1, result: "duplicate" }] }) : json(empty())
+    );
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("ok");
+    expect(calls.filter((c) => c.body)).toHaveLength(2);
+    expect(await readQueue()).toEqual([]);
+  });
+
+  it("keeps its device id when an answer was lost and the change had arrived", async () => {
+    await enqueue(create(A));
+    const lost = scripted(() => Promise.reject(new TypeError("offline")));
+    await syncOnce(indexedDbStorage, lost.transport, ME);
+    const id = await readMeta(META_DEVICE_ID);
+    const { transport, calls } = scripted((c) =>
+      c.body ? json({ results: [{ seq: 1, result: "duplicate" }] }) : json(empty())
+    );
+    await syncOnce(indexedDbStorage, transport, ME);
+    expect(calls.filter((c) => c.body)).toHaveLength(1);
+    expect(await readMeta(META_DEVICE_ID)).toBe(id);
+  });
+
   it("keeps a change whose answer never arrived, and sends the same seq again", async () => {
     await enqueue(create(A));
     const lost = scripted(() => Promise.reject(new TypeError("offline")));

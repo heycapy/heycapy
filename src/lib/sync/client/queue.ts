@@ -1,4 +1,4 @@
-import { QUEUE_STORE, REJECTIONS_STORE } from "./constants";
+import { META_DEVICE_ID, META_STORE, QUEUE_STORE, REJECTIONS_STORE } from "./constants";
 import { committed, requestResult, withDatabase } from "./store";
 import { planEnqueue } from "@heycapy/core/sync/queue";
 import type { NewMutation, NewRejection, QueueEntry } from "@heycapy/core/sync/types";
@@ -24,16 +24,32 @@ export function readQueue(): Promise<QueueEntry[]> {
   );
 }
 
-export function markSent(seqs: number[]): Promise<void> {
+export function markSent(seqs: number[]): Promise<number[]> {
   return withDatabase((db) => {
     const transaction = db.transaction(QUEUE_STORE, "readwrite");
     const queue = transaction.objectStore(QUEUE_STORE);
+    const firstSent: number[] = [];
     for (const seq of seqs) {
       queue.get(seq).onsuccess = (event) => {
         const entry = (event.target as IDBRequest<QueueEntry | undefined>).result;
-        if (entry) queue.put({ ...entry, sent: true });
+        if (!entry || entry.sent) return;
+        queue.put({ ...entry, sent: true });
+        firstSent.push(seq);
       };
     }
+    return committed(transaction).then(() => firstSent);
+  });
+}
+
+// Another tab may have settled them already, then there is nothing left to send under a new id
+export function renewDevice(seqs: number[]): Promise<void> {
+  return withDatabase((db) => {
+    const transaction = db.transaction([QUEUE_STORE, META_STORE], "readwrite");
+    transaction.objectStore(QUEUE_STORE).getAllKeys().onsuccess = (event) => {
+      const queued = (event.target as IDBRequest<IDBValidKey[]>).result;
+      if (!seqs.some((seq) => queued.includes(seq))) return;
+      transaction.objectStore(META_STORE).put(crypto.randomUUID(), META_DEVICE_ID);
+    };
     return committed(transaction);
   });
 }

@@ -49,11 +49,11 @@ async function ownedBy(storage: SyncStorage, userId: number) {
 }
 
 async function push(storage: SyncStorage, transport: Transport, rejected: Rejection[]) {
-  const deviceId = await storage.deviceId();
   for (;;) {
+    const deviceId = await storage.deviceId();
     const batch = nextBatch(await storage.queue());
     if (batch.length === 0) return;
-    await storage.markSent(batch.map((e) => e.seq));
+    const firstSent = new Set(await storage.markSent(batch.map((e) => e.seq)));
 
     const body = await call(transport, "/api/v1/sync/push", {
       method: "POST",
@@ -69,19 +69,27 @@ async function push(storage: SyncStorage, transport: Transport, rejected: Reject
     const bySeq = new Map(batch.map((e) => [e.seq, e]));
     const done: number[] = [];
     const refused: Rejection[] = [];
+    // The server can't have a change that was never sent: this copy of the database is older than
+    // what the device sent since (restored from a backup), and its numbers were used before
+    const misnumbered: number[] = [];
     for (const r of results) {
       const entry = bySeq.get(r.seq);
       if (!entry) continue;
+      if (r.result === "duplicate" && firstSent.has(r.seq)) {
+        misnumbered.push(r.seq);
+        continue;
+      }
       done.push(r.seq);
       if (r.result === "rejected") refused.push({ mutation: entry.mutation, reason: r.reason });
     }
-    if (done.length === 0) throw new Stop("retry");
+    if (done.length === 0 && misnumbered.length === 0) throw new Stop("retry");
     const records = refused.length > 0 ? await storage.records() : [];
     await storage.settle(
       done,
       refused.map((r) => ({ ...r, title: rejectionTitle(records, r.mutation) }))
     );
     rejected.push(...refused);
+    if (misnumbered.length > 0) await storage.renewDevice(misnumbered);
   }
 }
 

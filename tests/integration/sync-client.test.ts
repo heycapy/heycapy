@@ -11,7 +11,8 @@ import { GET as pullRoute } from "@/app/api/v1/sync/pull/route";
 import { POST as pushRoute } from "@/app/api/v1/sync/push/route";
 
 import { enqueue, readQueue } from "@/lib/sync/client/queue";
-import { readRecords } from "@/lib/sync/client/store";
+import { committed, readRecords, withDatabase } from "@/lib/sync/client/store";
+import { META_DEVICE_ID, META_STORE } from "@/lib/sync/client/constants";
 import {
   resetSchedulerEnvironment,
   seedBucket,
@@ -135,6 +136,34 @@ describe("the client engine against the real endpoints", () => {
     expect(outcome.rejected[0].mutation).toMatchObject({ id: refused });
     expect(outcome.rejected[0].reason).not.toBe("");
     expect((await localItems()).map((r) => r.id)).toEqual([fine]);
+  });
+
+  it("a device restored from an older copy still gets its new changes through", async () => {
+    const me = await seedUser();
+    const bucketId = await seedBucket(me);
+    session.userId = me;
+    const create = (id: string, title: string) =>
+      enqueue({ type: "item.create", id, bucketId, title, deadline: null });
+    await create(newItemId(), "made after the backup");
+    await create(newItemId(), "this one too");
+    await syncOnce(indexedDbStorage, transport, me);
+    const deviceId = await indexedDbStorage.deviceId();
+
+    // The backup knows the device id, but not that numbers 1 and 2 were used since
+    globalThis.indexedDB = new IDBFactory();
+    await withDatabase((idb) => {
+      const transaction = idb.transaction(META_STORE, "readwrite");
+      transaction.objectStore(META_STORE).put(deviceId, META_DEVICE_ID);
+      return committed(transaction);
+    });
+    const ids = [newItemId(), newItemId(), newItemId()];
+    for (const id of ids) await create(id, "made after the restore");
+
+    expect(await syncOnce(indexedDbStorage, transport, me)).toEqual({ status: "ok", rejected: [] });
+    expect(await readQueue()).toEqual([]);
+    expect((await localItems()).map((r) => r.id)).toEqual(expect.arrayContaining(ids));
+    expect(await localItems()).toHaveLength(5);
+    expect(await indexedDbStorage.deviceId()).not.toBe(deviceId);
   });
 
   it("another device's changes arrive, a removed member loses the bucket", async () => {

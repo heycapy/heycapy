@@ -20,7 +20,11 @@ export type SyncStorage = {
   queue(): Promise<QueueEntry[]>;
   // Gives the entry a seq that was never used before, folding it into unsent ones where it can
   enqueue(mutation: NewMutation): Promise<void>;
-  markSent(seqs: number[]): Promise<void>;
+  // Resolves with the ones that had never been sent before
+  markSent(seqs: number[]): Promise<number[]>;
+  // Gives this device a new id if any of these is still queued, so the server takes them. They
+  // stay marked as sent
+  renewDevice(seqs: number[]): Promise<void>;
   // Entries leave the queue and the refusals are kept, in one commit
   settle(seqs: number[], rejections: NewRejection[]): Promise<void>;
   // True if the delete had not left the device and is now gone from the queue

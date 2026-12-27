@@ -110,10 +110,18 @@ export function sqliteStorage({ open, newId }: SqliteStorageOptions): SyncStorag
 
     markSent: (seqs) =>
       write(async (db) => {
+        const firstSent = (await readQueue(db)).filter((e) => !e.sent && seqs.includes(e.seq));
         await db.runAsync(
           "UPDATE queue SET sent = 1 WHERE seq IN (SELECT value FROM json_each(?))",
           [JSON.stringify(seqs)]
         );
+        return firstSent.map((e) => e.seq);
+      }),
+
+    renewDevice: (seqs) =>
+      write(async (db) => {
+        const queued = (await readQueue(db)).some((e) => seqs.includes(e.seq));
+        if (queued) await writeMeta(db, META.deviceId, newId());
       }),
 
     settle: (seqs, rejections) =>

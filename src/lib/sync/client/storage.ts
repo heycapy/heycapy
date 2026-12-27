@@ -1,6 +1,6 @@
 import type { SyncStorage } from "@heycapy/core/sync/ports";
 import { META_CURSOR, META_SCHEMA, META_USER_ID } from "./constants";
-import { cancelUnsentDelete, enqueue, markSent, readQueue, settle } from "./queue";
+import { cancelUnsentDelete, enqueue, markSent, readQueue, renewDevice, settle } from "./queue";
 import {
   applyPullPage,
   deviceId,
@@ -22,6 +22,7 @@ export const indexedDbStorage: SyncStorage = {
   queue: readQueue,
   enqueue,
   markSent,
+  renewDevice,
   settle,
   cancelUnsentDelete,
 };

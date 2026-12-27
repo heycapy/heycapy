@@ -87,6 +87,16 @@ export function describeSyncStorage(name: string, open: () => SyncStorage | Prom
         expect((await storage.queue()).map((e) => e.sent)).toEqual([true]);
       });
 
+      it("says which entries had never been sent before", async () => {
+        await storage.enqueue(create(A));
+        const [first] = await storage.queue();
+        expect(await storage.markSent([first.seq])).toEqual([first.seq]);
+        await storage.enqueue(create(B));
+        const [, second] = await storage.queue();
+        expect(await storage.markSent([first.seq, second.seq])).toEqual([second.seq]);
+        expect(await storage.markSent([first.seq, second.seq])).toEqual([]);
+      });
+
       it("settles only the entries it is given", async () => {
         await storage.enqueue(create(A));
         await storage.enqueue(create(B));
@@ -169,6 +179,25 @@ export function describeSyncStorage(name: string, open: () => SyncStorage | Prom
       it("is the same every time it is asked", async () => {
         const id = await storage.deviceId();
         expect(id).not.toBe("");
+        expect(await storage.deviceId()).toBe(id);
+      });
+
+      it("is renewed for entries still queued, which stay as they were", async () => {
+        await storage.enqueue(create(A));
+        const [entry] = await storage.queue();
+        await storage.markSent([entry.seq]);
+        const id = await storage.deviceId();
+        await storage.renewDevice([entry.seq]);
+        expect(await storage.deviceId()).not.toBe(id);
+        expect(await storage.queue()).toEqual([{ ...entry, sent: true }]);
+      });
+
+      it("is not renewed for entries that have left the queue", async () => {
+        await storage.enqueue(create(A));
+        const [entry] = await storage.queue();
+        const id = await storage.deviceId();
+        await storage.settle([entry.seq], []);
+        await storage.renewDevice([entry.seq]);
         expect(await storage.deviceId()).toBe(id);
       });
 
