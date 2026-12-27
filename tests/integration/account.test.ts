@@ -13,6 +13,7 @@ import {
   users,
 } from "@/lib/db/schema";
 import { buildAccountExport } from "@/lib/account/export";
+import { issueApiToken } from "@/lib/auth/api-tokens";
 import { setItemAssignees } from "@/lib/items/assignees";
 import { deleteAccountAction, sendAccountDeletionCodeAction } from "@/app/(app)/account-actions";
 import {
@@ -74,6 +75,7 @@ describe("data export", () => {
     await db
       .insert(chatMessages)
       .values({ sessionId: chat.id, userId, role: "user", content: "hi capy" });
+    const token = issueApiToken(db, userId, "iPhone", T0);
 
     const data = await buildAccountExport(userId, T0);
 
@@ -90,7 +92,10 @@ describe("data export", () => {
         messages: [expect.objectContaining({ content: "hi capy" })],
       }),
     ]);
+    expect(data.account.signedInDevices).toEqual([{ name: "iPhone", lastUsedAt: T0, addedAt: T0 }]);
     expect(JSON.stringify(data)).not.toMatch(/SECRET-/);
+    expect(JSON.stringify(data)).not.toContain(token);
+    expect(JSON.stringify(data)).not.toMatch(/tokenHash/);
   });
 
   describe("shared buckets", () => {

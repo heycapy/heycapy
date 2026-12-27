@@ -8,6 +8,7 @@ import {
   sendAccountDeletionCodeAction,
 } from "@/app/(app)/actions";
 import type { SharedBucket } from "@/lib/account/delete";
+import { SignedInDevices } from "./SignedInDevices";
 import { UsernameField } from "./UsernameField";
 import { charCountColor } from "@/components/ui/input";
 import { TIMEZONE_MAX_LENGTH } from "@/constants";
@@ -129,6 +130,8 @@ export function AccountTab({
           </p>
         )}
       </div>
+
+      <SignedInDevices />
 
       <div className={BOX}>
         <span className={SECTION}>your data</span>

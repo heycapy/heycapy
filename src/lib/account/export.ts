@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { signedInDevices } from "@/lib/auth/api-tokens";
 import { db } from "@/lib/db";
 import { memberBucketIds, withoutOwnerSecrets } from "@/lib/buckets/access";
 import { inLiveBucket } from "@/lib/buckets/live";
@@ -165,6 +166,11 @@ export async function buildAccountExport(userId: number, now = new Date()) {
       email: user?.email ?? null,
       createdAt: user?.createdAt ?? null,
       avatar: user?.avatar ?? null,
+      signedInDevices: signedInDevices(db, userId).map(({ name, lastUsedAt, addedAt }) => ({
+        name,
+        lastUsedAt,
+        addedAt,
+      })),
     },
     settings: settings && {
       timezone: settings.timezone,

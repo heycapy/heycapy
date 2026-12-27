@@ -7,6 +7,7 @@ import { deleteAccount } from "@/lib/account/delete";
 import { issueApiToken } from "@/lib/auth/api-tokens";
 import { API_TOKEN_USED_EVERY_MS, OTP_SEND_MAX, OTP_VERIFY_MAX } from "@/lib/auth/constants";
 import { createOtp } from "@/lib/auth/otp";
+import { getSignedInDevicesAction, signOutDeviceAction } from "@/app/(app)/device-actions";
 import { logoutEverywhereAction } from "@/app/(app)/user-settings-actions";
 import { POST as sendCode } from "@/app/api/v1/auth/otp/route";
 import { DELETE as signOut, POST as signIn } from "@/app/api/v1/auth/token/route";
@@ -222,5 +223,47 @@ describe("signing out", () => {
     const token = await signedIn(me);
     deleteAccount(me, emailOf(me));
     expect((await pullWith(`Bearer ${token}`)).status).toBe(401);
+  });
+});
+
+describe("the signed-in devices list", () => {
+  it("shows only that person's devices and never the token", async () => {
+    const me = await seedUser();
+    const token = await signedIn(me, "iPhone");
+    await signedIn(await seedUser(), "someone else's");
+    cookie.session = { userId: me, email: emailOf(me) };
+    const result = await getSignedInDevicesAction();
+    expect(result).toEqual({
+      ok: true,
+      devices: [{ id: tokensOf(me)[0].id, name: "iPhone", lastUsedAt: T0, addedAt: T0 }],
+    });
+    expect(JSON.stringify(result)).not.toContain(token);
+  });
+
+  it("signs out the picked device and no other", async () => {
+    const me = await seedUser();
+    const phone = await signedIn(me, "iPhone");
+    const tablet = await signedIn(me, "iPad");
+    cookie.session = { userId: me, email: emailOf(me) };
+    expect(await signOutDeviceAction(tokensOf(me)[0].id)).toEqual({ ok: true });
+    expect((await pullWith(`Bearer ${phone}`)).status).toBe(401);
+    expect((await pullWith(`Bearer ${tablet}`)).status).toBe(200);
+  });
+
+  it("can't sign out someone else's device", async () => {
+    const me = await seedUser();
+    const other = await seedUser();
+    const theirs = await signedIn(other);
+    cookie.session = { userId: me, email: emailOf(me) };
+    await signOutDeviceAction(tokensOf(other)[0].id);
+    expect((await pullWith(`Bearer ${theirs}`)).status).toBe(200);
+  });
+
+  it("needs a session", async () => {
+    const me = await seedUser();
+    const token = await signedIn(me);
+    expect((await getSignedInDevicesAction()).ok).toBe(false);
+    expect((await signOutDeviceAction(tokensOf(me)[0].id)).ok).toBe(false);
+    expect((await pullWith(`Bearer ${token}`)).status).toBe(200);
   });
 });

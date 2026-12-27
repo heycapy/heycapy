@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { DbHandle } from "@/lib/db/handle";
 import { apiTokens, users } from "@/lib/db/schema";
 import { API_TOKEN_BYTES, API_TOKEN_PREFIX, API_TOKEN_USED_EVERY_MS } from "./constants";
@@ -43,6 +43,28 @@ export function verifyApiToken(
     h.update(apiTokens).set({ lastUsedAt: now }).where(eq(apiTokens.id, row.id)).run();
   }
   return { userId: row.userId, email: row.email };
+}
+
+export type SignedInDevice = { id: number; name: string; lastUsedAt: Date; addedAt: Date };
+
+export function signedInDevices(h: DbHandle, userId: number): SignedInDevice[] {
+  return h
+    .select({
+      id: apiTokens.id,
+      name: apiTokens.deviceName,
+      lastUsedAt: apiTokens.lastUsedAt,
+      addedAt: apiTokens.createdAt,
+    })
+    .from(apiTokens)
+    .where(eq(apiTokens.userId, userId))
+    .orderBy(asc(apiTokens.id))
+    .all();
+}
+
+export function signOutDevice(h: DbHandle, userId: number, id: number): void {
+  h.delete(apiTokens)
+    .where(and(eq(apiTokens.userId, userId), eq(apiTokens.id, id)))
+    .run();
 }
 
 export function revokeApiToken(h: DbHandle, userId: number, token: string): void {
