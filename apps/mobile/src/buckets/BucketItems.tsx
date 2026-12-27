@@ -4,10 +4,9 @@ import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
-import { listBucketItems, type SyncedItem } from "@heycapy/core/items/list";
+import type { SyncedItem } from "@heycapy/core/items/list";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
-import { browserTimezone } from "@heycapy/core/time/editor";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import type { Snapshot } from "@/sync/snapshot";
@@ -16,6 +15,7 @@ import { COLORS, SPACE } from "@/theme/constants";
 import { bucketColor } from "./color";
 import { ALL_DONE, NO_ITEMS } from "./constants";
 import { ItemRow } from "./ItemRow";
+import { itemsOf } from "./items";
 import { TickedBar } from "./TickedBar";
 
 type BucketItemsProps = { bucket: SyncedBucket; snapshot: Snapshot };
@@ -26,22 +26,9 @@ export function BucketItems({ bucket, snapshot }: BucketItemsProps) {
   const { bottom } = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const [ticked, setTicked] = useState<SyncedItem | null>(null);
-  const {
-    sortBy = "manual",
-    showCompleted = true,
-    readonly = false,
-  } = parseItemsRules(bucket.itemsRules);
+  const { showCompleted = true, readonly = false } = parseItemsRules(bucket.itemsRules);
 
-  const items = useMemo(
-    () =>
-      listBucketItems(snapshot.records, bucket.id, sortBy, {
-        queue: snapshot.queue,
-        userId,
-        zone: browserTimezone(),
-        now: snapshot.readAt,
-      }),
-    [snapshot, bucket.id, sortBy, userId]
-  );
+  const items = useMemo(() => itemsOf(snapshot, bucket, userId), [snapshot, bucket, userId]);
   const shown = showCompleted ? items : items.filter((i) => !isClosedStatus(i.status));
 
   function setStatus(item: SyncedItem, status: string) {
@@ -52,6 +39,11 @@ export function BucketItems({ bucket, snapshot }: BucketItemsProps) {
     const done = item.status === ITEM_STATUS.completed;
     const saved = await setStatus(item, done ? ITEM_STATUS.active : ITEM_STATUS.completed);
     setTicked(saved && !done ? item : null);
+  }
+
+  function edit(item: SyncedItem) {
+    setTicked(null);
+    router.push({ pathname: "/edit", params: { bucket: bucket.id, item: item.id } });
   }
 
   function pull() {
@@ -71,6 +63,7 @@ export function BucketItems({ bucket, snapshot }: BucketItemsProps) {
               color={bucketColor(bucket.colorIndex)}
               now={snapshot.readAt}
               onTick={readonly ? undefined : () => void toggle(item)}
+              onEdit={readonly ? undefined : () => edit(item)}
             />
           )}
           refreshControl={

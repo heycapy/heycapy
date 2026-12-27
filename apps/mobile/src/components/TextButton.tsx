@@ -3,11 +3,12 @@ import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import { Text } from "./Text";
 
-type TextButtonProps = { label: string; onPress: () => void };
+type TextButtonProps = { label: string; destructive?: boolean; onPress: () => void };
 
-export function TextButton({ label, onPress }: TextButtonProps) {
+export function TextButton({ label, destructive = false, onPress }: TextButtonProps) {
   const { textButton, radius } = useLookParts();
   const bracketed = textButton === "bracketed";
+  const color = bracketed ? "primary" : "foreground";
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,7 +20,7 @@ export function TextButton({ label, onPress }: TextButtonProps) {
         pressed && styles.pressed,
       ]}
     >
-      <Text color={bracketed ? "primary" : "foreground"}>{bracketed ? `[${label}]` : label}</Text>
+      <Text color={destructive ? "destructive" : color}>{bracketed ? `[${label}]` : label}</Text>
     </Pressable>
   );
 }

@@ -4,9 +4,16 @@ import type { FieldDef } from "@heycapy/core/rules/schemas";
 import type { StoredRecord } from "@heycapy/core/sync/types";
 import { Mutation } from "@heycapy/core/sync/protocol";
 import { CUSTOM_REPEAT, LAST_DAY_OF_MONTH, REPEAT_PRESETS } from "@heycapy/core/items/constants";
-import { buildItem, fieldHint, newDraft, parseNumber, withDue, withRepeat } from "@/add-item/draft";
-import { assignedIds, clockFor, peopleIn, toggled } from "@/add-item/people";
-import { withAssigned, withTitle } from "@/add-item/title";
+import {
+  buildItem,
+  fieldHint,
+  newDraft,
+  parseNumber,
+  withDue,
+  withRepeat,
+} from "@/item-form/draft";
+import { assignedIds, clockFor, peopleIn, toggled } from "@/item-form/people";
+import { withAssigned, withTitle } from "@/item-form/title";
 import {
   allDay,
   asDate,
@@ -17,7 +24,7 @@ import {
   withDay,
   withSomeTime,
   withTime,
-} from "@/add-item/when";
+} from "@/item-form/when";
 
 const ID = "01900000-0000-7000-8000-000000000001";
 const ZONE = "Asia/Kolkata";

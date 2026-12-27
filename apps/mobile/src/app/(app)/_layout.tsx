@@ -17,6 +17,7 @@ export default function AppLayout() {
           }}
         >
           <Stack.Screen name="add" options={{ presentation: "modal" }} />
+          <Stack.Screen name="edit" options={{ presentation: "modal" }} />
         </Stack>
       </RemindersProvider>
     </SyncProvider>

@@ -23,11 +23,12 @@ type ItemRowProps = {
   item: SyncedItem;
   color: string;
   now: Date;
-  // Left out in a bucket that is view only
+  // Both left out in a bucket that is view only
   onTick?: () => void;
+  onEdit?: () => void;
 };
 
-export function ItemRow({ item, color, now, onTick }: ItemRowProps) {
+export function ItemRow({ item, color, now, onTick, onEdit }: ItemRowProps) {
   const completed = item.status === ITEM_STATUS.completed;
   const due =
     item.deadline && !completed
@@ -51,7 +52,14 @@ export function ItemRow({ item, color, now, onTick }: ItemRowProps) {
       >
         <TickMark checked={completed} color={color} />
       </Pressable>
-      <View accessible style={styles.text}>
+      <Pressable
+        accessible
+        accessibilityRole={onEdit && "button"}
+        accessibilityHint={onEdit && "opens it to edit"}
+        disabled={!onEdit}
+        onPress={onEdit}
+        style={({ pressed }) => [styles.text, pressed && styles.pressed]}
+      >
         <Text>{item.title}</Text>
         {notes && (
           <Text size="small" color="mutedForeground" numberOfLines={1}>
@@ -64,7 +72,7 @@ export function ItemRow({ item, color, now, onTick }: ItemRowProps) {
             {repeat && <Text size="small" color="mutedForeground">{` · ${repeat}`}</Text>}
           </Text>
         )}
-      </View>
+      </Pressable>
     </View>
   );
 }

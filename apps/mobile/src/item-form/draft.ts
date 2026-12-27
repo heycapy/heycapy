@@ -50,7 +50,17 @@ export const withDue = (draft: Dated, due: When, zone: string): Dated =>
   withRepeat(due, due ? draft.recurring : null, zone);
 
 const isBlank = (value: unknown) =>
-  value === undefined || value === "" || (Array.isArray(value) && value.length === 0);
+  value === undefined ||
+  value === null ||
+  value === "" ||
+  (Array.isArray(value) && value.length === 0);
+
+export const filledIn = (properties: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(properties)
+      .map(([key, value]) => [key, typeof value === "string" ? value.trim() : value] as const)
+      .filter(([, value]) => !isBlank(value))
+  );
 
 type Built = { ok: true; mutation: NewMutation } | { ok: false; error: string };
 
@@ -59,10 +69,8 @@ export function buildItem(bucket: SyncedBucket, draft: Draft, people: Person[], 
   const typed = draft.dueBefore === null ? null : findTitleDate(draft.title);
   const title = (typed?.title ?? draft.title).trim();
   if (!title) return { ok: false, error: TITLE_MISSING };
-  const filled = Object.entries(draft.properties)
-    .map(([key, value]) => [key, typeof value === "string" ? value.trim() : value] as const)
-    .filter(([, value]) => !isBlank(value));
-  const properties = filled.length > 0 ? Object.fromEntries(filled) : null;
+  const filled = filledIn(draft.properties);
+  const properties = Object.keys(filled).length > 0 ? filled : null;
   const error = propertiesError(bucket.fieldSchema, properties);
   if (error) return { ok: false, error };
   return {
