@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import { dueLabel, type DueTone } from "@heycapy/core/items/due-label";
 import type { SyncedItem } from "@heycapy/core/items/list";
+import { parseRecurring } from "@heycapy/core/items/occurrence";
+import { repeatLabel } from "@heycapy/core/items/repeat-label";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { Text } from "@/components/Text";
@@ -33,6 +35,8 @@ export function ItemRow({ item, color, now, onTick }: ItemRowProps) {
       : null;
   const dueText =
     due && (due.tone === "today" ? `today, ${due.full}` : `${due.state} · ${due.short}`);
+  const recurring = parseRecurring(item.recurring);
+  const repeat = !completed && recurring?.enabled ? `↺ ${repeatLabel(recurring)}` : null;
   const notes = item.description?.split("\n").find((line) => line.trim());
 
   return (
@@ -57,6 +61,7 @@ export function ItemRow({ item, color, now, onTick }: ItemRowProps) {
         {due && (
           <Text size="small" color={TONE_COLOR[due.tone]}>
             {dueText}
+            {repeat && <Text size="small" color="mutedForeground">{` · ${repeat}`}</Text>}
           </Text>
         )}
       </View>

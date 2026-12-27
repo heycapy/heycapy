@@ -1,9 +1,11 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { defaultDeadline } from "@heycapy/core/items/default-deadline";
+import { pickRepeat } from "@heycapy/core/items/edit-draft";
 import { propertiesError } from "@heycapy/core/items/properties";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
-import type { FieldDef } from "@heycapy/core/rules/schemas";
+import type { FieldDef, RecurringConfig } from "@heycapy/core/rules/schemas";
 import type { NewMutation } from "@heycapy/core/sync/types";
+import { timeOfDeadline } from "@heycapy/core/time/editor";
 import { TITLE_MISSING } from "./constants";
 import type { When } from "./when";
 
@@ -11,6 +13,7 @@ export type Draft = {
   title: string;
   notes: string;
   due: When;
+  recurring: RecurringConfig | null;
   properties: Record<string, unknown>;
 };
 
@@ -18,8 +21,21 @@ export const newDraft = (bucket: SyncedBucket): Draft => ({
   title: "",
   notes: "",
   due: defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
+  recurring: null,
   properties: {},
 });
+
+type Dated = Pick<Draft, "due" | "recurring">;
+
+// A repeat on the month's last day moves the date there
+export function withRepeat(due: When, recurring: RecurringConfig | null, zone: string): Dated {
+  const next = pickRepeat({ deadline: due, recurring }, recurring, timeOfDeadline(due, zone), zone);
+  return { due: next.deadline, recurring: next.recurring };
+}
+
+// Without a date there is nothing to repeat
+export const withDue = (draft: Dated, due: When, zone: string): Dated =>
+  withRepeat(due, due ? draft.recurring : null, zone);
 
 const isBlank = (value: unknown) =>
   value === undefined || value === "" || (Array.isArray(value) && value.length === 0);
@@ -44,6 +60,7 @@ export function buildItem(bucket: SyncedBucket, draft: Draft, id: string): Built
       bucketId: bucket.id,
       title,
       deadline: draft.due || null,
+      recurring: draft.recurring ?? undefined,
       properties,
       description: draft.notes.trim() || undefined,
     },

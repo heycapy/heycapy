@@ -2,4 +2,6 @@ export const SAVE_FAILED = "couldn't keep the item on this phone · check that i
 export const BUCKET_GONE = "this bucket is gone, or you can't add to it any more";
 export const TITLE_MISSING = "give it a title first";
 
+export const REPEAT_INTERVAL_DIGITS = 3;
+
 export const MORNING = { hour: "9", min: "00", ampm: "am" } as const;

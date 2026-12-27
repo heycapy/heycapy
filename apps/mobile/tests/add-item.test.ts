@@ -2,7 +2,8 @@ import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { Mutation } from "@heycapy/core/sync/protocol";
-import { buildItem, fieldHint, newDraft, parseNumber } from "@/add-item/draft";
+import { CUSTOM_REPEAT, LAST_DAY_OF_MONTH, REPEAT_PRESETS } from "@heycapy/core/items/constants";
+import { buildItem, fieldHint, newDraft, parseNumber, withDue, withRepeat } from "@/add-item/draft";
 import {
   allDay,
   dayText,
@@ -38,7 +39,7 @@ const bucket = (fields: FieldDef[] = [], itemsRules = "{}") =>
   ({ id: 4, itemsRules, fieldSchema: JSON.stringify({ fields }) }) as unknown as SyncedBucket;
 
 describe("buildItem", () => {
-  const draft = { title: " buy milk ", notes: " ", due: "", properties: {} };
+  const draft = { title: " buy milk ", notes: " ", due: "", recurring: null, properties: {} };
 
   it("makes a change the server's own check accepts", () => {
     const built = buildItem(bucket(), draft, ID);
@@ -82,10 +83,37 @@ describe("buildItem", () => {
     });
   });
 
+  it("sends a repeat the server's own check accepts", () => {
+    for (const recurring of [CUSTOM_REPEAT, ...REPEAT_PRESETS.map((p) => p.config)]) {
+      const built = buildItem(bucket(), { ...draft, due: "2026-12-30", recurring }, ID);
+      expect(built).toMatchObject({ ok: true, mutation: { recurring } });
+      if (built.ok) expect(Mutation.safeParse({ ...built.mutation, seq: 1 }).success).toBe(true);
+    }
+  });
+
   it("takes a date and time picked for a field", () => {
     const picked = withDay("", "2026-12-30", "required", ZONE, NOON);
     const properties = { when: picked };
     expect(buildItem(bucket([when]), { ...draft, properties }, ID).ok).toBe(true);
+  });
+});
+
+describe("repeat", () => {
+  const lastDay = { ...CUSTOM_REPEAT, anchorDay: LAST_DAY_OF_MONTH };
+
+  it("on the month's last day moves the date there and keeps the time", () => {
+    expect(withRepeat("2027-02-10", lastDay, ZONE).due).toBe("2027-02-28");
+    expect(withRepeat("2026-12-30T03:30:00.000Z", lastDay, ZONE).due).toBe(
+      "2026-12-31T03:30:00.000Z"
+    );
+    const moved = withDue({ due: "2027-02-28", recurring: lastDay }, "2027-04-03", ZONE);
+    expect(moved).toEqual({ due: "2027-04-30", recurring: lastDay });
+  });
+
+  it("leaves the date alone otherwise, and goes when the date is cleared", () => {
+    const monthly = withRepeat("2027-02-10", CUSTOM_REPEAT, ZONE);
+    expect(monthly).toEqual({ due: "2027-02-10", recurring: CUSTOM_REPEAT });
+    expect(withDue(monthly, "", ZONE)).toEqual({ due: "", recurring: null });
   });
 });
 

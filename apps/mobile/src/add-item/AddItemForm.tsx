@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_DESCRIPTION_MAX_LENGTH, ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { parseFields } from "@heycapy/core/rules/parse";
+import { browserTimezone } from "@heycapy/core/time/editor";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
@@ -10,11 +11,12 @@ import { TextField } from "@/components/TextField";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
 import { SAVE_FAILED } from "./constants";
-import { buildItem, fieldHint, newDraft, type Draft } from "./draft";
+import { buildItem, fieldHint, newDraft, withDue, withRepeat, type Draft } from "./draft";
 import { dropDraft, keepDraft, readDraft } from "./drafts";
 import { FieldInput } from "./FieldInput";
 import { FormRow } from "./FormRow";
 import { newItemId } from "./item-id";
+import { RepeatInput } from "./RepeatInput";
 import { WhenInput } from "./WhenInput";
 
 type AddItemFormProps = { bucket: SyncedBucket; onClose: () => void };
@@ -85,9 +87,17 @@ export function AddItemForm({ bucket, onClose }: AddItemFormProps) {
             value={draft.due}
             time="optional"
             shortcuts
-            onChange={(due) => update({ due })}
+            onChange={(due) => update(withDue(draft, due, browserTimezone()))}
           />
         </FormRow>
+        {draft.due !== "" && (
+          <FormRow label="repeat">
+            <RepeatInput
+              value={draft.recurring}
+              onChange={(recurring) => update(withRepeat(draft.due, recurring, browserTimezone()))}
+            />
+          </FormRow>
+        )}
         {parseFields(bucket.fieldSchema).map((field) => (
           <FormRow
             key={field.key}
