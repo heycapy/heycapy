@@ -12,7 +12,13 @@ export function TextField({ label, style, ...props }: TextFieldProps) {
       placeholderTextColor={COLORS.mutedForeground}
       selectionColor={COLORS.primary}
       {...props}
-      style={[styles.field, font.regular, { borderRadius: radius }, style]}
+      style={[
+        styles.field,
+        font.regular,
+        { borderRadius: radius },
+        props.multiline && styles.multiline,
+        style,
+      ]}
     />
   );
 }
@@ -27,4 +33,5 @@ const styles = StyleSheet.create({
     color: COLORS.foreground,
     fontSize: FONT_SIZE.body,
   },
+  multiline: { minHeight: CONTROL_HEIGHT * 2, paddingVertical: 12, textAlignVertical: "top" },
 });

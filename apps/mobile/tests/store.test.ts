@@ -10,7 +10,7 @@ import { createSyncStore } from "@/sync/store";
 import { testDatabase } from "./sqlite";
 
 type ItemRecord = Extract<PullRecord, { entity: "item" }>;
-type Patch = { seq: number; id: string; patch: { status: string } };
+type Patch = { type: string; seq: number; id: string; title?: string; patch: { status: string } };
 type Verdict = { result: "applied" } | { result: "rejected"; reason: string };
 
 const ME = 9;
@@ -52,7 +52,11 @@ function world(verdict: (patch: Patch) => Verdict = () => ({ result: "applied" }
         results: mutations.map((m) => {
           const said = verdict(m);
           const row = rows.get(m.id);
-          if (said.result === "applied" && row) {
+          if (said.result === "applied" && m.type === "item.create") {
+            rev += 1;
+            const made = item(3, "active", rev);
+            rows.set(m.id, { ...made, data: { ...made.data, title: m.title ?? "" } });
+          } else if (said.result === "applied" && row) {
             rev += 1;
             rows.set(m.id, { ...row, rev, data: { ...row.data, status: m.patch.status } });
           }
@@ -138,6 +142,24 @@ describe("ticking on the phone", () => {
     expect(statuses()).toEqual(["completed", "active"]);
     expect(await store.countUnsent()).toBe(0);
     expect(store.getState().snapshot?.queue).toEqual([]);
+  });
+
+  it("an item added offline shows at once and reaches the server once", async () => {
+    const server = world();
+    const { store, statuses } = phone(server);
+    await store.refresh();
+    server.setOffline(true);
+    const added = { id: id(3), bucketId: 1, title: "new", deadline: null };
+    expect(await store.change({ type: "item.create", ...added })).toBe(true);
+    expect(statuses()).toEqual(["active", "active", "active"]);
+    await settled(() => expect(store.getState().status).toBe("retry"));
+
+    server.setOffline(false);
+    await store.refresh();
+    await store.refresh();
+    expect(server.rows.get(id(3))?.data.title).toBe("new");
+    expect(statuses()).toEqual(["active", "active", "active"]);
+    expect(await store.countUnsent()).toBe(0);
   });
 
   it("never unticks the first while a second is ticked during its sync", async () => {

@@ -13,7 +13,9 @@ export default function AppLayout() {
           headerShown: false,
           contentStyle: { backgroundColor: COLORS.background },
         }}
-      />
+      >
+        <Stack.Screen name="add" options={{ presentation: "modal" }} />
+      </Stack>
     </SyncProvider>
   );
 }

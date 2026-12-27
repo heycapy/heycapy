@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useRouter } from "expo-router";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
@@ -7,6 +8,7 @@ import { listBucketItems, type SyncedItem } from "@heycapy/core/items/list";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import { browserTimezone } from "@heycapy/core/time/editor";
+import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import type { Snapshot } from "@/sync/snapshot";
 import { useSync } from "@/sync/SyncProvider";
@@ -20,6 +22,7 @@ type BucketItemsProps = { bucket: SyncedBucket; snapshot: Snapshot };
 
 export function BucketItems({ bucket, snapshot }: BucketItemsProps) {
   const { userId, refresh, change } = useSync();
+  const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const [ticked, setTicked] = useState<SyncedItem | null>(null);
@@ -58,41 +61,54 @@ export function BucketItems({ bucket, snapshot }: BucketItemsProps) {
 
   return (
     <View style={styles.screen}>
-      <FlatList
-        data={shown}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <ItemRow
-            item={item}
-            color={bucketColor(bucket.colorIndex)}
-            now={snapshot.readAt}
-            onTick={readonly ? undefined : () => void toggle(item)}
+      <View style={styles.screen}>
+        <FlatList
+          data={shown}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <ItemRow
+              item={item}
+              color={bucketColor(bucket.colorIndex)}
+              now={snapshot.readAt}
+              onTick={readonly ? undefined : () => void toggle(item)}
+            />
+          )}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={pull}
+              tintColor={COLORS.mutedForeground}
+            />
+          }
+          ListEmptyComponent={
+            <Text color="mutedForeground" style={styles.empty}>
+              {items.length > 0 ? ALL_DONE : NO_ITEMS}
+            </Text>
+          }
+          contentContainerStyle={{
+            paddingTop: SPACE.small,
+            paddingBottom: (readonly ? bottom : 0) + SPACE.large,
+          }}
+        />
+        {ticked && (
+          <TickedBar
+            key={ticked.id}
+            item={ticked}
+            onUndo={() => {
+              setTicked(null);
+              void setStatus(ticked, ticked.status);
+            }}
+            onGone={() => setTicked(null)}
           />
         )}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={pull}
-            tintColor={COLORS.mutedForeground}
+      </View>
+      {!readonly && (
+        <View style={[styles.footer, { paddingBottom: Math.max(bottom, SPACE.medium) }]}>
+          <Button
+            label="add item"
+            onPress={() => router.push({ pathname: "/add", params: { bucket: bucket.id } })}
           />
-        }
-        ListEmptyComponent={
-          <Text color="mutedForeground" style={styles.empty}>
-            {items.length > 0 ? ALL_DONE : NO_ITEMS}
-          </Text>
-        }
-        contentContainerStyle={{ paddingTop: SPACE.small, paddingBottom: bottom + SPACE.large }}
-      />
-      {ticked && (
-        <TickedBar
-          key={ticked.id}
-          item={ticked}
-          onUndo={() => {
-            setTicked(null);
-            void setStatus(ticked, ticked.status);
-          }}
-          onGone={() => setTicked(null)}
-        />
+        </View>
       )}
     </View>
   );
@@ -100,5 +116,6 @@ export function BucketItems({ bucket, snapshot }: BucketItemsProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  footer: { paddingHorizontal: SPACE.medium, paddingTop: SPACE.small },
   empty: { textAlign: "center", padding: SPACE.large },
 });

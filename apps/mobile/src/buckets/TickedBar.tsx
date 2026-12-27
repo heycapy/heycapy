@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
@@ -12,7 +11,6 @@ type TickedBarProps = { item: SyncedItem; onUndo: () => void; onGone: () => void
 
 export function TickedBar({ item, onUndo, onGone }: TickedBarProps) {
   const { radius } = useLookParts();
-  const { bottom } = useSafeAreaInsets();
   const gone = useRef(onGone);
   useEffect(() => {
     gone.current = onGone;
@@ -23,10 +21,7 @@ export function TickedBar({ item, onUndo, onGone }: TickedBarProps) {
   }, []);
 
   return (
-    <View
-      accessibilityLiveRegion="polite"
-      style={[styles.bar, { borderRadius: radius, bottom: bottom + SPACE.small }]}
-    >
+    <View accessibilityLiveRegion="polite" style={[styles.bar, { borderRadius: radius }]}>
       <Text size="small" numberOfLines={1} style={styles.title}>
         done “{item.title}”
       </Text>
@@ -41,6 +36,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: SPACE.medium,
     right: SPACE.medium,
+    bottom: SPACE.small,
     minHeight: CONTROL_HEIGHT + SPACE.small,
     flexDirection: "row",
     alignItems: "center",

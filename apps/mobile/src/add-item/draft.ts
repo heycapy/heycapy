@@ -1,0 +1,79 @@
+import type { SyncedBucket } from "@heycapy/core/buckets/list";
+import { defaultDeadline } from "@heycapy/core/items/default-deadline";
+import { propertiesError } from "@heycapy/core/items/properties";
+import { parseItemsRules } from "@heycapy/core/rules/parse";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
+import type { NewMutation } from "@heycapy/core/sync/types";
+import { TITLE_MISSING } from "./constants";
+import type { When } from "./when";
+
+export type Draft = {
+  title: string;
+  notes: string;
+  due: When;
+  properties: Record<string, unknown>;
+};
+
+export const newDraft = (bucket: SyncedBucket): Draft => ({
+  title: "",
+  notes: "",
+  due: defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
+  properties: {},
+});
+
+const isBlank = (value: unknown) =>
+  value === undefined || value === "" || (Array.isArray(value) && value.length === 0);
+
+type Built = { ok: true; mutation: NewMutation } | { ok: false; error: string };
+
+// The same checks the server makes, so a mistake shows while the form is still open
+export function buildItem(bucket: SyncedBucket, draft: Draft, id: string): Built {
+  const title = draft.title.trim();
+  if (!title) return { ok: false, error: TITLE_MISSING };
+  const filled = Object.entries(draft.properties)
+    .map(([key, value]) => [key, typeof value === "string" ? value.trim() : value] as const)
+    .filter(([, value]) => !isBlank(value));
+  const properties = filled.length > 0 ? Object.fromEntries(filled) : null;
+  const error = propertiesError(bucket.fieldSchema, properties);
+  if (error) return { ok: false, error };
+  return {
+    ok: true,
+    mutation: {
+      type: "item.create",
+      id,
+      bucketId: bucket.id,
+      title,
+      deadline: draft.due || null,
+      properties,
+      description: draft.notes.trim() || undefined,
+    },
+  };
+}
+
+// NaN for text that isn't a number, so the check refuses it instead of saving part of it.
+// Some keyboards only offer a comma as the decimal mark; "1,000" could mean two things
+export function parseNumber(text: string): number | undefined {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  if (/,\d{3}$/.test(trimmed)) return NaN;
+  return Number(trimmed.replace(",", "."));
+}
+
+export function fieldHint({ type, currency, validation }: FieldDef): string {
+  const { required, min, max, minLength, maxLength } = validation ?? {};
+  const range = (low: number | undefined, high: number | undefined, unit: string) => {
+    if (low !== undefined && high !== undefined) return `${low} to ${high}${unit}`;
+    if (low !== undefined) return `at least ${low}${unit}`;
+    return high !== undefined ? `at most ${high}${unit}` : "";
+  };
+  const isNumber = type === "number" || type === "currency";
+  const isText = type === "text" || type === "textarea";
+  return [
+    required && "required",
+    type === "currency" && currency,
+    isNumber && range(min, max, ""),
+    isText && range(minLength, maxLength, " characters"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

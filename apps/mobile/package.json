@@ -12,6 +12,7 @@
     "@expo-google-fonts/geist": "0.4.2",
     "@expo-google-fonts/silkscreen": "0.4.2",
     "@heycapy/core": "workspace:*",
+    "@react-native-community/datetimepicker": "9.2.1",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
@@ -26,6 +27,7 @@
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "uuid": "^14.0.3",
     "zod": "4.6.5"
   },
   "devDependencies": {
