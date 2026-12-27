@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { InlineDraft } from "@heycapy/core/items/edit-draft";
-import { findTitleDate } from "@/lib/items/title-date";
+import { findTitleDate } from "@heycapy/core/items/title-date";
 import type { InlineDraftState } from "./useInlineDraft";
 
 export function useTitleDate(state: InlineDraftState, datePicked: boolean) {

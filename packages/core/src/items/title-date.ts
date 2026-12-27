@@ -1,12 +1,12 @@
-import * as chrono from "chrono-node";
+import * as chrono from "chrono-node/en";
 import {
   TITLE_DATE_AMBIGUOUS_WORDS,
   TITLE_DATE_LEAD_WORDS,
   TITLE_DATE_MORNING,
   TITLE_DATE_MORNING_HOUR,
   TITLE_DATE_TIME_WORDS,
-} from "@/constants";
-import { buildDeadline, deadlineDate, defaultTimeFor } from "@heycapy/core/time/editor";
+} from "./constants";
+import { buildDeadline, deadlineDate, defaultTimeFor } from "../time/editor";
 
 export type TitleDate = {
   start: number;
@@ -48,7 +48,7 @@ function toDeadline(result: chrono.ParsedResult, now: Date): string {
 }
 
 export function findTitleDate(title: string, now = new Date()): TitleDate | null {
-  const result = chrono.en.casual.parse(title, now, { forwardDate: true }).find((r) => isDate(r));
+  const result = chrono.casual.parse(title, now, { forwardDate: true }).find((r) => isDate(r));
   if (!result) return null;
   const start = withLeadWord(title, result.index);
   const end = result.index + result.text.length;

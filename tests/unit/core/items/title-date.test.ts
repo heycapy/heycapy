@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { findTitleDate } from "@/lib/items/title-date";
+import { findTitleDate } from "@heycapy/core/items/title-date";
 
 // Wednesday Sep 30 2026, 10:00 in the machine's timezone, like the browser's
 const now = new Date(2026, 8, 30, 10, 0);

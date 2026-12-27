@@ -28,6 +28,7 @@
     "./items/edit-draft": "./src/items/edit-draft.ts",
     "./items/repeat": "./src/items/repeat.ts",
     "./items/repeat-label": "./src/items/repeat-label.ts",
+    "./items/title-date": "./src/items/title-date.ts",
     "./items/patch-rules": "./src/items/patch-rules.ts",
     "./rules/parse": "./src/rules/parse.ts",
     "./rules/schemas": "./src/rules/schemas.ts",
@@ -45,6 +46,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "chrono-node": "^2.10.1",
     "zod": "4.6.5"
   }
 }
