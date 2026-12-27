@@ -6,7 +6,8 @@ import { findTitleDate } from "@heycapy/core/items/title-date";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import type { FieldDef, RecurringConfig } from "@heycapy/core/rules/schemas";
 import type { NewMutation } from "@heycapy/core/sync/types";
-import { timeOfDeadline } from "@heycapy/core/time/editor";
+import { browserTimezone, timeOfDeadline } from "@heycapy/core/time/editor";
+import { localDateString } from "@heycapy/core/time/zoned";
 import { TITLE_MISSING } from "./constants";
 import { assignedIds, otherClock, type Assigned, type Person } from "./people";
 import type { When } from "./when";
@@ -25,10 +26,12 @@ export type Draft = {
   properties: Record<string, unknown>;
 };
 
-export const newDraft = (bucket: SyncedBucket): Draft => ({
+export const newDraft = (bucket: SyncedBucket, dueToday = false): Draft => ({
   title: "",
   notes: "",
-  due: defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
+  due: dueToday
+    ? localDateString(new Date(), browserTimezone())
+    : defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
   duePicked: false,
   dueBefore: null,
   recurring: null,

@@ -9,11 +9,18 @@ import { ItemFields } from "./ItemFields";
 import { ItemFormScreen } from "./ItemFormScreen";
 import type { Person } from "./people";
 
-type AddItemFormProps = { bucket: SyncedBucket; people: Person[]; onClose: () => void };
+type AddItemFormProps = {
+  bucket: SyncedBucket;
+  people: Person[];
+  dueToday: boolean;
+  onClose: () => void;
+};
 
-export function AddItemForm({ bucket, people, onClose }: AddItemFormProps) {
+export function AddItemForm({ bucket, people, dueToday, onClose }: AddItemFormProps) {
   const { userId, change } = useSync();
-  const [draft, setDraft] = useState(() => readDraft(userId, bucket.id) ?? newDraft(bucket));
+  const [draft, setDraft] = useState(
+    () => readDraft(userId, bucket.id) ?? newDraft(bucket, dueToday)
+  );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 

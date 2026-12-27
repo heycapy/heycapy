@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { groupForToday } from "@/components/today/group";
-import type { ListItem } from "@/lib/reminders/status";
-
-type Item = ListItem;
+import { groupForToday } from "@heycapy/core/items/today";
 
 // Local times, like the browser sees them
 const NOW = new Date(2026, 8, 29, 15, 0);
 const at = (days: number, hour = 12) => new Date(2026, 8, 29 + days, hour, 0);
-const item = (title: string, deadline: Date | null) => ({ title, deadline }) as unknown as Item;
+const item = (title: string, deadline: Date | null) => ({
+  title,
+  deadline,
+  deadlineTimezone: null,
+});
 
 describe("groupForToday", () => {
   it("keeps only overdue and due today, in the list's order", () => {

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { Check } from "@/components/marks";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS } from "@/theme/constants";
 
@@ -16,7 +17,7 @@ export function TickMark({ checked, color }: { checked: boolean; color: string }
     >
       {checked &&
         (round ? (
-          <View style={styles.check} />
+          <Check color={COLORS.background} />
         ) : (
           <View style={[styles.fill, { backgroundColor: color }]} />
         ))}
@@ -26,16 +27,7 @@ export function TickMark({ checked, color }: { checked: boolean; color: string }
 
 const styles = StyleSheet.create({
   box: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
-  round: { borderWidth: 2, borderRadius: 6 },
+  round: { width: 24, height: 24, borderWidth: 2, borderRadius: 12 },
   pixel: { borderWidth: 2 },
   fill: { width: 10, height: 10 },
-  check: {
-    width: 6,
-    height: 11,
-    marginTop: -3,
-    borderColor: COLORS.background,
-    borderRightWidth: 2.5,
-    borderBottomWidth: 2.5,
-    transform: [{ rotate: "45deg" }],
-  },
 });

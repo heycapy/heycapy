@@ -1,8 +1,13 @@
 import type { SyncStatus } from "@/sync/runner";
 
+// What the address holds in place of a bucket's id
+export const TODAY = "today";
+export const TODAY_LIST = "today";
+
 export const GETTING_BUCKETS = "getting your buckets";
 export const NO_BUCKETS = "no buckets yet · make your first one in the web app";
 export const NO_ITEMS = "no items yet";
+export const NOTHING_TODAY = "nothing late or due today";
 export const ALL_DONE = "nothing open here";
 
 export const FIRST_SYNC_NOTICES: Partial<Record<SyncStatus, string>> = {

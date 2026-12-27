@@ -2,6 +2,7 @@
 export const COLORS = {
   background: "#1d1816",
   foreground: "#d6c7a9",
+  card: "#26211c",
   muted: "#38332e",
   mutedForeground: "#bda976",
   primary: "#c49331",
@@ -16,5 +17,8 @@ export const BUCKET_COLORS = ["#d22d2d", "#59a136", "#3f84a6", "#a659a6", "#d05e
 export const SPACE = { small: 8, medium: 16, large: 24 } as const;
 // Apple's smallest comfortable tap target is 44
 export const CONTROL_HEIGHT = 48;
+export const BAR_HEIGHT = 56;
+// Parts of the screen a drawer rests at
+export const LISTS_SHEET_HEIGHTS = [0.6, 1];
 export const MAX_FORM_WIDTH = 384;
-export const FONT_SIZE = { small: 14, body: 17, title: 22 } as const;
+export const FONT_SIZE = { small: 14, body: 17, title: 22, heading: 32 } as const;

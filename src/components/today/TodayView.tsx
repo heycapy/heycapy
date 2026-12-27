@@ -1,6 +1,6 @@
 import { useEffect } from "react";
+import { groupForToday } from "@heycapy/core/items/today";
 import { CrossBucketList } from "./CrossBucketList";
-import { groupForToday } from "./group";
 import { useTodayItems } from "./useTodayItems";
 import type { CrossBucketItems } from "@/lib/items/today";
 

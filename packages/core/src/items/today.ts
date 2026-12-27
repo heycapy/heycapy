@@ -1,11 +1,12 @@
-import type { ListItem } from "@/lib/reminders/status";
-import { relativeTime } from "@heycapy/core/items/relative-day";
-import { itemDeadline } from "@heycapy/core/time/editor";
-import type { CrossBucketSection } from "./CrossBucketList";
+import { itemDeadline } from "../time/editor";
+import { relativeTime } from "./relative-day";
 
-type Item = ListItem;
+type Dated = { deadline: Date | null; deadlineTimezone: string | null };
 
-export function groupForToday(list: Item[], now = new Date()): CrossBucketSection[] {
+export function groupForToday<Item extends Dated>(
+  list: Item[],
+  now = new Date()
+): { label: string; items: Item[] }[] {
   const overdue: Item[] = [];
   const today: Item[] = [];
   for (const item of list) {

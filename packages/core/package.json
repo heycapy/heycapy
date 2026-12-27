@@ -23,6 +23,7 @@
     "./items/due-label": "./src/items/due-label.ts",
     "./items/list": "./src/items/list.ts",
     "./items/relative-day": "./src/items/relative-day.ts",
+    "./items/today": "./src/items/today.ts",
     "./items/default-deadline": "./src/items/default-deadline.ts",
     "./items/properties": "./src/items/properties.ts",
     "./items/edit-draft": "./src/items/edit-draft.ts",

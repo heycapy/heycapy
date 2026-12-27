@@ -1,5 +1,6 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
+import { daysFromToday } from "@heycapy/core/items/relative-day";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import type { StoredRecord } from "@heycapy/core/sync/types";
 import { Mutation } from "@heycapy/core/sync/protocol";
@@ -49,6 +50,9 @@ const when: FieldDef = { key: "when", label: "When", type: "datetime" };
 
 const bucket = (fields: FieldDef[] = [], itemsRules = "{}") =>
   ({ id: 4, itemsRules, fieldSchema: JSON.stringify({ fields }) }) as unknown as SyncedBucket;
+
+const dueInDays = (due: string) =>
+  daysFromToday(new Date(due.includes("T") ? due : `${due}T00:00`));
 
 describe("buildItem", () => {
   const draft = {
@@ -279,6 +283,12 @@ describe("people", () => {
     const soon = withTitle(draft, "call in 30 min", ZONE, NOON);
     expect(withAssigned(soon, people, [2], NOON).due).toBe(soon.due);
   });
+});
+
+it("starts an item added from the today list with today's date", () => {
+  const rules = '{"defaultDeadlineOffsetDays":7}';
+  expect(dueInDays(newDraft(bucket([], rules), true).due)).toBe(0);
+  expect(dueInDays(newDraft(bucket([], rules)).due)).toBe(7);
 });
 
 describe("a date typed in the title", () => {

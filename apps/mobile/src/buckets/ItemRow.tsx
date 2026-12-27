@@ -7,8 +7,7 @@ import { repeatLabel } from "@heycapy/core/items/repeat-label";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { Text } from "@/components/Text";
-import type { COLORS } from "@/theme/constants";
-import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import { TickMark } from "./TickMark";
 
 const TONE_COLOR: Record<DueTone, keyof typeof COLORS> = {
@@ -23,12 +22,14 @@ type ItemRowProps = {
   item: SyncedItem;
   color: string;
   now: Date;
+  // Shown in a list of more than one bucket
+  bucketName?: string;
   // Both left out in a bucket that is view only
   onTick?: () => void;
   onEdit?: () => void;
 };
 
-export function ItemRow({ item, color, now, onTick, onEdit }: ItemRowProps) {
+export function ItemRow({ item, color, now, bucketName, onTick, onEdit }: ItemRowProps) {
   const completed = item.status === ITEM_STATUS.completed;
   const due =
     item.deadline && !completed
@@ -69,7 +70,12 @@ export function ItemRow({ item, color, now, onTick, onEdit }: ItemRowProps) {
         {due && (
           <Text size="small" color={TONE_COLOR[due.tone]}>
             {dueText}
-            {repeat && <Text size="small" color="mutedForeground">{` · ${repeat}`}</Text>}
+            {(repeat || bucketName) && (
+              <Text size="small" color="mutedForeground">
+                {repeat && ` · ${repeat}`}
+                {bucketName && ` · ${bucketName}`}
+              </Text>
+            )}
           </Text>
         )}
       </Pressable>
@@ -81,15 +87,17 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     paddingRight: SPACE.medium,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.card,
   },
   closed: { opacity: 0.5 },
   pressed: { opacity: 0.6 },
   // Lines the box up with the first line of the title inside a full-size target
   tick: {
-    width: 48,
+    width: 56,
     minHeight: CONTROL_HEIGHT,
     paddingTop: 13,
     paddingLeft: SPACE.medium,
   },
-  text: { flex: 1, gap: 2, paddingVertical: 12, paddingLeft: 4 },
+  text: { flex: 1, gap: 2, paddingVertical: 14 },
 });

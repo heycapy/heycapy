@@ -2,7 +2,7 @@ import { Stack } from "expo-router";
 import { useSession } from "@/auth/SessionProvider";
 import { RemindersProvider } from "@/reminders/RemindersProvider";
 import { SyncProvider } from "@/sync/SyncProvider";
-import { COLORS } from "@/theme/constants";
+import { COLORS, LISTS_SHEET_HEIGHTS } from "@/theme/constants";
 
 export default function AppLayout() {
   const { session, signOut } = useSession();
@@ -16,6 +16,15 @@ export default function AppLayout() {
             contentStyle: { backgroundColor: COLORS.background },
           }}
         >
+          <Stack.Screen
+            name="lists"
+            options={{
+              presentation: "formSheet",
+              sheetAllowedDetents: LISTS_SHEET_HEIGHTS,
+              sheetGrabberVisible: true,
+              contentStyle: { backgroundColor: COLORS.card },
+            }}
+          />
           <Stack.Screen name="add" options={{ presentation: "modal" }} />
           <Stack.Screen name="edit" options={{ presentation: "modal" }} />
         </Stack>
