@@ -1,3 +1,4 @@
+import type { QuietHours } from "../reminders/schedule";
 import type { BucketSchema } from "../rules/schemas";
 
 // What a pull page holds, as it travels: every date is an ISO string. A field is only sent if it is
@@ -84,12 +85,18 @@ export type PullTombstone = {
   userId: number | null;
 };
 
+// The person's own part of when a reminder may go out. Not a row with a revision: it is small, so
+// every page carries it as it is now
+export type WireReminderSettings = { timezone: string; quietHours: QuietHours | null };
+
 export type PullPage = {
   reset: false;
   cursor: number;
   more: boolean;
   tombstones: PullTombstone[];
   records: PullRecord[];
+  // Left out by servers from before it existed
+  reminderSettings?: WireReminderSettings;
 };
 
 export type PullResult = { reset: true } | PullPage;

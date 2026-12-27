@@ -8,9 +8,11 @@ import {
   syncState,
   syncTombstones,
   users,
+  userSettings,
 } from "@/lib/db/schema";
 import { memberBucketIds } from "@/lib/buckets/access";
 import { assigneeIdsByItem } from "@/lib/items/assignees";
+import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import type {
   PullRecord,
   PullResult,
@@ -18,6 +20,7 @@ import type {
   WireBucket,
   WireItem,
   WireItemReminder,
+  WireReminderSettings,
 } from "@heycapy/core/sync/wire";
 
 type Bucket = typeof buckets.$inferSelect;
@@ -83,7 +86,24 @@ export function pull(h: DbHandle, userId: number, cursor: number, limit: number)
 
   records.push(...remindersOfSentItems(h, userId, records));
 
-  return { reset: false, cursor: next, more, tombstones, records };
+  const reminderSettings = reminderSettingsOf(h, userId);
+  return { reset: false, cursor: next, more, tombstones, records, reminderSettings };
+}
+
+function reminderSettingsOf(h: DbHandle, userId: number): WireReminderSettings {
+  const row = h
+    .select({
+      timezone: userSettings.timezone,
+      from: userSettings.quietHoursFrom,
+      to: userSettings.quietHoursTo,
+    })
+    .from(userSettings)
+    .where(eq(userSettings.userId, userId))
+    .get();
+  return {
+    timezone: row?.timezone ?? UNSET_TIMEZONE,
+    quietHours: row?.from && row.to ? { from: row.from, to: row.to } : null,
+  };
 }
 
 // A device keeps a reminder only along with its item, so an item that reaches it (a join, a move into

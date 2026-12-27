@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import type * as SessionModule from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { bucketMembers, buckets, itemReminders, items, syncState } from "@/lib/db/schema";
+import {
+  bucketMembers,
+  buckets,
+  itemReminders,
+  items,
+  syncState,
+  userSettings,
+} from "@/lib/db/schema";
 
 import { executeToolCall } from "@/lib/ai/capyTools";
 import { setItemAssignees } from "@/lib/items/assignees";
@@ -52,6 +59,39 @@ async function shared() {
   });
   return { owner, friend, bucketId, id };
 }
+
+describe("reminder settings", () => {
+  const save = (userId: number, from: string | null, to: string | null) =>
+    db
+      .update(userSettings)
+      .set({ timezone: "Asia/Kolkata", quietHoursFrom: from, quietHoursTo: to })
+      .where(eq(userSettings.userId, userId))
+      .run();
+
+  it("come with every page, each person's own, also when nothing else changed", async () => {
+    const { owner, friend } = await shared();
+    const { cursor } = fetchPage(friend, 0);
+    save(friend, "22:00", "07:00");
+    save(owner, null, null);
+
+    const page = fetchPage(friend, cursor);
+    expect(page.records).toEqual([]);
+    expect(page.reminderSettings).toEqual({
+      timezone: "Asia/Kolkata",
+      quietHours: { from: "22:00", to: "07:00" },
+    });
+    expect(fetchPage(owner, 0).reminderSettings).toEqual({
+      timezone: "Asia/Kolkata",
+      quietHours: null,
+    });
+  });
+
+  it("has no quiet hours when only one end is saved", async () => {
+    const me = await seedUser();
+    save(me, "22:00", null);
+    expect(fetchPage(me, 0).reminderSettings?.quietHours).toBeNull();
+  });
+});
 
 describe("a first pull", () => {
   it("returns everything the person can see, and nothing else", async () => {

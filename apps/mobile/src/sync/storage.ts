@@ -7,6 +7,7 @@ import type {
   StoredRecord,
   StoredRejection,
 } from "@heycapy/core/sync/types";
+import type { WireReminderSettings } from "@heycapy/core/sync/wire";
 import { META } from "./constants";
 import { oneAtATime, type Database } from "./database";
 
@@ -16,6 +17,8 @@ type MetaKey = (typeof META)[keyof typeof META];
 export type PhoneStorage = SyncStorage & {
   rejections(): Promise<Refusal[]>;
   dismissRejections(ids: number[]): Promise<void>;
+  // undefined until a server that sends them has answered
+  reminderSettings(): Promise<WireReminderSettings | undefined>;
 };
 export type Refusal = Pick<StoredRejection, "id" | "title" | "reason">;
 
@@ -28,7 +31,7 @@ async function readMeta<T>(db: Database, key: MetaKey): Promise<T | undefined> {
   return row && (JSON.parse(row.value) as T);
 }
 
-async function writeMeta(db: Database, key: MetaKey, value: string | number): Promise<void> {
+async function writeMeta(db: Database, key: MetaKey, value: unknown): Promise<void> {
   await db.runAsync("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", [
     key,
     JSON.stringify(value),
@@ -75,6 +78,7 @@ export function sqliteStorage({ open, newId }: SqliteStorageOptions): PhoneStora
     schema: () => read((db) => readMeta<number>(db, META.schema)),
     records: () => read(readRecords),
     queue: () => read(readQueue),
+    reminderSettings: () => read((db) => readMeta<WireReminderSettings>(db, META.reminderSettings)),
     rejections: () =>
       read((db) =>
         db.getAllAsync<Refusal>("SELECT id, title, reason FROM rejections ORDER BY id", [])
@@ -108,6 +112,9 @@ export function sqliteStorage({ open, newId }: SqliteStorageOptions): PhoneStora
         await writeMeta(db, META.cursor, page.cursor);
         await writeMeta(db, META.schema, schema);
         await writeMeta(db, META.userId, userId);
+        if (page.reminderSettings) {
+          await writeMeta(db, META.reminderSettings, page.reminderSettings);
+        }
       }),
 
     resetRecords: (schema) =>

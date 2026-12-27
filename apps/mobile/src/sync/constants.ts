@@ -5,6 +5,7 @@ export const SYNC_DB = "heycapy-sync.db";
 export const META = {
   cursor: "cursor",
   deviceId: "deviceId",
+  reminderSettings: "reminderSettings",
   schema: "schema",
   userId: "userId",
 } as const;

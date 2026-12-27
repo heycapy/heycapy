@@ -130,6 +130,24 @@ describe("the phone's database", () => {
     expect(await refusals()).toEqual([]);
   });
 
+  it("keeps the person's clock and quiet hours, until another person signs in", async () => {
+    const storage = storageOn(testDatabase());
+    await storage.applyPage(page(2), 9, 1);
+    expect(await storage.reminderSettings()).toBeUndefined();
+
+    const settings = { timezone: "Asia/Kolkata", quietHours: { from: "22:00", to: "07:00" } };
+    await storage.applyPage({ ...page(4), reminderSettings: settings }, 9, 1);
+    await storage.applyPage(page(5), 9, 1);
+    await storage.resetRecords();
+    expect(await storage.reminderSettings()).toEqual(settings);
+
+    const cleared = { ...settings, quietHours: null };
+    await storage.applyPage({ ...page(6), reminderSettings: cleared }, 9, 1);
+    expect(await storage.reminderSettings()).toEqual(cleared);
+    await storage.wipe();
+    expect(await storage.reminderSettings()).toBeUndefined();
+  });
+
   it("records which version it is on", async () => {
     const db = testDatabase();
     await storageOn(db).cursor();
