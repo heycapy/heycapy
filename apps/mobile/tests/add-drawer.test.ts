@@ -51,12 +51,12 @@ describe("the buttons under the title", () => {
       reminders: [],
       properties: { price: 0, site: " " },
     });
-    expect(shown.map(({ label, set }) => [label, set])).toEqual([
-      ["due, tomorrow", true],
-      ["repeat, every day", true],
-      ["reminders, none", true],
-      ["for, sam", true],
-      ["more details", true],
+    expect(shown.map(({ name, value, set }) => [name, value, set])).toEqual([
+      ["due", "tomorrow", true],
+      ["repeat", "every day", true],
+      ["reminders", "none", true],
+      ["for", "sam", true],
+      ["more details", "", true],
     ]);
   });
 
@@ -68,7 +68,7 @@ describe("the buttons under the title", () => {
       false,
       false,
     ]);
-    expect(details({ due: "2026-12-28" })[2]?.label).toBe("reminders, 2");
+    expect(details({ due: "2026-12-28" })[2]?.value).toBe("2");
   });
 });
 

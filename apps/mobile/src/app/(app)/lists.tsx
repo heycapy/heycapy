@@ -6,6 +6,7 @@ import { listBuckets } from "@heycapy/core/buckets/list";
 import { bucketColor } from "@/buckets/color";
 import { TODAY, TODAY_LIST } from "@/buckets/constants";
 import { countItems, itemsOf, todayItems } from "@/buckets/items";
+import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { ListDot } from "@/buckets/ListDot";
 import { ListRow } from "@/buckets/ListRow";
 import { Group } from "@/components/Group";
@@ -16,7 +17,8 @@ export default function Lists() {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const { bucket: current } = useLocalSearchParams<{ bucket: string }>();
-  const { snapshot, userId } = useSync();
+  const { userId } = useSync();
+  const { snapshot } = useItemActions();
   const { today, buckets } = useMemo(() => {
     if (!snapshot) return { today: 0, buckets: [] };
     const all = listBuckets(snapshot.records, userId);

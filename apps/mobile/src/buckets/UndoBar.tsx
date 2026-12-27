@@ -1,32 +1,24 @@
-import { useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
-import type { SyncedItem } from "@heycapy/core/items/list";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
-import { UNDO_TICK_MS } from "./constants";
+import { useItemActions } from "./ItemActionsProvider";
 
-type TickedBarProps = { item: SyncedItem; onUndo: () => void; onGone: () => void };
-
-export function TickedBar({ item, onUndo, onGone }: TickedBarProps) {
+export function UndoBar() {
+  const { notice, undo } = useItemActions();
   const { radius } = useLookParts();
-  const gone = useRef(onGone);
-  useEffect(() => {
-    gone.current = onGone;
-  });
-  useEffect(() => {
-    const timer = setTimeout(() => gone.current(), UNDO_TICK_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  if (!notice) return null;
+  const { kind, item } = notice;
+  // A repeating item makes its next date when ticked, so reopening it would leave two
+  const canUndo = kind === "deleted" || !item.recurring;
 
   return (
     <View accessibilityLiveRegion="polite" style={[styles.bar, { borderRadius: radius }]}>
       <Text size="small" numberOfLines={1} style={styles.title}>
-        done “{item.title}”
+        {kind} “{item.title}”
       </Text>
-      {/* A repeating item makes its next date when ticked, so reopening it would leave two */}
-      {!item.recurring && <TextButton label="undo" onPress={onUndo} />}
+      {canUndo && <TextButton label="undo" onPress={() => void undo()} />}
     </View>
   );
 }

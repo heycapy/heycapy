@@ -1,7 +1,16 @@
 type IconSet = { drawn: "filled" | "stroked"; paths: Record<IconName, string> };
 
 export type IconName =
-  "arrow-up" | "bell" | "calendar" | "check" | "choose" | "more" | "plus" | "repeat" | "user-plus";
+  | "arrow-up"
+  | "bell"
+  | "calendar"
+  | "check"
+  | "choose"
+  | "more"
+  | "plus"
+  | "repeat"
+  | "trash"
+  | "user-plus";
 
 // The web app's icons: pixelarticons, and lucide's as one path each. All on a 24 by 24 grid
 export const ICON_SETS = {
@@ -21,6 +30,8 @@ export const ICON_SETS = {
       plus: "M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z",
       repeat:
         "M17 5h2v2h-2zM5 17h2v2H5zm6-14h2v6h-2zM9 1h2v8H9zm0 8h2v2H9zm10 8H9v2h10zM5 7H3v10h2zM13 15h-2v6h2zm2-2h-2v8h2zm0 8h-2v2h2zM5 5h10v2H5zm14 12h2V7h-2z",
+      trash:
+        "M18 22H6V20H18V22ZM9 6H15V4H17V6H22V8H20V20H18V8H6V20H4V8H2V6H7V4H9V6ZM15 4H9V2H15V4Z",
       "user-plus":
         "M9 2h6v2H9zm0 8h6v2H9zm6-6h2v6h-2zM7 4h2v6H7zM4 18h2v4H4zm14 0h2v4h-2zM8 14h8v2H8zm-2 2h2v2H6zM18 16h2v6h-2zM16 18h6v2h-6z",
     },
@@ -37,6 +48,8 @@ export const ICON_SETS = {
       more: "M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
       plus: "M5 12h14M12 5v14",
       repeat: "m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",
+      trash:
+        "M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
       "user-plus":
         "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M19 8v6M22 11h-6",
     },

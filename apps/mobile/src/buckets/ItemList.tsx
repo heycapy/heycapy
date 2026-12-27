@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
-import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { Text } from "@/components/Text";
 import { useSync } from "@/sync/SyncProvider";
 import { COLORS, SPACE } from "@/theme/constants";
 import { bucketColor } from "./color";
+import { useItemActions } from "./ItemActionsProvider";
 import { ItemRow } from "./ItemRow";
 import { canChange, type ListedItem } from "./items";
-import { TickedBar } from "./TickedBar";
+import { UndoBar } from "./UndoBar";
 
 type ItemListProps = {
   items: ListedItem[];
@@ -22,30 +22,13 @@ type ItemListProps = {
 };
 
 export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: ItemListProps) {
-  const { refresh, change } = useSync();
+  const { refresh } = useSync();
+  const { toggle } = useItemActions();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
-  const [ticked, setTicked] = useState<SyncedItem | null>(null);
 
-  function setStatus(item: SyncedItem, status: string) {
-    return change({ type: "item.patch", id: item.id, patch: { status } });
-  }
-
-  async function toggle(item: SyncedItem) {
-    const done = item.status === ITEM_STATUS.completed;
-    const saved = await setStatus(item, done ? ITEM_STATUS.active : ITEM_STATUS.completed);
-    setTicked(saved && !done ? item : null);
-  }
-
-  function edit(item: SyncedItem) {
-    setTicked(null);
+  const edit = (item: SyncedItem) =>
     router.push({ pathname: "/edit", params: { bucket: item.bucketId, item: item.id } });
-  }
-
-  function add() {
-    setTicked(null);
-    onAdd?.();
-  }
 
   function pull() {
     setRefreshing(true);
@@ -76,7 +59,7 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
         }
         ListFooterComponent={
           // The plus says the same to a screen reader
-          <Pressable accessible={false} disabled={!onAdd} onPress={add} style={styles.space}>
+          <Pressable accessible={false} disabled={!onAdd} onPress={onAdd} style={styles.space}>
             {items.length === 0 && (
               <Text color="mutedForeground" style={styles.empty}>
                 {emptyText}
@@ -87,17 +70,7 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
         ListFooterComponentStyle={styles.space}
         contentContainerStyle={styles.content}
       />
-      {ticked && (
-        <TickedBar
-          key={ticked.id}
-          item={ticked}
-          onUndo={() => {
-            setTicked(null);
-            void setStatus(ticked, ticked.status);
-          }}
-          onGone={() => setTicked(null)}
-        />
-      )}
+      <UndoBar />
     </View>
   );
 }

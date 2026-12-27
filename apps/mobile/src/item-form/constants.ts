@@ -14,16 +14,9 @@ export const FIRST_REMINDER_UNIT_MINS = 60;
 export const MORNING = { hour: "9", min: "00", ampm: "am" } as const;
 
 export const ITEM_GONE = "this item was deleted or moved, so it can't be saved";
-export const DELETE_ITEM = {
-  title: "delete this item?",
-  message: "it goes to the trash, where the web app can restore it",
-  unsent: "it hasn't left this phone yet, so it can't be restored",
-  confirm: "delete",
-  keep: "keep it",
-};
 export const LEAVE_EDIT = {
-  title: "leave without saving?",
-  message: "your changes to this item will be lost",
+  title: "this can't be saved yet",
+  message: "leaving now loses your changes to this item",
   leave: "discard changes",
   stay: "keep editing",
 };

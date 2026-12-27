@@ -23,6 +23,15 @@ export function itemsOf(snapshot: Snapshot, bucket: SyncedBucket, userId: number
   });
 }
 
+// As if its delete was already waiting to be sent
+export const withoutItem = (snapshot: Snapshot, id: string): Snapshot => ({
+  ...snapshot,
+  queue: [
+    ...snapshot.queue,
+    { seq: Number.MAX_SAFE_INTEGER, sent: false, mutation: { type: "item.delete", id } },
+  ],
+});
+
 // What is late or due today in every bucket, the soonest first
 export function todayItems(
   snapshot: Snapshot,

@@ -103,8 +103,16 @@ export function AddDrawer({
               onPress={() => toggle("bucket")}
             />
           )}
-          {details.map(({ id, ...shown }) => (
-            <ToolButton key={id} {...shown} open={panel === id} onPress={() => toggle(id)} />
+          {details.map(({ id, icon, name, value, set }) => (
+            <ToolButton
+              key={id}
+              label={value ? `${name}, ${value}` : name}
+              icon={icon}
+              text={id === "due" && set ? value : undefined}
+              set={set}
+              open={panel === id}
+              onPress={() => toggle(id)}
+            />
           ))}
         </View>
         <Pressable

@@ -6,6 +6,7 @@ export const TODAY_LIST = "today";
 
 export const GETTING_BUCKETS = "getting your buckets";
 export const NO_BUCKETS = "no buckets yet · make your first one in the web app";
+export const CHANGE_FAILED = "couldn't keep that on this phone · check that it has free space";
 export const NO_ITEMS = "no items yet";
 export const NOTHING_TODAY = "nothing late or due today";
 export const ALL_DONE = "nothing open here";
@@ -16,4 +17,4 @@ export const FIRST_SYNC_NOTICES: Partial<Record<SyncStatus, string>> = {
   failed: "this phone can't save your buckets · check that it has free space",
 };
 
-export const UNDO_TICK_MS = 5_000;
+export const UNDO_MS = 5_000;

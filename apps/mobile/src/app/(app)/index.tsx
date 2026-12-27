@@ -7,6 +7,7 @@ import { parseItemsRules } from "@heycapy/core/rules/parse";
 import { BottomBar } from "@/buckets/BottomBar";
 import { bucketColor } from "@/buckets/color";
 import { ALL_DONE, NO_ITEMS, NOTHING_TODAY, TODAY, TODAY_LIST } from "@/buckets/constants";
+import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { ItemList } from "@/buckets/ItemList";
 import { canChange, countItems, isOpen, itemsOf, todayItems } from "@/buckets/items";
 import { ListHeading } from "@/buckets/ListHeading";
@@ -22,7 +23,8 @@ import { FONT } from "@/theme/fonts";
 
 export default function Home() {
   const router = useRouter();
-  const { snapshot, userId } = useSync();
+  const { userId } = useSync();
+  const { snapshot } = useItemActions();
   // In the address, so a tapped reminder can open its bucket. Anything else is the today list
   const { bucket: openId } = useLocalSearchParams<{ bucket?: string }>();
   const buckets = useMemo(

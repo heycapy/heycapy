@@ -1,6 +1,7 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { dateShortcuts } from "@heycapy/core/items/edit-draft";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
+import { describeReminder } from "@heycapy/core/reminders/custom";
 import { parseNotificationRules } from "@heycapy/core/rules/parse";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
@@ -10,7 +11,8 @@ import { dayText, timeText, type When } from "./when";
 
 export type DetailId = "due" | "repeat" | "reminders" | "for" | "more";
 
-export type Detail = { id: DetailId; icon: IconName; label: string; text?: string; set: boolean };
+// `set`: differs from what a new item in this bucket has
+export type Detail = { id: DetailId; icon: IconName; name: string; value: string; set: boolean };
 
 export const remindersOf = (bucket: SyncedBucket, draft: Draft): number[] =>
   draft.reminders ?? parseNotificationRules(bucket.notificationsRules).defaultReminders;
@@ -44,26 +46,35 @@ export function detailsOf(
   const names = assignedIds(people, draft.assigned).flatMap(
     (id) => people.find((p) => p.userId === id)?.name ?? []
   );
+  const reminders = remindersOf(bucket, draft);
+  const [only] = reminders;
   const details: Record<DetailId, Omit<Detail, "id">> = {
-    due: { icon: "calendar", label: `due, ${due ?? "no date"}`, text: due, set: due !== undefined },
+    due: { icon: "calendar", name: "due", value: due ?? "no date", set: due !== undefined },
     repeat: {
       icon: "repeat",
-      label: `repeat, ${draft.recurring ? describeRepeat(draft.recurring) : "never"}`,
+      name: "repeat",
+      value: draft.recurring ? describeRepeat(draft.recurring) : "never",
       set: draft.recurring !== null,
     },
     reminders: {
       icon: "bell",
-      label: `reminders, ${remindersOf(bucket, draft).length || "none"}`,
+      name: "reminders",
+      value:
+        only !== undefined && reminders.length === 1
+          ? describeReminder(only, !draft.due.includes("T"))
+          : String(reminders.length || "none"),
       set: draft.reminders !== null,
     },
     for: {
       icon: "user-plus",
-      label: `for, ${draft.assigned === null ? "everyone" : names.join(", ") || "no one"}`,
+      name: "for",
+      value: draft.assigned === null ? "everyone" : names.join(", ") || "no one",
       set: draft.assigned !== null,
     },
     more: {
       icon: "more",
-      label: "more details",
+      name: "more details",
+      value: "",
       set: draft.notes.trim() !== "" || Object.keys(filledIn(draft.properties)).length > 0,
     },
   };

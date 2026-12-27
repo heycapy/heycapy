@@ -3,14 +3,17 @@ import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
 
-type FormRowProps = PropsWithChildren<{ label: string; hint?: string }>;
+type FormRowProps = PropsWithChildren<{ label?: string; hint?: string }>;
 
 export function FormRow({ label, hint, children }: FormRowProps) {
+  const text = [label, hint].filter(Boolean).join(" · ");
   return (
     <View style={styles.row}>
-      <Text size="small" color="mutedForeground">
-        {hint ? `${label} · ${hint}` : label}
-      </Text>
+      {text !== "" && (
+        <Text size="small" color="mutedForeground">
+          {text}
+        </Text>
+      )}
       {children}
     </View>
   );

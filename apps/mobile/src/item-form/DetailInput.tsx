@@ -19,16 +19,26 @@ type DetailInputProps = {
   bucket: SyncedBucket;
   people: Person[];
   draft: Draft;
+  // Left off where its name is already above it
+  labelled?: boolean;
   onChange: (changed: Partial<Draft>) => void;
 };
 
-export function DetailInput({ id, bucket, people, draft, onChange }: DetailInputProps) {
+export function DetailInput({
+  id,
+  bucket,
+  people,
+  draft,
+  labelled = true,
+  onChange,
+}: DetailInputProps) {
   const zone = clockFor(people, draft.assigned);
   const theirs = otherClock(people, draft.assigned);
+  const label = labelled ? id : undefined;
   switch (id) {
     case "due":
       return (
-        <FormRow label="due" hint={theirs ? `on their clock, ${cityOf(theirs)}` : undefined}>
+        <FormRow label={label} hint={theirs ? `on their clock, ${cityOf(theirs)}` : undefined}>
           <WhenInput
             label="due"
             value={draft.due}
@@ -43,7 +53,7 @@ export function DetailInput({ id, bucket, people, draft, onChange }: DetailInput
       );
     case "repeat":
       return (
-        <FormRow label="repeat">
+        <FormRow label={label}>
           <RepeatInput
             value={draft.recurring}
             onChange={(recurring) => onChange(withRepeat(draft.due, recurring, zone))}
@@ -52,7 +62,7 @@ export function DetailInput({ id, bucket, people, draft, onChange }: DetailInput
       );
     case "reminders":
       return (
-        <FormRow label="reminders" hint={draft.reminders ? undefined : "as set for the bucket"}>
+        <FormRow label={label} hint={draft.reminders ? undefined : "as set for the bucket"}>
           <ReminderInput
             value={remindersOf(bucket, draft)}
             allDay={!draft.due.includes("T")}
@@ -62,7 +72,7 @@ export function DetailInput({ id, bucket, people, draft, onChange }: DetailInput
       );
     case "for":
       return (
-        <FormRow label="for" hint={draft.assigned?.length === 0 ? "no one" : undefined}>
+        <FormRow label={label} hint={draft.assigned?.length === 0 ? "no one" : undefined}>
           <AssigneeInput
             people={people}
             value={draft.assigned}

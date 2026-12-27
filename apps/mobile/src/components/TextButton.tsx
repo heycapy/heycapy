@@ -3,9 +3,9 @@ import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import { Text } from "./Text";
 
-type TextButtonProps = { label: string; destructive?: boolean; onPress: () => void };
+type TextButtonProps = { label: string; onPress: () => void };
 
-export function TextButton({ label, destructive = false, onPress }: TextButtonProps) {
+export function TextButton({ label, onPress }: TextButtonProps) {
   const { textButton, radius } = useLookParts();
   const bracketed = textButton === "bracketed";
   const color = bracketed ? "primary" : "foreground";
@@ -20,7 +20,7 @@ export function TextButton({ label, destructive = false, onPress }: TextButtonPr
         pressed && styles.pressed,
       ]}
     >
-      <Text color={destructive ? "destructive" : color}>{bracketed ? `[${label}]` : label}</Text>
+      <Text color={color}>{bracketed ? `[${label}]` : label}</Text>
     </Pressable>
   );
 }
