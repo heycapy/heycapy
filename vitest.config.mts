@@ -29,6 +29,15 @@ export default defineConfig({
           setupFiles: ["tests/integration/setup.ts"],
         },
       },
+      {
+        // Only the app's plain logic: screens need a phone or a simulator
+        test: {
+          name: "mobile",
+          environment: "node",
+          include: ["apps/mobile/tests/**/*.test.ts"],
+          alias: { "@": import.meta.dirname + "/apps/mobile/src" },
+        },
+      },
     ],
   },
   resolve: {

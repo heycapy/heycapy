@@ -2,7 +2,8 @@ import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { otps } from "@/lib/db/schema";
 import { and, eq, gt, isNull } from "drizzle-orm";
-import { OTP_LENGTH, OTP_TTL_MINUTES } from "./constants";
+import { OTP_LENGTH } from "@heycapy/core/auth/constants";
+import { OTP_TTL_MINUTES } from "./constants";
 import { isE2ETestMode } from "@/lib/e2e";
 import { isLocalUrl } from "@/lib/app-url";
 

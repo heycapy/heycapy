@@ -3,6 +3,7 @@ node_modules/
 dist/
 expo-env.d.ts
 .metro-health-check*
+.env*.local
 
 # generated native folders
 /ios

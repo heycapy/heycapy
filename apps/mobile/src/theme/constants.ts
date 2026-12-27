@@ -1,0 +1,18 @@
+// The web app's default theme (gruvbox dark)
+export const COLORS = {
+  background: "#1d1816",
+  foreground: "#d6c7a9",
+  muted: "#38332e",
+  mutedForeground: "#bda976",
+  primary: "#c49331",
+  primaryForeground: "#26211c",
+  destructive: "#e17575",
+  border: "#3e3832",
+} as const;
+
+export const SPACE = { small: 8, medium: 16, large: 24 } as const;
+export const RADIUS = 10;
+// Apple's smallest comfortable tap target is 44
+export const CONTROL_HEIGHT = 48;
+export const MAX_FORM_WIDTH = 384;
+export const FONT_SIZE = { small: 14, body: 17, title: 22 } as const;
