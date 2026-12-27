@@ -4,11 +4,25 @@ export const BUCKET_GONE = "this bucket is gone, or you can't change it any more
 export const NAMELESS = "someone";
 export const TITLE_MISSING = "give it a title first";
 
-// How much of the screen the open detail may take
-export const PANEL_HEIGHT = 0.5;
+export const MONTH_NAMES = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+] as const;
 
-export const REPEAT_INTERVAL_DIGITS = 3;
-export const REMINDER_AMOUNT_DIGITS = 4;
+// How much of the screen the open detail may take
+export const PANEL_HEIGHT = 0.6;
+
+export const MAX_REPEAT_INTERVAL = 999;
 export const FIRST_REMINDER_UNIT_MINS = 60;
 
 export const MORNING = { hour: "9", min: "00", ampm: "am" } as const;

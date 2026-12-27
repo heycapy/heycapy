@@ -1,6 +1,5 @@
-import { StyleSheet, View } from "react-native";
-import { Chip } from "@/components/Chip";
-import { SPACE } from "@/theme/constants";
+import { ChoiceList } from "@/components/ChoiceList";
+import { ChoiceRow } from "@/components/ChoiceRow";
 import { assignedIds, toggled, type Assigned, type Person } from "./people";
 
 type AssigneeInputProps = {
@@ -12,9 +11,9 @@ type AssigneeInputProps = {
 export function AssigneeInput({ people, value, onChange }: AssigneeInputProps) {
   const ids = assignedIds(people, value);
   return (
-    <View style={styles.chips}>
+    <ChoiceList label="for">
       {people.map(({ userId, name }) => (
-        <Chip
+        <ChoiceRow
           key={userId}
           role="checkbox"
           label={name}
@@ -22,10 +21,6 @@ export function AssigneeInput({ people, value, onChange }: AssigneeInputProps) {
           onPress={() => onChange(toggled(people, value, userId))}
         />
       ))}
-    </View>
+    </ChoiceList>
   );
 }
-
-const styles = StyleSheet.create({
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.small },
-});

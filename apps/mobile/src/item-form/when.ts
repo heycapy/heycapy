@@ -1,14 +1,8 @@
 import { pickDate, pickTime, timeOf } from "@heycapy/core/items/edit-draft";
 import { dueClock, dueDate } from "@heycapy/core/items/due-label";
 import { WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
-import {
-  browserTimezone,
-  deadlineDate,
-  defaultTimeFor,
-  timeOfDeadline,
-  toH12,
-} from "@heycapy/core/time/editor";
-import { localDateString, toLocal } from "@heycapy/core/time/zoned";
+import { deadlineDate, defaultTimeFor, timeOfDeadline, toH12 } from "@heycapy/core/time/editor";
+import { toLocal } from "@heycapy/core/time/zoned";
 import { MORNING } from "./constants";
 
 // "" for none, "YYYY-MM-DD" for a whole day, else the exact moment
@@ -32,10 +26,6 @@ export function withDay(when: When, day: string, rule: TimeRule, zone: string, n
   const time = timeOf(when, zone, timeOfDeadline(when, zone));
   return pickDate({ deadline: when, recurring: null }, day, time, zone, now).deadline;
 }
-
-// `date` is what a picker gave back, so it is read as the phone shows it
-export const withDate = (when: When, date: Date, rule: TimeRule, zone: string, now: Date) =>
-  withDay(when, localDateString(date, browserTimezone()), rule, zone, now);
 
 export function withTime(when: When, time: Date, zone: string): When {
   const { hour, ampm } = toH12(time.getHours());

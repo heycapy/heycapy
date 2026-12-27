@@ -146,6 +146,7 @@ export function AddDrawer({
               people={people}
               draft={draft}
               onChange={onChange}
+              onDone={() => onOpen(null)}
             />
           ) : (
             <Group>

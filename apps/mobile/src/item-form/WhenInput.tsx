@@ -1,16 +1,17 @@
 import { useState } from "react";
-import { Keyboard, Platform, StyleSheet, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, Switch, View } from "react-native";
 import { dateShortcuts } from "@heycapy/core/items/edit-draft";
 import { browserTimezone, deadlineDate } from "@heycapy/core/time/editor";
-import { Chip } from "@/components/Chip";
-import { SPACE } from "@/theme/constants";
-import { Picker, type PickerMode } from "./Picker";
+import { ChoiceRow } from "@/components/ChoiceRow";
+import { Segments } from "@/components/Segments";
+import { Text } from "@/components/Text";
+import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { Calendar } from "./Calendar";
+import { Picker } from "./Picker";
 import {
   allDay,
   asDate,
-  dayText,
   timeText,
-  withDate,
   withDay,
   withSomeTime,
   withTime,
@@ -36,79 +37,70 @@ export function WhenInput({
   zone = browserTimezone(),
   onChange,
 }: WhenInputProps) {
-  const [open, setOpen] = useState<PickerMode | null>(null);
+  const [clockOpen, setClockOpen] = useState(false);
   const day = value ? deadlineDate(value, zone) : "";
   const timed = value.includes("T");
+  const setDay = (picked: string) => onChange(withDay(value, picked, time, zone, new Date()));
 
-  const today = () => deadlineDate(new Date().toISOString(), zone);
-
-  function toggle(mode: PickerMode) {
+  function openClock(open: boolean) {
     Keyboard.dismiss();
-    if (open === mode) return setOpen(null);
-    // The iPhone's picker shows a value from the start and says nothing when that one is tapped
-    if (mode === "date" && !value && Platform.OS === "ios") {
-      onChange(withDay(value, today(), time, zone, new Date()));
-    }
-    if (mode === "time" && !timed) onChange(withSomeTime(value, zone, new Date()));
-    setOpen(mode);
-  }
-
-  function pick(date: Date) {
-    onChange(
-      open === "time" ? withTime(value, date, zone) : withDate(value, date, time, zone, new Date())
-    );
-  }
-
-  function set(next: When) {
-    setOpen(null);
-    onChange(next);
+    setClockOpen(open);
   }
 
   return (
     <View style={styles.input}>
-      <View style={styles.chips}>
-        {shortcuts &&
-          dateShortcuts(new Date(), zone).map((shortcut) => (
-            <Chip
-              key={shortcut.label}
-              role="radio"
-              label={shortcut.label}
-              selected={shortcut.value === day}
-              onPress={() => set(withDay(value, shortcut.value, time, zone, new Date()))}
-            />
-          ))}
-        <Chip
-          label={value ? dayText(value, zone) : "pick a date"}
-          accessibilityLabel={
-            value ? `${label} date, ${dayText(value, zone)}` : `${label}, pick a date`
-          }
-          selected={open === "date"}
-          onPress={() => toggle("date")}
+      {shortcuts && (
+        <Segments
+          label={`${label}, soon`}
+          options={dateShortcuts(new Date(), zone)}
+          isSelected={(shortcut) => shortcut === day}
+          onPress={setDay}
         />
-        {value !== "" && time !== "never" && (
-          <Chip
-            label={timed ? timeText(value, zone) : "add a time"}
-            accessibilityLabel={
-              timed ? `${label} time, ${timeText(value, zone)}` : `${label}, add a time`
-            }
-            selected={open === "time"}
-            onPress={() => toggle("time")}
-          />
-        )}
-        {timed && time === "optional" && (
-          <Chip label="all day" onPress={() => set(allDay(value, zone))} />
-        )}
-        {value !== "" && (
-          <Chip label="clear" accessibilityLabel={`clear ${label}`} onPress={() => set("")} />
-        )}
-      </View>
-      {open && (
+      )}
+      <Calendar value={day} today={deadlineDate(new Date().toISOString(), zone)} onPick={setDay} />
+      {value !== "" && time !== "never" && (
+        <View style={styles.time}>
+          <Text style={styles.name}>time</Text>
+          {timed && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${label} time, ${timeText(value, zone)}`}
+              accessibilityState={{ expanded: clockOpen }}
+              onPress={() => openClock(!clockOpen)}
+              style={({ pressed }) => [styles.clock, pressed && styles.pressed]}
+            >
+              <Text color="primary">{timeText(value, zone)}</Text>
+            </Pressable>
+          )}
+          {time === "optional" && (
+            <Switch
+              accessibilityLabel={`${label} at a time`}
+              value={timed}
+              onValueChange={(on) => {
+                onChange(on ? withSomeTime(value, zone, new Date()) : allDay(value, zone));
+                openClock(on);
+              }}
+              trackColor={{ true: COLORS.primary, false: COLORS.muted }}
+              thumbColor={COLORS.foreground}
+            />
+          )}
+        </View>
+      )}
+      {timed && clockOpen && (
         <Picker
-          key={open}
-          mode={open}
-          value={asDate(value || today(), zone)}
-          onPick={pick}
-          onClose={() => setOpen(null)}
+          value={asDate(value, zone)}
+          onPick={(picked) => onChange(withTime(value, picked, zone))}
+          onClose={() => setClockOpen(false)}
+        />
+      )}
+      {value !== "" && (
+        <ChoiceRow
+          role="button"
+          label="no date"
+          onPress={() => {
+            setClockOpen(false);
+            onChange("");
+          }}
         />
       )}
     </View>
@@ -117,5 +109,17 @@ export function WhenInput({
 
 const styles = StyleSheet.create({
   input: { gap: SPACE.small },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.small },
+  time: {
+    minHeight: CONTROL_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACE.medium,
+    paddingHorizontal: 4,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLORS.border,
+  },
+  name: { flex: 1 },
+  clock: { minHeight: CONTROL_HEIGHT, justifyContent: "center" },
+  pressed: { opacity: 0.6 },
 });

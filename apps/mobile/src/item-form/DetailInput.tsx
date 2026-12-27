@@ -1,6 +1,7 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { parseFields } from "@heycapy/core/rules/parse";
+import { deadlineDate } from "@heycapy/core/time/editor";
 import { TextField } from "@/components/TextField";
 import { AssigneeInput } from "./AssigneeInput";
 import { remindersOf, type DetailId } from "./details";
@@ -22,6 +23,8 @@ type DetailInputProps = {
   // Left off where its name is already above it
   labelled?: boolean;
   onChange: (changed: Partial<Draft>) => void;
+  // Picked, with nothing more to set here
+  onDone: () => void;
 };
 
 export function DetailInput({
@@ -31,6 +34,7 @@ export function DetailInput({
   draft,
   labelled = true,
   onChange,
+  onDone,
 }: DetailInputProps) {
   const zone = clockFor(people, draft.assigned);
   const theirs = otherClock(people, draft.assigned);
@@ -56,6 +60,8 @@ export function DetailInput({
         <FormRow label={label}>
           <RepeatInput
             value={draft.recurring}
+            day={deadlineDate(draft.due, zone)}
+            onDone={onDone}
             onChange={(recurring) => onChange(withRepeat(draft.due, recurring, zone))}
           />
         </FormRow>

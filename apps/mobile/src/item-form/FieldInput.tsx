@@ -1,17 +1,22 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
-import { Chip } from "@/components/Chip";
+import { ChoiceList } from "@/components/ChoiceList";
+import { ChoiceRow } from "@/components/ChoiceRow";
+import { Segments } from "@/components/Segments";
 import { TextField } from "@/components/TextField";
-import { SPACE } from "@/theme/constants";
+import { DateField } from "./DateField";
 import { parseNumber } from "./draft";
-import { WhenInput } from "./WhenInput";
 
 type FieldInputProps = {
   field: FieldDef;
   value: unknown;
   onChange: (value: unknown) => void;
 };
+
+const YES_NO = [
+  { value: true, label: "yes" },
+  { value: false, label: "no" },
+];
 
 export function FieldInput({ field, value, onChange }: FieldInputProps) {
   const text = typeof value === "string" ? value : "";
@@ -45,7 +50,7 @@ export function FieldInput({ field, value, onChange }: FieldInputProps) {
     case "date":
     case "datetime":
       return (
-        <WhenInput
+        <DateField
           label={field.label}
           value={text}
           time={field.type === "date" ? "never" : "required"}
@@ -54,17 +59,12 @@ export function FieldInput({ field, value, onChange }: FieldInputProps) {
       );
     case "boolean":
       return (
-        <View accessibilityRole="radiogroup" style={styles.chips}>
-          {[true, false].map((answer) => (
-            <Chip
-              key={String(answer)}
-              role="radio"
-              label={answer ? "yes" : "no"}
-              selected={value === answer}
-              onPress={() => onChange(value === answer ? undefined : answer)}
-            />
-          ))}
-        </View>
+        <Segments
+          label={field.label}
+          options={YES_NO}
+          isSelected={(answer) => value === answer}
+          onPress={(answer) => onChange(value === answer ? undefined : answer)}
+        />
       );
     case "select":
     case "multiselect":
@@ -104,9 +104,9 @@ function OptionsInput({ field, value, onChange }: FieldInputProps) {
   }
 
   return (
-    <View accessibilityRole={many ? undefined : "radiogroup"} style={styles.chips}>
+    <ChoiceList label={field.label}>
       {field.options?.map((option) => (
-        <Chip
+        <ChoiceRow
           key={option}
           role={many ? "checkbox" : "radio"}
           label={option}
@@ -114,10 +114,6 @@ function OptionsInput({ field, value, onChange }: FieldInputProps) {
           onPress={() => toggle(option)}
         />
       ))}
-    </View>
+    </ChoiceList>
   );
 }
-
-const styles = StyleSheet.create({
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.small },
-});

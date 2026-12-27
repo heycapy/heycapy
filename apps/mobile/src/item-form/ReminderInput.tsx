@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { MAX_REMINDERS_PER_ITEM } from "@heycapy/core/reminders/constants";
+import { View } from "react-native";
+import { MAX_REMINDERS_PER_ITEM, REMINDER_PRESETS } from "@heycapy/core/reminders/constants";
 import { describeReminder, withReminder } from "@heycapy/core/reminders/custom";
-import { Chip } from "@/components/Chip";
+import { ChoiceList } from "@/components/ChoiceList";
+import { ChoiceRow } from "@/components/ChoiceRow";
 import { Text } from "@/components/Text";
-import { SPACE } from "@/theme/constants";
-import { AddReminder } from "./AddReminder";
+import { CustomReminder } from "./CustomReminder";
 
 type ReminderInputProps = {
   value: number[];
@@ -14,48 +14,50 @@ type ReminderInputProps = {
 };
 
 export function ReminderInput({ value, allDay, onChange }: ReminderInputProps) {
+  // Its own times stay in the list when unticked, until it is closed
+  const [offered, setOffered] = useState(() => [...new Set([...REMINDER_PRESETS, ...value])]);
   const [adding, setAdding] = useState(false);
   const full = value.length >= MAX_REMINDERS_PER_ITEM;
 
   function add(mins: number) {
+    setOffered([...new Set([...offered, mins])]);
     onChange(withReminder(value, mins));
     setAdding(false);
   }
 
   return (
-    <View style={styles.input}>
-      <View style={styles.chips}>
-        {value.length === 0 && <Text color="mutedForeground">no reminders</Text>}
-        {value.map((mins) => {
-          const label = describeReminder(mins, allDay);
-          return (
-            <Chip
-              key={mins}
-              label={`${label} ×`}
-              accessibilityLabel={`remove reminder ${label}`}
-              onPress={() => onChange(value.filter((m) => m !== mins))}
-            />
-          );
-        })}
-        {!full && (
-          <Chip
-            label={adding ? "close" : "+ add"}
-            accessibilityLabel={adding ? "close adding a reminder" : "add a reminder"}
-            onPress={() => setAdding(!adding)}
-          />
-        )}
-      </View>
+    <View>
       {full && (
         <Text size="small" color="mutedForeground">
-          that&apos;s the most · remove one to add another
+          that&apos;s the most · untick one to pick another
         </Text>
       )}
-      {adding && !full && <AddReminder picked={value} allDay={allDay} onAdd={add} />}
+      <ChoiceList label="reminders">
+        {[...offered]
+          .sort((a, b) => a - b)
+          .map((mins) => {
+            const picked = value.includes(mins);
+            return (
+              <ChoiceRow
+                key={mins}
+                role="checkbox"
+                label={describeReminder(mins, allDay)}
+                selected={picked}
+                disabled={full && !picked}
+                onPress={() =>
+                  onChange(picked ? value.filter((m) => m !== mins) : withReminder(value, mins))
+                }
+              />
+            );
+          })}
+        <ChoiceRow
+          role="button"
+          label="another time"
+          disabled={full}
+          onPress={() => setAdding(!adding)}
+        />
+      </ChoiceList>
+      {adding && !full && <CustomReminder onAdd={add} />}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  input: { gap: SPACE.small },
-  chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.small },
-});

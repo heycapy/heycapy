@@ -51,6 +51,7 @@ export function ItemDrawer({
       draft={draft}
       labelled={id === "more"}
       onChange={onChange}
+      onDone={() => setOpen(null)}
     />
   );
 

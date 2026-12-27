@@ -21,7 +21,6 @@ import {
   cityOf,
   dayText,
   timeText,
-  withDate,
   withDay,
   withSomeTime,
   withTime,
@@ -183,9 +182,7 @@ describe("when", () => {
 
   it("a new day starts at nine, and keeps the time when the day changes", () => {
     expect(withDay("", "2026-12-30", "optional", ZONE, NOON)).toBe(nine);
-    expect(withDate(nine, new Date(2026, 11, 31), "optional", ZONE, NOON)).toBe(
-      "2026-12-31T03:30:00.000Z"
-    );
+    expect(withDay(nine, "2026-12-31", "optional", ZONE, NOON)).toBe("2026-12-31T03:30:00.000Z");
   });
 
   it("an all-day date stays all day when the day changes", () => {
@@ -249,15 +246,13 @@ describe("people", () => {
     expect(withAssigned(wholeDay, people, [2], NOON).due).toBe("2026-12-30");
   });
 
-  it("shows and changes a time on their clock with the phone's own picker", () => {
+  it("shows and changes a time on their clock in the pickers", () => {
     const zone = clockFor(people, [2]);
     const due = "2026-12-30T09:00:00.000Z";
     expect([dayText(due, zone), timeText(due, zone)]).toEqual(["Wed 30/12/26", "9:00 am"]);
     expect(asDate(due, zone)).toEqual(new Date(2026, 11, 30, 9, 0));
     expect(withTime(due, new Date(2026, 11, 30, 23, 30), zone)).toBe("2026-12-30T23:30:00.000Z");
-    expect(withDate(due, new Date(2026, 11, 31, 0, 5), "optional", zone, NOON)).toBe(
-      "2026-12-31T09:00:00.000Z"
-    );
+    expect(withDay(due, "2026-12-31", "optional", zone, NOON)).toBe("2026-12-31T09:00:00.000Z");
     expect(cityOf("America/New_York")).toBe("New York");
   });
 

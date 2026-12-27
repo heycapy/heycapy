@@ -1,61 +1,63 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { CUSTOM_REPEAT, REPEAT_PRESETS } from "@heycapy/core/items/constants";
-import { repeatPreset } from "@heycapy/core/items/repeat";
+import { View } from "react-native";
+import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
+import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { Chip } from "@/components/Chip";
-import { SPACE } from "@/theme/constants";
+import { ChoiceList } from "@/components/ChoiceList";
+import { ChoiceRow } from "@/components/ChoiceRow";
 import { CustomRepeat } from "./CustomRepeat";
+import { isChoice, repeatChoices } from "./repeat-choices";
 
 type RepeatInputProps = {
   value: RecurringConfig | null;
+  // The due date's day, "YYYY-MM-DD"
+  day: string;
   onChange: (value: RecurringConfig | null) => void;
+  onDone: () => void;
 };
 
-export function RepeatInput({ value, onChange }: RepeatInputProps) {
+export function RepeatInput({ value, day, onChange, onDone }: RepeatInputProps) {
+  const choices = repeatChoices(day, value);
+  const chosen = value ? choices.find((choice) => isChoice(choice, value, day)) : undefined;
   const [customOpen, setCustomOpen] = useState(false);
-  const preset = repeatPreset(value);
-  const custom = value !== null && (customOpen || preset === null);
+  const custom = value !== null && (customOpen || !chosen);
 
   function choose(next: RecurringConfig | null) {
-    setCustomOpen(false);
     onChange(next);
+    onDone();
   }
 
   return (
-    <View style={styles.input}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="repeat" style={styles.chips}>
-        <Chip
+    <View>
+      <ChoiceList label="repeat">
+        <ChoiceRow
           role="radio"
-          label="no repeat"
+          label="never"
           selected={value === null}
           onPress={() => choose(null)}
         />
-        {REPEAT_PRESETS.map(({ id, label, config }) => (
-          <Chip
-            key={id}
+        {choices.map((choice) => (
+          <ChoiceRow
+            key={`${choice.label} ${choice.hint}`}
             role="radio"
-            label={label}
-            selected={!custom && preset === id}
-            onPress={() => choose(config)}
+            label={choice.label}
+            hint={choice.hint}
+            selected={!custom && choice === chosen}
+            onPress={() => (choice === chosen ? onDone() : choose(choice.config))}
           />
         ))}
-        <Chip
+        <ChoiceRow
           role="radio"
           label="custom"
+          hint={custom ? describeRepeat(value) : undefined}
           selected={custom}
           onPress={() => {
             setCustomOpen(true);
             if (!value) onChange(CUSTOM_REPEAT);
           }}
         />
-      </View>
+      </ChoiceList>
       {custom && <CustomRepeat value={value} onChange={onChange} />}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  input: { gap: SPACE.small },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.small },
-});
