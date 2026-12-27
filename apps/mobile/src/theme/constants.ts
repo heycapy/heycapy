@@ -11,7 +11,6 @@ export const COLORS = {
 } as const;
 
 export const SPACE = { small: 8, medium: 16, large: 24 } as const;
-export const RADIUS = 10;
 // Apple's smallest comfortable tap target is 44
 export const CONTROL_HEIGHT = 48;
 export const MAX_FORM_WIDTH = 384;

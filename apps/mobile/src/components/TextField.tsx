@@ -1,16 +1,18 @@
 import { StyleSheet, TextInput, type TextInputProps } from "react-native";
-import { COLORS, CONTROL_HEIGHT, FONT_SIZE, RADIUS, SPACE } from "@/theme/constants";
+import { useLookParts } from "@/looks/LookProvider";
+import { COLORS, CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
 
 type TextFieldProps = Omit<TextInputProps, "accessibilityLabel"> & { label: string };
 
 export function TextField({ label, style, ...props }: TextFieldProps) {
+  const { font, radius } = useLookParts();
   return (
     <TextInput
       accessibilityLabel={label}
       placeholderTextColor={COLORS.mutedForeground}
       selectionColor={COLORS.primary}
       {...props}
-      style={[styles.field, style]}
+      style={[styles.field, font.regular, { borderRadius: radius }, style]}
     />
   );
 }
@@ -21,7 +23,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACE.medium,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS,
     backgroundColor: COLORS.muted,
     color: COLORS.foreground,
     fontSize: FONT_SIZE.body,

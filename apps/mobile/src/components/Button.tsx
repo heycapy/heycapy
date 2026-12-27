@@ -1,5 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { COLORS, CONTROL_HEIGHT, FONT_SIZE, RADIUS, SPACE } from "@/theme/constants";
+import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
+import { useLookParts } from "@/looks/LookProvider";
+import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { Text } from "./Text";
 
 type ButtonProps = {
   label: string;
@@ -16,8 +18,9 @@ export function Button({
   loading = false,
   disabled = false,
 }: ButtonProps) {
+  const { radius } = useLookParts();
   const off = disabled || loading;
-  const color = variant === "primary" ? COLORS.primaryForeground : COLORS.mutedForeground;
+  const color = variant === "primary" ? "primaryForeground" : "mutedForeground";
   return (
     <Pressable
       accessibilityRole="button"
@@ -27,15 +30,16 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        { borderRadius: radius },
         variant === "primary" && styles.primary,
         pressed && styles.pressed,
         off && styles.off,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={color} />
+        <ActivityIndicator color={COLORS[color]} />
       ) : (
-        <Text style={[styles.label, { color }, variant === "primary" && styles.strong]}>
+        <Text color={color} strong={variant === "primary"}>
           {label}
         </Text>
       )}
@@ -47,13 +51,10 @@ const styles = StyleSheet.create({
   button: {
     minHeight: CONTROL_HEIGHT,
     paddingHorizontal: SPACE.medium,
-    borderRadius: RADIUS,
     alignItems: "center",
     justifyContent: "center",
   },
   primary: { backgroundColor: COLORS.primary },
   pressed: { opacity: 0.75 },
   off: { opacity: 0.5 },
-  label: { fontSize: FONT_SIZE.body },
-  strong: { fontWeight: "600" },
 });

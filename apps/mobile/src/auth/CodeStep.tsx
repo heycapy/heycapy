@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "react-native";
 import { OTP_LENGTH } from "@heycapy/core/auth/constants";
 import { Button } from "@/components/Button";
+import { Text } from "@/components/Text";
 import { TextField } from "@/components/TextField";
 import { SERVER } from "@/server/current";
-import { COLORS, FONT_SIZE } from "@/theme/constants";
 import { sendCode } from "./api";
 import { RESEND_WAIT_SECONDS } from "./constants";
 import { FormStep } from "./FormStep";
@@ -67,7 +67,11 @@ export function CodeStep({ email, devCode, onDevCode, onBack }: CodeStepProps) {
         editable={!busy}
         style={styles.code}
       />
-      {devCode && <Text style={styles.devCode}>dev code: {devCode}</Text>}
+      {devCode && (
+        <Text size="small" color="mutedForeground" style={styles.devCode}>
+          dev code: {devCode}
+        </Text>
+      )}
       <Button
         label="Sign in"
         onPress={() => void submit()}
@@ -87,5 +91,5 @@ export function CodeStep({ email, devCode, onDevCode, onBack }: CodeStepProps) {
 
 const styles = StyleSheet.create({
   code: { textAlign: "center", letterSpacing: 8, fontVariant: ["tabular-nums"] },
-  devCode: { color: COLORS.mutedForeground, fontSize: FONT_SIZE.small, textAlign: "center" },
+  devCode: { textAlign: "center" },
 });
