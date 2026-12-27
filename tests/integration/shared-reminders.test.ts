@@ -22,11 +22,8 @@ import {
 import { newWebhookSecret } from "@/lib/notifications/webhook";
 import { NOT_RECIPIENT_ERROR } from "@/lib/notifications/constants";
 import type { ReminderAction } from "@/lib/reminders/action-token";
-import {
-  applyReminderAction,
-  cancelRemindAgain,
-  remindItemAgain,
-} from "@/lib/reminders/quick-actions";
+import { applyReminderAction, remindItemAgain } from "@/lib/reminders/quick-actions";
+import { cancelRemindAgain } from "@/lib/reminders/remind-item";
 import {
   getItemReminderInfo,
   getReminderBadges,
@@ -534,7 +531,7 @@ describe("a member pressing a reminder's button", () => {
     expect(later).toMatchObject({ ok: true });
     expect((await reminderOf(itemId, owner)).nextReminderAt).toEqual(at);
     expect((await reminderOf(itemId, member)).nextReminderAt).toEqual(at);
-    expect(await cancelRemindAgain(member, itemId, "app", pressedAt)).toBe(true);
+    expect(cancelRemindAgain(db, member, itemId, "app", pressedAt)).toBe(true);
     expect((await reminderOf(itemId, owner)).nextReminderAt).toBeNull();
   });
 
@@ -561,7 +558,7 @@ describe("a member pressing a reminder's button", () => {
       ok: false,
       message: "this item no longer exists",
     });
-    expect(await cancelRemindAgain(stranger, itemId, "app", NOW)).toBe(false);
+    expect(cancelRemindAgain(db, stranger, itemId, "app", NOW)).toBe(false);
   });
 });
 
@@ -620,11 +617,12 @@ describe("item info", () => {
       .where(eq(userSettings.userId, member));
     session.userId = owner;
     const itemId = await add(bucketId, "2026-10-26");
-    await remindItemAgain(member, itemId, "30", LONDON, "telegram", NOW);
+    const early = new Date("2026-10-26T08:45:00Z");
+    await remindItemAgain(member, itemId, "30", LONDON, "telegram", early);
 
     const forOwner = await getItemReminderInfo(owner, itemId);
 
-    // 09:00 London is inside Sam's quiet hours, so it waits until 10:00
+    // 09:15 London is inside Sam's quiet hours, so it waits until 10:00
     expect(forOwner?.others).toEqual([
       {
         userId: member,

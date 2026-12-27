@@ -2,9 +2,11 @@ import { and, eq } from "drizzle-orm";
 import type { ActionResult } from "@/types/result";
 import type { DbHandle } from "@/lib/db/handle";
 import { items, syncDevices } from "@/lib/db/schema";
+import { findAccessibleItem } from "@/lib/buckets/access";
 import { addItem } from "@/lib/items/add";
 import { deleteItem } from "@/lib/items/delete";
 import { updateItem } from "@/lib/items/update";
+import { cancelRemindAgain, remindItemAt } from "@/lib/reminders/remind-item";
 import { ITEM_GONE_ERROR } from "@/constants";
 import { Mutation, type PushResult, type RawMutation } from "@heycapy/core/sync/protocol";
 
@@ -26,6 +28,13 @@ function run(h: DbHandle, userId: number, mutation: Mutation, now: Date): Action
       return deleteItem(h, userId, mutation.id, now)
         ? { ok: true }
         : { ok: false, error: ITEM_GONE_ERROR };
+    case "item.remind": {
+      const { id, at } = mutation;
+      if (!findAccessibleItem(h, userId, id)) return { ok: false, error: ITEM_GONE_ERROR };
+      if (at === null) cancelRemindAgain(h, userId, id, "app", now);
+      else remindItemAt(h, userId, id, new Date(at), "app", now);
+      return { ok: true };
+    }
   }
 }
 

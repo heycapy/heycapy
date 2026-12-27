@@ -17,7 +17,7 @@ import { addItem } from "@/lib/items/add";
 import { updateItem } from "@/lib/items/update";
 import { assignItem } from "@/lib/items/assign";
 import { moveItem } from "@/lib/items/move";
-import { cancelRemindAgain } from "@/lib/reminders/quick-actions";
+import { cancelRemindAgain } from "@/lib/reminders/remind-item";
 import { toggleItemCompleted } from "@/lib/items/complete";
 import { deleteItem } from "@/lib/items/delete";
 import { dataEvents } from "@/lib/events";
@@ -54,7 +54,7 @@ export async function getItemReminderInfoAction(itemId: ItemId): Promise<ItemRem
 
 export async function cancelRemindAgainAction(itemId: ItemId): Promise<ActionResult> {
   const session = await requireSession();
-  if (!(await cancelRemindAgain(session.userId, itemId, "app"))) {
+  if (!cancelRemindAgain(db, session.userId, itemId, "app")) {
     return { ok: false, error: "nothing to cancel — it may have already gone out" };
   }
   dataEvents.emit("refresh", session.userId);

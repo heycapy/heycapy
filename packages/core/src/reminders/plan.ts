@@ -9,6 +9,7 @@ import { UNSET_TIMEZONE } from "../timezones";
 import { itemDeadline } from "../time/editor";
 import { addLocalDays } from "../time/zoned";
 import {
+  askedReminder,
   nextDeadlineReminder,
   nextOverdueAlert,
   reminderBase,
@@ -118,7 +119,7 @@ function* deadlineReminders(i: ReminderInputs, now: Date): Generator<Date, undef
   if (!lastOffset) return;
 
   let sent = i.notifiedAt;
-  while (!sent || sent < lastOffset) {
+  while (!sent || sent < lastOffset || askedReminder({ ...i, notifiedAt: sent })) {
     const at = nextDeadlineReminder({ ...i, notifiedAt: sent });
     if (!at) return;
     if (at > now) yield at;

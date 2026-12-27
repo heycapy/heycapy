@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DragControls } from "framer-motion";
 import { smoothScroll } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { askedReminder } from "@heycapy/core/reminders/schedule";
 import type { StatusDef, FieldDef } from "@heycapy/core/rules/schemas";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
 import { ReminderInfoDialog } from "./ReminderInfoDialog";
@@ -195,7 +196,7 @@ export function ItemRow({
       </span>
     ),
     recurringFreq && <span key="repeat">↺ {recurringFreq}</span>,
-    item.notifiedAt && <span key="notified">notified</span>,
+    item.notifiedAt && !askedReminder(item) && <span key="notified">notified</span>,
   ].filter((part) => !!part);
 
   return (

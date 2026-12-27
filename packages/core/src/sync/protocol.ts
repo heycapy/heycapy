@@ -65,7 +65,20 @@ export const ItemDelete = z.strictObject({
   id: z.uuid(),
 });
 
-export const Mutation = z.discriminatedUnion("type", [ItemCreate, ItemPatchMutation, ItemDelete]);
+// Moves the reminder and leaves the date, null takes it back
+export const ItemRemind = z.strictObject({
+  seq: Seq,
+  type: z.literal("item.remind"),
+  id: z.uuid(),
+  at: z.iso.datetime().nullable(),
+});
+
+export const Mutation = z.discriminatedUnion("type", [
+  ItemCreate,
+  ItemPatchMutation,
+  ItemDelete,
+  ItemRemind,
+]);
 
 export type Mutation = z.infer<typeof Mutation>;
 export type RawMutation = z.infer<typeof PushEnvelope>["mutations"][number];

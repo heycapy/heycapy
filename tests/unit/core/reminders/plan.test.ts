@@ -248,6 +248,29 @@ describe("planReminders", () => {
     expect(first?.at.toISOString()).toBe(local("2026-03-15T10:00"));
   });
 
+  it("plans a time asked for on this phone before the item's own, and keeps it as time passes", () => {
+    const due = local("2026-03-10T18:00");
+    const ask: NewMutation = { type: "item.remind", id: "x", at: local("2026-03-10T13:00") };
+    const both = [local("2026-03-10T13:00"), due];
+    expect(times(plan([item("x", due)], { changes: [ask] }))).toEqual(both);
+    const already = reminded("x", { notifiedAt: local("2026-03-10T11:00") });
+    expect(times(plan([item("x", due), already], { changes: [ask] }))).toEqual(both);
+
+    const later = new Date(local("2026-03-10T13:05"));
+    expect(times(plan([item("x", due)], { changes: [ask], now: later }))).toEqual([due]);
+    const back: NewMutation = { type: "item.remind", id: "x", at: null };
+    expect(times(plan([item("x", due)], { changes: [ask, back] }))).toEqual([due]);
+  });
+
+  it("plans a time asked for after the item's last reminder", () => {
+    const ask: NewMutation = { type: "item.remind", id: "x", at: local("2026-03-11T12:00") };
+    const records = [
+      item("x", local("2026-03-10T09:00")),
+      reminded("x", { notifiedAt: local("2026-03-10T09:00") }),
+    ];
+    expect(times(plan(records, { changes: [ask] }))).toEqual([local("2026-03-11T12:00")]);
+  });
+
   it("follows changes that are not sent yet", () => {
     const due = local("2026-03-11T15:00");
     const records = [

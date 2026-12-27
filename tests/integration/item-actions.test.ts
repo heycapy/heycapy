@@ -4,11 +4,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
 import { signReminderAction } from "@/lib/reminders/action-token";
-import {
-  applyReminderAction,
-  cancelRemindAgain,
-  completeItem,
-} from "@/lib/reminders/quick-actions";
+import { applyReminderAction, completeItem } from "@/lib/reminders/quick-actions";
+import { cancelRemindAgain } from "@/lib/reminders/remind-item";
 import { getItemReminderInfo, type HistoryEvent } from "@/lib/reminders/status";
 import { verifyReminderAction } from "@/lib/reminders/action-token";
 import {
@@ -95,7 +92,7 @@ it("cancelling stops the extra ping instead of sending it straight away", async 
   await tap(userId, itemId, "15", "email");
   const queuedBefore = await remindersQueued(itemId);
 
-  expect(await cancelRemindAgain(userId, itemId, "app", T0)).toBe(true);
+  expect(cancelRemindAgain(db, userId, itemId, "app", T0)).toBe(true);
   await runSchedulerAt(new Date(T0.getTime() + MINUTE));
   await runSchedulerAt(new Date(T0.getTime() + 16 * MINUTE));
 
@@ -123,16 +120,16 @@ it("cancelling keeps the item's own reminder that hasn't gone out yet", async ()
   const claim = verifyReminderAction(token);
   if (claim) await applyReminderAction(claim, T0);
 
-  expect(await cancelRemindAgain(userId, itemId, "app", T0)).toBe(true);
+  expect(cancelRemindAgain(db, userId, itemId, "app", T0)).toBe(true);
   expect((await getItemReminderInfo(userId, itemId))?.next).toEqual(deadline);
 });
 
 it("there is nothing to cancel when no remind again is pending", async () => {
   const { userId, itemId } = await remindedItem();
-  expect(await cancelRemindAgain(userId, itemId, "app", T0)).toBe(false);
+  expect(cancelRemindAgain(db, userId, itemId, "app", T0)).toBe(false);
   const stranger = await seedUser();
   await tap(userId, itemId, "15", "email");
-  expect(await cancelRemindAgain(stranger, itemId, "app", T0)).toBe(false);
+  expect(cancelRemindAgain(db, stranger, itemId, "app", T0)).toBe(false);
   const item = await db.query.items.findFirst({ where: eq(items.id, itemId) });
   expect(item?.remindNotBefore).toEqual(new Date(T0.getTime() + 15 * MINUTE));
 });

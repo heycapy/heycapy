@@ -1,3 +1,4 @@
+import { remindAgainAt } from "../reminders/schedule";
 import type { ItemsRules } from "../rules/schemas";
 import type { NewMutation, QueueEntry, StoredRecord } from "../sync/types";
 import type { PullRecord } from "../sync/wire";
@@ -163,6 +164,14 @@ function patched(
   };
 }
 
+const reminded = (item: SyncedItem, at: string | null, q: QueuedChanges): SyncedItem => ({
+  ...item,
+  ...(at === null
+    ? { remindNotBefore: null }
+    : remindAgainAt(item.notifiedAt, new Date(at), q.now)),
+  updatedAt: q.now,
+});
+
 function withQueuedChanges(
   list: SyncedItem[],
   bucketId: number,
@@ -179,6 +188,9 @@ function withQueuedChanges(
     } else if (mutation.type === "item.patch") {
       const item = byId.get(mutation.id);
       if (item) byId.set(mutation.id, patched(item, mutation.patch, q));
+    } else if (mutation.type === "item.remind") {
+      const item = byId.get(mutation.id);
+      if (item) byId.set(mutation.id, reminded(item, mutation.at, q));
     } else byId.delete(mutation.id);
   }
   return [...byId.values()];

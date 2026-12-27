@@ -1,41 +1,22 @@
 import type { ItemId } from "@/types/ids";
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { itemActions, itemReminders, items, userSettings } from "@/lib/db/schema";
+import { itemActions, items, userSettings } from "@/lib/db/schema";
 import { dataEvents } from "@/lib/events";
 import { formatWhen } from "@/lib/format-date";
 import { syncTelegramReminder } from "@/lib/notifications/telegram-sync";
 import { createNextOccurrence } from "@/lib/items/recurrence";
 import { memberBucketIds } from "@/lib/buckets/access";
 
-import { refreshItemReminders, selectReminderRows, toReminderInputs } from "./refresh";
+import { refreshItemReminders } from "./refresh";
 import type { ReminderActionClaim } from "./action-token";
-import {
-  nextDeadlineReminder,
-  nextOverdueAlert,
-  remindAgainAt,
-} from "@heycapy/core/reminders/schedule";
+import { remindItemAt, type ActionSource } from "./remind-item";
 import { addLocalDays } from "@heycapy/core/time/zoned";
 import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
-export type ActionSource = (typeof itemActions.$inferInsert)["source"];
-
 const inTheirBuckets = (userId: number) => inArray(items.bucketId, memberBucketIds(userId));
-
-function record(
-  userId: number,
-  itemId: ItemId,
-  action: (typeof itemActions.$inferInsert)["action"],
-  source: ActionSource,
-  now: Date,
-  remindAt: Date | null = null
-) {
-  return db
-    .insert(itemActions)
-    .values({ userId, itemId, action, source, remindAt, createdAt: now });
-}
 
 export async function completeItem(
   userId: number,
@@ -47,16 +28,9 @@ export async function completeItem(
     .update(items)
     .set({ status: ITEM_STATUS.completed, completedAt: now, completedBy: userId, updatedAt: now })
     .where(and(eq(items.id, itemId), inTheirBuckets(userId)));
-  await record(userId, itemId, "done", source, now);
+  await db.insert(itemActions).values({ userId, itemId, action: "done", source, createdAt: now });
   refreshItemReminders(db, [itemId]);
   createNextOccurrence(db, itemId);
-}
-
-// Their own schedule when they are reminded about the item, else someone's who is
-function actorRow(userId: number, itemId: ItemId) {
-  return selectReminderRows(db, and(eq(items.id, itemId), inTheirBuckets(userId)))
-    .orderBy(desc(eq(itemReminders.userId, userId)))
-    .limit(1);
 }
 
 // Returns when the next ping will actually go out, or null if the item is gone
@@ -72,49 +46,7 @@ export async function remindItemAgain(
     choice === "tomorrow"
       ? addLocalDays(now, 1, timezone)
       : new Date(now.getTime() + Number(choice) * 60_000);
-  const [row] = await actorRow(userId, itemId);
-  if (!row) return null;
-  await db
-    .update(items)
-    .set({ ...remindAgainAt(toReminderInputs(row), at, now), updatedAt: now })
-    .where(eq(items.id, itemId));
-  refreshItemReminders(db, [itemId]);
-
-  // Quiet hours or "remind at" can push the ping later than asked
-  const refreshed = await db.query.itemReminders.findFirst({
-    where: and(eq(itemReminders.itemId, itemId), eq(itemReminders.userId, userId)),
-  });
-  const next =
-    [refreshed?.nextReminderAt, refreshed?.nextOverdueAt]
-      .filter((d): d is Date => d instanceof Date)
-      .sort((a, b) => a.getTime() - b.getTime())[0] ?? at;
-  await record(userId, itemId, "remindAgain", source, now, next);
-  return next;
-}
-
-export async function cancelRemindAgain(
-  userId: number,
-  itemId: ItemId,
-  source: ActionSource,
-  now = new Date()
-): Promise<boolean> {
-  const [row] = await actorRow(userId, itemId);
-  const remindNotBefore = row?.item.remindNotBefore;
-  if (!row || !remindNotBefore || remindNotBefore <= now) return false;
-  const without = { ...toReminderInputs(row), remindNotBefore: null };
-  const dueNow = (d: Date | null) => d !== null && d.getTime() <= now.getTime();
-  await db
-    .update(items)
-    .set({
-      remindNotBefore: null,
-      ...(dueNow(nextDeadlineReminder(without)) && { notifiedAt: now }),
-      ...(dueNow(nextOverdueAlert(without)) && { overdueNotifiedAt: now }),
-      updatedAt: now,
-    })
-    .where(eq(items.id, itemId));
-  await record(userId, itemId, "cancelRemindAgain", source, now);
-  refreshItemReminders(db, [itemId]);
-  return true;
+  return remindItemAt(db, userId, itemId, at, source, now);
 }
 
 export type ReminderActionOutcome = {

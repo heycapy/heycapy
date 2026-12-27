@@ -67,6 +67,22 @@ describe("planEnqueue", () => {
     expect(second.add).toEqual(patch({ title: "b" }));
   });
 
+  it("keeps only the last time asked to be reminded at, in its place among the edits", () => {
+    const remind = (at: string | null): NewMutation => ({ type: "item.remind", id: A, at });
+    const first = remind("2026-01-01T10:00:00.000Z");
+    expect(planEnqueue([entry(1, create())], first).add).toEqual(first);
+    expect(planEnqueue([entry(2, first)], remind(null))).toEqual({
+      put: [entry(2, remind(null))],
+      remove: [],
+      add: null,
+    });
+    expect(planEnqueue([entry(2, first, true)], remind(null)).add).toEqual(remind(null));
+    expect(planEnqueue([entry(2, first)], patch({ title: "b" })).add).toEqual(
+      patch({ title: "b" })
+    );
+    expect(planEnqueue([entry(2, first)], del())).toEqual({ put: [], remove: [2], add: del() });
+  });
+
   it("a delete cancels an unsent create and its patches", () => {
     const plan = planEnqueue([entry(1, create()), entry(2, create(B))], del());
     expect(plan).toEqual({ put: [], remove: [1], add: null });

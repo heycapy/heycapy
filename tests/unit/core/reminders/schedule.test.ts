@@ -3,6 +3,7 @@ import { NotificationRules, ReminderOffsets } from "@heycapy/core/rules/schemas"
 import {
   nextDeadlineReminder,
   nextOverdueAlert,
+  remindAgainAt,
   type ReminderInputs,
 } from "@heycapy/core/reminders/schedule";
 
@@ -305,5 +306,44 @@ describe("an all-day item set in India", () => {
 
   it("stays all day for someone who moved to another timezone after setting it", () => {
     expect(iso(nextDeadlineReminder(allDay("America/New_York")))).toBe("2026-10-26T13:00:00.000Z");
+  });
+});
+
+describe("asking to be reminded at another time", () => {
+  const morning = new Date("2026-06-10T10:00:00Z");
+  const asked = (at: string, more: Parameters<typeof inputs>[0] = {}) => {
+    const before = inputs(more);
+    return { ...before, ...remindAgainAt(before.notifiedAt, new Date(at), morning) };
+  };
+
+  it("goes out then, even before the item's first reminder, which still follows", () => {
+    const early = asked("2026-06-10T11:00:00Z");
+    expect(iso(nextDeadlineReminder(early))).toBe("2026-06-10T11:00:00.000Z");
+    const sent = { ...early, notifiedAt: new Date("2026-06-10T11:00:05Z") };
+    expect(iso(nextDeadlineReminder(sent))).toBe(deadline.toISOString());
+  });
+
+  it("holds back what would have gone out before it", () => {
+    const later = asked("2026-06-10T12:30:00Z", { reminderOffsets: [120, 60, 0] });
+    expect(iso(nextDeadlineReminder(later))).toBe("2026-06-10T12:30:00.000Z");
+  });
+
+  it("is one ping, not two, once the item is overdue by then", () => {
+    const tomorrow = asked("2026-06-11T10:00:00Z", { notifyWhenOverdue: true });
+    expect(nextDeadlineReminder(tomorrow)).toBeNull();
+    expect(iso(nextOverdueAlert(tomorrow))).toBe("2026-06-11T10:00:00.000Z");
+
+    const daily = asked("2026-06-11T10:00:00Z", {
+      notifyWhenOverdue: true,
+      rules: { repeat: "daily" },
+    });
+    expect(iso(nextDeadlineReminder(daily))).toBe("2026-06-12T10:00:00.000Z");
+  });
+
+  it("waits for quiet hours to end", () => {
+    const night = { from: "05:00", to: "08:00" };
+    expect(
+      iso(nextDeadlineReminder(asked("2026-06-10T11:00:00Z", { userQuietHours: night })))
+    ).toBe("2026-06-10T12:00:00.000Z");
   });
 });

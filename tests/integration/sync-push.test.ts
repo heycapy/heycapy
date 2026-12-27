@@ -9,7 +9,11 @@ import { applyPush } from "@/lib/sync/push";
 import { POST } from "@/app/api/v1/sync/push/route";
 import {
   HOUR,
+  MINUTE,
+  reminderOf,
+  remindersQueued,
   resetSchedulerEnvironment,
+  runSchedulerAt,
   seedBucket,
   seedItem,
   seedMember,
@@ -96,6 +100,57 @@ describe("applyPush", () => {
       { seq: 4, result: "applied" },
     ]);
     expect(itemOf(id)?.deletedBy).toBe(owner);
+  });
+
+  describe("asking to be reminded at another time", () => {
+    const inHours = (hours: number) => new Date(T0.getTime() + hours * HOUR);
+    const nextOf = async (id: string) => (await reminderOf(id)).nextReminderAt;
+
+    const alone = async () => {
+      const owner = await seedUser();
+      return { owner, bucketId: await seedBucket(owner), device: crypto.randomUUID() };
+    };
+
+    it("reminds then and keeps the date, and can be taken back", async () => {
+      const { owner, bucketId, device } = await alone();
+      const id = await seedItem(owner, bucketId, { deadline: inHours(6) });
+      const ask = { seq: 1, type: "item.remind", id, at: inHours(1).toISOString() };
+
+      expect(applyPush(db, owner, device, [ask], T0)).toEqual([{ seq: 1, result: "applied" }]);
+      expect(await nextOf(id)).toEqual(inHours(1));
+      expect(itemOf(id)?.deadline).toEqual(inHours(6));
+
+      await runSchedulerAt(new Date(inHours(1).getTime() + 5000));
+      expect(await remindersQueued(id)).toBe(1);
+      expect(await nextOf(id)).toEqual(inHours(6));
+
+      const again = { seq: 2, type: "item.remind", id, at: inHours(3).toISOString() };
+      const back = { seq: 3, type: "item.remind", id, at: null };
+      applyPush(db, owner, device, [again, back], inHours(2));
+      expect(await nextOf(id)).toEqual(inHours(6));
+    });
+
+    it("reminds late, once, when it arrives after the time is over", async () => {
+      const { owner, bucketId, device } = await alone();
+      const id = await seedItem(owner, bucketId, { deadline: inHours(6) });
+      const ask = { seq: 1, type: "item.remind", id, at: inHours(1).toISOString() };
+
+      applyPush(db, owner, device, [ask], inHours(2));
+      await runSchedulerAt(new Date(inHours(2).getTime() + MINUTE));
+      await runSchedulerAt(new Date(inHours(2).getTime() + 2 * MINUTE));
+      expect(await remindersQueued(id)).toBe(1);
+    });
+
+    it("is refused for someone who can't see the item", async () => {
+      const { owner, bucketId } = await alone();
+      const id = await seedItem(owner, bucketId, { deadline: inHours(6) });
+      const stranger = await seedUser();
+      const ask = { seq: 1, type: "item.remind", id, at: inHours(1).toISOString() };
+      expect(applyPush(db, stranger, crypto.randomUUID(), [ask], T0)).toEqual([
+        { seq: 1, result: "rejected", reason: ITEM_GONE_ERROR },
+      ]);
+      expect(await nextOf(id)).toEqual(inHours(6));
+    });
   });
 
   it("changes nothing when the same changes are sent again", async () => {

@@ -123,12 +123,33 @@ function picksAChannel(i: ReminderInputs): boolean {
   );
 }
 
+const firstOverdueAlert = (i: ReminderInputs & { deadline: Date }) =>
+  new Date(
+    overdueFrom(i.deadline, i.deadlineTimezone ?? i.timezone, i.timezone).getTime() +
+      (i.overdueFirstAlertMins ?? OVERDUE_FIRST_ALERT_DEFAULT_MINS) * 60_000
+  );
+
+// The time someone asked to be reminded at, while that reminder has not gone out. Without a last
+// reminder the time only holds the item's own reminders back
+export function askedReminder(
+  i: Pick<ReminderInputs, "notifiedAt" | "remindNotBefore">
+): Date | null {
+  return i.notifiedAt && i.remindNotBefore && i.remindNotBefore > i.notifiedAt
+    ? i.remindNotBefore
+    : null;
+}
+
 export function nextDeadlineReminder(i: ReminderInputs): Date | null {
   if (!canRemind(i) || !picksAChannel(i)) return null;
 
   const base = reminderBase(i.deadline, i.rules.notifyAt, i.timezone, i.deadlineTimezone);
   const times = reminderTimes(base, i.reminderOffsets ?? i.rules.defaultReminders);
-  const notifiedAt = i.notifiedAt;
+  const asked = askedReminder(i);
+  // Once it is overdue the overdue alert goes out at that time, and this would be a second one
+  if (asked && !(i.notifyWhenOverdue && firstOverdueAlert(i) <= asked)) {
+    return applyDeliveryWindow(asked, i, true);
+  }
+  const notifiedAt = asked ?? i.notifiedAt;
   // Reminders that fell due before the last one went out are dropped: one ping, not a burst
   const pending = notifiedAt ? times.find((t) => t > notifiedAt) : times[0];
 
@@ -149,11 +170,7 @@ export function nextOverdueAlert(i: ReminderInputs): Date | null {
 
   let due: Date;
   if (!i.overdueNotifiedAt) {
-    const delayMins = i.overdueFirstAlertMins ?? OVERDUE_FIRST_ALERT_DEFAULT_MINS;
-    due = new Date(
-      overdueFrom(i.deadline, i.deadlineTimezone ?? i.timezone, i.timezone).getTime() +
-        delayMins * 60_000
-    );
+    due = firstOverdueAlert(i);
   } else if (i.overdueRepeatHours) {
     due = new Date(i.overdueNotifiedAt.getTime() + i.overdueRepeatHours * 3_600_000);
   } else {
@@ -163,21 +180,8 @@ export function nextOverdueAlert(i: ReminderInputs): Date | null {
   return applyDeliveryWindow(notBefore(due, i.remindNotBefore), i, false);
 }
 
-export function remindAgainAt(
-  i: ReminderInputs,
-  at: Date,
-  now: Date
-): { remindNotBefore: Date; notifiedAt?: Date | null; overdueNotifiedAt?: null } {
-  const firstAlertMs = (i.overdueFirstAlertMins ?? OVERDUE_FIRST_ALERT_DEFAULT_MINS) * 60_000;
-  const overdueByThen =
-    i.notifyWhenOverdue &&
-    i.deadline !== null &&
-    overdueFrom(i.deadline, i.deadlineTimezone ?? i.timezone, i.timezone).getTime() +
-      firstAlertMs <=
-      at.getTime();
-  return overdueByThen
-    ? { remindNotBefore: at, overdueNotifiedAt: null, notifiedAt: i.notifiedAt ?? now }
-    : { remindNotBefore: at, notifiedAt: null };
+export function remindAgainAt(notifiedAt: Date | null, at: Date, now: Date) {
+  return { remindNotBefore: at, notifiedAt: notifiedAt ?? now, overdueNotifiedAt: null };
 }
 
 // Whether quiet hours push the next reminder later than it would otherwise go out
