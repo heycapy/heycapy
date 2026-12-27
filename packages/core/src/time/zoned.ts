@@ -6,8 +6,13 @@ export type LocalDateTime = {
   minute: number;
 };
 
-export function toLocal(date: Date, timezone: string): LocalDateTime {
-  const parts = new Intl.DateTimeFormat("en-US", {
+// Making one is far slower than using it, and a plan of reminders asks thousands of times
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatterFor(timezone: string): Intl.DateTimeFormat {
+  const known = formatters.get(timezone);
+  if (known) return known;
+  const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone: timezone,
     year: "numeric",
     month: "2-digit",
@@ -15,7 +20,13 @@ export function toLocal(date: Date, timezone: string): LocalDateTime {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).formatToParts(date);
+  });
+  formatters.set(timezone, formatter);
+  return formatter;
+}
+
+export function toLocal(date: Date, timezone: string): LocalDateTime {
+  const parts = formatterFor(timezone).formatToParts(date);
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((p) => p.type === type)?.value ?? 0);
   return {
