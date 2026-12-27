@@ -1,4 +1,5 @@
 import type { TextStyle } from "react-native";
+import type { IconSetId } from "@/components/icons";
 import { BAR_HEIGHT, FONT_SIZE } from "@/theme/constants";
 import { FONT } from "@/theme/fonts";
 import type { Look } from "./constants";
@@ -10,6 +11,7 @@ export type LookParts = {
   heading: TextStyle;
   textButton: "bracketed" | "plain";
   tickBox: "pixel" | "round";
+  iconSet: IconSetId;
   selected: "inverted" | "muted";
   sectionCase: "uppercase" | "none";
   radius: number;
@@ -23,6 +25,7 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     heading: { ...FONT.pixel, fontSize: 24 },
     textButton: "bracketed",
     tickBox: "pixel",
+    iconSet: "pixel",
     selected: "inverted",
     sectionCase: "uppercase",
     radius: 0,
@@ -34,6 +37,7 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     heading: { ...FONT.sans.strong, fontSize: FONT_SIZE.heading },
     textButton: "plain",
     tickBox: "round",
+    iconSet: "line",
     selected: "muted",
     sectionCase: "none",
     radius: 8,

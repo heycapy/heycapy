@@ -1,0 +1,71 @@
+import type { SyncedBucket } from "@heycapy/core/buckets/list";
+import { dateShortcuts } from "@heycapy/core/items/edit-draft";
+import { describeRepeat } from "@heycapy/core/items/repeat-label";
+import { parseNotificationRules } from "@heycapy/core/rules/parse";
+import { deadlineDate } from "@heycapy/core/time/editor";
+import type { IconName } from "@/components/icons";
+import { filledIn, type Draft } from "./draft";
+import { assignedIds, type Person } from "./people";
+import { dayText, timeText, type When } from "./when";
+
+export type DetailId = "due" | "repeat" | "reminders" | "for" | "more";
+
+export type Detail = { id: DetailId; icon: IconName; label: string; text?: string; set: boolean };
+
+export const remindersOf = (bucket: SyncedBucket, draft: Draft): number[] =>
+  draft.reminders ?? parseNotificationRules(bucket.notificationsRules).defaultReminders;
+
+// Without a date there is nothing to repeat or remind about
+export function detailIds(draft: Draft, people: Person[]): DetailId[] {
+  return [
+    "due",
+    ...(draft.due ? (["repeat", "reminders"] as const) : []),
+    ...(people.length > 1 ? (["for"] as const) : []),
+    "more",
+  ];
+}
+
+// "tomorrow 5:00 pm"
+export function dueText(due: When, zone: string, now: Date): string {
+  const day = deadlineDate(due, zone);
+  const near = dateShortcuts(now, zone).find((shortcut) => shortcut.value === day);
+  const text = near?.label ?? dayText(due, zone);
+  return due.includes("T") ? `${text} ${timeText(due, zone)}` : text;
+}
+
+export function detailsOf(
+  bucket: SyncedBucket,
+  draft: Draft,
+  people: Person[],
+  zone: string,
+  now: Date
+): Detail[] {
+  const due = draft.due ? dueText(draft.due, zone, now) : undefined;
+  const names = assignedIds(people, draft.assigned).flatMap(
+    (id) => people.find((p) => p.userId === id)?.name ?? []
+  );
+  const details: Record<DetailId, Omit<Detail, "id">> = {
+    due: { icon: "calendar", label: `due, ${due ?? "no date"}`, text: due, set: due !== undefined },
+    repeat: {
+      icon: "repeat",
+      label: `repeat, ${draft.recurring ? describeRepeat(draft.recurring) : "never"}`,
+      set: draft.recurring !== null,
+    },
+    reminders: {
+      icon: "bell",
+      label: `reminders, ${remindersOf(bucket, draft).length || "none"}`,
+      set: draft.reminders !== null,
+    },
+    for: {
+      icon: "user-plus",
+      label: `for, ${draft.assigned === null ? "everyone" : names.join(", ") || "no one"}`,
+      set: draft.assigned !== null,
+    },
+    more: {
+      icon: "more",
+      label: "more details",
+      set: draft.notes.trim() !== "" || Object.keys(filledIn(draft.properties)).length > 0,
+    },
+  };
+  return detailIds(draft, people).map((id) => ({ id, ...details[id] }));
+}

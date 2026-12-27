@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Chevrons, Plus } from "@/components/marks";
+import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
 import { BAR_HEIGHT, COLORS, SPACE } from "@/theme/constants";
@@ -33,7 +33,7 @@ export function BottomBar({ listName, color, onSwitch, onAdd }: BottomBarProps) 
         <Text numberOfLines={1} style={styles.name}>
           {listName}
         </Text>
-        <Chevrons color={COLORS.mutedForeground} />
+        <Icon name="choose" color="mutedForeground" />
       </Pressable>
       {onAdd && (
         <Pressable
@@ -46,7 +46,7 @@ export function BottomBar({ listName, color, onSwitch, onAdd }: BottomBarProps) 
             pressed && styles.pressed,
           ]}
         >
-          <Plus color={COLORS.primaryForeground} />
+          <Icon name="plus" color="primaryForeground" />
         </Pressable>
       )}
     </View>

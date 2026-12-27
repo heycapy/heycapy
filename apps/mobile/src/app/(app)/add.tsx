@@ -1,26 +1,32 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { listBuckets } from "@heycapy/core/buckets/list";
 import { TODAY } from "@/buckets/constants";
+import { canChange } from "@/buckets/items";
 import { AddItemForm } from "@/item-form/AddItemForm";
 import { BUCKET_GONE } from "@/item-form/constants";
 import { GoneNotice } from "@/item-form/GoneNotice";
-import { useOpenBucket } from "@/item-form/useOpenBucket";
 import { useSync } from "@/sync/SyncProvider";
 
 export default function Add() {
   const router = useRouter();
-  const { due } = useLocalSearchParams<{ due?: string }>();
-  const { snapshot } = useSync();
-  const open = useOpenBucket();
+  const { bucket: id, from } = useLocalSearchParams<{ bucket: string; from?: string }>();
+  const { snapshot, userId } = useSync();
+  if (!snapshot) return null;
+
+  const fromToday = from === TODAY;
+  const writable = listBuckets(snapshot.records, userId).filter(canChange);
+  const asked = writable.find((b) => String(b.id) === id);
+  const first = asked ?? (fromToday ? writable[0] : undefined);
   const close = () => router.back();
 
+  if (!first) return <GoneNotice text={BUCKET_GONE} onClose={close} />;
   return (
-    <SafeAreaView style={styles.screen}>
-      {open && <AddItemForm {...open} dueToday={due === TODAY} onClose={close} />}
-      {!open && snapshot && <GoneNotice text={BUCKET_GONE} onClose={close} />}
-    </SafeAreaView>
+    <AddItemForm
+      records={snapshot.records}
+      from={fromToday ? TODAY : first.id}
+      buckets={fromToday ? writable : [first]}
+      first={first}
+      onClose={close}
+    />
   );
 }
-
-const styles = StyleSheet.create({ screen: { flex: 1 } });

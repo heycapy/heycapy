@@ -18,7 +18,7 @@ export const SPACE = { small: 8, medium: 16, large: 24 } as const;
 // Apple's smallest comfortable tap target is 44
 export const CONTROL_HEIGHT = 48;
 export const BAR_HEIGHT = 56;
-// Parts of the screen a drawer rests at
+// Parts of the screen the drawer rests at
 export const LISTS_SHEET_HEIGHTS = [0.6, 1];
 export const MAX_FORM_WIDTH = 384;
 export const FONT_SIZE = { small: 14, body: 17, title: 22, heading: 32 } as const;

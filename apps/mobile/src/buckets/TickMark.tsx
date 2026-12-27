@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Check } from "@/components/marks";
+import { Icon } from "@/components/Icon";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS } from "@/theme/constants";
 
@@ -17,7 +17,7 @@ export function TickMark({ checked, color }: { checked: boolean; color: string }
     >
       {checked &&
         (round ? (
-          <Check color={COLORS.background} />
+          <Icon name="check" color="background" size={16} />
         ) : (
           <View style={[styles.fill, { backgroundColor: color }]} />
         ))}

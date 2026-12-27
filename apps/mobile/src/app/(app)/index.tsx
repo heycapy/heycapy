@@ -68,6 +68,14 @@ export default function Home() {
     snapshot.readAt
   );
 
+  const add =
+    addTo &&
+    (() =>
+      router.push({
+        pathname: "/add",
+        params: { bucket: addTo.id, ...(!bucket && { from: TODAY }) },
+      }));
+
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <ListHeading title={bucket?.icon ? `${bucket.icon} ${name}` : name} open={open} late={late} />
@@ -80,6 +88,7 @@ export default function Home() {
         now={snapshot.readAt}
         emptyText={emptyText}
         showBucket={!bucket}
+        onAdd={add}
       />
       <BottomBar
         listName={name}
@@ -87,14 +96,7 @@ export default function Home() {
         onSwitch={() =>
           router.push({ pathname: "/lists", params: { bucket: bucket?.id ?? TODAY } })
         }
-        onAdd={
-          addTo &&
-          (() =>
-            router.push({
-              pathname: "/add",
-              params: { bucket: addTo.id, ...(!bucket && { due: TODAY }) },
-            }))
-        }
+        onAdd={add}
       />
     </SafeAreaView>
   );

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet } from "react-native";
-import { Check } from "@/components/marks";
+import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
-import { COLORS, SPACE } from "@/theme/constants";
+import { SPACE } from "@/theme/constants";
 
 type ListRowProps = {
   label: string;
@@ -25,7 +25,7 @@ export function ListRow({ label, mark, count, open = false, onPress }: ListRowPr
       <Text numberOfLines={1} style={styles.label}>
         {label}
       </Text>
-      {open && <Check color={COLORS.primary} />}
+      {open && <Icon name="check" color="primary" />}
       {count !== undefined && <Text color="mutedForeground">{count}</Text>}
     </Pressable>
   );

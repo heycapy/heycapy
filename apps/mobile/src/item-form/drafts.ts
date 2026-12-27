@@ -1,14 +1,18 @@
 import type { Draft } from "./draft";
 
-// What was typed when the form was closed without adding, until the app is closed. Kept apart by
+// The bucket's id, or the today list
+export type AddedFrom = number | "today";
+type Kept = { bucketId: number; draft: Draft };
+
+// What was typed when the drawer was closed without adding, until the app is closed. Kept apart by
 // person, as someone else may sign in on this phone
-const drafts = new Map<string, Draft>();
-const keyOf = (userId: number, bucketId: number) => `${userId}:${bucketId}`;
+const drafts = new Map<string, Kept>();
+const keyOf = (userId: number, from: AddedFrom) => `${userId}:${from}`;
 
-export const readDraft = (userId: number, bucketId: number) => drafts.get(keyOf(userId, bucketId));
+export const readDraft = (userId: number, from: AddedFrom) => drafts.get(keyOf(userId, from));
 
-export const keepDraft = (userId: number, bucketId: number, draft: Draft) =>
-  void drafts.set(keyOf(userId, bucketId), draft);
+export const keepDraft = (userId: number, from: AddedFrom, kept: Kept) =>
+  void drafts.set(keyOf(userId, from), kept);
 
-export const dropDraft = (userId: number, bucketId: number) =>
-  void drafts.delete(keyOf(userId, bucketId));
+export const dropDraft = (userId: number, from: AddedFrom) =>
+  void drafts.delete(keyOf(userId, from));

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { Text } from "@/components/Text";
@@ -17,9 +17,11 @@ type ItemListProps = {
   emptyText: string;
   // For a list of more than one bucket
   showBucket?: boolean;
+  // Tapping the empty space does it too. Left out where nothing can be added
+  onAdd?: () => void;
 };
 
-export function ItemList({ items, now, emptyText, showBucket = false }: ItemListProps) {
+export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: ItemListProps) {
   const { refresh, change } = useSync();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
@@ -38,6 +40,11 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
   function edit(item: SyncedItem) {
     setTicked(null);
     router.push({ pathname: "/edit", params: { bucket: item.bucketId, item: item.id } });
+  }
+
+  function add() {
+    setTicked(null);
+    onAdd?.();
   }
 
   function pull() {
@@ -67,11 +74,17 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
             tintColor={COLORS.mutedForeground}
           />
         }
-        ListEmptyComponent={
-          <Text color="mutedForeground" style={styles.empty}>
-            {emptyText}
-          </Text>
+        ListFooterComponent={
+          // The plus says the same to a screen reader
+          <Pressable accessible={false} disabled={!onAdd} onPress={add} style={styles.space}>
+            {items.length === 0 && (
+              <Text color="mutedForeground" style={styles.empty}>
+                {emptyText}
+              </Text>
+            )}
+          </Pressable>
         }
+        ListFooterComponentStyle={styles.space}
         contentContainerStyle={styles.content}
       />
       {ticked && (
@@ -91,6 +104,7 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingBottom: SPACE.large },
+  content: { flexGrow: 1 },
+  space: { flexGrow: 1, minHeight: 96 },
   empty: { textAlign: "center", padding: SPACE.large },
 });
