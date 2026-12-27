@@ -7,6 +7,7 @@ import type { FieldDef, RecurringConfig } from "@heycapy/core/rules/schemas";
 import type { NewMutation } from "@heycapy/core/sync/types";
 import { timeOfDeadline } from "@heycapy/core/time/editor";
 import { TITLE_MISSING } from "./constants";
+import { assignedIds, otherClock, type Assigned, type Person } from "./people";
 import type { When } from "./when";
 
 export type Draft = {
@@ -16,6 +17,7 @@ export type Draft = {
   recurring: RecurringConfig | null;
   // null until picked: the bucket's own
   reminders: number[] | null;
+  assigned: Assigned;
   properties: Record<string, unknown>;
 };
 
@@ -25,6 +27,7 @@ export const newDraft = (bucket: SyncedBucket): Draft => ({
   due: defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
   recurring: null,
   reminders: null,
+  assigned: null,
   properties: {},
 });
 
@@ -46,7 +49,7 @@ const isBlank = (value: unknown) =>
 type Built = { ok: true; mutation: NewMutation } | { ok: false; error: string };
 
 // The same checks the server makes, so a mistake shows while the form is still open
-export function buildItem(bucket: SyncedBucket, draft: Draft, id: string): Built {
+export function buildItem(bucket: SyncedBucket, draft: Draft, people: Person[], id: string): Built {
   const title = draft.title.trim();
   if (!title) return { ok: false, error: TITLE_MISSING };
   const filled = Object.entries(draft.properties)
@@ -65,6 +68,8 @@ export function buildItem(bucket: SyncedBucket, draft: Draft, id: string): Built
       deadline: draft.due || null,
       recurring: draft.recurring ?? undefined,
       reminders: draft.reminders ?? undefined,
+      assigneeIds: draft.assigned ? assignedIds(people, draft.assigned) : undefined,
+      clock: otherClock(people, draft.assigned) ?? undefined,
       properties,
       description: draft.notes.trim() || undefined,
     },

@@ -5,6 +5,7 @@ import { listBuckets } from "@heycapy/core/buckets/list";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import { AddItemForm } from "@/add-item/AddItemForm";
 import { BUCKET_GONE } from "@/add-item/constants";
+import { peopleIn } from "@/add-item/people";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useSync } from "@/sync/SyncProvider";
@@ -20,7 +21,11 @@ export default function Add() {
   return (
     <SafeAreaView style={styles.screen}>
       {open ? (
-        <AddItemForm bucket={bucket} onClose={() => router.back()} />
+        <AddItemForm
+          bucket={bucket}
+          people={peopleIn(snapshot.records, bucket.id, userId)}
+          onClose={() => router.back()}
+        />
       ) : (
         snapshot && (
           <View style={styles.gone}>

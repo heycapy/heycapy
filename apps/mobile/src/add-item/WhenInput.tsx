@@ -23,21 +23,31 @@ type WhenInputProps = {
   value: When;
   time: TimeRule;
   shortcuts?: boolean;
+  // The clock it is read on, the phone's own when left out
+  zone?: string;
   onChange: (when: When) => void;
 };
 
-export function WhenInput({ label, value, time, shortcuts = false, onChange }: WhenInputProps) {
+export function WhenInput({
+  label,
+  value,
+  time,
+  shortcuts = false,
+  zone = browserTimezone(),
+  onChange,
+}: WhenInputProps) {
   const [open, setOpen] = useState<PickerMode | null>(null);
-  const zone = browserTimezone();
   const day = value ? deadlineDate(value, zone) : "";
   const timed = value.includes("T");
+
+  const today = () => deadlineDate(new Date().toISOString(), zone);
 
   function toggle(mode: PickerMode) {
     Keyboard.dismiss();
     if (open === mode) return setOpen(null);
     // The iPhone's picker shows a value from the start and says nothing when that one is tapped
     if (mode === "date" && !value && Platform.OS === "ios") {
-      onChange(withDate(value, new Date(), time, zone, new Date()));
+      onChange(withDay(value, today(), time, zone, new Date()));
     }
     if (mode === "time" && !timed) onChange(withSomeTime(value, zone, new Date()));
     setOpen(mode);
@@ -68,16 +78,18 @@ export function WhenInput({ label, value, time, shortcuts = false, onChange }: W
             />
           ))}
         <Chip
-          label={value ? dayText(value) : "pick a date"}
-          accessibilityLabel={value ? `${label} date, ${dayText(value)}` : `${label}, pick a date`}
+          label={value ? dayText(value, zone) : "pick a date"}
+          accessibilityLabel={
+            value ? `${label} date, ${dayText(value, zone)}` : `${label}, pick a date`
+          }
           selected={open === "date"}
           onPress={() => toggle("date")}
         />
         {value !== "" && time !== "never" && (
           <Chip
-            label={timed ? timeText(value) : "add a time"}
+            label={timed ? timeText(value, zone) : "add a time"}
             accessibilityLabel={
-              timed ? `${label} time, ${timeText(value)}` : `${label}, add a time`
+              timed ? `${label} time, ${timeText(value, zone)}` : `${label}, add a time`
             }
             selected={open === "time"}
             onPress={() => toggle("time")}
@@ -94,7 +106,7 @@ export function WhenInput({ label, value, time, shortcuts = false, onChange }: W
         <Picker
           key={open}
           mode={open}
-          value={value ? asDate(value) : new Date()}
+          value={asDate(value || today(), zone)}
           onPick={pick}
           onClose={() => setOpen(null)}
         />

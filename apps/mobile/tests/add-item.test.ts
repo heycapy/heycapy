@@ -1,11 +1,15 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
+import type { StoredRecord } from "@heycapy/core/sync/types";
 import { Mutation } from "@heycapy/core/sync/protocol";
 import { CUSTOM_REPEAT, LAST_DAY_OF_MONTH, REPEAT_PRESETS } from "@heycapy/core/items/constants";
 import { buildItem, fieldHint, newDraft, parseNumber, withDue, withRepeat } from "@/add-item/draft";
+import { assignedIds, clockFor, peopleIn, toggled, withAssigned } from "@/add-item/people";
 import {
   allDay,
+  asDate,
+  cityOf,
   dayText,
   timeText,
   withDate,
@@ -45,11 +49,12 @@ describe("buildItem", () => {
     due: "",
     recurring: null,
     reminders: null,
+    assigned: null,
     properties: {},
   };
 
   it("makes a change the server's own check accepts", () => {
-    const built = buildItem(bucket(), draft, ID);
+    const built = buildItem(bucket(), draft, [], ID);
     expect(built).toEqual({
       ok: true,
       mutation: {
@@ -66,8 +71,8 @@ describe("buildItem", () => {
   });
 
   it("needs a title and every required field", () => {
-    expect(buildItem(bucket(), { ...draft, title: "  " }, ID)).toMatchObject({ ok: false });
-    expect(buildItem(bucket([price]), draft, ID)).toEqual({
+    expect(buildItem(bucket(), { ...draft, title: "  " }, [], ID)).toMatchObject({ ok: false });
+    expect(buildItem(bucket([price]), draft, [], ID)).toEqual({
       ok: false,
       error: "Price is required",
     });
@@ -75,7 +80,7 @@ describe("buildItem", () => {
 
   it("refuses values the field doesn't allow", () => {
     const build = (properties: Record<string, unknown>) =>
-      buildItem(bucket([price, site]), { ...draft, properties }, ID).ok;
+      buildItem(bucket([price, site]), { ...draft, properties }, [], ID).ok;
     expect(build({ price: 5 })).toBe(true);
     expect(build({ price: 0 })).toBe(false);
     expect(build({ price: NaN })).toBe(false);
@@ -84,7 +89,7 @@ describe("buildItem", () => {
 
   it("leaves out fields that were emptied again", () => {
     const properties = { price: 5, site: " ", when: "" };
-    expect(buildItem(bucket([price, site, when]), { ...draft, properties }, ID)).toMatchObject({
+    expect(buildItem(bucket([price, site, when]), { ...draft, properties }, [], ID)).toMatchObject({
       ok: true,
       mutation: { properties: { price: 5 } },
     });
@@ -92,7 +97,7 @@ describe("buildItem", () => {
 
   it("sends a repeat the server's own check accepts", () => {
     for (const recurring of [CUSTOM_REPEAT, ...REPEAT_PRESETS.map((p) => p.config)]) {
-      const built = buildItem(bucket(), { ...draft, due: "2026-12-30", recurring }, ID);
+      const built = buildItem(bucket(), { ...draft, due: "2026-12-30", recurring }, [], ID);
       expect(built).toMatchObject({ ok: true, mutation: { recurring } });
       if (built.ok) expect(Mutation.safeParse({ ...built.mutation, seq: 1 }).success).toBe(true);
     }
@@ -100,7 +105,7 @@ describe("buildItem", () => {
 
   it("sends picked reminders, and none at all, but leaves the bucket's own to the bucket", () => {
     const remindersOf = (reminders: number[] | null) => {
-      const built = buildItem(bucket(), { ...draft, due: "2026-12-30", reminders }, ID);
+      const built = buildItem(bucket(), { ...draft, due: "2026-12-30", reminders }, [], ID);
       if (!built.ok) throw new Error(built.error);
       const parsed = Mutation.parse({ ...built.mutation, seq: 1 });
       return parsed.type === "item.create" ? parsed.reminders : null;
@@ -113,7 +118,7 @@ describe("buildItem", () => {
   it("takes a date and time picked for a field", () => {
     const picked = withDay("", "2026-12-30", "required", ZONE, NOON);
     const properties = { when: picked };
-    expect(buildItem(bucket([when]), { ...draft, properties }, ID).ok).toBe(true);
+    expect(buildItem(bucket([when]), { ...draft, properties }, [], ID).ok).toBe(true);
   });
 });
 
@@ -189,6 +194,69 @@ describe("when", () => {
   });
 
   it("reads as the list does", () => {
-    expect([dayText(nine), timeText(nine)]).toEqual(["Wed 30/12/26", "9:00 am"]);
+    expect([dayText(nine, ZONE), timeText(nine, ZONE)]).toEqual(["Wed 30/12/26", "9:00 am"]);
+  });
+});
+
+describe("people", () => {
+  const member = (userId: number, username: string | null, timezone?: string, bucketId = 4) =>
+    ({ entity: "bucket_member", data: { bucketId, userId, username, timezone } }) as StoredRecord;
+  const LONDON = "Europe/London";
+  const people = peopleIn(
+    [member(3, "zoe"), member(2, "sam", LONDON), member(1, "me", ZONE), member(9, "x", ZONE, 5)],
+    4,
+    1
+  );
+
+  it("lists a bucket's members, you first, also ones stored before timezones were sent", () => {
+    expect(people.map((p) => [p.name, p.timezone])).toEqual([
+      ["you", ZONE],
+      ["sam", LONDON],
+      ["zoe", "UTC"],
+    ]);
+    expect(peopleIn([member(2, null)], 4, 1)[0]?.name).toBe("someone");
+  });
+
+  it("goes from everyone to some, to no one, and back to everyone", () => {
+    const withoutZoe = toggled(people, null, 3);
+    expect(withoutZoe).toEqual([1, 2]);
+    expect(toggled(people, withoutZoe, 3)).toBeNull();
+    expect(toggled(people, [2], 2)).toEqual([]);
+    expect(assignedIds(people, [2, 77])).toEqual([2]);
+  });
+
+  it("keeps the time on the clock when an item becomes one other person's", () => {
+    const nineHere = "2026-12-30T03:30:00.000Z";
+    const forSam = withAssigned({ due: nineHere, assigned: null }, people, [2]);
+    expect(forSam).toEqual({ due: "2026-12-30T09:00:00.000Z", assigned: [2] });
+    expect(withAssigned(forSam, people, null).due).toBe(nineHere);
+    const allDayItem = withAssigned({ due: "2026-12-30", assigned: null }, people, [2]);
+    expect(allDayItem.due).toBe("2026-12-30");
+  });
+
+  it("shows and changes a time on their clock with the phone's own picker", () => {
+    const zone = clockFor(people, [2]);
+    const due = "2026-12-30T09:00:00.000Z";
+    expect([dayText(due, zone), timeText(due, zone)]).toEqual(["Wed 30/12/26", "9:00 am"]);
+    expect(asDate(due, zone)).toEqual(new Date(2026, 11, 30, 9, 0));
+    expect(withTime(due, new Date(2026, 11, 30, 23, 30), zone)).toBe("2026-12-30T23:30:00.000Z");
+    expect(withDate(due, new Date(2026, 11, 31, 0, 5), "optional", zone, NOON)).toBe(
+      "2026-12-31T09:00:00.000Z"
+    );
+    expect(cityOf("America/New_York")).toBe("New York");
+  });
+
+  it("sends who it is for and whose clock it is on, and neither when it is for everyone", () => {
+    const base = { ...newDraft(bucket()), title: "call", due: "2026-12-30T09:00:00.000Z" };
+    const sent = (assigned: number[] | null) => {
+      const built = buildItem(bucket(), { ...base, assigned }, people, ID);
+      if (!built.ok) throw new Error(built.error);
+      const parsed = Mutation.parse({ ...built.mutation, seq: 1 });
+      return parsed.type === "item.create" ? [parsed.assigneeIds, parsed.clock] : null;
+    };
+    expect(sent([2])).toEqual([[2], LONDON]);
+    expect(sent([1, 2])).toEqual([[1, 2], undefined]);
+    expect(sent([])).toEqual([[], undefined]);
+    expect(sent(null)).toEqual([undefined, undefined]);
   });
 });

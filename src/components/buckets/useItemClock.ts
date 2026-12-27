@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { BucketMember } from "@/lib/buckets/members";
-import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
+import { assigneeClock } from "@heycapy/core/items/clock";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { resolveAssignees } from "./assignee";
 
@@ -20,14 +20,8 @@ export function useItemClock(members: BucketMember[], assigneeIds: number[] | nu
   const [picked, setPicked] = useState<string | null>(null);
   const reset = useCallback(() => setPicked(null), []);
 
-  // A time is read on someone else's clock only when the item is for that one person
-  function clockFor(ids: number[] | null, pick = picked): string | null {
-    if (pick) return pick;
-    const resolved = resolveAssignees(members, ids);
-    const assignee = resolved.length === 1 ? members.find((m) => m.userId === resolved[0]) : null;
-    if (!assignee || assignee.isYou || assignee.timezone === UNSET_TIMEZONE) return null;
-    return assignee.timezone;
-  }
+  const clockFor = (ids: number[] | null, pick = picked): string | null =>
+    pick ?? assigneeClock(members, resolveAssignees(members, ids));
 
   const clock = clockFor(assigneeIds);
   const options = clockOptions(members);

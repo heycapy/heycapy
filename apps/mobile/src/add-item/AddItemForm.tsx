@@ -3,30 +3,34 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_DESCRIPTION_MAX_LENGTH, ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { parseFields, parseNotificationRules } from "@heycapy/core/rules/parse";
-import { browserTimezone } from "@heycapy/core/time/editor";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { TextField } from "@/components/TextField";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
+import { AssigneeInput } from "./AssigneeInput";
 import { SAVE_FAILED } from "./constants";
 import { buildItem, fieldHint, newDraft, withDue, withRepeat, type Draft } from "./draft";
 import { dropDraft, keepDraft, readDraft } from "./drafts";
 import { FieldInput } from "./FieldInput";
 import { FormRow } from "./FormRow";
 import { newItemId } from "./item-id";
+import { clockFor, otherClock, withAssigned, type Person } from "./people";
 import { ReminderInput } from "./ReminderInput";
 import { RepeatInput } from "./RepeatInput";
+import { cityOf } from "./when";
 import { WhenInput } from "./WhenInput";
 
-type AddItemFormProps = { bucket: SyncedBucket; onClose: () => void };
+type AddItemFormProps = { bucket: SyncedBucket; people: Person[]; onClose: () => void };
 
-export function AddItemForm({ bucket, onClose }: AddItemFormProps) {
+export function AddItemForm({ bucket, people, onClose }: AddItemFormProps) {
   const { userId, change } = useSync();
   const [draft, setDraft] = useState(() => readDraft(userId, bucket.id) ?? newDraft(bucket));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const zone = clockFor(people, draft.assigned);
+  const theirs = otherClock(people, draft.assigned);
 
   function update(changed: Partial<Draft>) {
     const next = { ...draft, ...changed };
@@ -37,7 +41,7 @@ export function AddItemForm({ bucket, onClose }: AddItemFormProps) {
 
   async function add() {
     if (saving) return;
-    const built = buildItem(bucket, draft, newItemId());
+    const built = buildItem(bucket, draft, people, newItemId());
     if (!built.ok) return setError(built.error);
     setSaving(true);
     const saved = await change(built.mutation);
@@ -82,20 +86,30 @@ export function AddItemForm({ bucket, onClose }: AddItemFormProps) {
             onSubmitEditing={() => void add()}
           />
         </FormRow>
-        <FormRow label="due">
+        {people.length > 1 && (
+          <FormRow label="for" hint={draft.assigned?.length === 0 ? "no one" : undefined}>
+            <AssigneeInput
+              people={people}
+              value={draft.assigned}
+              onChange={(assigned) => update(withAssigned(draft, people, assigned))}
+            />
+          </FormRow>
+        )}
+        <FormRow label="due" hint={theirs ? `on their clock, ${cityOf(theirs)}` : undefined}>
           <WhenInput
             label="due"
             value={draft.due}
             time="optional"
             shortcuts
-            onChange={(due) => update(withDue(draft, due, browserTimezone()))}
+            zone={zone}
+            onChange={(due) => update(withDue(draft, due, zone))}
           />
         </FormRow>
         {draft.due !== "" && (
           <FormRow label="repeat">
             <RepeatInput
               value={draft.recurring}
-              onChange={(recurring) => update(withRepeat(draft.due, recurring, browserTimezone()))}
+              onChange={(recurring) => update(withRepeat(draft.due, recurring, zone))}
             />
           </FormRow>
         )}

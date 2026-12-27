@@ -18,6 +18,7 @@
     "./reminders/plan": "./src/reminders/plan.ts",
     "./reminders/schedule": "./src/reminders/schedule.ts",
     "./items/occurrence": "./src/items/occurrence.ts",
+    "./items/clock": "./src/items/clock.ts",
     "./items/deadline": "./src/items/deadline.ts",
     "./items/due-label": "./src/items/due-label.ts",
     "./items/list": "./src/items/list.ts",
