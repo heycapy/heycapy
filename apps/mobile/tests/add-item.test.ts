@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { daysFromToday } from "@heycapy/core/items/relative-day";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
@@ -19,7 +19,9 @@ import {
   allDay,
   asDate,
   cityOf,
+  dayAfter,
   dayText,
+  firstTime,
   minutesOf,
   nextDays,
   timeText,
@@ -33,8 +35,12 @@ const ZONE = "Asia/Kolkata";
 const NOON = new Date("2026-12-27T06:30:00.000Z");
 
 const zoneBefore = process.env.TZ;
-beforeAll(() => void (process.env.TZ = ZONE));
+beforeAll(() => {
+  process.env.TZ = ZONE;
+  vi.setSystemTime(NOON);
+});
 afterAll(() => {
+  vi.useRealTimers();
   if (zoneBefore === undefined) delete process.env.TZ;
   else process.env.TZ = zoneBefore;
 });
@@ -158,10 +164,10 @@ describe("repeat", () => {
   });
 });
 
-it("starts with the bucket's own due date", () => {
-  expect(newDraft(bucket()).due).toBe("");
+it("starts with the bucket's own due date, or today without one", () => {
+  expect(newDraft(bucket()).due).toBe("2026-12-27");
   const rules = JSON.stringify({ defaultDeadlineOffsetDays: 3 });
-  expect(newDraft(bucket([], rules)).due).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(newDraft(bucket([], rules)).due).toBe("2026-12-30");
 });
 
 it("reads numbers with either decimal mark and refuses unclear ones", () => {
@@ -215,6 +221,21 @@ describe("when", () => {
     expect(timesFor("2026-12-28", ZONE, NOON)).toEqual([540, 720, 900, 1080, 1260]);
     expect(timesFor("2026-12-27", ZONE, NOON)).toEqual([900, 1080, 1260]);
     expect(timesFor("2026-12-30T11:35:00.000Z", ZONE, NOON)).toContain(17 * 60 + 5);
+  });
+
+  it("opens the clock on a time that is still to come", () => {
+    expect(firstTime("2026-12-27", ZONE, NOON)).toBe(900);
+    expect(firstTime("2026-12-28", ZONE, NOON)).toBe(540);
+    const late = new Date("2026-12-27T17:10:00.000Z");
+    expect(firstTime("2026-12-27", ZONE, late)).toBe(23 * 60 + 40);
+    expect(firstTime("2026-12-27", ZONE, new Date("2026-12-27T18:00:00.000Z"))).toBe(1439);
+  });
+
+  it("counts days on over a month's end", () => {
+    expect([dayAfter("2026-12-30", 3), dayAfter("2028-02-28", 1)]).toEqual([
+      "2027-01-02",
+      "2028-02-29",
+    ]);
   });
 
   it("a date field holds only the day", () => {

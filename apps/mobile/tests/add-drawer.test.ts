@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { REPEAT_PRESETS } from "@heycapy/core/items/constants";
 import { detailsOf, dueText } from "@/item-form/details";
@@ -10,8 +10,12 @@ const ZONE = "Asia/Kolkata";
 const NOON = new Date("2026-12-27T06:30:00.000Z");
 
 const zoneBefore = process.env.TZ;
-beforeAll(() => void (process.env.TZ = ZONE));
+beforeAll(() => {
+  process.env.TZ = ZONE;
+  vi.setSystemTime(NOON);
+});
 afterAll(() => {
+  vi.useRealTimers();
   if (zoneBefore === undefined) delete process.env.TZ;
   else process.env.TZ = zoneBefore;
 });
@@ -32,7 +36,7 @@ describe("the buttons under the title", () => {
   it("offer reminders only with a date, and people only when shared", () => {
     const ids = (changed: Partial<Draft>, among: Person[]) =>
       details(changed, among).map(({ id }) => id);
-    expect(ids({}, [you])).toEqual(["due", "repeat", "more"]);
+    expect(ids({ due: "" }, [you])).toEqual(["due", "repeat", "more"]);
     expect(ids({ due: "2026-12-28" }, people)).toEqual([
       "due",
       "repeat",

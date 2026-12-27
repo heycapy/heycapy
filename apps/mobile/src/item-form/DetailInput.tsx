@@ -1,107 +1,65 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
-import { CUSTOM_REPEAT, ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
+import { ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { withReminder } from "@heycapy/core/reminders/custom";
 import { parseFields } from "@heycapy/core/rules/parse";
-import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import { TextField } from "@/components/TextField";
-import { AssigneeInput } from "./AssigneeInput";
-import { Calendar } from "./Calendar";
-import { Clock } from "./Clock";
 import { CustomReminder } from "./CustomReminder";
 import { CustomRepeat } from "./CustomRepeat";
 import { remindersOf } from "./details";
 import { fieldHint, type Draft } from "./draft";
 import { FieldInput } from "./FieldInput";
 import { FormRow } from "./FormRow";
-import { clockFor, type Person } from "./people";
-import { ReminderInput } from "./ReminderInput";
-import { RepeatInput } from "./RepeatInput";
-import { withAssigned, withPickedDue, withPickedRepeat } from "./title";
-import { minutesOf, nextDays, withDay, withMinutes, type When } from "./when";
+import type { CustomId } from "./menus";
+import { withPickedDue, withPickedRepeat } from "./title";
+import { WhenPicker } from "./WhenPicker";
 import type { WhenPanel } from "./WhenRows";
 
-export type InputId =
-  WhenPanel | "repeat" | "custom repeat" | "reminders" | "custom reminder" | "for" | "more";
+export type InputId = WhenPanel | CustomId | "more";
 
 type DetailInputProps = {
   id: InputId;
   bucket: SyncedBucket;
-  people: Person[];
   draft: Draft;
+  // The clock its date is read on
+  zone: string;
   onChange: (changed: Partial<Draft>) => void;
-  onOpen: (id: InputId | null) => void;
+  onClose: () => void;
 };
 
-export function DetailInput({ id, bucket, people, draft, onChange, onOpen }: DetailInputProps) {
-  const zone = clockFor(people, draft.assigned);
-  const now = new Date();
-  const [today = ""] = nextDays(now, zone);
-  const day = draft.due ? deadlineDate(draft.due, zone) : "";
-  const setDue = (due: When) => onChange(withPickedDue(draft, due, zone));
-  const setRepeat = (recurring: RecurringConfig | null) =>
-    onChange(withPickedRepeat(draft, recurring, zone, now));
-
+// What a row or a menu has no room for
+export function DetailInput({ id, bucket, draft, zone, onChange, onClose }: DetailInputProps) {
   switch (id) {
     case "calendar":
-      return (
-        <Calendar
-          value={day}
-          today={today}
-          onPick={(picked) => {
-            setDue(picked === day ? "" : withDay(draft.due, picked, "optional", zone, now));
-            onOpen(null);
-          }}
-        />
-      );
     case "clock":
       return (
-        <Clock
-          value={minutesOf(draft.due, zone)}
-          onPick={(time) => setDue(withMinutes(draft.due, time, zone, now))}
-        />
-      );
-    case "repeat":
-      return (
-        <RepeatInput
-          value={draft.recurring}
-          day={day || today}
-          onPick={(recurring) => {
-            setRepeat(recurring);
-            onOpen(null);
-          }}
-          onCustom={() => {
-            if (!draft.recurring) setRepeat(CUSTOM_REPEAT);
-            onOpen("custom repeat");
-          }}
+        <WhenPicker
+          key={id}
+          mode={id === "calendar" ? "date" : "time"}
+          value={draft.due}
+          zone={zone}
+          time="optional"
+          onChange={(due) => onChange(withPickedDue(draft, due, zone))}
+          onClose={onClose}
         />
       );
     case "custom repeat":
-      return draft.recurring && <CustomRepeat value={draft.recurring} onChange={setRepeat} />;
-    case "reminders":
       return (
-        <ReminderInput
-          value={remindersOf(bucket, draft)}
-          allDay={!draft.due.includes("T")}
-          onChange={(reminders) => onChange({ reminders })}
-          onCustom={() => onOpen("custom reminder")}
-        />
+        draft.recurring && (
+          <CustomRepeat
+            value={draft.recurring}
+            day={deadlineDate(draft.due, zone)}
+            onChange={(recurring) => onChange(withPickedRepeat(draft, recurring, zone, new Date()))}
+          />
+        )
       );
     case "custom reminder":
       return (
         <CustomReminder
           onAdd={(mins) => {
             onChange({ reminders: withReminder(remindersOf(bucket, draft), mins) });
-            onOpen(null);
+            onClose();
           }}
-        />
-      );
-    case "for":
-      return (
-        <AssigneeInput
-          people={people}
-          value={draft.assigned}
-          onChange={(assigned) => onChange(withAssigned(draft, people, assigned, now))}
         />
       );
     case "more":

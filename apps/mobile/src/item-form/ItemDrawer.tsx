@@ -3,7 +3,6 @@ import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from "re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
-import { deadlineDate } from "@heycapy/core/time/editor";
 import { bucketColor } from "@/buckets/color";
 import { TickMark } from "@/buckets/TickMark";
 import { Group } from "@/components/Group";
@@ -15,11 +14,17 @@ import { DetailInput, type InputId } from "./DetailInput";
 import { DetailRow } from "./DetailRow";
 import { detailsOf } from "./details";
 import type { Draft } from "./draft";
+import { isMenu, menuOf, type CustomId, type MenuId } from "./menus";
 import { clockFor, otherClock, type Person } from "./people";
-import { isCustom } from "./repeat-choices";
 import { withPickedDue } from "./title";
 import { cityOf } from "./when";
 import { WhenRows } from "./WhenRows";
+
+// What unfolds under a row for its "custom…"
+const CUSTOM: Partial<Record<MenuId, CustomId>> = {
+  repeat: "custom repeat",
+  reminders: "custom reminder",
+};
 
 type ItemDrawerProps = {
   bucket: SyncedBucket;
@@ -48,7 +53,8 @@ export function ItemDrawer({
   const [open, setOpen] = useState<InputId | null>(null);
   const zone = clockFor(people, draft.assigned);
   const theirs = otherClock(people, draft.assigned);
-  const rows = detailsOf(bucket, draft, people, zone, new Date());
+  const now = new Date();
+  const rows = detailsOf(bucket, draft, people, zone, now);
 
   function toggle(id: InputId) {
     Keyboard.dismiss();
@@ -59,19 +65,12 @@ export function ItemDrawer({
     <DetailInput
       id={id}
       bucket={bucket}
-      people={people}
       draft={draft}
+      zone={zone}
       onChange={onChange}
-      onOpen={setOpen}
+      onClose={() => setOpen(null)}
     />
   );
-  // What is set there already shows without another tap
-  const customRepeat =
-    open === "custom repeat" ||
-    (open === "repeat" &&
-      draft.recurring !== null &&
-      isCustom(draft.recurring, deadlineDate(draft.due, zone)));
-
   return (
     <ScrollView
       nestedScrollEnabled
@@ -126,21 +125,22 @@ export function ItemDrawer({
       <Group>
         {rows.map((detail) => {
           const { id } = detail;
-          if (id === "due" || id === "more") return null;
-          const unfolded =
-            open === id ||
-            (id === "repeat" && open === "custom repeat") ||
-            (id === "reminders" && open === "custom reminder");
+          if (!isMenu(id)) return null;
+          const custom = CUSTOM[id];
           return (
             <DetailRow
               key={id}
               detail={detail}
-              open={unfolded}
-              onPress={() => (unfolded ? setOpen(null) : toggle(id))}
+              choices={menuOf(id, {
+                bucket,
+                people,
+                draft,
+                now,
+                onChange,
+                onCustom: (next) => (next === null ? setOpen(null) : toggle(next)),
+              })}
             >
-              {input(id)}
-              {id === "repeat" && customRepeat && input("custom repeat")}
-              {id === "reminders" && open === "custom reminder" && input("custom reminder")}
+              {custom && open === custom && input(custom)}
             </DetailRow>
           );
         })}

@@ -3,13 +3,14 @@ import { Keyboard } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { StoredRecord } from "@heycapy/core/sync/types";
 import { useSync } from "@/sync/SyncProvider";
-import { AddDrawer, type PanelId } from "./AddDrawer";
+import { AddDrawer } from "./AddDrawer";
 import { SAVE_FAILED, TITLE_MISSING } from "./constants";
 import { buildItem, newDraft, type Draft } from "./draft";
 import { dropDraft, keepDraft, readDraft, type AddedFrom } from "./drafts";
+import type { InputId } from "./DetailInput";
 import { newItemId } from "./item-id";
-import { peopleIn } from "./people";
-import { withBucketChanged } from "./title";
+import { clockFor, peopleIn } from "./people";
+import { withBucketChanged, withFreshDay } from "./title";
 
 type AddItemFormProps = {
   records: StoredRecord[];
@@ -26,8 +27,13 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
   const [bucketId, setBucketId] = useState(kept?.bucketId ?? first.id);
   const bucket = buckets.find((b) => b.id === bucketId) ?? first;
   const people = peopleIn(records, bucket.id, userId);
-  const [draft, setDraft] = useState(() => kept?.draft ?? newDraft(bucket, from === "today"));
-  const [panel, setPanel] = useState<PanelId | null>(null);
+  const [draft, setDraft] = useState(() => {
+    const fresh = newDraft(bucket, from === "today");
+    if (!kept) return fresh;
+    const zone = clockFor(people, kept.draft.assigned);
+    return withFreshDay(kept.draft, fresh.due, zone, new Date());
+  });
+  const [panel, setPanel] = useState<InputId | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -38,7 +44,7 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     keepDraft(userId, from, { bucketId: nextBucket.id, draft: next });
   }
 
-  function open(next: PanelId | null) {
+  function open(next: InputId | null) {
     // A panel takes the keyboard's place
     if (next) Keyboard.dismiss();
     setPanel(next);

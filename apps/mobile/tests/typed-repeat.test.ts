@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { CUSTOM_REPEAT, REPEAT_PRESETS } from "@heycapy/core/items/constants";
 import { newDraft, titleOf, type Draft } from "@/item-form/draft";
-import { withPickedDue, withPickedRepeat, withTitle } from "@/item-form/title";
+import { withFreshDay, withPickedDue, withPickedRepeat, withTitle } from "@/item-form/title";
 import { findTitleRepeat } from "@/item-form/typed-repeat";
 import { withMinutes } from "@/item-form/when";
 
@@ -10,8 +10,12 @@ const ZONE = "Asia/Kolkata";
 // A Sunday
 const NOON = new Date("2026-12-27T06:30:00.000Z");
 const zoneBefore = process.env.TZ;
-beforeAll(() => void (process.env.TZ = ZONE));
+beforeAll(() => {
+  process.env.TZ = ZONE;
+  vi.setSystemTime(NOON);
+});
 afterAll(() => {
+  vi.useRealTimers();
   if (zoneBefore === undefined) delete process.env.TZ;
   else process.env.TZ = zoneBefore;
 });
@@ -82,7 +86,7 @@ describe("a repeat typed in the title", () => {
     expect(draft).toMatchObject({ due: "2026-12-30", recurring: { frequency: "daily" } });
     expect(typed("water plants", draft)).toMatchObject({ due: "2026-12-30", recurring: null });
     expect(typed("water plants", typed("water plants every day"))).toMatchObject({
-      due: "",
+      due: "2026-12-27",
       recurring: null,
     });
   });
@@ -96,6 +100,41 @@ describe("a repeat typed in the title", () => {
     expect(titleOf(draft)).toBe("review every month");
     expect(withPickedRepeat(draft, null, ZONE, NOON).recurring).toBeNull();
     expect(withPickedRepeat(newDraft(bucket), CUSTOM_REPEAT, ZONE, NOON).due).toBe("2026-12-27");
+  });
+});
+
+describe("a repeat picked from the menu", () => {
+  const WORKDAYS = REPEAT_PRESETS[0].config && {
+    ...REPEAT_PRESETS[0].config,
+    frequency: "weekly" as const,
+    weekdays: [1, 2, 3, 4, 5],
+  };
+
+  it("moves the today nobody picked to its first day, but no day that was asked for", () => {
+    const pick = (from: Draft) => withPickedRepeat(from, WORKDAYS, ZONE, NOON).due;
+    expect(pick(newDraft(bucket))).toBe("2026-12-28");
+    expect(pick(withPickedDue(newDraft(bucket), "2027-01-02", ZONE))).toBe("2027-01-02");
+    expect(pick(typed("clean saturday"))).toBe(typed("clean saturday").due);
+  });
+});
+
+describe("a draft opened again the next day", () => {
+  const NEXT = new Date("2026-12-28T06:30:00.000Z");
+  const reopened = (draft: Draft) => withFreshDay(draft, "2026-12-28", ZONE, NEXT);
+
+  it("is for the new today, also with a repeat", () => {
+    expect(reopened(typed("buy milk"))).toEqual({ ...typed("buy milk"), due: "2026-12-28" });
+    const daily = withPickedRepeat(typed("run"), REPEAT_PRESETS[0].config, ZONE, NOON);
+    expect(reopened(daily)).toMatchObject({ due: "2026-12-28", recurring: daily.recurring });
+    expect(reopened(typed("run every day"))).toMatchObject({
+      due: "2026-12-28",
+      recurring: { frequency: "daily" },
+    });
+  });
+
+  it("keeps a day that was picked", () => {
+    const picked = withPickedDue(typed("buy milk"), "2026-12-27", ZONE);
+    expect(reopened(picked)).toEqual(picked);
   });
 });
 

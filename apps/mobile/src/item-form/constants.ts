@@ -40,8 +40,9 @@ export const REMINDER_CHOICES = [0, 15, 60, 1440, 10080];
 // The times offered next to the days, in minutes since midnight
 export const TIME_CHOICES = [9 * 60, 12 * 60, 15 * 60, 18 * 60, 21 * 60];
 export const DAYS_OFFERED = 7;
-// Where the clock starts from without a time
-export const FIRST_CLOCK_TIME = 18 * 60;
+export const LAST_MINUTE = 24 * 60 - 1;
+// How long a repeat runs when it gets an end, until another day is picked
+export const FIRST_END_DAYS = 30;
 
 export const MORNING = { hour: "9", min: "00", ampm: "am" } as const;
 

@@ -33,9 +33,9 @@ export type Draft = {
 export const newDraft = (bucket: SyncedBucket, dueToday = false): Draft => ({
   title: "",
   notes: "",
-  due: dueToday
-    ? localDateString(new Date(), browserTimezone())
-    : defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
+  due:
+    (!dueToday && defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays)) ||
+    localDateString(new Date(), browserTimezone()),
   duePicked: false,
   dueBefore: null,
   recurring: null,

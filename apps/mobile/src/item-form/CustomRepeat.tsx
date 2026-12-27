@@ -5,13 +5,16 @@ import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { MONDAY_FIRST, WEEKDAY_NAMES } from "@heycapy/core/time/constants";
 import { Segments } from "@/components/Segments";
 import { SPACE } from "@/theme/constants";
-import { MAX_REPEAT_INTERVAL } from "./constants";
+import { FIRST_END_DAYS, MAX_REPEAT_INTERVAL } from "./constants";
 import { DateField } from "./DateField";
 import { FormRow } from "./FormRow";
 import { Stepper } from "./Stepper";
+import { dayAfter } from "./when";
 
 type CustomRepeatProps = {
   value: RecurringConfig;
+  // The day it starts on, "YYYY-MM-DD"
+  day: string;
   onChange: (value: RecurringConfig) => void;
 };
 
@@ -21,7 +24,7 @@ const MONTH_DAYS = [
   { value: true, label: "last day" },
 ];
 
-export function CustomRepeat({ value, onChange }: CustomRepeatProps) {
+export function CustomRepeat({ value, day, onChange }: CustomRepeatProps) {
   const lastDay = value.anchorDay === LAST_DAY_OF_MONTH;
   const units = RECURRING_FREQUENCIES.map(({ value: frequency, label }) => ({
     value: frequency,
@@ -77,7 +80,8 @@ export function CustomRepeat({ value, onChange }: CustomRepeatProps) {
           value={value.endDate ?? ""}
           time="never"
           empty="never"
-          onChange={(day) => onChange({ ...value, endDate: day || null })}
+          firstDay={dayAfter(day, FIRST_END_DAYS)}
+          onChange={(end) => onChange({ ...value, endDate: end || null })}
         />
       </FormRow>
     </View>

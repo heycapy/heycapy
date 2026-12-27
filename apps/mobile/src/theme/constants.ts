@@ -17,6 +17,8 @@ export const BUCKET_COLORS = ["#d22d2d", "#59a136", "#3f84a6", "#a659a6", "#d05e
 export const SPACE = { small: 8, medium: 16, large: 24 } as const;
 // Apple's smallest comfortable tap target is 44
 export const CONTROL_HEIGHT = 48;
+// Around a tool's icon, taken off again where the icon has to line up with text above it
+export const TOOL_PADDING = 12;
 export const BAR_HEIGHT = 56;
 // Parts of the screen a long drawer rests at
 export const DRAWER_HEIGHTS = [0.6, 1];

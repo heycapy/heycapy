@@ -5,12 +5,18 @@ import { titleOf, withDue, withRepeat, type Draft } from "./draft";
 import { weekdayOf } from "./month";
 import { clockFor, type Assigned, type Person } from "./people";
 import { findTitleRepeat } from "./typed-repeat";
-import { nextDays, type When } from "./when";
+import { dayAfter, nextDays, withDay, type When } from "./when";
 
-function firstDay({ weekdays }: RecurringConfig, zone: string, now: Date): When {
-  const [today = "", ...later] = nextDays(now, zone);
-  if (!weekdays?.length) return today;
-  return [today, ...later].find((day) => weekdays.includes(weekdayOf(day))) ?? today;
+const DAYS_ON = [0, 1, 2, 3, 4, 5, 6];
+
+// Moved on to the first day the repeat falls on, from today without a date
+function withFirstDay(due: When, { weekdays }: RecurringConfig, zone: string, now: Date): When {
+  const [today = ""] = nextDays(now, zone);
+  const from = due ? deadlineDate(due, zone) : today;
+  const first = weekdays?.length
+    ? DAYS_ON.map((days) => dayAfter(from, days)).find((day) => weekdays.includes(weekdayOf(day)))
+    : from;
+  return withDay(due, first ?? from, "optional", zone, now);
 }
 
 // A date or a repeat typed in the title is set, until one is picked by hand
@@ -19,8 +25,7 @@ export function withTitle(draft: Draft, title: string, zone: string, now: Date):
   const date = draft.duePicked ? null : findTitleDate(repeat?.dated ?? title, now, zone);
   const recurring = repeat?.config ?? (draft.repeatTyped ? null : draft.recurring);
   const before = draft.dueBefore ?? draft.due;
-  // A repeat needs a day to start on
-  const start = repeat && !before && !draft.duePicked ? firstDay(repeat.config, zone, now) : null;
+  const start = repeat && !draft.duePicked ? withFirstDay(before, repeat.config, zone, now) : null;
   const typed = date?.deadline ?? start;
   const due = typed ?? before;
   return {
@@ -54,13 +59,24 @@ export function withPickedRepeat(
   zone: string,
   now: Date
 ): Draft {
-  const due = draft.due || (recurring ? firstDay(recurring, zone, now) : "");
+  // A day nobody asked for gives way to the repeat's own
+  const asked = draft.due !== "" && (draft.duePicked || draft.dueBefore !== null);
+  const due = recurring && !asked ? withFirstDay(draft.due, recurring, zone, now) : draft.due;
   return {
     ...draft,
     repeatPicked: true,
     repeatTyped: false,
     ...withRepeat(due, recurring, zone),
   };
+}
+
+// A draft can be opened again on a later day, when "today" and "friday" are other dates
+export function withFreshDay(draft: Draft, due: When, zone: string, now: Date): Draft {
+  if (draft.duePicked) return draft;
+  const recurring = draft.repeatPicked ? draft.recurring : null;
+  const fresh = { ...draft, due, dueBefore: null, recurring: null, repeatTyped: false };
+  const repeated = recurring ? withPickedRepeat(fresh, recurring, zone, now) : fresh;
+  return withTitle(repeated, draft.title, zone, now);
 }
 
 // 9:00 stays 9:00 when the clock it is read on changes, and a typed date is read again on it

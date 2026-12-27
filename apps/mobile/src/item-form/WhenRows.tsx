@@ -3,10 +3,18 @@ import { WEEKDAY_NAMES } from "@heycapy/core/time/constants";
 import { browserTimezone, deadlineDate } from "@heycapy/core/time/editor";
 import { Strip } from "@/components/Strip";
 import { ToolButton } from "@/components/ToolButton";
-import { SPACE } from "@/theme/constants";
-import { clockText } from "./clock-time";
+import { TOOL_PADDING } from "@/theme/constants";
 import { dayNumber, monthOf, shortMonth, spokenDay, weekdayOf } from "./month";
-import { allDay, minutesOf, nextDays, timesFor, withDay, withMinutes, type When } from "./when";
+import {
+  allDay,
+  clockText,
+  minutesOf,
+  nextDays,
+  timesFor,
+  withDay,
+  withMinutes,
+  type When,
+} from "./when";
 
 export type WhenPanel = "calendar" | "clock";
 
@@ -26,12 +34,25 @@ export function WhenRows({ value, zone, open, onOpen, onChange }: WhenRowsProps)
   const now = new Date();
   const picked = value ? deadlineDate(value, zone) : "";
   const time = minutesOf(value, zone);
+  const times = timesFor(value, zone, now);
   const days = nextDays(now, zone);
   const [today = ""] = days;
 
+  // An open picker always shows something as picked, so it closes with what it was for
+  function takeOff(left: When, panels: WhenPanel[]) {
+    onChange(left);
+    if (open && panels.includes(open)) onOpen(open);
+  }
+
   return (
-    <View style={styles.rows}>
+    <View>
       <View style={styles.row}>
+        <ToolButton
+          icon="calendar"
+          label="calendar"
+          open={open === "calendar"}
+          onPress={() => onOpen("calendar")}
+        />
         <Strip
           label="day"
           items={(picked && !days.includes(picked) ? [picked, ...days] : days).map((day) => {
@@ -39,47 +60,41 @@ export function WhenRows({ value, zone, open, onOpen, onChange }: WhenRowsProps)
             const month = monthOf(day) === monthOf(today) ? "" : ` ${shortMonth(day)}`;
             return {
               key: day,
-              label: near ?? `${dayNumber(day)}${month}`,
-              over: near ? undefined : WEEKDAY_NAMES[weekdayOf(day)],
+              label: near ?? `${WEEKDAY_NAMES[weekdayOf(day)] ?? ""} ${dayNumber(day)}${month}`,
               spoken: near ? undefined : spokenDay(day),
               selected: day === picked,
               onPress: () =>
-                onChange(day === picked ? "" : withDay(value, day, "optional", zone, now)),
+                day === picked
+                  ? takeOff("", ["calendar", "clock"])
+                  : onChange(withDay(value, day, "optional", zone, now)),
             };
           })}
         />
-        <ToolButton
-          icon="calendar"
-          label="another day"
-          open={open === "calendar"}
-          onPress={() => onOpen("calendar")}
-        />
       </View>
       <View style={styles.row}>
+        <ToolButton
+          icon="clock"
+          label={zone === browserTimezone() ? "clock" : "their clock"}
+          // Late in the evening every time offered is over
+          text={times.length === 0 ? "pick a time" : undefined}
+          open={open === "clock"}
+          onPress={() => onOpen("clock")}
+        />
         <Strip
           label={zone === browserTimezone() ? "time" : "time on their clock"}
-          items={timesFor(value, zone, now).map((minutes) => ({
+          items={times.map((minutes) => ({
             key: String(minutes),
             label: clockText(minutes),
             selected: minutes === time,
             onPress: () =>
-              onChange(
-                minutes === time ? allDay(value, zone) : withMinutes(value, minutes, zone, now)
-              ),
+              minutes === time
+                ? takeOff(allDay(value, zone), ["clock"])
+                : onChange(withMinutes(value, minutes, zone, now)),
           }))}
-        />
-        <ToolButton
-          icon="clock"
-          label="another time"
-          open={open === "clock"}
-          onPress={() => onOpen("clock")}
         />
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  rows: { gap: SPACE.small },
-  row: { flexDirection: "row", gap: SPACE.small },
-});
+const styles = StyleSheet.create({ row: { flexDirection: "row", marginLeft: -TOOL_PADDING } });

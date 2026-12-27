@@ -2,10 +2,11 @@ import { pickDate, pickTime, timeOf } from "@heycapy/core/items/edit-draft";
 import { dueClock, dueDate } from "@heycapy/core/items/due-label";
 import { WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
 import { deadlineDate, timeOfDeadline, toH12 } from "@heycapy/core/time/editor";
-import { addLocalDays, localDateString, toLocal } from "@heycapy/core/time/zoned";
-import type { Minutes } from "./clock-time";
-import { DAYS_OFFERED, MORNING, TIME_CHOICES } from "./constants";
+import { addLocalDays, localDateString, localDateToDate, toLocal } from "@heycapy/core/time/zoned";
+import { DAYS_OFFERED, LAST_MINUTE, MORNING, TIME_CHOICES } from "./constants";
 
+// Minutes since midnight
+export type Minutes = number;
 // "" for none, "YYYY-MM-DD" for a whole day, else the exact moment
 export type When = string;
 // Whether a time can be set with the date, has to be, or can't
@@ -49,6 +50,10 @@ export const nextDays = (now: Date, zone: string): string[] =>
     localDateString(addLocalDays(now, days, zone), zone)
   );
 
+// "YYYY-MM-DD" that many days on
+export const dayAfter = (day: string, days: number): string =>
+  localDateString(addLocalDays(localDateToDate(day, "UTC"), days, "UTC"), "UTC");
+
 // Those still to come today, and the one it has
 export function timesFor(when: When, zone: string, now: Date): Minutes[] {
   const [today] = nextDays(now, zone);
@@ -58,12 +63,20 @@ export function timesFor(when: When, zone: string, now: Date): Minutes[] {
   return [...new Set(own === null ? offered : [...offered, own])].sort((a, b) => a - b);
 }
 
+// Where the clock starts from without a time, never one that is already over
+export const firstTime = (when: When, zone: string, now: Date): Minutes =>
+  timesFor(when, zone, now)[0] ?? Math.min(minutesNow(now, zone) + 60, LAST_MINUTE);
+
 export const allDay = (when: When, zone: string): When => deadlineDate(when, zone);
 
 export function dayText(when: When, zone: string): string {
   const at = asDate(when, zone);
   return `${WEEKDAY_SHORT_NAMES[at.getDay()] ?? ""} ${dueDate(at)}`.trim();
 }
+
+// "6 pm", "7:45 am"
+export const clockText = (time: Minutes): string =>
+  dueClock(new Date(2000, 0, 1, Math.floor(time / 60), time % 60)).replace(":00", "");
 
 export const timeText = (when: When, zone: string): string => dueClock(asDate(when, zone));
 

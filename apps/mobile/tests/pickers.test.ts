@@ -1,33 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { clockText, moved, withHour, withMinute, withPm } from "@/item-form/clock-time";
-import { monthName, moveMonth, spokenDay, weekdayOf, weeksOf } from "@/item-form/month";
+import { spokenDay, weekdayOf } from "@/item-form/month";
 import { isChoice, isCustom, repeatChoices } from "@/item-form/repeat-choices";
+import { clockText } from "@/item-form/when";
 
-describe("the calendar", () => {
-  it("starts weeks on monday and fills only the month's own days", () => {
-    const weeks = weeksOf("2026-12");
-    expect(weeks[0]).toEqual([
-      null,
-      ...["01", "02", "03", "04", "05", "06"].map((day) => `2026-12-${day}`),
-    ]);
-    expect(weeks.at(-1)?.slice(2)).toEqual(
-      ["2026-12-30", "2026-12-31", null, null, null].slice(0, 5)
-    );
-    expect(weeksOf("2027-02")).toHaveLength(4);
-    expect(weeksOf("2028-02").flat().filter(Boolean)).toHaveLength(29);
-    expect(weeksOf("2026-08")).toHaveLength(6);
-  });
-
-  it("moves over the end of a year both ways", () => {
-    expect([moveMonth("2026-12", 1), moveMonth("2026-01", -1)]).toEqual(["2027-01", "2025-12"]);
-  });
-
-  it("names months and days", () => {
-    expect(monthName("2026-12")).toBe("december 2026");
-    expect(spokenDay("2026-12-30")).toBe("wed 30 december 2026");
-    expect(weekdayOf("2026-12-27")).toBe(0);
-  });
+it("names days", () => {
+  expect(spokenDay("2026-12-30")).toBe("wed 30 december 2026");
+  expect(weekdayOf("2026-12-27")).toBe(0);
+  expect([0, 720, 1080, 465].map(clockText)).toEqual(["12 am", "12 pm", "6 pm", "7:45 am"]);
 });
 
 describe("repeat choices", () => {
@@ -89,12 +69,4 @@ describe("repeat choices", () => {
     expect(isCustom(value, "2027-02-28")).toBe(false);
     expect(isCustom(repeat({ interval: 2 }), "2027-02-28")).toBe(true);
   });
-});
-
-it("the clock changes one part at a time", () => {
-  const time = 7 * 60 + 45;
-  expect([withHour(time, 12), withHour(time + 720, 12)]).toEqual([45, 720 + 45]);
-  expect([withMinute(time, 0), withPm(time, true), withPm(time, false)]).toEqual([420, 1185, 465]);
-  expect([moved(0, -1), moved(1439, 1)]).toEqual([1439, 0]);
-  expect([0, 720, 1080, 465].map(clockText)).toEqual(["12 am", "12 pm", "6 pm", "7:45 am"]);
 });

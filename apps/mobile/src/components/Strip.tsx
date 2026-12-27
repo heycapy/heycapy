@@ -1,14 +1,12 @@
 import { useEffect, useRef } from "react";
-import { Pressable, ScrollView, StyleSheet, type ScrollViewInstance } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { COLORS, CONTROL_HEIGHT } from "@/theme/constants";
 import { Text } from "./Text";
 
 export type StripItem = {
   key: string;
   label: string;
-  // A small line over the label
-  over?: string;
   spoken?: string;
   selected: boolean;
   onPress: () => void;
@@ -53,7 +51,6 @@ export function Strip({ label, items }: { label: string; items: StripItem[] }) {
         show(selected);
       }}
       style={styles.strip}
-      contentContainerStyle={styles.items}
     >
       {items.map((item) => (
         <Pressable
@@ -67,30 +64,17 @@ export function Strip({ label, items }: { label: string; items: StripItem[] }) {
             places.current.set(item.key, { x, width });
             if (item.key === selected) show(selected);
           }}
-          style={({ pressed }) => [
-            styles.item,
-            { borderRadius: radius },
-            item.selected && styles.selected,
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.item, pressed && styles.pressed]}
         >
-          {item.over !== undefined && (
+          <View style={[styles.face, { borderRadius: radius }, item.selected && styles.selected]}>
             <Text
               size="small"
-              color={item.selected ? "primaryForeground" : "mutedForeground"}
-              style={styles.over}
+              strong={item.selected}
+              color={item.selected ? "primary" : "mutedForeground"}
             >
-              {item.over}
+              {item.label}
             </Text>
-          )}
-          <Text
-            size={item.over === undefined ? "small" : undefined}
-            strong={item.selected}
-            color={item.selected ? "primaryForeground" : "foreground"}
-            style={item.over !== undefined && styles.under}
-          >
-            {item.label}
-          </Text>
+          </View>
         </Pressable>
       ))}
     </ScrollView>
@@ -99,17 +83,18 @@ export function Strip({ label, items }: { label: string; items: StripItem[] }) {
 
 const styles = StyleSheet.create({
   strip: { flex: 1 },
-  items: { gap: SPACE.small },
   item: {
     minWidth: CONTROL_HEIGHT,
     minHeight: CONTROL_HEIGHT,
+    justifyContent: "center",
+  },
+  // Smaller than what can be tapped, so that two under each other stay apart
+  face: {
+    minHeight: CONTROL_HEIGHT - 12,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 12,
-    backgroundColor: COLORS.muted,
   },
-  over: { fontSize: 12, lineHeight: 15 },
-  under: { lineHeight: 21 },
-  selected: { backgroundColor: COLORS.primary },
+  selected: { backgroundColor: COLORS.muted },
   pressed: { opacity: 0.6 },
 });
