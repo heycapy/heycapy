@@ -60,6 +60,40 @@ async function shared() {
   return { owner, friend, bucketId, id };
 }
 
+describe("members' timezones", () => {
+  const zones = (page: ReturnType<typeof fetchPage>) =>
+    Object.fromEntries(
+      page.records.flatMap((r) =>
+        r.entity === "bucket_member" ? [[r.data.userId, r.data.timezone]] : []
+      )
+    );
+  const move = (userId: number, timezone: string) =>
+    db.update(userSettings).set({ timezone }).where(eq(userSettings.userId, userId)).run();
+
+  it("come with the members, and again when one of them moves", async () => {
+    const { owner, friend } = await shared();
+    move(friend, "Europe/London");
+    const first = fetchPage(owner, 0);
+    expect(zones(first)).toEqual({ [owner]: "UTC", [friend]: "Europe/London" });
+
+    move(friend, "America/New_York");
+    expect(zones(fetchPage(owner, first.cursor))).toEqual({ [friend]: "America/New_York" });
+  });
+
+  it("are only sent to people in the same bucket", async () => {
+    const { friend } = await shared();
+    const stranger = await seedUser();
+    await seedBucket(stranger);
+    expect(zones(fetchPage(stranger, 0))).not.toHaveProperty(String(friend));
+  });
+
+  it("read as not set for someone without saved settings", async () => {
+    const { owner, friend } = await shared();
+    db.delete(userSettings).where(eq(userSettings.userId, friend)).run();
+    expect(zones(fetchPage(owner, 0))[friend]).toBe("UTC");
+  });
+});
+
 describe("reminder settings", () => {
   const save = (userId: number, from: string | null, to: string | null) =>
     db
@@ -70,9 +104,10 @@ describe("reminder settings", () => {
 
   it("come with every page, each person's own, also when nothing else changed", async () => {
     const { owner, friend } = await shared();
+    save(friend, null, null);
+    save(owner, null, null);
     const { cursor } = fetchPage(friend, 0);
     save(friend, "22:00", "07:00");
-    save(owner, null, null);
 
     const page = fetchPage(friend, cursor);
     expect(page.records).toEqual([]);

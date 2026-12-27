@@ -35,8 +35,9 @@ export function withServerBadges(
   return badges;
 }
 
-// Who is in a bucket as far as the device knows: names and avatars sync, a clock and whether
-// someone can be reminded do not, so they read as unknown until the server can be asked
+// Who is in a bucket as far as the device knows. Whether someone can be reminded and the name of
+// their place come from the server, and their clock is only used along with that name, so all
+// three read as unknown until it can be asked
 export function membersOf(records: StoredRecord[], bucketId: number, me: number): BucketMember[] {
   const members: BucketMember[] = [];
   for (const r of records) {

@@ -158,25 +158,34 @@ function memberRows(
   limit?: number
 ): PullRecord[] {
   const query = h
-    .select({ member: bucketMembers, username: users.username, avatar: users.avatar })
+    .select({
+      member: bucketMembers,
+      username: users.username,
+      avatar: users.avatar,
+      timezone: userSettings.timezone,
+    })
     .from(bucketMembers)
     .innerJoin(users, eq(users.id, bucketMembers.userId))
+    .leftJoin(userSettings, eq(userSettings.userId, users.id))
     .where(where)
     .orderBy(asc(bucketMembers.rev));
-  return (limit ? query.limit(limit) : query).all().map(({ member, username, avatar }) => ({
-    entity: "bucket_member",
-    id: member.id,
-    rev: member.rev,
-    data: {
-      bucketId: member.bucketId,
-      userId: member.userId,
-      role: member.role,
-      sortOrder: member.sortOrder,
-      channels: member.userId === userId ? member.channels : null,
-      username,
-      avatar,
-    },
-  }));
+  return (limit ? query.limit(limit) : query)
+    .all()
+    .map(({ member, username, avatar, timezone }) => ({
+      entity: "bucket_member",
+      id: member.id,
+      rev: member.rev,
+      data: {
+        bucketId: member.bucketId,
+        userId: member.userId,
+        role: member.role,
+        sortOrder: member.sortOrder,
+        channels: member.userId === userId ? member.channels : null,
+        username,
+        avatar,
+        timezone: timezone ?? UNSET_TIMEZONE,
+      },
+    }));
 }
 
 function itemData(row: Item, assigneeIds: number[]): WireItem {

@@ -31,6 +31,8 @@ export type WireBucketMember = {
   channels: string | null;
   username: string | null;
   avatar: string | null;
+  // Missing on rows a device stored before it was sent
+  timezone?: string;
 };
 
 export type WireItem = {

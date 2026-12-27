@@ -11,6 +11,7 @@ import {
   syncState,
   syncTombstones,
   users,
+  userSettings,
 } from "@/lib/db/schema";
 import { TOMBSTONE_RETENTION_DAYS } from "@/constants";
 import { executeToolCall } from "@/lib/ai/capyTools";
@@ -230,6 +231,24 @@ describe("the writers in the app all stamp", () => {
     expect(memberships(other).every((m) => m.rev > seen)).toBe(true);
     expect(memberships(owner).every((m) => m.rev <= seen)).toBe(true);
     expect(alone).toBeGreaterThan(0);
+  });
+
+  it("a person moving to another timezone stamps their memberships, saving the same one does not", async () => {
+    const owner = await seedUser("Europe/London");
+    const other = await seedUser("Europe/London");
+    const shared = await seedBucket(owner);
+    db.insert(bucketMembers).values({ bucketId: shared, userId: other }).run();
+    const membership = (userId: number) =>
+      db.select().from(bucketMembers).where(eq(bucketMembers.userId, userId)).get();
+    const seen = counter();
+    const move = (timezone: string) =>
+      db.update(userSettings).set({ timezone }).where(eq(userSettings.userId, other)).run();
+
+    move("Europe/London");
+    expect(counter()).toBe(seen);
+    move("Asia/Kolkata");
+    expect(membership(other)?.rev).toBeGreaterThan(seen);
+    expect(membership(owner)?.rev).toBeLessThanOrEqual(seen);
   });
 
   it("deleting the person who ticked an item, which only clears the name on it", async () => {

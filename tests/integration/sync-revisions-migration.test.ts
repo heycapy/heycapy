@@ -66,10 +66,10 @@ function everyRevision(sqlite: Database.Database) {
 
 describe("migration 0057, revisions for what already exists", () => {
   it("numbers every existing row once, tables in a fixed order and each by its id", () => {
-    const { sqlite, db, folder } = openBeforeMigration();
+    const { sqlite, db } = openBeforeMigration();
     seed(sqlite);
 
-    migrate(db, { migrationsFolder: folder });
+    migrate(db, { migrationsFolder: migrationsUpTo("0058_sync_devices") });
 
     const all = everyRevision(sqlite);
     expect(all.map((r) => r.rev)).toEqual(Array.from({ length: all.length }, (_, i) => i + 1));
@@ -168,5 +168,28 @@ describe("migration 0057, revisions for what already exists", () => {
     expect(() => sqlite.prepare("INSERT INTO sync_state (id) VALUES (2)").run()).toThrow(
       /CHECK constraint/
     );
+  });
+});
+
+describe("migration 0066, members' timezones for devices that synced before it", () => {
+  it("gives every membership a new, distinct revision and leaves the rest alone", () => {
+    const sqlite = new Database(path.join(tempDir("heycapy-zones-"), "db.sqlite"));
+    sqlite.pragma("foreign_keys = ON");
+    const db = drizzle(sqlite);
+    migrate(db, { migrationsFolder: migrationsUpTo("0066_member_timezones") });
+    seed(sqlite);
+    const before = everyRevision(sqlite);
+    const seen = Math.max(...before.map((r) => r.rev));
+
+    migrate(db, { migrationsFolder: MIGRATIONS });
+
+    const after = everyRevision(sqlite);
+    const rest = (rows: typeof before) => rows.filter((r) => r.table !== "bucket_members");
+    expect(rest(after)).toEqual(rest(before));
+    const members = after.filter((r) => r.table === "bucket_members").map((r) => r.rev);
+    expect(members.length).toBeGreaterThan(0);
+    expect(members.every((rev) => rev > seen)).toBe(true);
+    expect(new Set(members).size).toBe(members.length);
+    sqlite.close();
   });
 });
