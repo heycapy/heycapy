@@ -95,13 +95,15 @@ describe("what a pull page sends", () => {
   it("sends a date the way JSON would have sent the Date", async () => {
     const owner = await seedUser();
     const bucketId = await seedBucket(owner);
-    await seedItem(owner, bucketId, { deadline: new Date(T0.getTime() + HOUR) });
+    const id = await seedItem(owner, bucketId, { deadline: new Date(T0.getTime() + HOUR) });
 
     const page = pull(db, owner, 0, 100);
     if (page.reset) throw new Error("unexpected reset");
     const item = page.records.find((r) => r.entity === "item");
+    const row = db.select().from(items).where(eq(items.id, id)).get();
+    expect(row?.createdAt).toBeInstanceOf(Date);
     expect(item?.entity === "item" && item.data.createdAt).toBe(
-      JSON.parse(JSON.stringify(new Date(db.select().from(items).get()?.createdAt ?? 0)))
+      JSON.parse(JSON.stringify(row?.createdAt))
     );
   });
 });
