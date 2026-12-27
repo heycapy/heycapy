@@ -1,12 +1,19 @@
 import * as chrono from "chrono-node/en";
 import {
   TITLE_DATE_AMBIGUOUS_WORDS,
+  TITLE_DATE_FROM_NOW,
   TITLE_DATE_LEAD_WORDS,
   TITLE_DATE_MORNING,
   TITLE_DATE_MORNING_HOUR,
   TITLE_DATE_TIME_WORDS,
 } from "./constants";
-import { buildDeadline, deadlineDate, defaultTimeFor } from "../time/editor";
+import {
+  browserTimezone,
+  buildDeadline,
+  deadlineDate,
+  defaultTimeFor,
+  moveClock,
+} from "../time/editor";
 
 export type TitleDate = {
   start: number;
@@ -47,8 +54,20 @@ function toDeadline(result: chrono.ParsedResult, now: Date): string {
   return buildDeadline(day, time.hour, time.min, time.ampm);
 }
 
-export function findTitleDate(title: string, now = new Date()): TitleDate | null {
-  const result = chrono.casual.parse(title, now, { forwardDate: true }).find((r) => isDate(r));
+// "5pm EST" is that moment, whichever clock the item is on
+const namesItsClock = ({ start }: chrono.ParsedResult) =>
+  start.isCertain("timezoneOffset") && !start.tags().has(TITLE_DATE_FROM_NOW);
+
+// The library only reads dates on this device's clock, so for an item on another one it is told the
+// time over there, and the answer is moved back
+export function findTitleDate(
+  title: string,
+  now = new Date(),
+  timezone = browserTimezone()
+): TitleDate | null {
+  const here = browserTimezone();
+  const nowThere = new Date(moveClock(now.toISOString(), timezone, here));
+  const result = chrono.casual.parse(title, nowThere, { forwardDate: true }).find((r) => isDate(r));
   if (!result) return null;
   const start = withLeadWord(title, result.index);
   const end = result.index + result.text.length;
@@ -58,5 +77,7 @@ export function findTitleDate(title: string, now = new Date()): TitleDate | null
     .filter(Boolean)
     .join("\n");
   if (!rest) return null;
-  return { start, end, title: rest, deadline: toDeadline(result, now) };
+  const read = toDeadline(result, nowThere);
+  const deadline = namesItsClock(result) ? read : moveClock(read, here, timezone);
+  return { start, end, title: rest, deadline };
 }

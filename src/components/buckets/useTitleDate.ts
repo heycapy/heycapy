@@ -10,7 +10,7 @@ export function useTitleDate(state: InlineDraftState, datePicked: boolean) {
   function update(next: InlineDraft) {
     const current = state.draftRef.current;
     if (!pickedByHand.current && next.title !== current.title) {
-      const found = findTitleDate(next.title);
+      const found = findTitleDate(next.title, new Date(), state.clock.zone);
       if (found) {
         if (before.current === null) before.current = current.deadline;
         next = { ...next, deadline: found.deadline };

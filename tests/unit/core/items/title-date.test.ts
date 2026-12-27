@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterAll, beforeAll, describe, it, expect } from "vitest";
 import { findTitleDate } from "@heycapy/core/items/title-date";
 
 // Wednesday Sep 30 2026, 10:00 in the machine's timezone, like the browser's
@@ -95,5 +95,37 @@ describe("findTitleDate", () => {
 
   it("leaves a title that is only a date alone, so it isn't emptied", () => {
     expect(findTitleDate("tomorrow", now)).toBeNull();
+  });
+});
+
+describe("findTitleDate for an item on another clock", () => {
+  const LONDON = "Europe/London";
+  const zoneBefore = process.env.TZ;
+  beforeAll(() => void (process.env.TZ = "Asia/Kolkata"));
+  afterAll(() => {
+    if (zoneBefore === undefined) delete process.env.TZ;
+    else process.env.TZ = zoneBefore;
+  });
+
+  // Wednesday Dec 30, 02:00 in Kolkata and still Tuesday 20:30 in London
+  const night = new Date("2026-12-29T20:30:00.000Z");
+  const read = (typed: string) => findTitleDate(typed, night, LONDON)?.deadline;
+
+  it("reads times and days as they are over there", () => {
+    expect(read("call mum friday 5pm")).toBe("2027-01-01T17:00:00.000Z");
+    expect(read("call mum tomorrow")).toBe("2026-12-30T09:00:00.000Z");
+    expect(read("call mum tomorrow morning")).toBe("2026-12-30T09:00:00.000Z");
+    expect(read("call mum today")).toBe("2026-12-29T21:00:00.000Z");
+    expect(findTitleDate("call mum tomorrow", night)?.deadline).toBe("2026-12-31T03:30:00.000Z");
+  });
+
+  it("keeps a time counted from now, or one that names its own timezone, at that moment", () => {
+    expect(read("call mum in 30 min")).toBe("2026-12-29T21:00:00.000Z");
+    expect(read("call mum friday 5pm EST")).toBe("2027-01-01T22:00:00.000Z");
+    expect(read("call mum friday 5pm IST")).toBe("2027-01-01T11:30:00.000Z");
+  });
+
+  it("uses that clock's own offset on the day, also after the clocks change", () => {
+    expect(read("call mum july 1 at 5pm")).toBe("2027-07-01T16:00:00.000Z");
   });
 });

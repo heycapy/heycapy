@@ -73,3 +73,5 @@ export const TITLE_DATE_TIME_WORDS = /\b(morning|afternoon|evening|tonight|night
 // The library's "morning" is 6am, ours matches the 9am a picked date starts at
 export const TITLE_DATE_MORNING = /\bmorning\b/i;
 export const TITLE_DATE_MORNING_HOUR = 9;
+// How the date library marks a time counted from now, like "in 30 min"
+export const TITLE_DATE_FROM_NOW = "result/relativeDateAndTime";
