@@ -1,3 +1,6 @@
+import type { RecurringConfig } from "../rules/schemas";
+import { WEEKEND } from "../time/constants";
+
 export const ITEM_STATUS = {
   active: "active",
   completed: "completed",
@@ -23,3 +26,39 @@ export const LAST_DAY_OF_MONTH = 31;
 export const DUE_NEAR_DAYS = 2;
 // Within this many days the row names the weekday, further out the date
 export const DUE_WEEKDAY_DAYS = 6;
+
+export const RECURRING_FREQUENCIES = [
+  { value: "daily", label: "day" },
+  { value: "weekly", label: "week" },
+  { value: "monthly", label: "month" },
+  { value: "yearly", label: "year" },
+] as const;
+
+// What a repeat starts as before anything is picked
+export const CUSTOM_REPEAT: RecurringConfig = {
+  enabled: true,
+  frequency: "monthly",
+  interval: 1,
+  endDate: null,
+};
+
+export const REPEAT_PRESETS = [
+  {
+    id: "daily",
+    label: "every day",
+    config: { enabled: true, frequency: "daily", interval: 1, endDate: null },
+  },
+  {
+    id: "weekend",
+    label: "every weekend",
+    config: {
+      enabled: true,
+      frequency: "weekly",
+      interval: 1,
+      endDate: null,
+      weekdays: [...WEEKEND],
+    },
+  },
+] as const satisfies readonly { id: string; label: string; config: RecurringConfig }[];
+
+export type RepeatPresetId = (typeof REPEAT_PRESETS)[number]["id"];

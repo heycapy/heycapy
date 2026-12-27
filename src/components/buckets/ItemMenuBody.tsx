@@ -9,7 +9,7 @@ import { clockTime, formatShort, formatWeekdayDate } from "@/lib/format-date";
 import { deadlineDate, itemDeadline } from "@heycapy/core/time/editor";
 import { deadlineOn, quickDates } from "@/lib/items/quick-dates";
 import { parseRecurring } from "@heycapy/core/items/occurrence";
-import { repeatLabel } from "@/lib/items/repeat-label";
+import { repeatLabel } from "@heycapy/core/items/repeat-label";
 import type { ReminderBadge } from "@/lib/reminders/status";
 import { ItemReminderInfo } from "./ItemReminderInfo";
 import { AssignChips, AssignList } from "./ItemMenuAssign";

@@ -1,4 +1,4 @@
-import type { RecurringConfig } from "@heycapy/core/rules/schemas";
+import type { RecurringConfig } from "../rules/schemas";
 import { REPEAT_PRESETS, type RepeatPresetId } from "./constants";
 
 const sameDays = (a: readonly number[] = [], b: readonly number[] = []) =>
@@ -18,4 +18,11 @@ export function repeatPreset(config: RecurringConfig | null | undefined): Repeat
         : "weekdays" in preset && sameDays(config.weekdays, preset.weekdays))
   );
   return match?.id ?? null;
+}
+
+// With no day left picked, the deadline's own weekday counts
+export function toggleRepeatDay(config: RecurringConfig, day: number): RecurringConfig {
+  const current = config.weekdays ?? [];
+  const next = current.includes(day) ? current.filter((d) => d !== day) : [...current, day];
+  return { ...config, weekdays: next.length > 0 ? next : undefined };
 }

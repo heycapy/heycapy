@@ -21,7 +21,7 @@ import type { MenuAt } from "./ItemMenu";
 import { pendingRemindAgainAt } from "@/lib/reminders/remind-again";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { parseRecurring } from "@heycapy/core/items/occurrence";
-import { repeatLabel } from "@/lib/items/repeat-label";
+import { repeatLabel } from "@heycapy/core/items/repeat-label";
 import { AssigneeStack } from "./AssigneeStack";
 import { ItemDue } from "./ItemDue";
 import { MODAL_PANEL_SELECTOR } from "@/components/ui/constants";

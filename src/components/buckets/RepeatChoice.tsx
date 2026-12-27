@@ -1,16 +1,9 @@
 import { useState } from "react";
 import { OptionButton } from "@/components/ui/OptionButton";
-import { REPEAT_PRESETS } from "@/lib/items/constants";
-import { repeatPreset } from "@/lib/items/repeat-presets";
+import { CUSTOM_REPEAT, REPEAT_PRESETS } from "@heycapy/core/items/constants";
+import { repeatPreset } from "@heycapy/core/items/repeat";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { RecurringPicker, type RecurringPickerProps } from "./RecurringPicker";
-
-const CUSTOM_START: RecurringConfig = {
-  enabled: true,
-  frequency: "monthly",
-  interval: 1,
-  endDate: null,
-};
 
 type RepeatChoiceProps = RecurringPickerProps & { onDone: () => void };
 
@@ -51,7 +44,7 @@ export function RepeatChoice({ onDone, ...picker }: RepeatChoiceProps) {
           active={custom}
           onClick={() => {
             setCustomOpen(true);
-            if (!on) onChange(CUSTOM_START);
+            if (!on) onChange(CUSTOM_REPEAT);
           }}
         >
           custom

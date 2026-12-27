@@ -1,7 +1,6 @@
 import type { IconName } from "@/components/ui/icons";
 
 import type { RecurrenceMode, StatusDef } from "@heycapy/core/rules/schemas";
-import { REMINDER_UNITS } from "@/lib/reminders/constants";
 import type { BucketMember } from "@/lib/buckets/members";
 import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
@@ -68,18 +67,6 @@ export const LONG_PRESS_MS = 500;
 export const LONG_PRESS_SLOP = 8;
 
 export const BUCKET_PALETTE = ["var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)", "var(--p5)"];
-
-export const RECURRING_FREQUENCIES = [
-  { value: "daily" as const, label: "day" },
-  { value: "weekly" as const, label: "week" },
-  { value: "monthly" as const, label: "month" },
-  { value: "yearly" as const, label: "year" },
-];
-
-// Minutes before the deadline offered in the item form's reminder picker
-export const REMINDER_PRESETS = [0, 15, 30, 60, 120, 1440, 2880, 10080];
-
-export const CUSTOM_REMINDER_UNITS = [...REMINDER_UNITS].reverse();
 
 export const SORT_OPTIONS: { value: SortBy; label: string }[] = [
   { value: "deadline", label: "deadline" },

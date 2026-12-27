@@ -12,14 +12,11 @@ export const APP_DESCRIPTION =
 export const JWT_SECRET_MIN_LENGTH = 32;
 export const SECRET_PLACEHOLDER_PREFIX = "change-me";
 
-// Indexed like Date.getDay(): 0 = Sunday
-export const WEEKDAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 export const QUICK_DATES = [
   { label: "due today", days: 0 },
   { label: "due tomorrow", days: 1 },
   { label: "due next week", days: 7 },
 ] as const;
-export const WORK_WEEK = [1, 2, 3, 4, 5];
 export const TRASH_RETENTION_DAYS = 30;
 // A device that was away longer than this downloads everything again, it can no longer be told what was deleted
 export const TOMBSTONE_RETENTION_DAYS = 90;

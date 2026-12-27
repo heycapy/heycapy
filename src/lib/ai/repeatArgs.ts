@@ -1,4 +1,4 @@
-import { WEEKDAY_NAMES } from "@/constants";
+import { WEEKDAY_NAMES } from "@heycapy/core/time/constants";
 import { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 

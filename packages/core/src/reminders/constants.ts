@@ -22,3 +22,14 @@ export const QUICK_REMIND_VALUES = [
   "tomorrow",
 ] as const satisfies readonly QuickRemindChoice[];
 export const DEFAULT_REMINDER_BUTTONS: QuickRemindChoice[] = ["60", "tomorrow"];
+
+// Largest first, so a reminder is named in the biggest unit that fits exactly
+export const REMINDER_UNITS = [
+  { mins: 7 * 24 * 60, name: "week" },
+  { mins: 24 * 60, name: "day" },
+  { mins: 60, name: "hour" },
+  { mins: 1, name: "min" },
+] as const;
+export const CUSTOM_REMINDER_UNITS = [...REMINDER_UNITS].reverse();
+// Minutes before the deadline offered when picking an item's reminders
+export const REMINDER_PRESETS = [0, 15, 30, 60, 120, 1440, 2880, 10080];

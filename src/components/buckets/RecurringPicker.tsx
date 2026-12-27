@@ -3,21 +3,17 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { OptionButton } from "@/components/ui/OptionButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { TextButton } from "@/components/ui/TextButton";
-import { WEEKDAY_NAMES, WORK_WEEK } from "@/constants";
-import { describeRepeat } from "@/lib/items/repeat-label";
-import { RECURRING_FREQUENCIES } from "./constants";
+import { MONDAY_FIRST, WEEKDAY_NAMES, WORK_WEEK } from "@heycapy/core/time/constants";
+import { toggleRepeatDay } from "@heycapy/core/items/repeat";
+import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { LABEL, MUTED } from "@/components/layout/settings-constants";
 import { smoothScroll } from "@/lib/motion";
-import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
-
-const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
-
-function toggleDay(config: RecurringConfig, day: number): RecurringConfig {
-  const current = config.weekdays ?? [];
-  const next = current.includes(day) ? current.filter((d) => d !== day) : [...current, day];
-  return { ...config, weekdays: next.length > 0 ? next : undefined };
-}
+import {
+  CUSTOM_REPEAT,
+  LAST_DAY_OF_MONTH,
+  RECURRING_FREQUENCIES,
+} from "@heycapy/core/items/constants";
 
 export type RecurringPickerProps = {
   recurring: RecurringConfig | null | undefined;
@@ -48,7 +44,7 @@ export function RecurringPicker({
   function toggle(on: boolean) {
     if (on === !!recurring?.enabled) return;
     turnedOn.current = on;
-    onChange(on ? { enabled: true, frequency: "monthly", interval: 1, endDate: null } : null);
+    onChange(on ? CUSTOM_REPEAT : null);
   }
 
   return (
@@ -117,7 +113,7 @@ export function RecurringPicker({
                   soft
                   key={day}
                   active={recurring.weekdays?.includes(day) ?? false}
-                  onClick={() => onChange(toggleDay(recurring, day))}
+                  onClick={() => onChange(toggleRepeatDay(recurring, day))}
                   disabled={disabled}
                 >
                   {WEEKDAY_NAMES[day]}

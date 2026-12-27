@@ -1,6 +1,7 @@
 import type { Tool } from "./types";
 import { FIELDS_PARAMETER } from "./bucketFieldTools";
-import { CAPY_ASSIGNEE, SETTABLE_ITEM_STATUSES, WEEKDAY_NAMES } from "@/constants";
+import { CAPY_ASSIGNEE, SETTABLE_ITEM_STATUSES } from "@/constants";
+import { WEEKDAY_NAMES } from "@heycapy/core/time/constants";
 import { ITEM_DESCRIPTION_MAX_LENGTH } from "@heycapy/core/items/constants";
 
 import {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { REPEAT_PRESETS } from "@/lib/items/constants";
-import { describeRepeat, repeatLabel } from "@/lib/items/repeat-label";
-import { repeatPreset } from "@/lib/items/repeat-presets";
+import { REPEAT_PRESETS } from "@heycapy/core/items/constants";
+import { describeRepeat, repeatLabel } from "@heycapy/core/items/repeat-label";
+import { repeatPreset, toggleRepeatDay } from "@heycapy/core/items/repeat";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
 const daily: RecurringConfig = { enabled: true, frequency: "daily", interval: 1, endDate: null };
@@ -44,4 +44,11 @@ describe("weekend wording", () => {
     expect(repeatLabel(weekend)).toBe("weekends");
     expect(describeRepeat({ ...weekend, interval: 2 })).toBe("every 2 weeks on weekends");
   });
+});
+
+it("picks and drops weekdays, and goes back to the deadline's own day with none left", () => {
+  const monday = toggleRepeatDay({ ...weekend, weekdays: undefined }, 1);
+  expect(monday.weekdays).toEqual([1]);
+  expect(toggleRepeatDay(monday, 3).weekdays).toEqual([1, 3]);
+  expect(toggleRepeatDay(monday, 1).weekdays).toBeUndefined();
 });

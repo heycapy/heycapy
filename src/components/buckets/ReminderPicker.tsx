@@ -1,13 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { TextButton } from "@/components/ui/TextButton";
 import { OptionButton } from "@/components/ui/OptionButton";
-import { describeReminder } from "@/lib/items/reminder-label";
-
-import { CUSTOM_REMINDER_UNITS, REMINDER_PRESETS } from "./constants";
+import { customReminder, describeReminder, withReminder } from "@heycapy/core/reminders/custom";
 import { HINT, LABEL, MUTED } from "@/components/layout/settings-constants";
 import {
-  MAX_REMINDER_OFFSET_MINS,
+  CUSTOM_REMINDER_UNITS,
   MAX_REMINDERS_PER_ITEM,
+  REMINDER_PRESETS,
 } from "@heycapy/core/reminders/constants";
 
 type ReminderPickerProps = {
@@ -38,7 +37,7 @@ export function ReminderPicker({
   const presets = REMINDER_PRESETS.filter((m) => !reminders.includes(m));
 
   function add(mins: number) {
-    onChange([...new Set([...reminders, mins])].sort((a, b) => b - a));
+    onChange(withReminder(reminders, mins));
     closeAdding();
   }
 
@@ -49,17 +48,9 @@ export function ReminderPicker({
   }
 
   function addCustom() {
-    const n = parseInt(amount, 10);
-    if (!Number.isFinite(n) || n < 1) {
-      setCustomError("enter a number");
-      return;
-    }
-    const mins = n * unitMins;
-    if (mins > MAX_REMINDER_OFFSET_MINS) {
-      setCustomError(`up to ${MAX_REMINDER_OFFSET_MINS / (24 * 60)} days before`);
-      return;
-    }
-    add(mins);
+    const custom = customReminder(amount, unitMins);
+    if (!custom.ok) return setCustomError(custom.error);
+    add(custom.mins);
   }
 
   return (
