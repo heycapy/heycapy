@@ -14,3 +14,8 @@ export const DATE_SHORTCUTS = [
 ] as const;
 
 export const LAST_DAY_OF_MONTH = 31;
+
+// An item's row says "in 2d" in the normal text colour up to here, muted after
+export const DUE_NEAR_DAYS = 2;
+// Within this many days the row names the weekday, further out the date
+export const DUE_WEEKDAY_DAYS = 6;

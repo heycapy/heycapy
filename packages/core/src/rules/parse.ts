@@ -1,6 +1,6 @@
-import { ItemsRules, MemberChannels, NotificationRules } from "@heycapy/core/rules/schemas";
+import { ItemsRules, MemberChannels, NotificationRules } from "./schemas";
 
-import { QUICK_REMIND_VALUES, type QuickRemindChoice } from "@heycapy/core/reminders/constants";
+import { QUICK_REMIND_VALUES, type QuickRemindChoice } from "../reminders/constants";
 
 function parseJson(raw: string | null | undefined): Record<string, unknown> {
   try {

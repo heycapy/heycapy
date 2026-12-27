@@ -1,6 +1,6 @@
 import type { ItemId } from "@/types/ids";
 import { recordSystemError } from "@/lib/system-errors";
-import { memberChannels, parseNotificationRules } from "@/lib/rules";
+import { memberChannels, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { and, asc, eq, gt, inArray, max, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { DbHandle } from "@/lib/db/handle";

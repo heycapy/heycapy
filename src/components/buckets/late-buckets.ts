@@ -1,4 +1,4 @@
-import { relativeTime } from "@/lib/items/relative-day";
+import { relativeTime } from "@heycapy/core/items/relative-day";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import type { OpenItem } from "@/lib/items/open-items";
 

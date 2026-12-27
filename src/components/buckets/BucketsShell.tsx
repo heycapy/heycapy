@@ -22,7 +22,7 @@ import { useLayoutStore } from "@/store/layout";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { useLastBucket } from "@/hooks/useLastBucket";
 import { itemLink } from "@/lib/items/item-link";
-import { parseItemsRules } from "@/lib/rules";
+import { parseItemsRules } from "@heycapy/core/rules/parse";
 import type { ViewerBucket } from "@/lib/buckets/access";
 import type { CrossBucketItems } from "@/lib/items/today";
 

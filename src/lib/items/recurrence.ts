@@ -7,7 +7,7 @@ import type { DbHandle } from "@/lib/db/handle";
 import { buckets, items } from "@/lib/db/schema";
 import { findAccessibleItem } from "@/lib/buckets/access";
 import { dataEvents } from "@/lib/events";
-import { parseItemsRules } from "@/lib/rules";
+import { parseItemsRules } from "@heycapy/core/rules/parse";
 import {
   lastNotifiedAt,
   refreshItemReminders,

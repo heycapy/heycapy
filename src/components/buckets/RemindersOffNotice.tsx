@@ -1,4 +1,4 @@
-import { memberChannels } from "@/lib/rules";
+import { memberChannels } from "@heycapy/core/rules/parse";
 import { useEffect, useState } from "react";
 import { TextButton } from "@/components/ui/TextButton";
 import { getNotifAvailabilityAction } from "@/app/(app)/actions";

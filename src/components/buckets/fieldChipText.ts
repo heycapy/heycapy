@@ -1,5 +1,5 @@
 import { formatDisplay } from "@/components/ui/DatePicker";
-import { dueClock, dueDate } from "@/lib/format-date";
+import { dueClock, dueDate } from "@heycapy/core/items/due-label";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import type { FieldChip } from "./detailRegistry";
 

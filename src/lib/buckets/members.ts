@@ -12,7 +12,7 @@ import {
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { placeName } from "@/lib/timezones/place";
 import { channelDecisions, getChannelSettings } from "@/lib/notifications/channels";
-import { memberChannels } from "@/lib/rules";
+import { memberChannels } from "@heycapy/core/rules/parse";
 import { encryptValue, generateWebhookKey } from "@/lib/crypto";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];

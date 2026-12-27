@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { findAccessibleBucket } from "@/lib/buckets/access";
-import { parseItemsRules } from "@/lib/rules";
+import { parseItemsRules } from "@heycapy/core/rules/parse";
 import {
   getChannelSettings,
   getMemberChannels,

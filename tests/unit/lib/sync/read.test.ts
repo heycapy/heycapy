@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { recordKey } from "@heycapy/core/sync/apply";
-import {
-  listBucketItems,
-  membersOf,
-  localBadges,
-  withServerBadges,
-  type QueuedChanges,
-} from "@/lib/sync/client/read";
+import { listBucketItems, type QueuedChanges } from "@heycapy/core/items/list";
+import { localBadges, membersOf, withServerBadges } from "@/lib/sync/client/read";
 import type { PullRecord } from "@heycapy/core/sync/wire";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 

@@ -10,7 +10,7 @@ import { parseClock } from "@heycapy/core/time/zoned";
 import { BUCKET_NAME_MAX_LENGTH, DUPLICATE_BUCKET_NAME_ERROR } from "@/constants";
 import { getMemberChannels } from "@/lib/notifications/channels";
 import { defaultChannels, getNotificationDefaults } from "@/lib/notifications/defaults";
-import { parseNotificationRules } from "@/lib/rules";
+import { parseNotificationRules } from "@heycapy/core/rules/parse";
 import {
   BucketSchema,
   FOLLOWABLE_SETTINGS,

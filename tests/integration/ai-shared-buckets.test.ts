@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { bucketMembers, buckets, itemAssignees, items, users, userSettings } from "@/lib/db/schema";
 import { listLiveBuckets } from "@/lib/buckets/access";
 import { getMemberChannels } from "@/lib/notifications/channels";
-import { parseItemsRules } from "@/lib/rules";
+import { parseItemsRules } from "@heycapy/core/rules/parse";
 import { executeToolCall, getUpcomingItems } from "@/lib/ai/capyTools";
 import { withMemberNames } from "@/lib/ai/assigneeArgs";
 import { buildSystemPrompt } from "@/lib/ai/systemPrompt";

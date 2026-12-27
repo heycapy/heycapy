@@ -14,7 +14,7 @@ import { saveBucketSettings, saveMemberChannels } from "@/lib/buckets/settings";
 import { parseNotificationDefaults } from "@/lib/buckets/follow";
 import { getMemberChannels } from "@/lib/notifications/channels";
 import { createTelegramLinkCode } from "@/lib/notifications/telegram-link";
-import { parseNotificationRules } from "@/lib/rules";
+import { parseNotificationRules } from "@heycapy/core/rules/parse";
 import type { NotificationDefaults } from "@heycapy/core/rules/schemas";
 import {
   HOUR,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { memberChannels, parseItemsRules, parseNotificationRules } from "@/lib/rules";
+import { memberChannels, parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
 
 describe("rules helpers", () => {
   it("fall back to defaults for missing or malformed rules", () => {

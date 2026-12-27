@@ -14,16 +14,11 @@ export const SECRET_PLACEHOLDER_PREFIX = "change-me";
 
 // Indexed like Date.getDay(): 0 = Sunday
 export const WEEKDAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
-export const WEEKDAY_SHORT_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 export const QUICK_DATES = [
   { label: "due today", days: 0 },
   { label: "due tomorrow", days: 1 },
   { label: "due next week", days: 7 },
 ] as const;
-// An item's row says "in 2d" in the normal text colour up to here, muted after
-export const DUE_NEAR_DAYS = 2;
-// Within this many days the row names the weekday, further out the date
-export const DUE_WEEKDAY_DAYS = 6;
 export const WORK_WEEK = [1, 2, 3, 4, 5];
 export const TRASH_RETENTION_DAYS = 30;
 // A device that was away longer than this downloads everything again, it can no longer be told what was deleted

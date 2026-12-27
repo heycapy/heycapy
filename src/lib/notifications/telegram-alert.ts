@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { buckets, items, notificationQueue } from "@/lib/db/schema";
 import { deleteTelegramMessage, sendTelegram, sendTelegramItemNotification } from "./telegram";
 import { itemAlertHtml } from "./telegram-message";
-import { bucketReminderButtons } from "@/lib/rules";
+import { bucketReminderButtons } from "@heycapy/core/rules/parse";
 
 type AlertJob = typeof notificationQueue.$inferSelect;
 

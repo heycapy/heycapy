@@ -1,5 +1,5 @@
 import type { ItemId } from "@/types/ids";
-import { bucketReminderButtons } from "@/lib/rules";
+import { bucketReminderButtons } from "@heycapy/core/rules/parse";
 import { formatSlot, formatWhen } from "@/lib/format-date";
 
 import { and, eq, inArray } from "drizzle-orm";

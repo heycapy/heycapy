@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueLabel } from "@/lib/items/due-label";
+import { dueLabel } from "@heycapy/core/items/due-label";
 
 const at = (day: number, h = 0, m = 0) => new Date(2026, 10, day, h, m);
 const now = at(3, 15);

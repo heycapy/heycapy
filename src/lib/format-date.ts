@@ -1,4 +1,5 @@
-import { RELATIVE_DAY_NAMES, MONTH_SHORT_NAMES, WEEKDAY_SHORT_NAMES } from "@/constants";
+import { RELATIVE_DAY_NAMES, MONTH_SHORT_NAMES } from "@/constants";
+import { WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
 import { isAllDay, onViewerClock, toLocal } from "@heycapy/core/time/zoned";
 
 function localDayNumber(date: Date, timezone: string): number {
@@ -71,18 +72,6 @@ export function formatShortTime(d: Date, now: Date): string {
 
 export function formatWeekdayDate(d: Date): string {
   return `${WEEKDAY_SHORT_NAMES[d.getDay()]} ${MONTH_SHORT_NAMES[d.getMonth()]} ${d.getDate()}`;
-}
-
-// "13/11/26"
-export function dueDate(d: Date): string {
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${two(d.getFullYear() % 100)}`;
-}
-
-// "5:00 pm"
-export function dueClock(d: Date): string {
-  const hour = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
-  return `${hour}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() >= 12 ? "pm" : "am"}`;
 }
 
 export function clockTime(d: Date): string {

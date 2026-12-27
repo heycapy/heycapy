@@ -1,5 +1,5 @@
 import { recordSystemError } from "@/lib/system-errors";
-import { parseNotificationRules } from "@/lib/rules";
+import { parseNotificationRules } from "@heycapy/core/rules/parse";
 import { afterQuietHours } from "@heycapy/core/reminders/schedule";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";

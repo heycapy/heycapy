@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { buckets, items } from "@/lib/db/schema";
 import { reminderButtonLabel } from "@/lib/notifications/constants";
-import { bucketReminderButtons } from "@/lib/rules";
+import { bucketReminderButtons } from "@heycapy/core/rules/parse";
 import { signReminderAction, type ReminderAction, type ReminderChannel } from "./action-token";
 
 export type ReminderButton = { action: ReminderAction; label: string; token: string };

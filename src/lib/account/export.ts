@@ -5,7 +5,7 @@ import { memberBucketIds, withoutOwnerSecrets } from "@/lib/buckets/access";
 import { inLiveBucket } from "@/lib/buckets/live";
 import { assigneeIdsByItem } from "@/lib/items/assignees";
 import { memberName } from "@/lib/buckets/member-name";
-import { memberChannels } from "@/lib/rules";
+import { memberChannels } from "@heycapy/core/rules/parse";
 import {
   aiUsage,
   bucketMembers,

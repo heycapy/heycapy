@@ -8,7 +8,7 @@ import { buckets, items, notificationQueue, pushSubscriptions } from "@/lib/db/s
 
 import { signReminderAction, verifyReminderAction } from "@/lib/reminders/action-token";
 import { POST } from "@/app/api/reminder-action/route";
-import { bucketReminderButtons } from "@/lib/rules";
+import { bucketReminderButtons } from "@heycapy/core/rules/parse";
 import { enqueue, processPending } from "@/lib/notifications/queue";
 import { updateBucketSettingsAction } from "@/app/(app)/bucket-actions";
 import { getMemberChannels } from "@/lib/notifications/channels";

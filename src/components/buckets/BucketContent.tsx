@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { parseItemsRules, parseNotificationRules } from "@/lib/rules";
+import { parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { ItemList } from "./ItemList";

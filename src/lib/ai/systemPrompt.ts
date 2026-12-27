@@ -1,6 +1,6 @@
 import { CAPY_NAME } from "@/constants";
 import { publicAppUrl } from "@/lib/app-url";
-import { memberChannels, parseItemsRules } from "@/lib/rules";
+import { memberChannels, parseItemsRules } from "@heycapy/core/rules/parse";
 import { toLocal, utcOffset } from "@heycapy/core/time/zoned";
 import { parseFields } from "@/components/buckets/fields";
 import type { chatSessions } from "@/lib/db/schema";

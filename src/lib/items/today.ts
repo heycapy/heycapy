@@ -11,7 +11,7 @@ import {
   type ListItem,
   type ReminderBadge,
 } from "@/lib/reminders/status";
-import { parseItemsRules, parseNotificationRules } from "@/lib/rules";
+import { parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { CLOSED_ITEM_STATUSES } from "@heycapy/core/items/constants";
 
 type Item = typeof items.$inferSelect;

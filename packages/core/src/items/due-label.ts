@@ -1,7 +1,6 @@
-import { DUE_NEAR_DAYS, DUE_WEEKDAY_DAYS, WEEKDAY_SHORT_NAMES } from "@/constants";
-import { dueClock, dueDate } from "@/lib/format-date";
+import { WEEKDAY_SHORT_NAMES } from "../time/constants";
+import { DUE_NEAR_DAYS, DUE_WEEKDAY_DAYS, ITEM_STATUS } from "./constants";
 import { daysFromToday } from "./relative-day";
-import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 export type DueTone = "late" | "today" | "near" | "later" | "closed";
 
@@ -42,4 +41,16 @@ export function dueLabel(
     return { tone, state, short: weekday, full: `${weekday} ${dayAndTime}` };
   }
   return { tone, state, short: day, full: dayAndTime };
+}
+
+// "13/11/26"
+export function dueDate(d: Date): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${two(d.getFullYear() % 100)}`;
+}
+
+// "5:00 pm"
+export function dueClock(d: Date): string {
+  const hour = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
+  return `${hour}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() >= 12 ? "pm" : "am"}`;
 }

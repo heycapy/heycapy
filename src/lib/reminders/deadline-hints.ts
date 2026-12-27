@@ -4,7 +4,7 @@ import { bucketMembers, buckets, users, userSettings } from "@/lib/db/schema";
 import { memberName } from "@/lib/buckets/member-name";
 import { resolveDeadline } from "@heycapy/core/items/deadline";
 import { NotificationRules } from "@heycapy/core/rules/schemas";
-import { memberChannels } from "@/lib/rules";
+import { memberChannels } from "@heycapy/core/rules/parse";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import { NIGHT_FROM_HOUR, NIGHT_TO_HOUR } from "./constants";
 import {

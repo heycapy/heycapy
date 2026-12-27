@@ -1,3 +1,4 @@
+import { WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
 import { parseItemId } from "@/lib/items/item-id";
 import type { ItemId } from "@/types/ids";
 import { recordSystemError } from "@/lib/system-errors";
@@ -33,7 +34,6 @@ import {
   BUCKET_NAME_MAX_LENGTH,
   ITEM_DESCRIPTION_MAX_LENGTH,
   SETTABLE_ITEM_STATUSES,
-  WEEKDAY_SHORT_NAMES,
 } from "@/constants";
 import { buckets, items, users, userSettings } from "@/lib/db/schema";
 import { inLiveBucket } from "@/lib/buckets/live";

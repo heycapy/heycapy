@@ -1,4 +1,4 @@
-import { dueLabel, type DueTone } from "@/lib/items/due-label";
+import { dueLabel, type DueTone } from "@heycapy/core/items/due-label";
 import { cn } from "@/lib/utils";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 

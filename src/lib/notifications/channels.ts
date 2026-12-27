@@ -1,7 +1,7 @@
 import { and, eq, getTableColumns, getTableName, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, outgoingWebhooks, pushSubscriptions, userSettings } from "@/lib/db/schema";
-import { memberChannels } from "@/lib/rules";
+import { memberChannels } from "@heycapy/core/rules/parse";
 import type { MemberChannels } from "@heycapy/core/rules/schemas";
 import type { NotificationMedium } from "./queue";
 

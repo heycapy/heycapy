@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketMembers, buckets, userSettings } from "@/lib/db/schema";
 import { defaultValues, followedRules, parseNotificationDefaults } from "@/lib/buckets/follow";
-import { memberChannels, parseNotificationRules } from "@/lib/rules";
+import { memberChannels, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { refreshUserReminders } from "@/lib/reminders/refresh";
 import {
   MemberChannels,
