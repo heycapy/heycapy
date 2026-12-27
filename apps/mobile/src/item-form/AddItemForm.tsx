@@ -34,6 +34,7 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     return withFreshDay(kept.draft, fresh.due, zone, new Date());
   });
   const [panel, setPanel] = useState<InputId | null>(null);
+  const [more, setMore] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -50,6 +51,11 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     setPanel(next);
   }
 
+  function showMore(shown: boolean) {
+    setMore(shown);
+    setPanel(null);
+  }
+
   function moveTo(next: SyncedBucket) {
     if (next.id !== bucket.id) {
       const nextPeople = peopleIn(records, next.id, userId);
@@ -64,7 +70,7 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     if (!built.ok) {
       setError(built.error);
       // The bucket's own fields are in there
-      if (built.error !== TITLE_MISSING) open("more");
+      if (built.error !== TITLE_MISSING) showMore(true);
       return;
     }
     setSaving(true);
@@ -82,11 +88,13 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
       people={people}
       draft={draft}
       panel={panel}
+      more={more}
       error={error}
       busy={saving}
       onChange={(changed) => keep({ ...draft, ...changed }, bucket)}
       onMove={moveTo}
       onOpen={open}
+      onMore={showMore}
       onAdd={() => void add()}
     />
   );

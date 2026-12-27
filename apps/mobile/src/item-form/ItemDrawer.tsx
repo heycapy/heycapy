@@ -3,6 +3,7 @@ import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from "re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
+import { parseFields } from "@heycapy/core/rules/parse";
 import { bucketColor } from "@/buckets/color";
 import { TickMark } from "@/buckets/TickMark";
 import { Group } from "@/components/Group";
@@ -14,11 +15,15 @@ import { DetailInput, type InputId } from "./DetailInput";
 import { DetailRow } from "./DetailRow";
 import { detailsOf } from "./details";
 import type { Draft } from "./draft";
+import { FieldRows } from "./FieldRows";
 import { isMenu, menuOf, type CustomId, type MenuId } from "./menus";
+import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
 import { withPickedDue } from "./title";
 import { cityOf } from "./when";
-import { WhenRows } from "./WhenRows";
+import { WhenTools } from "./WhenTools";
+
+const TICK_WIDTH = 40;
 
 // What unfolds under a row for its "custom…"
 const CUSTOM: Partial<Record<MenuId, CustomId>> = {
@@ -104,6 +109,12 @@ export function ItemDrawer({
           style={[styles.title, font.strong]}
         />
       </View>
+      <NotesInput
+        value={draft.notes}
+        onChange={(notes) => onChange({ notes })}
+        scrollEnabled={false}
+        style={styles.notes}
+      />
       {error !== null && (
         <Text accessibilityRole="alert" size="small" color="destructive">
           {error}
@@ -114,7 +125,7 @@ export function ItemDrawer({
           on their clock, {cityOf(theirs)}
         </Text>
       )}
-      <WhenRows
+      <WhenTools
         value={draft.due}
         zone={zone}
         open={open === "calendar" || open === "clock" ? open : null}
@@ -145,7 +156,7 @@ export function ItemDrawer({
           );
         })}
       </Group>
-      {input("more")}
+      <FieldRows fields={parseFields(bucket.fieldSchema)} draft={draft} onChange={onChange} />
       {onDelete && (
         <Group>
           <Pressable
@@ -165,7 +176,9 @@ export function ItemDrawer({
 const styles = StyleSheet.create({
   content: { gap: SPACE.medium, paddingHorizontal: SPACE.medium, paddingTop: SPACE.large },
   top: { flexDirection: "row", alignItems: "flex-start" },
-  tick: { width: 40, minHeight: CONTROL_HEIGHT, paddingTop: 12 },
+  tick: { width: TICK_WIDTH, minHeight: CONTROL_HEIGHT, paddingTop: 12 },
+  // In line with the title, next to the tick
+  notes: { marginLeft: TICK_WIDTH, marginTop: -SPACE.small },
   title: {
     flex: 1,
     minHeight: CONTROL_HEIGHT,

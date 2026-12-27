@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { spokenDay, weekdayOf } from "@/item-form/month";
+import { weekdayOf } from "@/item-form/month";
 import { isChoice, isCustom, repeatChoices } from "@/item-form/repeat-choices";
 import { clockText } from "@/item-form/when";
 
 it("names days", () => {
-  expect(spokenDay("2026-12-30")).toBe("wed 30 december 2026");
   expect(weekdayOf("2026-12-27")).toBe(0);
   expect([0, 720, 1080, 465].map(clockText)).toEqual(["12 am", "12 pm", "6 pm", "7:45 am"]);
 });

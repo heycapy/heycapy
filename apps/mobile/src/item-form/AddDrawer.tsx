@@ -12,18 +12,22 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
+import { parseFields } from "@heycapy/core/rules/parse";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
+import { useKeyboardShown } from "@/components/use-keyboard-shown";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
-import { PANEL_HEIGHT } from "./constants";
+import { FIELDS_HEIGHT, NOTES_HEIGHT, PANEL_HEIGHT } from "./constants";
 import { AddTools } from "./AddTools";
 import { DetailInput, type InputId } from "./DetailInput";
 import type { Draft } from "./draft";
+import { FieldRows } from "./FieldRows";
+import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
 import { withPickedDue, withTitle } from "./title";
 import { cityOf } from "./when";
-import { WhenRows } from "./WhenRows";
+import { WhenTools } from "./WhenTools";
 
 type AddDrawerProps = {
   buckets: SyncedBucket[];
@@ -32,11 +36,14 @@ type AddDrawerProps = {
   draft: Draft;
   // What is open in the keyboard's place
   panel: InputId | null;
+  // The bucket's own fields are shown
+  more: boolean;
   error: string;
   busy: boolean;
   onChange: (changed: Partial<Draft>) => void;
   onMove: (bucket: SyncedBucket) => void;
   onOpen: (panel: InputId | null) => void;
+  onMore: (shown: boolean) => void;
   onAdd: () => void;
 };
 
@@ -46,11 +53,13 @@ export function AddDrawer({
   people,
   draft,
   panel,
+  more,
   error,
   busy,
   onChange,
   onMove,
   onOpen,
+  onMore,
   onAdd,
 }: AddDrawerProps) {
   const { font, radius } = useLookParts();
@@ -58,17 +67,26 @@ export function AddDrawer({
   const { bottom } = useSafeAreaInsets();
   const zone = clockFor(people, draft.assigned);
   const theirs = otherClock(people, draft.assigned);
+  const typing = useKeyboardShown(true);
+  const fields = parseFields(bucket.fieldSchema);
+  // They need the room of the day and the time, and give it back to a panel
+  const showFields = more && panel === null && fields.length > 0;
   const title = useRef<TextInputInstance>(null);
 
   // Back to typing once what took the keyboard's place is done
   const close = () => title.current?.focus();
   const toggle = (id: InputId) => (panel === id ? close() : onOpen(id));
 
+  function toggleMore() {
+    onMore(!more);
+    if (more) close();
+  }
+
   return (
     <View
       // An iPhone's sheet stretches a scroll view over all of itself when no real view is around it
       collapsable={false}
-      style={[styles.drawer, { paddingBottom: SPACE.medium + (panel ? bottom : 0) }]}
+      style={[styles.drawer, { paddingBottom: SPACE.medium + (typing ? 0 : bottom) }]}
     >
       <TextInput
         ref={title}
@@ -86,6 +104,12 @@ export function AddDrawer({
         onSubmitEditing={onAdd}
         style={[styles.title, font.strong]}
       />
+      <NotesInput
+        value={draft.notes}
+        onChange={(notes) => onChange({ notes })}
+        onFocus={() => onOpen(null)}
+        style={styles.notes}
+      />
       {error !== "" && (
         <Text accessibilityRole="alert" size="small" color="destructive">
           {error}
@@ -96,13 +120,24 @@ export function AddDrawer({
           on their clock, {cityOf(theirs)}
         </Text>
       )}
-      <WhenRows
-        value={draft.due}
-        zone={zone}
-        open={panel === "calendar" || panel === "clock" ? panel : null}
-        onOpen={toggle}
-        onChange={(due) => onChange(withPickedDue(draft, due, zone))}
-      />
+      {showFields ? (
+        <ScrollView
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
+          style={{ maxHeight: height * (typing ? FIELDS_HEIGHT : PANEL_HEIGHT) }}
+          contentContainerStyle={styles.panel}
+        >
+          <FieldRows fields={fields} draft={draft} onChange={onChange} />
+        </ScrollView>
+      ) : (
+        <WhenTools
+          value={draft.due}
+          zone={zone}
+          open={panel === "calendar" || panel === "clock" ? panel : null}
+          onOpen={toggle}
+          onChange={(due) => onChange(withPickedDue(draft, due, zone))}
+        />
+      )}
       <View style={styles.tools}>
         <AddTools
           buckets={buckets}
@@ -111,10 +146,12 @@ export function AddDrawer({
           draft={draft}
           zone={zone}
           panel={panel}
+          more={more}
           onChange={onChange}
           onMove={onMove}
           onOpen={onOpen}
           onClose={close}
+          onMore={toggleMore}
         />
         <Pressable
           accessibilityRole="button"
@@ -131,11 +168,11 @@ export function AddDrawer({
           )}
         </Pressable>
       </View>
+      {/* No keyboard insets here: the sheet itself moves above the keyboard */}
       {panel !== null && (
         <ScrollView
           key={panel}
           nestedScrollEnabled
-          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           style={{ maxHeight: height * PANEL_HEIGHT }}
           contentContainerStyle={styles.panel}
@@ -162,6 +199,7 @@ const styles = StyleSheet.create({
     color: COLORS.foreground,
     fontSize: FONT_SIZE.title,
   },
+  notes: { maxHeight: NOTES_HEIGHT },
   tools: {
     flexDirection: "row",
     alignItems: "center",

@@ -5,7 +5,7 @@ import {
   asDate,
   firstTime,
   minutesOf,
-  nextDays,
+  todayIn,
   withDay,
   withMinutes,
   type TimeRule,
@@ -33,7 +33,7 @@ export function WhenPicker({
   onClose,
 }: WhenPickerProps) {
   const now = new Date();
-  const [today = ""] = nextDays(now, zone);
+  const today = todayIn(now, zone);
   const empty = mode === "date" ? value === "" : minutesOf(value, zone) === null;
   const shown = !empty
     ? value

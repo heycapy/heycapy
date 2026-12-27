@@ -2,7 +2,7 @@ import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { dateShortcuts } from "@heycapy/core/items/edit-draft";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import { describeReminder } from "@heycapy/core/reminders/custom";
-import { parseNotificationRules } from "@heycapy/core/rules/parse";
+import { parseFields, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
 import { filledIn, type Draft } from "./draft";
@@ -18,13 +18,13 @@ export const remindersOf = (bucket: SyncedBucket, draft: Draft): number[] =>
   draft.reminders ?? parseNotificationRules(bucket.notificationsRules).defaultReminders;
 
 // Without a date there is nothing to remind about
-export function detailIds(draft: Draft, people: Person[]): DetailId[] {
+export function detailIds(bucket: SyncedBucket, draft: Draft, people: Person[]): DetailId[] {
   return [
     "due",
     "repeat",
     ...(draft.due ? (["reminders"] as const) : []),
     ...(people.length > 1 ? (["for"] as const) : []),
-    "more",
+    ...(parseFields(bucket.fieldSchema).length > 0 ? (["more"] as const) : []),
   ];
 }
 
@@ -76,8 +76,8 @@ export function detailsOf(
       icon: "more",
       name: "more details",
       value: "",
-      set: draft.notes.trim() !== "" || Object.keys(filledIn(draft.properties)).length > 0,
+      set: Object.keys(filledIn(draft.properties)).length > 0,
     },
   };
-  return detailIds(draft, people).map((id) => ({ id, ...details[id] }));
+  return detailIds(bucket, draft, people).map((id) => ({ id, ...details[id] }));
 }

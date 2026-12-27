@@ -11,7 +11,7 @@ import type { Draft } from "./draft";
 import { assignedIds, clockFor, toggled, type Person } from "./people";
 import { isChoice, isCustom, repeatChoices } from "./repeat-choices";
 import { withAssigned, withPickedRepeat } from "./title";
-import { nextDays } from "./when";
+import { todayIn } from "./when";
 
 export type MenuId = Exclude<DetailId, "due" | "more">;
 export type CustomId = "custom repeat" | "custom reminder";
@@ -28,7 +28,7 @@ type MenuContext = {
 
 function repeatMenu({ people, draft, now, onChange, onCustom }: MenuContext): MenuChoice[] {
   const zone = clockFor(people, draft.assigned);
-  const [today = ""] = nextDays(now, zone);
+  const today = todayIn(now, zone);
   const day = draft.due ? deadlineDate(draft.due, zone) : today;
   const { recurring } = draft;
   const set = (next: RecurringConfig | null) => onChange(withPickedRepeat(draft, next, zone, now));

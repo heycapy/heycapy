@@ -31,15 +31,24 @@ export const MONTH_NAMES = [
 
 // How much of the screen the open detail may take
 export const PANEL_HEIGHT = 0.6;
+// And what is left for the bucket's own fields above the keyboard
+export const FIELDS_HEIGHT = 0.22;
+export const NOTES_HEIGHT = 96;
 
 export const MAX_REPEAT_INTERVAL = 999;
 export const FIRST_REMINDER_UNIT_MINS = 60;
 // The reminders offered before any others, in minutes before
 export const REMINDER_CHOICES = [0, 15, 60, 1440, 10080];
 
-// The times offered next to the days, in minutes since midnight
-export const TIME_CHOICES = [9 * 60, 12 * 60, 15 * 60, 18 * 60, 21 * 60];
-export const DAYS_OFFERED = 7;
+// What the day and time menus offer before "custom…", the times in minutes since midnight
+export const DAY_CHOICES = [
+  { label: "today", days: 0 },
+  { label: "tomorrow", days: 1 },
+  { label: "in a week", days: 7 },
+  { label: "in 2 weeks", days: 14 },
+  { label: "in 30 days", days: 30 },
+] as const;
+export const TIME_CHOICES = [8, 9, 12, 15, 17, 18, 21].map((hour) => hour * 60);
 export const LAST_MINUTE = 24 * 60 - 1;
 // How long a repeat runs when it gets an end, until another day is picked
 export const FIRST_END_DAYS = 30;

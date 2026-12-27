@@ -25,12 +25,16 @@ const bucket = {
   itemsRules: "{}",
   notificationsRules: '{"defaultReminders":[0,60]}',
 } as SyncedBucket;
+const withFields = {
+  ...bucket,
+  fieldSchema: { fields: [{ key: "site", label: "site", type: "text" }] },
+} as unknown as SyncedBucket;
 const you: Person = { userId: 1, name: "you", isYou: true, timezone: ZONE };
 const sam: Person = { userId: 2, name: "sam", isYou: false, timezone: "Europe/London" };
 const people = [you, sam];
 const draft = (changed: Partial<Draft> = {}): Draft => ({ ...newDraft(bucket), ...changed });
 const details = (changed: Partial<Draft>, among = people) =>
-  detailsOf(bucket, draft(changed), among, ZONE, NOON);
+  detailsOf(withFields, draft(changed), among, ZONE, NOON);
 
 describe("the buttons under the title", () => {
   it("offer reminders only with a date, and people only when shared", () => {
@@ -44,6 +48,11 @@ describe("the buttons under the title", () => {
       "for",
       "more",
     ]);
+  });
+
+  it("offer more only for a bucket with fields of its own", () => {
+    const plain = detailsOf(bucket, draft({ due: "" }), [you], ZONE, NOON);
+    expect(plain.map(({ id }) => id)).toEqual(["due", "repeat"]);
   });
 
   it("say what is set", () => {

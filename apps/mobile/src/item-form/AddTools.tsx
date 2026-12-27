@@ -17,10 +17,13 @@ type AddToolsProps = {
   draft: Draft;
   zone: string;
   panel: InputId | null;
+  // The bucket's own fields are shown
+  more: boolean;
   onChange: (changed: Partial<Draft>) => void;
   onMove: (bucket: SyncedBucket) => void;
   onOpen: (panel: InputId) => void;
   onClose: () => void;
+  onMore: () => void;
 };
 
 const nameOf = ({ icon, name }: SyncedBucket) => (icon ? `${icon} ${name}` : name);
@@ -33,10 +36,12 @@ export function AddTools({
   draft,
   zone,
   panel,
+  more,
   onChange,
   onMove,
   onOpen,
   onClose,
+  onMore,
 }: AddToolsProps) {
   const now = new Date();
   const onCustom = (custom: InputId | null) => {
@@ -75,14 +80,7 @@ export function AddTools({
             choices={menuOf(id, { bucket, people, draft, now, onChange, onCustom })}
           />
         ) : (
-          <ToolButton
-            key={id}
-            label={name}
-            icon={icon}
-            set={set}
-            open={panel === id}
-            onPress={() => (panel === id ? onClose() : onOpen(id))}
-          />
+          <ToolButton key={id} label={name} icon={icon} set={set} open={more} onPress={onMore} />
         );
       })}
     </ScrollView>

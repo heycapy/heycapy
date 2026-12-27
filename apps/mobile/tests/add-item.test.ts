@@ -20,12 +20,13 @@ import {
   asDate,
   cityOf,
   dayAfter,
+  dayName,
   dayText,
   firstTime,
   minutesOf,
-  nextDays,
   timeText,
   timesFor,
+  todayIn,
   withDay,
   withMinutes,
 } from "@/item-form/when";
@@ -215,17 +216,26 @@ describe("when", () => {
     expect(withMinutes("", 9 * 60, ZONE, NOON)).toBe("2026-12-28T03:30:00.000Z");
   });
 
-  it("offers the days from today on, and only times still to come", () => {
-    const days = nextDays(new Date("2026-12-26T20:00:00.000Z"), ZONE);
-    expect([days[0], days.at(-1), days.length]).toEqual(["2026-12-27", "2027-01-02", 7]);
-    expect(timesFor("2026-12-28", ZONE, NOON)).toEqual([540, 720, 900, 1080, 1260]);
-    expect(timesFor("2026-12-27", ZONE, NOON)).toEqual([900, 1080, 1260]);
-    expect(timesFor("2026-12-30T11:35:00.000Z", ZONE, NOON)).toContain(17 * 60 + 5);
+  it("offers only times still to come", () => {
+    expect(todayIn(new Date("2026-12-26T20:00:00.000Z"), ZONE)).toBe("2026-12-27");
+    expect(timesFor("2026-12-28", ZONE, NOON)).toEqual([480, 540, 720, 900, 1020, 1080, 1260]);
+    expect(timesFor("2026-12-27", ZONE, NOON)).toEqual([900, 1020, 1080, 1260]);
+  });
+
+  it("names a day the short way, with the year only when it is needed", () => {
+    const names = ["2026-12-27", "2026-12-28", "2027-01-04", "2027-12-20", "2025-12-30"];
+    expect(names.map((day) => dayName(day, ZONE, NOON))).toEqual([
+      "today",
+      "tomorrow",
+      "mon 4 jan",
+      "mon 20 dec 2027",
+      "tue 30 dec 2025",
+    ]);
   });
 
   it("opens the clock on a time that is still to come", () => {
     expect(firstTime("2026-12-27", ZONE, NOON)).toBe(900);
-    expect(firstTime("2026-12-28", ZONE, NOON)).toBe(540);
+    expect(firstTime("2026-12-28", ZONE, NOON)).toBe(480);
     const late = new Date("2026-12-27T17:10:00.000Z");
     expect(firstTime("2026-12-27", ZONE, late)).toBe(23 * 60 + 40);
     expect(firstTime("2026-12-27", ZONE, new Date("2026-12-27T18:00:00.000Z"))).toBe(1439);

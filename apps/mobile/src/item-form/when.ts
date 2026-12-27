@@ -1,9 +1,10 @@
 import { pickDate, pickTime, timeOf } from "@heycapy/core/items/edit-draft";
 import { dueClock, dueDate } from "@heycapy/core/items/due-label";
-import { WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
+import { WEEKDAY_NAMES, WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
 import { deadlineDate, timeOfDeadline, toH12 } from "@heycapy/core/time/editor";
 import { addLocalDays, localDateString, localDateToDate, toLocal } from "@heycapy/core/time/zoned";
-import { DAYS_OFFERED, LAST_MINUTE, MORNING, TIME_CHOICES } from "./constants";
+import { DAY_CHOICES, LAST_MINUTE, MORNING, TIME_CHOICES } from "./constants";
+import { dayNumber, shortMonth, weekdayOf } from "./month";
 
 // Minutes since midnight
 export type Minutes = number;
@@ -39,28 +40,23 @@ const minutesNow = (now: Date, zone: string): Minutes => minutesOf(now.toISOStri
 
 // Without a day it is the next time the clock shows it
 export function withMinutes(when: When, time: Minutes, zone: string, now: Date): When {
-  const [today = "", tomorrow = ""] = nextDays(now, zone);
-  const day = when ? deadlineDate(when, zone) : time > minutesNow(now, zone) ? today : tomorrow;
+  const today = todayIn(now, zone);
+  const next = time > minutesNow(now, zone) ? today : dayAfter(today, 1);
+  const day = when ? deadlineDate(when, zone) : next;
   const { hour, ampm } = toH12(Math.floor(time / 60));
   return pickTime(day, { hour, min: String(time % 60).padStart(2, "0"), ampm }, zone);
 }
 
-export const nextDays = (now: Date, zone: string): string[] =>
-  Array.from({ length: DAYS_OFFERED }, (_, days) =>
-    localDateString(addLocalDays(now, days, zone), zone)
-  );
+export const todayIn = (now: Date, zone: string): string => localDateString(now, zone);
 
 // "YYYY-MM-DD" that many days on
 export const dayAfter = (day: string, days: number): string =>
   localDateString(addLocalDays(localDateToDate(day, "UTC"), days, "UTC"), "UTC");
 
-// Those still to come today, and the one it has
+// On today's date, a time that is over is no choice
 export function timesFor(when: When, zone: string, now: Date): Minutes[] {
-  const [today] = nextDays(now, zone);
-  const isToday = when !== "" && deadlineDate(when, zone) === today;
-  const offered = TIME_CHOICES.filter((time) => !isToday || time > minutesNow(now, zone));
-  const own = minutesOf(when, zone);
-  return [...new Set(own === null ? offered : [...offered, own])].sort((a, b) => a - b);
+  const isToday = when !== "" && deadlineDate(when, zone) === todayIn(now, zone);
+  return TIME_CHOICES.filter((time) => !isToday || time > minutesNow(now, zone));
 }
 
 // Where the clock starts from without a time, never one that is already over
@@ -72,6 +68,15 @@ export const allDay = (when: When, zone: string): When => deadlineDate(when, zon
 export function dayText(when: When, zone: string): string {
   const at = asDate(when, zone);
   return `${WEEKDAY_SHORT_NAMES[at.getDay()] ?? ""} ${dueDate(at)}`.trim();
+}
+
+// "today", "wed 30 dec", with the year once the month could be either one's
+export function dayName(day: string, zone: string, now: Date): string {
+  const today = todayIn(now, zone);
+  const near = DAY_CHOICES.find(({ days }) => days < 2 && dayAfter(today, days) === day);
+  if (near) return near.label;
+  const year = day < today || day > dayAfter(today, 300) ? ` ${day.slice(0, 4)}` : "";
+  return `${WEEKDAY_NAMES[weekdayOf(day)] ?? ""} ${dayNumber(day)} ${shortMonth(day)}${year}`;
 }
 
 // "6 pm", "7:45 am"

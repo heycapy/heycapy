@@ -5,13 +5,13 @@ import { titleOf, withDue, withRepeat, type Draft } from "./draft";
 import { weekdayOf } from "./month";
 import { clockFor, type Assigned, type Person } from "./people";
 import { findTitleRepeat } from "./typed-repeat";
-import { dayAfter, nextDays, withDay, type When } from "./when";
+import { dayAfter, todayIn, withDay, type When } from "./when";
 
 const DAYS_ON = [0, 1, 2, 3, 4, 5, 6];
 
 // Moved on to the first day the repeat falls on, from today without a date
 function withFirstDay(due: When, { weekdays }: RecurringConfig, zone: string, now: Date): When {
-  const [today = ""] = nextDays(now, zone);
+  const today = todayIn(now, zone);
   const from = due ? deadlineDate(due, zone) : today;
   const first = weekdays?.length
     ? DAYS_ON.map((days) => dayAfter(from, days)).find((day) => weekdays.includes(weekdayOf(day)))
