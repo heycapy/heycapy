@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import { dueLabel, type DueTone } from "@heycapy/core/items/due-label";
 import type { SyncedItem } from "@heycapy/core/items/list";
@@ -6,7 +6,7 @@ import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { Text } from "@/components/Text";
 import type { COLORS } from "@/theme/constants";
-import { SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import { TickMark } from "./TickMark";
 
 const TONE_COLOR: Record<DueTone, keyof typeof COLORS> = {
@@ -17,9 +17,15 @@ const TONE_COLOR: Record<DueTone, keyof typeof COLORS> = {
   closed: "mutedForeground",
 };
 
-type ItemRowProps = { item: SyncedItem; color: string; now: Date };
+type ItemRowProps = {
+  item: SyncedItem;
+  color: string;
+  now: Date;
+  // Left out in a bucket that is view only
+  onTick?: () => void;
+};
 
-export function ItemRow({ item, color, now }: ItemRowProps) {
+export function ItemRow({ item, color, now, onTick }: ItemRowProps) {
   const completed = item.status === ITEM_STATUS.completed;
   const due =
     item.deadline && !completed
@@ -30,17 +36,18 @@ export function ItemRow({ item, color, now }: ItemRowProps) {
   const notes = item.description?.split("\n").find((line) => line.trim());
 
   return (
-    <View
-      accessible
-      accessibilityLabel={[completed && "done", item.title, dueText, notes]
-        .filter(Boolean)
-        .join(", ")}
-      style={[styles.row, isClosedStatus(item.status) && styles.closed]}
-    >
-      <View style={styles.tick}>
+    <View style={[styles.row, isClosedStatus(item.status) && styles.closed]}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={item.title}
+        accessibilityState={{ checked: completed, disabled: !onTick }}
+        disabled={!onTick}
+        onPress={onTick}
+        style={({ pressed }) => [styles.tick, pressed && styles.pressed]}
+      >
         <TickMark checked={completed} color={color} />
-      </View>
-      <View style={styles.text}>
+      </Pressable>
+      <View accessible style={styles.text}>
         <Text>{item.title}</Text>
         {notes && (
           <Text size="small" color="mutedForeground" numberOfLines={1}>
@@ -60,11 +67,16 @@ export function ItemRow({ item, color, now }: ItemRowProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: SPACE.medium,
-    paddingVertical: 12,
+    paddingRight: SPACE.medium,
   },
   closed: { opacity: 0.5 },
-  tick: { height: 22, justifyContent: "center" },
-  text: { flex: 1, gap: 2 },
+  pressed: { opacity: 0.6 },
+  // Lines the box up with the first line of the title inside a full-size target
+  tick: {
+    width: 48,
+    minHeight: CONTROL_HEIGHT,
+    paddingTop: 13,
+    paddingLeft: SPACE.medium,
+  },
+  text: { flex: 1, gap: 2, paddingVertical: 12, paddingLeft: 4 },
 });

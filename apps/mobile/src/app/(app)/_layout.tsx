@@ -7,7 +7,7 @@ export default function AppLayout() {
   const { session, signOut } = useSession();
   if (!session) return null;
   return (
-    <SyncProvider session={session} endSession={signOut}>
+    <SyncProvider key={session.token} session={session} endSession={signOut}>
       <Stack
         screenOptions={{
           headerShown: false,

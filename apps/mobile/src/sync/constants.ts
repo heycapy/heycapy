@@ -39,3 +39,12 @@ export const SYNC_NOTICES: Partial<Record<SyncStatus, string>> = {
   upgrade: "update the app to keep syncing · showing what's saved on this phone",
   failed: "this phone can't read or save its copy of your buckets",
 };
+
+export const waitingNotice = (count: number) =>
+  `can't reach heycapy · ${count === 1 ? "1 change" : `${count} changes`} waiting to be sent`;
+
+export const UNSENT_WARNING = {
+  title: "Sign out and lose changes?",
+  message: (count: number) =>
+    `${count === 1 ? "1 change hasn't" : `${count} changes haven't`} been sent yet. Signing out deletes ${count === 1 ? "it" : "them"} from this phone.`,
+};

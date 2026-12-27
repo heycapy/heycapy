@@ -8,6 +8,7 @@ import { BucketTabs } from "@/buckets/BucketTabs";
 import { NoBuckets } from "@/buckets/NoBuckets";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
+import { RefusedNotice } from "@/sync/RefusedNotice";
 import { SyncNotice } from "@/sync/SyncNotice";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
@@ -35,10 +36,14 @@ export default function Home() {
         <>
           <BucketTabs buckets={buckets} openId={open.id} onOpen={setOpenId} />
           <SyncNotice />
+          <RefusedNotice />
           <BucketItems key={open.id} bucket={open} snapshot={snapshot} />
         </>
       ) : (
-        <NoBuckets />
+        <>
+          <RefusedNotice />
+          <NoBuckets />
+        </>
       )}
     </SafeAreaView>
   );

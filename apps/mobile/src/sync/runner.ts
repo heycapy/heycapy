@@ -61,6 +61,7 @@ export function createSyncRunner({ round, onRound }: RunnerOptions) {
 
   return {
     syncNow,
+    isRunning: () => running !== null,
     setActive(value: boolean) {
       if (active === value) return;
       active = value;

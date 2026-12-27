@@ -1,11 +1,24 @@
 import { applyPage } from "@heycapy/core/sync/apply";
 import type { SyncStorage } from "@heycapy/core/sync/ports";
 import { planEnqueue } from "@heycapy/core/sync/queue";
-import type { NewMutation, QueueEntry, StoredRecord } from "@heycapy/core/sync/types";
+import type {
+  NewMutation,
+  QueueEntry,
+  StoredRecord,
+  StoredRejection,
+} from "@heycapy/core/sync/types";
 import { META } from "./constants";
 import { oneAtATime, type Database } from "./database";
 
 type MetaKey = (typeof META)[keyof typeof META];
+
+// What the screens need on top of what the engine asks for
+export type PhoneStorage = SyncStorage & {
+  rejections(): Promise<Refusal[]>;
+  dismissRejections(ids: number[]): Promise<void>;
+};
+export type Refusal = Pick<StoredRejection, "id" | "title" | "reason">;
+
 type SqliteStorageOptions = { open: () => Promise<Database>; newId: () => string };
 
 async function readMeta<T>(db: Database, key: MetaKey): Promise<T | undefined> {
@@ -45,7 +58,7 @@ async function removeFromQueue(db: Database, seqs: number[]): Promise<void> {
   ]);
 }
 
-export function sqliteStorage({ open, newId }: SqliteStorageOptions): SyncStorage {
+export function sqliteStorage({ open, newId }: SqliteStorageOptions): PhoneStorage {
   const { read, write } = oneAtATime(open);
 
   return {
@@ -62,6 +75,17 @@ export function sqliteStorage({ open, newId }: SqliteStorageOptions): SyncStorag
     schema: () => read((db) => readMeta<number>(db, META.schema)),
     records: () => read(readRecords),
     queue: () => read(readQueue),
+    rejections: () =>
+      read((db) =>
+        db.getAllAsync<Refusal>("SELECT id, title, reason FROM rejections ORDER BY id", [])
+      ),
+
+    dismissRejections: (ids) =>
+      write(async (db) => {
+        await db.runAsync("DELETE FROM rejections WHERE id IN (SELECT value FROM json_each(?))", [
+          JSON.stringify(ids),
+        ]);
+      }),
 
     wipe: () =>
       write((db) =>
