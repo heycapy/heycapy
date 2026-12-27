@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "heycapy",
+    "slug": "heycapy",
+    "version": "0.0.0",
+    "scheme": "heycapy",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true },
+    "plugins": ["expo-router"]
+  }
+}

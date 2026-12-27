@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+dist/
+expo-env.d.ts
+.metro-health-check*
+
+# generated native folders
+/ios
+/android
+
+# signing keys
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision

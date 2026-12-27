@@ -3,6 +3,7 @@
 .next
 node_modules
 tests
+apps
 playwright.config.ts
 *.md
 .env*
