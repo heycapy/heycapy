@@ -53,3 +53,24 @@ export function parseFields(fieldSchema: unknown): FieldDef[] {
     return [];
   }
 }
+
+// A bucket keeps when to alert about overdue items along with its fields
+export function parseOverdueRules(raw: unknown): {
+  notifyWhenOverdue: boolean;
+  overdueRepeatHours?: number;
+  overdueFirstAlertMins?: number;
+} {
+  try {
+    const parsed = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
+    const obj = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+    return {
+      notifyWhenOverdue: obj.notifyWhenOverdue === true,
+      overdueRepeatHours:
+        typeof obj.overdueRepeatHours === "number" ? obj.overdueRepeatHours : undefined,
+      overdueFirstAlertMins:
+        typeof obj.overdueFirstAlertMins === "number" ? obj.overdueFirstAlertMins : undefined,
+    };
+  } catch {
+    return { notifyWhenOverdue: false };
+  }
+}

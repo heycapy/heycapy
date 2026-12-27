@@ -1,6 +1,10 @@
 import type { ItemId } from "@/types/ids";
 import { recordSystemError } from "@/lib/system-errors";
-import { memberChannels, parseNotificationRules } from "@heycapy/core/rules/parse";
+import {
+  memberChannels,
+  parseNotificationRules,
+  parseOverdueRules,
+} from "@heycapy/core/rules/parse";
 import { and, asc, eq, gt, inArray, max, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { DbHandle } from "@/lib/db/handle";
@@ -81,26 +85,6 @@ export function selectReminderRows(h: DbHandle, where: SQL | undefined) {
     .where(where);
 }
 
-function parseTriggers(raw: unknown): {
-  notifyWhenOverdue: boolean;
-  overdueRepeatHours?: number;
-  overdueFirstAlertMins?: number;
-} {
-  try {
-    const parsed = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
-    const obj = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
-    return {
-      notifyWhenOverdue: obj.notifyWhenOverdue === true,
-      overdueRepeatHours:
-        typeof obj.overdueRepeatHours === "number" ? obj.overdueRepeatHours : undefined,
-      overdueFirstAlertMins:
-        typeof obj.overdueFirstAlertMins === "number" ? obj.overdueFirstAlertMins : undefined,
-    };
-  } catch {
-    return { notifyWhenOverdue: false };
-  }
-}
-
 export type ReminderContext = { defaultReminders: number[]; notifyAt: string; timezone: string };
 
 // What deadline rules need to know about an item's bucket and its owner
@@ -140,7 +124,7 @@ function sharedWebhooks(row: ReminderRow): number[] {
 
 // Throws on invalid stored rules
 export function toReminderInputs(row: ReminderRow): ReminderInputs {
-  const triggers = parseTriggers(row.fieldSchema);
+  const triggers = parseOverdueRules(row.fieldSchema);
   return {
     deadline: row.item.deadline,
     deadlineTimezone: row.item.deadlineTimezone ?? row.timezone ?? "UTC",

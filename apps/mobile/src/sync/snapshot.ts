@@ -1,4 +1,5 @@
 import type { QueueEntry, StoredRecord } from "@heycapy/core/sync/types";
+import type { WireReminderSettings } from "@heycapy/core/sync/wire";
 import type { PhoneStorage, Refusal } from "./storage";
 
 export type Snapshot = {
@@ -7,6 +8,7 @@ export type Snapshot = {
   records: StoredRecord[];
   queue: QueueEntry[];
   refusals: Refusal[];
+  reminderSettings: WireReminderSettings | undefined;
   readAt: Date;
 };
 
@@ -14,15 +16,23 @@ export type Snapshot = {
 export async function readSnapshot(storage: PhoneStorage, userId: number): Promise<Snapshot> {
   const readAt = new Date();
   if ((await storage.owner()) !== userId) {
-    return { downloaded: false, records: [], queue: [], refusals: [], readAt };
+    return {
+      downloaded: false,
+      records: [],
+      queue: [],
+      refusals: [],
+      reminderSettings: undefined,
+      readAt,
+    };
   }
-  const [cursor, records, queue, refusals] = await Promise.all([
+  const [cursor, records, queue, refusals, reminderSettings] = await Promise.all([
     storage.cursor(),
     storage.records(),
     storage.queue(),
     storage.rejections(),
+    storage.reminderSettings(),
   ]);
-  return { downloaded: cursor > 0, records, queue, refusals, readAt };
+  return { downloaded: cursor > 0, records, queue, refusals, reminderSettings, readAt };
 }
 
 // During a round a change leaves the queue before its row comes back from the server. Until the

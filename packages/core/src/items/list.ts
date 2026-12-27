@@ -138,6 +138,12 @@ function patched(
       deadline: due.deadline,
       deadlineTimezone: due.deadlineTimezone,
       ...(!due.keepsMovedDate && { scheduledAt: null }),
+      // A new date is reminded about from the start
+      ...(due.deadline?.getTime() !== item.deadline?.getTime() && {
+        notifiedAt: null,
+        overdueNotifiedAt: null,
+        remindNotBefore: null,
+      }),
     }),
     ...(patch.status !== undefined && { status: patch.status }),
     ...(patch.status !== undefined &&

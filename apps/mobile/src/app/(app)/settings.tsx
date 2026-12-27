@@ -6,6 +6,7 @@ import { useSession } from "@/auth/SessionProvider";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { LookPicker } from "@/looks/LookPicker";
+import { ReminderSetting } from "@/reminders/ReminderSetting";
 import { UNSENT_WARNING } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
 import { MAX_FORM_WIDTH, SPACE } from "@/theme/constants";
@@ -41,6 +42,7 @@ export default function Settings() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <LookPicker />
+        <ReminderSetting />
         <Text size="small" color="mutedForeground">
           signed in as {session?.user.email}
         </Text>

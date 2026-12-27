@@ -14,6 +14,7 @@
     "./items/constants": "./src/items/constants.ts",
     "./items/status": "./src/items/status.ts",
     "./reminders/constants": "./src/reminders/constants.ts",
+    "./reminders/plan": "./src/reminders/plan.ts",
     "./reminders/schedule": "./src/reminders/schedule.ts",
     "./items/occurrence": "./src/items/occurrence.ts",
     "./items/deadline": "./src/items/deadline.ts",
