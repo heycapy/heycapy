@@ -2,7 +2,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_DESCRIPTION_MAX_LENGTH, ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
-import { parseFields } from "@heycapy/core/rules/parse";
+import { parseFields, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
@@ -16,6 +16,7 @@ import { dropDraft, keepDraft, readDraft } from "./drafts";
 import { FieldInput } from "./FieldInput";
 import { FormRow } from "./FormRow";
 import { newItemId } from "./item-id";
+import { ReminderInput } from "./ReminderInput";
 import { RepeatInput } from "./RepeatInput";
 import { WhenInput } from "./WhenInput";
 
@@ -95,6 +96,18 @@ export function AddItemForm({ bucket, onClose }: AddItemFormProps) {
             <RepeatInput
               value={draft.recurring}
               onChange={(recurring) => update(withRepeat(draft.due, recurring, browserTimezone()))}
+            />
+          </FormRow>
+        )}
+        {draft.due !== "" && (
+          <FormRow label="reminders" hint={draft.reminders ? undefined : "as set for the bucket"}>
+            <ReminderInput
+              value={
+                draft.reminders ??
+                parseNotificationRules(bucket.notificationsRules).defaultReminders
+              }
+              allDay={!draft.due.includes("T")}
+              onChange={(reminders) => update({ reminders })}
             />
           </FormRow>
         )}

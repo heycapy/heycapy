@@ -3,5 +3,7 @@ export const BUCKET_GONE = "this bucket is gone, or you can't add to it any more
 export const TITLE_MISSING = "give it a title first";
 
 export const REPEAT_INTERVAL_DIGITS = 3;
+export const REMINDER_AMOUNT_DIGITS = 4;
+export const FIRST_REMINDER_UNIT_MINS = 60;
 
 export const MORNING = { hour: "9", min: "00", ampm: "am" } as const;

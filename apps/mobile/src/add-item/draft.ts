@@ -14,6 +14,8 @@ export type Draft = {
   notes: string;
   due: When;
   recurring: RecurringConfig | null;
+  // null until picked: the bucket's own
+  reminders: number[] | null;
   properties: Record<string, unknown>;
 };
 
@@ -22,6 +24,7 @@ export const newDraft = (bucket: SyncedBucket): Draft => ({
   notes: "",
   due: defaultDeadline(parseItemsRules(bucket.itemsRules).defaultDeadlineOffsetDays),
   recurring: null,
+  reminders: null,
   properties: {},
 });
 
@@ -61,6 +64,7 @@ export function buildItem(bucket: SyncedBucket, draft: Draft, id: string): Built
       title,
       deadline: draft.due || null,
       recurring: draft.recurring ?? undefined,
+      reminders: draft.reminders ?? undefined,
       properties,
       description: draft.notes.trim() || undefined,
     },

@@ -39,7 +39,14 @@ const bucket = (fields: FieldDef[] = [], itemsRules = "{}") =>
   ({ id: 4, itemsRules, fieldSchema: JSON.stringify({ fields }) }) as unknown as SyncedBucket;
 
 describe("buildItem", () => {
-  const draft = { title: " buy milk ", notes: " ", due: "", recurring: null, properties: {} };
+  const draft = {
+    title: " buy milk ",
+    notes: " ",
+    due: "",
+    recurring: null,
+    reminders: null,
+    properties: {},
+  };
 
   it("makes a change the server's own check accepts", () => {
     const built = buildItem(bucket(), draft, ID);
@@ -89,6 +96,18 @@ describe("buildItem", () => {
       expect(built).toMatchObject({ ok: true, mutation: { recurring } });
       if (built.ok) expect(Mutation.safeParse({ ...built.mutation, seq: 1 }).success).toBe(true);
     }
+  });
+
+  it("sends picked reminders, and none at all, but leaves the bucket's own to the bucket", () => {
+    const remindersOf = (reminders: number[] | null) => {
+      const built = buildItem(bucket(), { ...draft, due: "2026-12-30", reminders }, ID);
+      if (!built.ok) throw new Error(built.error);
+      const parsed = Mutation.parse({ ...built.mutation, seq: 1 });
+      return parsed.type === "item.create" ? parsed.reminders : null;
+    };
+    expect(remindersOf([1440, 0])).toEqual([1440, 0]);
+    expect(remindersOf([])).toEqual([]);
+    expect(remindersOf(null)).toBeUndefined();
   });
 
   it("takes a date and time picked for a field", () => {
