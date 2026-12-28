@@ -48,6 +48,14 @@ export function planEnqueue(entries: QueueEntry[], mutation: NewMutation): Enque
     return { put: [], remove: [], add: mutation };
   }
 
+  // Each one counts from where the others were by then, only the very last can be replaced
+  if (mutation.type === "item.place") {
+    const newest = entries.at(-1);
+    return newest && newest === last && newest.mutation.type === "item.place"
+      ? { put: [{ ...newest, mutation }], remove: [], add: null }
+      : { put: [], remove: [], add: mutation };
+  }
+
   if (mutation.type === "item.remind" || mutation.type === "item.move") {
     return last?.mutation.type === mutation.type
       ? { put: [{ ...last, mutation }], remove: [], add: null }
@@ -55,9 +63,11 @@ export function planEnqueue(entries: QueueEntry[], mutation: NewMutation): Enque
   }
 
   const created = unsent.some((e) => e.mutation.type === "item.create");
+  // Others may have been put after where it was moved to
+  const pointless = created ? unsent : unsent.filter((e) => e.mutation.type !== "item.place");
   return {
     put: [],
-    remove: unsent.map((e) => e.seq),
+    remove: pointless.map((e) => e.seq),
     add: created ? null : mutation,
   };
 }

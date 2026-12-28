@@ -26,6 +26,7 @@
     "./reminders/settings": "./src/reminders/settings.ts",
     "./reminders/schedule": "./src/reminders/schedule.ts",
     "./items/item-link": "./src/items/item-link.ts",
+    "./items/place": "./src/items/place.ts",
     "./items/occurrence": "./src/items/occurrence.ts",
     "./items/clock": "./src/items/clock.ts",
     "./items/deadline": "./src/items/deadline.ts",

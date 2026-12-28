@@ -6,16 +6,11 @@ import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { getSession } from "@/lib/auth/session";
 import { requireSession } from "./action-helpers";
 import { db } from "@/lib/db";
-import { bucketMembers, buckets, userSettings } from "@/lib/db/schema";
+import { buckets, userSettings } from "@/lib/db/schema";
 import { encryptValue, decryptValue, generateWebhookKey } from "@/lib/crypto";
 import { z } from "zod";
-import {
-  BUCKET_ORDER_MAX,
-  BUCKET_SORT,
-  BUCKET_SORTS,
-  TELEGRAM_ALIAS_MAX_LENGTH,
-  TELEGRAM_RESERVED_COMMANDS,
-} from "@/constants";
+import { BUCKET_SORTS, TELEGRAM_ALIAS_MAX_LENGTH, TELEGRAM_RESERVED_COMMANDS } from "@/constants";
+import { BucketOrder, orderBuckets } from "@/lib/buckets/order";
 import { makeBucketFromTemplate } from "@/lib/buckets/create";
 import { setBucketHidden } from "@/lib/buckets/hide";
 import { restoreBucket } from "@/lib/buckets/restore";
@@ -133,28 +128,12 @@ export async function updateBucketTelegramConfigAction(
   return { ok: true };
 }
 
-const BucketOrder = z.array(z.number().int().positive()).max(BUCKET_ORDER_MAX);
-
 export async function reorderBucketsAction(orderedIds: number[]): Promise<ActionResult> {
   const session = await requireSession();
   const parsed = BucketOrder.safeParse(orderedIds);
   if (!parsed.success) return { ok: false, error: "Invalid bucket order" };
 
-  // Dragging a tab means the person now wants their own order, starting from the one they saw
-  db.transaction((tx) => {
-    tx.update(userSettings)
-      .set({ bucketSort: BUCKET_SORT.custom })
-      .where(eq(userSettings.userId, session.userId))
-      .run();
-    parsed.data.forEach((bucketId, i) =>
-      tx
-        .update(bucketMembers)
-        .set({ sortOrder: i })
-        .where(and(eq(bucketMembers.bucketId, bucketId), eq(bucketMembers.userId, session.userId)))
-        .run()
-    );
-  });
-
+  orderBuckets(session.userId, parsed.data);
   revalidatePath("/", "layout");
   return { ok: true };
 }

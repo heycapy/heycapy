@@ -53,6 +53,14 @@ export default function AppLayout() {
                   }}
                 />
                 <Stack.Screen
+                  name="arrange"
+                  options={{
+                    ...drawer,
+                    sheetAllowedDetents: [1],
+                    contentStyle: { ...drawer.contentStyle, bottom: 0 },
+                  }}
+                />
+                <Stack.Screen
                   name="add"
                   options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
                 />

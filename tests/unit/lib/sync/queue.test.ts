@@ -102,6 +102,34 @@ describe("planEnqueue", () => {
     expect(planEnqueue([entry(2, first)], del())).toEqual({ put: [], remove: [2], add: del() });
   });
 
+  it("keeps every place an item was put in, but the last one can change its mind", () => {
+    const place = (after: string | null, id = A): NewMutation => ({
+      type: "item.place",
+      id,
+      after,
+    });
+    expect(planEnqueue([entry(1, create())], place(B)).add).toEqual(place(B));
+    expect(planEnqueue([entry(2, place(B))], place(null))).toEqual({
+      put: [entry(2, place(null))],
+      remove: [],
+      add: null,
+    });
+    expect(planEnqueue([entry(2, place(B), true)], place(null)).add).toEqual(place(null));
+    expect(planEnqueue([entry(2, place(B)), entry(3, place(A, B))], place(null)).add).toEqual(
+      place(null)
+    );
+    expect(planEnqueue([entry(2, place(null)), entry(3, place(A, B))], del())).toEqual({
+      put: [],
+      remove: [],
+      add: del(),
+    });
+    expect(planEnqueue([entry(1, create()), entry(2, place(null))], del())).toEqual({
+      put: [],
+      remove: [1, 2],
+      add: null,
+    });
+  });
+
   it("a delete cancels an unsent create and its patches", () => {
     const plan = planEnqueue([entry(1, create()), entry(2, create(B))], del());
     expect(plan).toEqual({ put: [], remove: [1], add: null });

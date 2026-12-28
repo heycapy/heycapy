@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { BucketSettingsPatch } from "@heycapy/core/buckets/settings";
 import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
+import { ARRANGE_ITEMS } from "@/buckets/constants";
 import { Text } from "@/components/Text";
 import type { Person } from "@/item-form/people";
 import { useLookParts } from "@/looks/LookProvider";
@@ -33,6 +34,8 @@ type BucketDrawerProps = {
   onChange: (patch: BucketSettingsPatch) => void;
   onRename: (name: string) => Promise<string | undefined>;
   onRemove: (how: Removal) => Promise<string | undefined>;
+  // Left out when there is no order of one's own to change
+  onArrange?: () => void;
   onClose: () => void;
 };
 
@@ -44,6 +47,7 @@ export function BucketDrawer({
   onChange,
   onRename,
   onRemove,
+  onArrange,
   onClose,
 }: BucketDrawerProps) {
   const styles = useStyles();
@@ -110,6 +114,7 @@ export function BucketDrawer({
                   onPress={() => setPage(each)}
                 />
               ))}
+              {onArrange && <PageRow icon="grip" label={ARRANGE_ITEMS} onPress={onArrange} />}
             </Rows>
             <View style={styles.remove}>
               <RemoveRows

@@ -4,6 +4,7 @@ import { BucketDrawer } from "@/bucket-settings/BucketDrawer";
 import { useBucketSettings } from "@/bucket-settings/useBucketSettings";
 import { TODAY } from "@/buckets/constants";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
+import { canChange, isOpen, itemsOf } from "@/buckets/items";
 import { BUCKET_GONE } from "@/item-form/constants";
 import { GoneNotice } from "@/item-form/GoneNotice";
 import { peopleIn, type Person } from "@/item-form/people";
@@ -38,7 +39,11 @@ type OpenBucketProps = {
 function OpenBucket({ bucket, people, onClose, onRemoved }: OpenBucketProps) {
   const owner = people.find((person) => person.userId === bucket.userId && !person.isYou);
   const { values, change, rename, remove } = useBucketSettings(bucket);
-  const { bucketGone } = useItemActions();
+  const { bucketGone, snapshot } = useItemActions();
+  const { userId } = useSync();
+  const router = useRouter();
+  const open = snapshot ? itemsOf(snapshot, bucket, userId).filter(isOpen).length : 0;
+  const arrangeable = values.settings.sortBy === "manual" && canChange(bucket) && open > 1;
   return (
     <BucketDrawer
       bucket={bucket}
@@ -55,6 +60,11 @@ function OpenBucket({ bucket, people, onClose, onRemoved }: OpenBucketProps) {
         }
         onRemoved();
       }}
+      onArrange={
+        arrangeable
+          ? () => router.push({ pathname: "/arrange", params: { bucket: bucket.id } })
+          : undefined
+      }
       onClose={onClose}
     />
   );

@@ -154,6 +154,17 @@ function remove(sim: Sim, device: SimDevice) {
   if (item) enqueue(sim, device, { type: "item.delete", id: item.id });
 }
 
+function place(sim: Sim, device: SimDevice) {
+  const item = pick(sim, knownItems(device.view));
+  if (!item) return;
+  const other = pick(sim, knownItems(device.view));
+  enqueue(sim, device, {
+    type: "item.place",
+    id: item.id,
+    after: chance(sim, 0.2) ? null : (other?.id ?? null),
+  });
+}
+
 // The server receives one change at a time, which is what a push does, so the model is told in the
 // order the server applied them
 function serve(sim: Sim, device: SimDevice, mutation: RawMutation) {
@@ -185,7 +196,7 @@ function serve(sim: Sim, device: SimDevice, mutation: RawMutation) {
     if ("description" in fields) model.description = fields.description as string | null;
     if ("status" in fields) model.status = fields.status as string;
     if ("assigneeIds" in fields) model.assignees = fields.assigneeIds as number[];
-  } else {
+  } else if (mutation.type === "item.delete") {
     const model = sim.model.get(id);
     if (model) model.state = "trashed";
   }
@@ -288,6 +299,7 @@ async function run(seed: number): Promise<Sim> {
     [22, (d) => create(sim, d)],
     [30, (d) => patch(sim, d)],
     [8, (d) => remove(sim, d)],
+    [10, (d) => place(sim, d)],
     [14, (d) => (push(sim, d), pull(sim, d))],
     [8, (d) => push(sim, d, { take: 1 + Math.floor(sim.next() * 3) })],
     [5, (d) => push(sim, d, { lostAnswer: true })],

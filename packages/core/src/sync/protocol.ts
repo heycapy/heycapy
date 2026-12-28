@@ -85,12 +85,21 @@ export const ItemMove = z.strictObject({
   clock: z.string(),
 });
 
+// Moves it in the bucket's own order, to the top for null
+export const ItemPlace = z.strictObject({
+  seq: Seq,
+  type: z.literal("item.place"),
+  id: z.uuid(),
+  after: z.uuid().nullable(),
+});
+
 export const Mutation = z.discriminatedUnion("type", [
   ItemCreate,
   ItemPatchMutation,
   ItemDelete,
   ItemRemind,
   ItemMove,
+  ItemPlace,
 ]);
 
 export type Mutation = z.infer<typeof Mutation>;

@@ -1,3 +1,4 @@
+import { placedAfter } from "./place";
 import { remindAgainAt } from "../reminders/schedule";
 import type { ItemsRules } from "../rules/schemas";
 import type { NewMutation, QueueEntry, StoredRecord } from "../sync/types";
@@ -212,6 +213,12 @@ function withQueuedChanges(
     } else if (mutation.type === "item.move") {
       const item = byId.get(mutation.id);
       if (item) byId.set(mutation.id, moved(item, mutation, q));
+    } else if (mutation.type === "item.place") {
+      const ids = [...byId.values()].sort(ORDERS.manual).map((i) => i.id);
+      placedAfter(ids, mutation.id, mutation.after).forEach((id, sortOrder) => {
+        const item = byId.get(id);
+        if (item) byId.set(id, { ...item, sortOrder });
+      });
     } else byId.delete(mutation.id);
   }
   return [...byId.values()];

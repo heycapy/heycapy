@@ -5,7 +5,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listBuckets } from "@heycapy/core/buckets/list";
 import { listOldBuckets } from "@heycapy/core/buckets/old";
 import { bucketColor } from "@/buckets/color";
-import { JOIN_BUCKET, NEW_BUCKET, OLD_BUCKETS, TODAY, TODAY_LIST } from "@/buckets/constants";
+import {
+  ARRANGE_BUCKETS,
+  JOIN_BUCKET,
+  NEW_BUCKET,
+  OLD_BUCKETS,
+  TODAY,
+  TODAY_LIST,
+} from "@/buckets/constants";
 import { countItems, itemsOf, todayItems } from "@/buckets/items";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { JoinBucket } from "@/buckets/JoinBucket";
@@ -99,6 +106,9 @@ export default function Lists() {
       <Group>
         <ListRow label={NEW_BUCKET} page onPress={() => setPage("new")} />
         <ListRow label={JOIN_BUCKET} page onPress={() => setPage("join")} />
+        {buckets.length > 1 && (
+          <ListRow label={ARRANGE_BUCKETS} page onPress={() => router.push("/arrange")} />
+        )}
         {old.length > 0 && (
           <ListRow label={OLD_BUCKETS} count={old.length} page onPress={() => setPage("old")} />
         )}
