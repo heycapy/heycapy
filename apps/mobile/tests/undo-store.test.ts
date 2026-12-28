@@ -88,35 +88,7 @@ it("undoes a tick with the status it had", async () => {
   expect(sent).toEqual([{ type: "item.patch", id: "a", patch: { status: "waiting" } }]);
 });
 
-describe("undoing a moved reminder", () => {
-  const NOW = new Date("2026-12-27T06:30:00.000Z");
-  const undo = async (before: Partial<SyncedItem>) => {
-    vi.setSystemTime(NOW);
-    const { store, sent } = setup();
-    await store.reminderMoved({ ...item("a"), deadline: NOW, remindNotBefore: null, ...before });
-    await store.undo();
-    return sent;
-  };
-
-  it("takes it back, or puts back the one that was waiting", async () => {
-    expect(await undo({})).toEqual([{ type: "item.remind", id: "a", at: null }]);
-    expect(await undo({ remindNotBefore: new Date(NOW.getTime() - 1) })).toEqual([
-      { type: "item.remind", id: "a", at: null },
-    ]);
-    const waiting = new Date("2026-12-28T06:30:00.000Z");
-    expect(await undo({ remindNotBefore: waiting })).toEqual([
-      { type: "item.remind", id: "a", at: waiting.toISOString() },
-    ]);
-  });
-
-  it("takes the date off again when there was none", async () => {
-    expect(await undo({ deadline: null })).toEqual([
-      { type: "item.patch", id: "a", patch: { deadline: null } },
-    ]);
-  });
-});
-
-describe("moving to tomorrow", () => {
+describe("moving an item", () => {
   const move: NewMutation = {
     type: "item.move",
     id: "a",
@@ -126,20 +98,20 @@ describe("moving to tomorrow", () => {
 
   it("is sent once the time to undo is over, and never when undone", async () => {
     const { store, sent } = setup();
-    await store.movedToTomorrow(item("a"), move);
-    expect(store.getNotice()).toMatchObject({ kind: "moved to tomorrow", held: move });
+    await store.moved(item("a"), move, "tomorrow");
+    expect(store.getNotice()).toMatchObject({ kind: "moved", held: move, to: "tomorrow" });
     await store.undo();
     await vi.advanceTimersByTimeAsync(UNDO_MS);
     expect(sent).toEqual([]);
 
-    await store.movedToTomorrow(item("a"), move);
+    await store.moved(item("a"), move, "tomorrow");
     await vi.advanceTimersByTimeAsync(UNDO_MS);
     expect(sent).toEqual([move]);
   });
 
   it("is sent before anything else changes that item, not another one", async () => {
     const { store, sent } = setup();
-    await store.movedToTomorrow(item("a"), move);
+    await store.moved(item("a"), move, "tomorrow");
     await store.settleItem("b");
     expect(sent).toEqual([]);
     await store.settleItem("a");

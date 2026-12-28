@@ -1,9 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
-import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import type { SyncedItem } from "@heycapy/core/items/list";
-import { DEFAULT_REMINDER_BUTTONS as SWIPE_CHOICES } from "@heycapy/core/reminders/constants";
 import { movedReminderAt } from "@heycapy/core/reminders/later";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { Text } from "@/components/Text";
@@ -12,9 +10,8 @@ import { COLORS, SPACE } from "@/theme/constants";
 import { bucketColor } from "./color";
 import { useItemActions } from "./ItemActionsProvider";
 import { ItemRow } from "./ItemRow";
-import { canChange, type ListedItem } from "./items";
-import { actionLabel, canRemind } from "./later";
-import { SwipeToRemind } from "./SwipeToRemind";
+import { canChange, isOpen, type ListedItem } from "./items";
+import { SwipeToMove } from "./SwipeToMove";
 import { UndoBar } from "./UndoBar";
 
 type ItemListProps = {
@@ -29,16 +26,14 @@ type ItemListProps = {
 
 export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: ItemListProps) {
   const { refresh } = useSync();
-  const { snapshot, toggle, later, settleItem } = useItemActions();
-  // Only one row shows its buttons at a time
-  const opened = useRef<SwipeableMethods>(null);
+  const { snapshot, toggle, settleItem } = useItemActions();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
-  async function edit(item: SyncedItem) {
+  async function open(pathname: "/edit" | "/move", item: SyncedItem) {
     // The drawer starts from what is kept on the phone
     await settleItem(item.id);
-    router.push({ pathname: "/edit", params: { bucket: item.bucketId, item: item.id } });
+    router.push({ pathname, params: { bucket: item.bucketId, item: item.id } });
   }
 
   function pull() {
@@ -46,29 +41,15 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
     void refresh().finally(() => setRefreshing(false));
   }
 
-  function closeOpened() {
-    opened.current?.close();
-    opened.current = null;
-  }
-
   return (
     <View style={styles.screen}>
       <FlatList
-        onScrollBeginDrag={closeOpened}
         data={items}
         keyExtractor={({ item }) => item.id}
         renderItem={({ item: { item, bucket } }) => {
-          const swipes = canChange(bucket) && canRemind(item);
+          const swipes = canChange(bucket) && isOpen(item);
           return (
-            <SwipeToRemind
-              choices={SWIPE_CHOICES}
-              enabled={swipes}
-              onOpen={(row) => {
-                if (opened.current !== row) closeOpened();
-                opened.current = row;
-              }}
-              onPick={(choice) => void later(item, choice)}
-            >
+            <SwipeToMove enabled={swipes} onSwipe={() => void open("/move", item)}>
               <ItemRow
                 item={item}
                 color={bucketColor(bucket.colorIndex)}
@@ -82,14 +63,10 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
                   now
                 )}
                 onTick={canChange(bucket) ? () => void toggle(item) : undefined}
-                onEdit={canChange(bucket) ? () => void edit(item) : undefined}
-                actions={(swipes ? SWIPE_CHOICES : []).map((choice) => ({
-                  name: choice,
-                  label: actionLabel(choice),
-                  onPick: () => void later(item, choice),
-                }))}
+                onEdit={canChange(bucket) ? () => void open("/edit", item) : undefined}
+                onMove={swipes ? () => void open("/move", item) : undefined}
               />
-            </SwipeToRemind>
+            </SwipeToMove>
           );
         }}
         refreshControl={

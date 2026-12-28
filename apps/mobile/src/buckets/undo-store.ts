@@ -1,14 +1,15 @@
 import type { SyncedItem } from "@heycapy/core/items/list";
 import type { NewMutation } from "@heycapy/core/sync/types";
 import { UNDO_MS } from "./constants";
-import { undoRemindLater } from "./later";
 
 export type Notice = {
-  kind: "done" | "deleted" | "reminder moved" | "moved to tomorrow";
+  kind: "done" | "deleted" | "moved";
   // As it was before
   item: SyncedItem;
   // Only sent once the time to undo is over
   held?: NewMutation;
+  // Where it was moved, "tomorrow, 3 pm"
+  to?: string;
 };
 type Change = (mutation: NewMutation) => Promise<boolean>;
 
@@ -66,13 +67,9 @@ export function createUndoStore(change: Change, onFailed: () => void) {
       await settle();
       show({ kind: "deleted", item, held: { type: "item.delete", id: item.id } });
     },
-    async movedToTomorrow(item: SyncedItem, held: NewMutation) {
+    async moved(item: SyncedItem, held: NewMutation, to: string) {
       await settle();
-      show({ kind: "moved to tomorrow", item, held });
-    },
-    async reminderMoved(item: SyncedItem) {
-      await settle();
-      show({ kind: "reminder moved", item });
+      show({ kind: "moved", item, held, to });
     },
     async undo() {
       const undone = notice;
@@ -85,7 +82,6 @@ export function createUndoStore(change: Change, onFailed: () => void) {
           patch: { status: undone.item.status },
         });
       }
-      if (undone.kind === "reminder moved") await send(undoRemindLater(undone.item, new Date()));
     },
   };
 }

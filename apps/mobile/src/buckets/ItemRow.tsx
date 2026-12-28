@@ -30,8 +30,8 @@ type ItemRowProps = {
   // Both left out in a bucket that is view only
   onTick?: () => void;
   onEdit?: () => void;
-  // The swipe's buttons, for a screen reader
-  actions: { name: string; label: string; onPick: () => void }[];
+  // What a swipe does, for a screen reader
+  onMove?: () => void;
 };
 
 export function ItemRow({
@@ -42,7 +42,7 @@ export function ItemRow({
   remindsAt,
   onTick,
   onEdit,
-  actions,
+  onMove,
 }: ItemRowProps) {
   const completed = item.status === ITEM_STATUS.completed;
   const due =
@@ -71,10 +71,8 @@ export function ItemRow({
         accessible
         accessibilityRole={onEdit && "button"}
         accessibilityHint={onEdit && "opens it to edit"}
-        accessibilityActions={actions.map(({ name, label }) => ({ name, label }))}
-        onAccessibilityAction={({ nativeEvent }) =>
-          actions.find(({ name }) => name === nativeEvent.actionName)?.onPick()
-        }
+        accessibilityActions={onMove && [{ name: "move", label: "move to another time" }]}
+        onAccessibilityAction={onMove}
         disabled={!onEdit}
         onPress={onEdit}
         style={({ pressed }) => [styles.text, pressed && styles.pressed]}

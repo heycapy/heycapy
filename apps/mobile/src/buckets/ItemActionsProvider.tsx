@@ -10,14 +10,13 @@ import {
 import { Alert, AppState } from "react-native";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import type { SyncedItem } from "@heycapy/core/items/list";
-import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
-import { quickRemindAt } from "@heycapy/core/reminders/later";
 import { browserTimezone } from "@heycapy/core/time/editor";
+import type { When } from "@/item-form/when";
 import { useSync } from "@/sync/SyncProvider";
 import type { Snapshot } from "@/sync/snapshot";
 import { CHANGE_FAILED } from "./constants";
 import { withChange } from "./items";
-import { moveToTomorrow, remindLater } from "./later";
+import { momentName } from "./move";
 import { createUndoStore, type Notice, type UndoStore } from "./undo-store";
 
 type ItemActions = Pick<UndoStore, "remove" | "undo" | "settleItem"> & {
@@ -25,7 +24,7 @@ type ItemActions = Pick<UndoStore, "remove" | "undo" | "settleItem"> & {
   snapshot: Snapshot | undefined;
   notice: Notice | null;
   toggle: (item: SyncedItem) => Promise<void>;
-  later: (item: SyncedItem, choice: QuickRemindChoice) => Promise<void>;
+  move: (item: SyncedItem, when: When) => Promise<void>;
 };
 
 const Context = createContext<ItemActions | null>(null);
@@ -65,22 +64,18 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     else await store.done(item);
   }
 
-  async function later(item: SyncedItem, choice: QuickRemindChoice) {
-    await store.settleItem(item.id);
-    const [zone, now] = [browserTimezone(), new Date()];
-    if (choice === "tomorrow") {
-      return store.movedToTomorrow(item, moveToTomorrow(item, zone, now));
-    }
-    const at = quickRemindAt(choice, now, zone);
-    for (const mutation of remindLater(item, at, zone)) {
-      if (!(await change(mutation))) return Alert.alert(CHANGE_FAILED);
-    }
-    await store.reminderMoved(item);
+  async function move(item: SyncedItem, when: When) {
+    const zone = browserTimezone();
+    await store.moved(
+      item,
+      { type: "item.move", id: item.id, deadline: when, clock: zone },
+      momentName(when, zone, new Date())
+    );
   }
 
   const { remove, undo, settleItem } = store;
   return (
-    <Context value={{ snapshot: shown, notice, toggle, later, remove, undo, settleItem }}>
+    <Context value={{ snapshot: shown, notice, toggle, move, remove, undo, settleItem }}>
       {children}
     </Context>
   );

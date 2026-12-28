@@ -33,6 +33,10 @@ export default function AppLayout() {
               options={{ ...DRAWER, sheetAllowedDetents: "fitToContents" }}
             />
             <Stack.Screen
+              name="move"
+              options={{ ...DRAWER, sheetAllowedDetents: "fitToContents" }}
+            />
+            <Stack.Screen
               name="edit"
               options={{ ...DRAWER, sheetAllowedDetents: DRAWER_HEIGHTS }}
             />

@@ -9,14 +9,15 @@ export function UndoBar() {
   const { notice, undo } = useItemActions();
   const { radius } = useLookParts();
   if (!notice) return null;
-  const { kind, item } = notice;
+  const { kind, item, to } = notice;
   // A repeating item makes its next date when ticked, so reopening it would leave two
   const canUndo = kind !== "done" || !item.recurring;
 
   return (
     <View accessibilityLiveRegion="polite" style={[styles.bar, { borderRadius: radius }]}>
       <Text size="small" numberOfLines={1} style={styles.title}>
-        {kind} “{item.title}”
+        {kind}
+        {to && ` to ${to}`} “{item.title}”
       </Text>
       {canUndo && <TextButton label="undo" onPress={() => void undo()} />}
     </View>

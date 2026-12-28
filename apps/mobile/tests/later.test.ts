@@ -4,14 +4,8 @@ import { listBucketItems, type SyncedItem } from "@heycapy/core/items/list";
 import { planReminders } from "@heycapy/core/reminders/plan";
 import { movedReminderAt, quickRemindAt } from "@heycapy/core/reminders/later";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
-import {
-  canRemind,
-  choiceLabel,
-  moveToTomorrow,
-  remindLater,
-  remindText,
-  undoRemindLater,
-} from "@/buckets/later";
+import { remindText } from "@/buckets/later";
+import { dueOf, momentName, moveChoices } from "@/buckets/move";
 
 const ZONE = "Asia/Kolkata";
 const ME = 1;
@@ -89,92 +83,100 @@ function phone(deadline: string | null, more: object = {}) {
 const moved = (item: SyncedItem, settings?: typeof QUIET) =>
   movedReminderAt(item, bucket as unknown as SyncedBucket, settings, ZONE, NOW);
 
-describe("reminding later", () => {
-  it("moves the reminder and leaves the date", () => {
+const ask: NewMutation = { type: "item.remind", id: "a", at: HOUR.toISOString() };
+
+describe("a reminder that was moved, on the web or from the reminder itself", () => {
+  it("is shown while it is waiting, and leaves the date", () => {
     const due = "2026-12-27T12:30:00.000Z";
     const { item, pings } = phone(due);
-    const changes = remindLater(item(), HOUR, ZONE);
     expect(moved(item())).toBeNull();
-    expect(item(changes).deadline?.toISOString()).toBe(due);
-    expect(moved(item(changes))).toEqual(HOUR);
-    expect(pings(changes)).toEqual([HOUR.toISOString(), due]);
-    expect(pings([...changes, undoRemindLater(item(), NOW)])).toEqual([due]);
-  });
-
-  it("gives an item without a date that time as its date, with one reminder", () => {
-    const { item, pings } = phone(null);
-    const changes = remindLater(item(), HOUR, ZONE);
-    expect(item(changes).deadline).toEqual(HOUR);
-    expect(pings(changes)).toEqual([HOUR.toISOString()]);
-    const undone = item([...changes, undoRemindLater(item(), NOW)]);
-    expect([undone.deadline, moved(undone)]).toEqual([null, null]);
+    expect(moved(item([ask]))).toEqual(HOUR);
+    expect(item([ask]).deadline?.toISOString()).toBe(due);
+    expect(pings([ask])).toEqual([HOUR.toISOString(), due]);
   });
 
   it("says when it really goes out, after quiet hours", () => {
     const { item } = phone("2026-12-27T12:30:00.000Z");
-    const later = item(remindLater(item(), HOUR, ZONE));
-    expect(moved(later, QUIET)?.toISOString()).toBe("2026-12-27T08:30:00.000Z");
+    expect(moved(item([ask]), QUIET)?.toISOString()).toBe("2026-12-27T08:30:00.000Z");
   });
 
-  it("is not for a done item or one nobody is reminded about", () => {
-    const { item } = phone(null);
-    expect(canRemind(item())).toBe(true);
-    expect(canRemind({ ...item(), status: "completed" })).toBe(false);
-    expect(canRemind({ ...item(), assigneeIds: [] })).toBe(false);
+  it("reads short", () => {
+    const tomorrow = quickRemindAt("tomorrow", NOW, ZONE);
+    expect([remindText(HOUR, NOW), remindText(tomorrow, NOW)]).toEqual([
+      "1:00 pm",
+      "tomorrow 12:00 pm",
+    ]);
+    expect(remindText(new Date("2026-12-30T06:30:00.000Z"), NOW)).toBe("30/12/26 12:00 pm");
   });
 });
 
-describe("moving to tomorrow", () => {
-  const tomorrow = (deadline: string | null, more?: object) => {
+describe("the moments an item can be moved to", () => {
+  // It is noon on sunday 27 december
+  const on = (day: string, time = "12:00") => new Date(`${day}T${time}:00+05:30`);
+  const choices = (due: string, now = NOW) =>
+    moveChoices(due, ZONE, now).map(({ label, detail }) => `${label}: ${detail}`);
+  const iso = (day: string, time: string) => on(day, time).toISOString();
+  const TUESDAY = on("2026-12-29");
+
+  it("keeps the item's time on another day, also when it is late", () => {
+    for (const day of ["2026-12-29", "2026-12-20"]) {
+      expect(choices(iso(day, "15:00"), TUESDAY)).toEqual([
+        "this evening: 6 pm",
+        "tomorrow: 3 pm",
+        "next monday: 4 jan, 3 pm",
+      ]);
+    }
+  });
+
+  it("gives whole days to an item with a whole day or no date", () => {
+    for (const due of ["", "2026-12-29"]) {
+      expect(choices(due, TUESDAY)).toEqual([
+        "this evening: 6 pm",
+        "tomorrow: all day",
+        "next monday: 4 jan, all day",
+      ]);
+    }
+  });
+
+  it("leaves out what the item already has, what is over, and monday said twice", () => {
+    expect(choices(iso("2026-12-30", "15:00"), TUESDAY)[1]).toBe("next monday: 4 jan, 3 pm");
+    expect(choices(iso("2026-12-29", "18:00"), TUESDAY)[0]).toBe("tomorrow: 6 pm");
+    expect(choices("", on("2026-12-29", "18:00"))[0]).toBe("tomorrow: all day");
+    expect(choices("")).toEqual(["this evening: 6 pm", "tomorrow: all day"]);
+    expect(choices("", on("2026-12-28"))[2]).toBe("next monday: 4 jan, all day");
+  });
+
+  it("names where it went", () => {
+    expect(momentName(iso("2026-12-30", "15:00"), ZONE, TUESDAY)).toBe("tomorrow, 3 pm");
+    expect(momentName("2026-12-29", ZONE, TUESDAY)).toBe("today");
+  });
+});
+
+describe("moving an item", () => {
+  const moveTo = (label: string, deadline: string, more?: object) => {
     const { item, pings } = phone(deadline, more);
-    const move = moveToTomorrow(item(), ZONE, NOW);
-    return { move, item: item([move]), pings: pings([move]) };
+    const when = moveChoices(dueOf(item()), ZONE, NOW).find((c) => c.label === label)?.when ?? "";
+    const move: NewMutation = { type: "item.move", id: "a", deadline: when, clock: ZONE };
+    return { item: item([move]), pings: pings([move]) };
   };
+  const BEFORE = "2026-12-27T09:30:00.000Z";
   const THREE_PM = "2026-12-28T09:30:00.000Z";
-  const WHOLE_DAY = "2026-12-27T18:30:00.000Z";
-
-  it("keeps the time, also of an item that is late or due later", () => {
-    for (const day of ["2026-12-27", "2026-12-24", "2027-02-10"]) {
-      const { item, pings } = tomorrow(`${day}T09:30:00.000Z`);
-      expect(item.deadline?.toISOString()).toBe(THREE_PM);
-      expect(pings[0]).toBe(THREE_PM);
-      expect(moved(item)).toBeNull();
-    }
-  });
-
-  it("keeps a whole day whole, and gives an item without a date the whole day", () => {
-    for (const before of ["2026-12-26T18:30:00.000Z", null]) {
-      const { move, item } = tomorrow(before);
-      expect(move).toMatchObject({ deadline: "2026-12-28" });
-      expect(item.deadline?.toISOString()).toBe(WHOLE_DAY);
-    }
-  });
 
   it("starts reminding again, whatever was asked or sent for the old date", () => {
-    const { item, pings } = tomorrow("2026-12-27T09:30:00.000Z", {
+    const { item, pings } = moveTo("tomorrow", BEFORE, {
       notifiedAt: "2026-12-27T06:00:00.000Z",
       remindNotBefore: "2026-12-30T06:00:00.000Z",
     });
+    expect(item.deadline?.toISOString()).toBe(THREE_PM);
     expect(moved(item)).toBeNull();
     expect(pings[0]).toBe(THREE_PM);
   });
 
   it("moves only this one of a repeat", () => {
-    const before = "2026-12-27T09:30:00.000Z";
     const recurring = JSON.stringify({ enabled: true, frequency: "weekly", interval: 1 });
-    const { item } = tomorrow(before, { recurring });
+    const { item } = moveTo("tomorrow", BEFORE, { recurring });
     expect(item.deadline?.toISOString()).toBe(THREE_PM);
-    expect(item.scheduledAt?.toISOString()).toBe(before);
+    expect(item.scheduledAt?.toISOString()).toBe(BEFORE);
     expect(item.recurring).toBe(recurring);
   });
-});
-
-it("reads short", () => {
-  const tomorrow = quickRemindAt("tomorrow", NOW, ZONE);
-  expect([choiceLabel("60"), choiceLabel("tomorrow")]).toEqual(["1 hour", "tomorrow"]);
-  expect([remindText(HOUR, NOW), remindText(tomorrow, NOW)]).toEqual([
-    "1:00 pm",
-    "tomorrow 12:00 pm",
-  ]);
-  expect(remindText(new Date("2026-12-30T06:30:00.000Z"), NOW)).toBe("30/12/26 12:00 pm");
 });

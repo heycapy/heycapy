@@ -17,4 +17,9 @@ export const FIRST_SYNC_NOTICES: Partial<Record<SyncStatus, string>> = {
   failed: "this phone can't save your buckets · check that it has free space",
 };
 
+// Minutes since midnight
+export const EVENING = 18 * 60;
+// Like Date.getDay()
+export const MONDAY = 1;
+
 export const UNDO_MS = 5_000;
