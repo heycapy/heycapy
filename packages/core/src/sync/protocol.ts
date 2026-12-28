@@ -73,11 +73,21 @@ export const ItemRemind = z.strictObject({
   at: z.iso.datetime().nullable(),
 });
 
+// Moves only this date, a repeat carries on as before
+export const ItemMove = z.strictObject({
+  seq: Seq,
+  type: z.literal("item.move"),
+  id: z.uuid(),
+  deadline: z.union([z.iso.date(), z.iso.datetime()]),
+  clock: z.string(),
+});
+
 export const Mutation = z.discriminatedUnion("type", [
   ItemCreate,
   ItemPatchMutation,
   ItemDelete,
   ItemRemind,
+  ItemMove,
 ]);
 
 export type Mutation = z.infer<typeof Mutation>;

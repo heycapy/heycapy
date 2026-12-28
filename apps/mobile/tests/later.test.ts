@@ -4,7 +4,14 @@ import { listBucketItems, type SyncedItem } from "@heycapy/core/items/list";
 import { planReminders } from "@heycapy/core/reminders/plan";
 import { movedReminderAt, quickRemindAt } from "@heycapy/core/reminders/later";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
-import { canRemind, choiceLabel, remindLater, remindText, undoRemindLater } from "@/buckets/later";
+import {
+  canRemind,
+  choiceLabel,
+  moveToTomorrow,
+  remindLater,
+  remindText,
+  undoRemindLater,
+} from "@/buckets/later";
 
 const ZONE = "Asia/Kolkata";
 const ME = 1;
@@ -33,7 +40,7 @@ const bucket = {
 const row = (entity: string, id: string | number, data: object) =>
   ({ entity, id, rev: 1, key: `${entity}:${id}`, bucketId: 1, data }) as unknown as StoredRecord;
 
-function phone(deadline: string | null) {
+function phone(deadline: string | null, more: object = {}) {
   const records = [
     row("bucket", 1, bucket),
     row("bucket_member", 1, { bucketId: 1, userId: ME, sortOrder: null, channels: null }),
@@ -55,6 +62,7 @@ function phone(deadline: string | null) {
       createdAt: NOW.toISOString(),
       updatedAt: NOW.toISOString(),
       assigneeIds: [ME],
+      ...more,
     }),
   ];
   const queue = (changes: NewMutation[]) =>
@@ -113,6 +121,51 @@ describe("reminding later", () => {
     expect(canRemind(item())).toBe(true);
     expect(canRemind({ ...item(), status: "completed" })).toBe(false);
     expect(canRemind({ ...item(), assigneeIds: [] })).toBe(false);
+  });
+});
+
+describe("moving to tomorrow", () => {
+  const tomorrow = (deadline: string | null, more?: object) => {
+    const { item, pings } = phone(deadline, more);
+    const move = moveToTomorrow(item(), ZONE, NOW);
+    return { move, item: item([move]), pings: pings([move]) };
+  };
+  const THREE_PM = "2026-12-28T09:30:00.000Z";
+  const WHOLE_DAY = "2026-12-27T18:30:00.000Z";
+
+  it("keeps the time, also of an item that is late or due later", () => {
+    for (const day of ["2026-12-27", "2026-12-24", "2027-02-10"]) {
+      const { item, pings } = tomorrow(`${day}T09:30:00.000Z`);
+      expect(item.deadline?.toISOString()).toBe(THREE_PM);
+      expect(pings[0]).toBe(THREE_PM);
+      expect(moved(item)).toBeNull();
+    }
+  });
+
+  it("keeps a whole day whole, and gives an item without a date the whole day", () => {
+    for (const before of ["2026-12-26T18:30:00.000Z", null]) {
+      const { move, item } = tomorrow(before);
+      expect(move).toMatchObject({ deadline: "2026-12-28" });
+      expect(item.deadline?.toISOString()).toBe(WHOLE_DAY);
+    }
+  });
+
+  it("starts reminding again, whatever was asked or sent for the old date", () => {
+    const { item, pings } = tomorrow("2026-12-27T09:30:00.000Z", {
+      notifiedAt: "2026-12-27T06:00:00.000Z",
+      remindNotBefore: "2026-12-30T06:00:00.000Z",
+    });
+    expect(moved(item)).toBeNull();
+    expect(pings[0]).toBe(THREE_PM);
+  });
+
+  it("moves only this one of a repeat", () => {
+    const before = "2026-12-27T09:30:00.000Z";
+    const recurring = JSON.stringify({ enabled: true, frequency: "weekly", interval: 1 });
+    const { item } = tomorrow(before, { recurring });
+    expect(item.deadline?.toISOString()).toBe(THREE_PM);
+    expect(item.scheduledAt?.toISOString()).toBe(before);
+    expect(item.recurring).toBe(recurring);
   });
 });
 

@@ -3,6 +3,8 @@ import type { SyncedItem } from "@heycapy/core/items/list";
 import { daysFromToday } from "@heycapy/core/items/relative-day";
 import { QUICK_REMIND_OPTIONS, type QuickRemindChoice } from "@heycapy/core/reminders/constants";
 import type { NewMutation } from "@heycapy/core/sync/types";
+import { deadlineValue } from "@heycapy/core/time/editor";
+import { dayAfter, todayIn, withDay } from "@/item-form/when";
 import { isOpen } from "./items";
 
 // Without anyone to remind there is no reminder to move
@@ -10,6 +12,17 @@ export const canRemind = (item: SyncedItem) => isOpen(item) && item.assigneeIds.
 
 export const choiceLabel = (choice: QuickRemindChoice): string =>
   (QUICK_REMIND_OPTIONS.find(({ value }) => value === choice)?.label ?? choice).toLowerCase();
+
+export const actionLabel = (choice: QuickRemindChoice): string =>
+  choice === "tomorrow" ? "move to tomorrow" : `remind again in ${choiceLabel(choice)}`;
+
+// The same time tomorrow. Whole-day items and ones without a date get the whole day
+export function moveToTomorrow(item: SyncedItem, zone: string, now: Date): NewMutation {
+  const due = item.deadline ? deadlineValue(item.deadline, item.deadlineTimezone) : "";
+  const tomorrow = dayAfter(todayIn(now, zone), 1);
+  const deadline = due ? withDay(due, tomorrow, "optional", zone, now) : tomorrow;
+  return { type: "item.move", id: item.id, deadline, clock: zone };
+}
 
 // The date stays. Without one there is nothing to remind about, so the item gets that time as its date
 export function remindLater(item: SyncedItem, at: Date, zone: string): NewMutation[] {

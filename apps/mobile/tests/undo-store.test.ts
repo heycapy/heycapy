@@ -3,7 +3,7 @@ import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 import { UNDO_MS } from "@/buckets/constants";
-import { itemsOf, withoutItem } from "@/buckets/items";
+import { itemsOf, withChange } from "@/buckets/items";
 import { createUndoStore } from "@/buckets/undo-store";
 import type { Snapshot } from "@/sync/snapshot";
 
@@ -116,6 +116,37 @@ describe("undoing a moved reminder", () => {
   });
 });
 
+describe("moving to tomorrow", () => {
+  const move: NewMutation = {
+    type: "item.move",
+    id: "a",
+    deadline: "2026-12-28",
+    clock: "Asia/Kolkata",
+  };
+
+  it("is sent once the time to undo is over, and never when undone", async () => {
+    const { store, sent } = setup();
+    await store.movedToTomorrow(item("a"), move);
+    expect(store.getNotice()).toMatchObject({ kind: "moved to tomorrow", held: move });
+    await store.undo();
+    await vi.advanceTimersByTimeAsync(UNDO_MS);
+    expect(sent).toEqual([]);
+
+    await store.movedToTomorrow(item("a"), move);
+    await vi.advanceTimersByTimeAsync(UNDO_MS);
+    expect(sent).toEqual([move]);
+  });
+
+  it("is sent before anything else changes that item, not another one", async () => {
+    const { store, sent } = setup();
+    await store.movedToTomorrow(item("a"), move);
+    await store.settleItem("b");
+    expect(sent).toEqual([]);
+    await store.settleItem("a");
+    expect(sent).toEqual([move]);
+  });
+});
+
 it("leaves an item being deleted out of the lists", () => {
   const record = (id: string) =>
     ({
@@ -129,5 +160,7 @@ it("leaves an item being deleted out of the lists", () => {
     readAt: new Date(),
   } as unknown as Snapshot;
   const bucket = { id: 1, itemsRules: "{}" } as SyncedBucket;
-  expect(itemsOf(withoutItem(snapshot, "a"), bucket, 1).map(({ id }) => id)).toEqual(["b"]);
+  expect(
+    itemsOf(withChange(snapshot, { type: "item.delete", id: "a" }), bucket, 1).map(({ id }) => id)
+  ).toEqual(["b"]);
 });

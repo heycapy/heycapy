@@ -48,8 +48,8 @@ export function planEnqueue(entries: QueueEntry[], mutation: NewMutation): Enque
     return { put: [], remove: [], add: mutation };
   }
 
-  if (mutation.type === "item.remind") {
-    return last?.mutation.type === "item.remind"
+  if (mutation.type === "item.remind" || mutation.type === "item.move") {
+    return last?.mutation.type === mutation.type
       ? { put: [{ ...last, mutation }], remove: [], add: null }
       : { put: [], remove: [], add: mutation };
   }

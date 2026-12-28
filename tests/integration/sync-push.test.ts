@@ -153,6 +153,72 @@ describe("applyPush", () => {
     });
   });
 
+  describe("moving one date", () => {
+    const ZONE = "Asia/Kolkata";
+    const move = (id: string, seq: number, deadline: string, clock = ZONE) => ({
+      seq,
+      type: "item.move",
+      id,
+      deadline,
+      clock,
+    });
+
+    it("moves this one of a repeat, and the next keeps its usual day", async () => {
+      const { owner, bucketId, device } = await setup();
+      const usual = new Date("2026-03-10T09:00:00Z");
+      const id = await seedItem(owner, bucketId, { deadline: usual });
+      const recurring = JSON.stringify({ enabled: true, frequency: "weekly", interval: 1 });
+      db.update(items).set({ recurring, deadlineTimezone: ZONE }).where(eq(items.id, id)).run();
+
+      const tick = { seq: 2, type: "item.patch", id, patch: { status: ITEM_STATUS.completed } };
+      expect(applyPush(db, owner, device, [move(id, 1, "2026-03-11T09:00:00.000Z")], T0)).toEqual([
+        { seq: 1, result: "applied" },
+      ]);
+      expect(itemOf(id)).toMatchObject({
+        deadline: new Date("2026-03-11T09:00:00Z"),
+        scheduledAt: usual,
+      });
+
+      applyPush(db, owner, device, [tick], T0);
+      const next = db
+        .select()
+        .from(items)
+        .where(and(eq(items.bucketId, bucketId), eq(items.status, ITEM_STATUS.active)))
+        .get();
+      expect(next?.deadline).toEqual(new Date("2026-03-17T09:00:00Z"));
+    });
+
+    it("reads a whole day on the clock it was picked on", async () => {
+      const { owner, bucketId, device } = await setup();
+      const id = newItemId();
+      const create = { seq: 1, type: "item.create", id, bucketId, title: "a", deadline: null };
+      applyPush(db, owner, device, [create, move(id, 2, "2026-03-11")], T0);
+      expect(itemOf(id)).toMatchObject({
+        deadline: new Date("2026-03-10T18:30:00Z"),
+        deadlineTimezone: ZONE,
+      });
+    });
+
+    it("is refused for a stranger, an unknown clock and a date that isn't one", async () => {
+      const { owner, bucketId, device } = await setup();
+      const before = new Date("2026-03-10T15:00:00Z");
+      const id = await seedItem(owner, bucketId, { deadline: before });
+      const stranger = await seedUser();
+      const refused = [
+        ...applyPush(db, stranger, crypto.randomUUID(), [move(id, 1, "2026-03-11")], T0),
+        ...applyPush(
+          db,
+          owner,
+          device,
+          [move(id, 1, "2026-03-11", "Mars/Base"), move(id, 2, "soon")],
+          T0
+        ),
+      ];
+      expect(refused.map(({ result }) => result)).toEqual(["rejected", "rejected", "rejected"]);
+      expect(itemOf(id)?.deadline).toEqual(before);
+    });
+  });
+
   it("changes nothing when the same changes are sent again", async () => {
     const { owner, friend, bucketId, device } = await setup();
     const id = newItemId();

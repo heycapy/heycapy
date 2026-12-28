@@ -3,12 +3,18 @@ import type { NewMutation } from "@heycapy/core/sync/types";
 import { UNDO_MS } from "./constants";
 import { undoRemindLater } from "./later";
 
-// `item` is as it was before
-export type Notice = { kind: "done" | "deleted" | "reminder moved"; item: SyncedItem };
+export type Notice = {
+  kind: "done" | "deleted" | "reminder moved" | "moved to tomorrow";
+  // As it was before
+  item: SyncedItem;
+  // Only sent once the time to undo is over
+  held?: NewMutation;
+};
 type Change = (mutation: NewMutation) => Promise<boolean>;
 
-// The last thing done to an item, while it can still be undone. A delete is only sent once that
-// time is over: the server can't bring an item back for the phone
+// The last thing done to an item, while it can still be undone. A delete and a move are held
+// until then: the server can't bring an item back for the phone, and a late item given its old date
+// back would send its late alert again
 export function createUndoStore(change: Change, onFailed: () => void) {
   let notice: Notice | null = null;
   let sending: Notice | null = null;
@@ -33,9 +39,9 @@ export function createUndoStore(change: Change, onFailed: () => void) {
     const settled = notice;
     if (!settled || sending === settled) return;
     clearTimeout(timer);
-    if (settled.kind === "deleted") {
+    if (settled.held) {
       sending = settled;
-      await send({ type: "item.delete", id: settled.item.id });
+      await send(settled.held);
       sending = null;
     }
     if (notice === settled) show(null);
@@ -48,13 +54,21 @@ export function createUndoStore(change: Change, onFailed: () => void) {
     },
     getNotice: () => notice,
     settle,
+    // Before anything else changes that item
+    async settleItem(id: string) {
+      if (notice?.item.id === id) await settle();
+    },
     async done(item: SyncedItem) {
       await settle();
       show({ kind: "done", item });
     },
     async remove(item: SyncedItem) {
       await settle();
-      show({ kind: "deleted", item });
+      show({ kind: "deleted", item, held: { type: "item.delete", id: item.id } });
+    },
+    async movedToTomorrow(item: SyncedItem, held: NewMutation) {
+      await settle();
+      show({ kind: "moved to tomorrow", item, held });
     },
     async reminderMoved(item: SyncedItem) {
       await settle();

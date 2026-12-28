@@ -3,7 +3,8 @@ import type { ItemsRules } from "../rules/schemas";
 import type { NewMutation, QueueEntry, StoredRecord } from "../sync/types";
 import type { PullRecord } from "../sync/wire";
 import { ITEM_STATUS } from "./constants";
-import { patchedDeadline, patchedRecurring } from "./patch-rules";
+import { resolveDeadline } from "./deadline";
+import { movedDue, patchedDeadline, patchedRecurring } from "./patch-rules";
 
 type ItemData = Extract<PullRecord, { entity: "item" }>["data"];
 type ReminderData = Extract<PullRecord, { entity: "item_reminder" }>["data"];
@@ -118,6 +119,14 @@ function provisional(
   };
 }
 
+// A new date is reminded about from the start
+const remindersFor = (item: SyncedItem, deadline: Date | null) =>
+  deadline?.getTime() !== item.deadline?.getTime() && {
+    notifiedAt: null,
+    overdueNotifiedAt: null,
+    remindNotBefore: null,
+  };
+
 function patched(
   item: SyncedItem,
   patch: Extract<NewMutation, { type: "item.patch" }>["patch"],
@@ -139,12 +148,7 @@ function patched(
       deadline: due.deadline,
       deadlineTimezone: due.deadlineTimezone,
       ...(!due.keepsMovedDate && { scheduledAt: null }),
-      // A new date is reminded about from the start
-      ...(due.deadline?.getTime() !== item.deadline?.getTime() && {
-        notifiedAt: null,
-        overdueNotifiedAt: null,
-        remindNotBefore: null,
-      }),
+      ...remindersFor(item, due.deadline),
     }),
     ...(patch.status !== undefined && { status: patch.status }),
     ...(patch.status !== undefined &&
@@ -162,6 +166,17 @@ function patched(
     ...(patch.assigneeIds && { assigneeIds: patch.assigneeIds }),
     updatedAt: q.now,
   };
+}
+
+function moved(
+  item: SyncedItem,
+  { deadline: value, clock }: Extract<NewMutation, { type: "item.move" }>,
+  q: QueuedChanges
+): SyncedItem {
+  const { deadline, deadlineTimezone } = resolveDeadline(value, clock, item);
+  if (!deadline) return item;
+  const due = movedDue(item, { deadline, deadlineTimezone }, q.zone);
+  return { ...item, ...due, ...remindersFor(item, due.deadline), updatedAt: q.now };
 }
 
 const reminded = (item: SyncedItem, at: string | null, q: QueuedChanges): SyncedItem => ({
@@ -191,6 +206,9 @@ function withQueuedChanges(
     } else if (mutation.type === "item.remind") {
       const item = byId.get(mutation.id);
       if (item) byId.set(mutation.id, reminded(item, mutation.at, q));
+    } else if (mutation.type === "item.move") {
+      const item = byId.get(mutation.id);
+      if (item) byId.set(mutation.id, moved(item, mutation, q));
     } else byId.delete(mutation.id);
   }
   return [...byId.values()];

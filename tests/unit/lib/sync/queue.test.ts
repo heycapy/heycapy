@@ -67,6 +67,25 @@ describe("planEnqueue", () => {
     expect(second.add).toEqual(patch({ title: "b" }));
   });
 
+  it("keeps only the last date an item was moved to", () => {
+    const move = (deadline: string): NewMutation => ({
+      type: "item.move",
+      id: A,
+      deadline,
+      clock: "Asia/Kolkata",
+    });
+    const first = move("2026-01-02");
+    expect(planEnqueue([entry(1, create())], first).add).toEqual(first);
+    expect(planEnqueue([entry(2, first)], move("2026-01-03"))).toEqual({
+      put: [entry(2, move("2026-01-03"))],
+      remove: [],
+      add: null,
+    });
+    expect(planEnqueue([entry(2, first, true)], move("2026-01-03")).add).toEqual(
+      move("2026-01-03")
+    );
+  });
+
   it("keeps only the last time asked to be reminded at, in its place among the edits", () => {
     const remind = (at: string | null): NewMutation => ({ type: "item.remind", id: A, at });
     const first = remind("2026-01-01T10:00:00.000Z");

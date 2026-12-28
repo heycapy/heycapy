@@ -3,6 +3,7 @@ import { listBucketItems, type SyncedItem } from "@heycapy/core/items/list";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { groupForToday } from "@heycapy/core/items/today";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
+import type { NewMutation } from "@heycapy/core/sync/types";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import type { Snapshot } from "@/sync/snapshot";
 
@@ -23,13 +24,10 @@ export function itemsOf(snapshot: Snapshot, bucket: SyncedBucket, userId: number
   });
 }
 
-// As if its delete was already waiting to be sent
-export const withoutItem = (snapshot: Snapshot, id: string): Snapshot => ({
+// As if the change was already waiting to be sent
+export const withChange = (snapshot: Snapshot, mutation: NewMutation): Snapshot => ({
   ...snapshot,
-  queue: [
-    ...snapshot.queue,
-    { seq: Number.MAX_SAFE_INTEGER, sent: false, mutation: { type: "item.delete", id } },
-  ],
+  queue: [...snapshot.queue, { seq: Number.MAX_SAFE_INTEGER, sent: false, mutation }],
 });
 
 // What is late or due today in every bucket, the soonest first

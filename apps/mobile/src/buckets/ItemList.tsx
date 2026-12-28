@@ -13,7 +13,7 @@ import { bucketColor } from "./color";
 import { useItemActions } from "./ItemActionsProvider";
 import { ItemRow } from "./ItemRow";
 import { canChange, type ListedItem } from "./items";
-import { canRemind, choiceLabel } from "./later";
+import { actionLabel, canRemind } from "./later";
 import { SwipeToRemind } from "./SwipeToRemind";
 import { UndoBar } from "./UndoBar";
 
@@ -29,14 +29,17 @@ type ItemListProps = {
 
 export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: ItemListProps) {
   const { refresh } = useSync();
-  const { snapshot, toggle, remindAgain } = useItemActions();
+  const { snapshot, toggle, later, settleItem } = useItemActions();
   // Only one row shows its buttons at a time
   const opened = useRef<SwipeableMethods>(null);
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
-  const edit = (item: SyncedItem) =>
+  async function edit(item: SyncedItem) {
+    // The drawer starts from what is kept on the phone
+    await settleItem(item.id);
     router.push({ pathname: "/edit", params: { bucket: item.bucketId, item: item.id } });
+  }
 
   function pull() {
     setRefreshing(true);
@@ -64,7 +67,7 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
                 if (opened.current !== row) closeOpened();
                 opened.current = row;
               }}
-              onPick={(choice) => void remindAgain(item, choice)}
+              onPick={(choice) => void later(item, choice)}
             >
               <ItemRow
                 item={item}
@@ -79,11 +82,11 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
                   now
                 )}
                 onTick={canChange(bucket) ? () => void toggle(item) : undefined}
-                onEdit={canChange(bucket) ? () => edit(item) : undefined}
+                onEdit={canChange(bucket) ? () => void edit(item) : undefined}
                 actions={(swipes ? SWIPE_CHOICES : []).map((choice) => ({
                   name: choice,
-                  label: `remind again, ${choiceLabel(choice)}`,
-                  onPick: () => void remindAgain(item, choice),
+                  label: actionLabel(choice),
+                  onPick: () => void later(item, choice),
                 }))}
               />
             </SwipeToRemind>

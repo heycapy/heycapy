@@ -5,6 +5,7 @@ import { items, syncDevices } from "@/lib/db/schema";
 import { findAccessibleItem } from "@/lib/buckets/access";
 import { addItem } from "@/lib/items/add";
 import { deleteItem } from "@/lib/items/delete";
+import { moveItem } from "@/lib/items/move";
 import { updateItem } from "@/lib/items/update";
 import { cancelRemindAgain, remindItemAt } from "@/lib/reminders/remind-item";
 import { ITEM_GONE_ERROR } from "@/constants";
@@ -28,6 +29,8 @@ function run(h: DbHandle, userId: number, mutation: Mutation, now: Date): Action
       return deleteItem(h, userId, mutation.id, now)
         ? { ok: true }
         : { ok: false, error: ITEM_GONE_ERROR };
+    case "item.move":
+      return moveItem(h, userId, mutation.id, mutation.deadline, now, mutation.clock);
     case "item.remind": {
       const { id, at } = mutation;
       if (!findAccessibleItem(h, userId, id)) return { ok: false, error: ITEM_GONE_ERROR };

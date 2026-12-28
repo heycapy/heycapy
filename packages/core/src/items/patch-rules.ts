@@ -1,5 +1,5 @@
 import type { RecurringConfig } from "../rules/schemas";
-import { resolveDeadline, type Due } from "./deadline";
+import { onClock, resolveDeadline, type Due } from "./deadline";
 import { onLastDayIfAnchored, parseRecurring } from "./occurrence";
 
 // The editor doesn't know the series anchor, keep it while the frequency stays the same
@@ -38,4 +38,19 @@ export function patchedDeadline(
       ? onLastDayIfAnchored(due.deadline, recurring, due.deadlineTimezone)
       : due.deadline;
   return { deadline, deadlineTimezone: due.deadlineTimezone, keepsMovedDate };
+}
+
+type MovableItem = SavedDue & { recurring: string | null };
+
+// Another date for this one only: a repeat carries on from the date it had, on its own clock
+export function movedDue(item: MovableItem, asked: Due & { deadline: Date }, zone: string) {
+  const repeats = !!parseRecurring(item.recurring)?.enabled;
+  const scheduled = repeats && item.deadline ? (item.scheduledAt ?? item.deadline) : null;
+  const due = scheduled
+    ? onClock(asked, item.deadlineTimezone ?? zone)
+    : { ...asked, deadlineTimezone: asked.deadlineTimezone ?? item.deadlineTimezone ?? zone };
+  return {
+    ...due,
+    scheduledAt: scheduled && scheduled.getTime() !== due.deadline.getTime() ? scheduled : null,
+  };
 }

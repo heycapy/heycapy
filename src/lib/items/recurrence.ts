@@ -16,7 +16,7 @@ import {
 } from "@/lib/reminders/refresh";
 import { reminderResetForDeadline } from "./reminders";
 import { copyAssignees } from "./assignees";
-import { onClock } from "@heycapy/core/items/deadline";
+import { movedDue } from "@heycapy/core/items/patch-rules";
 import {
   followingOccurrence,
   nextAfterCompletion,
@@ -216,21 +216,19 @@ export function moveOccurrence(
     const ctx = reminderContext(tx, item.bucketId);
     const timezone = seriesZone(item, ctx);
     const asked = { deadline: askedDeadline, deadlineTimezone: askedTimezone ?? timezone };
-    // Moving one occurrence keeps the series on its own clock
-    const due = scheduled ? onClock(asked, timezone) : asked;
-    const { deadline } = due;
+    const { deadline, deadlineTimezone, scheduledAt } = movedDue(item, asked, timezone);
 
     tx.update(items)
       .set({
         deadline,
-        deadlineTimezone: due.deadlineTimezone,
-        scheduledAt: scheduled && scheduled.getTime() !== deadline.getTime() ? scheduled : null,
+        deadlineTimezone,
+        scheduledAt,
         ...reminderResetForDeadline(
           { ...item, notifiedAt: lastNotifiedAt(tx, item.id) },
           deadline,
           ctx,
           now,
-          due.deadlineTimezone
+          deadlineTimezone
         ),
         updatedAt: now,
       })

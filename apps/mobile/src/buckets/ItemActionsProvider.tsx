@@ -16,16 +16,16 @@ import { browserTimezone } from "@heycapy/core/time/editor";
 import { useSync } from "@/sync/SyncProvider";
 import type { Snapshot } from "@/sync/snapshot";
 import { CHANGE_FAILED } from "./constants";
-import { withoutItem } from "./items";
-import { remindLater } from "./later";
+import { withChange } from "./items";
+import { moveToTomorrow, remindLater } from "./later";
 import { createUndoStore, type Notice, type UndoStore } from "./undo-store";
 
-type ItemActions = Pick<UndoStore, "remove" | "undo"> & {
-  // What the lists show: an item being deleted is already out of it
+type ItemActions = Pick<UndoStore, "remove" | "undo" | "settleItem"> & {
+  // What the lists show: with a change that is still held for undo
   snapshot: Snapshot | undefined;
   notice: Notice | null;
   toggle: (item: SyncedItem) => Promise<void>;
-  remindAgain: (item: SyncedItem, choice: QuickRemindChoice) => Promise<void>;
+  later: (item: SyncedItem, choice: QuickRemindChoice) => Promise<void>;
 };
 
 const Context = createContext<ItemActions | null>(null);
@@ -49,13 +49,14 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     return () => listener.remove();
   }, [store]);
 
-  const deletedId = notice?.kind === "deleted" ? notice.item.id : null;
+  const held = notice?.held;
   const shown = useMemo(
-    () => (snapshot && deletedId !== null ? withoutItem(snapshot, deletedId) : snapshot),
-    [snapshot, deletedId]
+    () => (snapshot && held ? withChange(snapshot, held) : snapshot),
+    [snapshot, held]
   );
 
   async function toggle(item: SyncedItem) {
+    await store.settleItem(item.id);
     const done = item.status === ITEM_STATUS.completed;
     const status = done ? ITEM_STATUS.active : ITEM_STATUS.completed;
     const saved = await change({ type: "item.patch", id: item.id, patch: { status } });
@@ -64,18 +65,22 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     else await store.done(item);
   }
 
-  async function remindAgain(item: SyncedItem, choice: QuickRemindChoice) {
-    const zone = browserTimezone();
-    const at = quickRemindAt(choice, new Date(), zone);
+  async function later(item: SyncedItem, choice: QuickRemindChoice) {
+    await store.settleItem(item.id);
+    const [zone, now] = [browserTimezone(), new Date()];
+    if (choice === "tomorrow") {
+      return store.movedToTomorrow(item, moveToTomorrow(item, zone, now));
+    }
+    const at = quickRemindAt(choice, now, zone);
     for (const mutation of remindLater(item, at, zone)) {
       if (!(await change(mutation))) return Alert.alert(CHANGE_FAILED);
     }
     await store.reminderMoved(item);
   }
 
-  const { remove, undo } = store;
+  const { remove, undo, settleItem } = store;
   return (
-    <Context value={{ snapshot: shown, notice, toggle, remindAgain, remove, undo }}>
+    <Context value={{ snapshot: shown, notice, toggle, later, remove, undo, settleItem }}>
       {children}
     </Context>
   );
