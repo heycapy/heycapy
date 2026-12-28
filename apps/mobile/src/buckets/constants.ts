@@ -58,3 +58,9 @@ export const BAR_BUTTON_NAMES: Record<BarButton, string> = {
   add: "add",
 };
 export const BOTTOM_BAR_KEY = "bottomBar";
+
+export const TICK_SOUND_KEY = "tickSound";
+export const TICK_SOUND_OFF = "off";
+export const TICK_SOUNDS = [TICK_SOUND_OFF, "chime", "sparkle", "success", "harp"] as const;
+export type TickSound = (typeof TICK_SOUNDS)[number];
+export const DEFAULT_TICK_SOUND: TickSound = "chime";

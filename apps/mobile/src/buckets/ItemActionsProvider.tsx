@@ -17,6 +17,7 @@ import type { Snapshot } from "@/sync/snapshot";
 import { CHANGE_FAILED, NOT_BROUGHT_BACK } from "./constants";
 import { withChange } from "./items";
 import { momentName } from "./move";
+import { playTickSound, prepareTickSound } from "./tick-sound";
 import { useBringBack } from "./useBringBack";
 import { createUndoStore, type Notice, type UndoStore } from "./undo-store";
 
@@ -59,6 +60,8 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     return () => listener.remove();
   }, [store]);
 
+  useEffect(prepareTickSound, []);
+
   const held = notice?.kind === "bucket" ? undefined : notice?.held;
   const shown = useMemo(
     () => (snapshot && held ? withChange(snapshot, held) : snapshot),
@@ -66,8 +69,9 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
   );
 
   async function toggle(item: SyncedItem) {
-    await store.settleItem(item.id);
     const done = item.status === ITEM_STATUS.completed;
+    if (!done) playTickSound();
+    await store.settleItem(item.id);
     const status = done ? ITEM_STATUS.active : ITEM_STATUS.completed;
     const saved = await change({ type: "item.patch", id: item.id, patch: { status } });
     if (!saved) Alert.alert(CHANGE_FAILED);
