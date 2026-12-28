@@ -7,7 +7,7 @@ import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import type { PickerMode } from "./Picker";
 import { dayText, timeText, type TimeRule, type When } from "./when";
-import { WhenPicker } from "./WhenPicker";
+import { WhenPanel } from "./WhenPanel";
 
 type DateFieldProps = {
   label: string;
@@ -69,7 +69,7 @@ export function DateField({
         )}
       </View>
       {open && (
-        <WhenPicker
+        <WhenPanel
           key={open}
           mode={open}
           value={value}

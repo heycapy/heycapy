@@ -12,7 +12,7 @@ import {
   type When,
 } from "./when";
 
-type WhenPickerProps = {
+export type WhenPickerProps = {
   mode: PickerMode;
   value: When;
   zone: string;

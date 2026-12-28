@@ -1,18 +1,19 @@
 import { StyleSheet, View } from "react-native";
 import { browserTimezone, deadlineDate } from "@heycapy/core/time/editor";
-import { ToolMenu } from "@/components/ToolButton";
+import { ToolButton, ToolMenu } from "@/components/ToolButton";
 import { TOOL_PADDING } from "@/theme/constants";
 import { clockText, dayName, minutesOf, type When } from "./when";
 import { dayMenu, timeMenu } from "./when-menus";
 
-export type WhenPanel = "calendar" | "clock";
+export type WhenId = "calendar" | "clock";
 
 type WhenToolsProps = {
   value: When;
   // The clock it is read on
   zone: string;
-  open: WhenPanel | null;
-  onOpen: (panel: WhenPanel) => void;
+  open: WhenId | null;
+  // Closes it again when it is the open one
+  onOpen: (panel: WhenId) => void;
   onChange: (when: When) => void;
 };
 
@@ -22,7 +23,7 @@ export function WhenTools({ value, zone, open, onOpen, onChange }: WhenToolsProp
   const day = value ? dayName(deadlineDate(value, zone), zone, now) : "no date";
   const clock = time === null ? "no time" : clockText(time);
 
-  const menu = (panel: WhenPanel) => ({
+  const menu = (panel: WhenId) => ({
     value,
     zone,
     now,
@@ -30,29 +31,42 @@ export function WhenTools({ value, zone, open, onOpen, onChange }: WhenToolsProp
       onChange(when);
       if (open) onOpen(open);
     },
-    onCustom: () => {
-      if (open !== panel) onOpen(panel);
-    },
+    onCustom: () => onOpen(panel),
   });
+
+  const tools = [
+    {
+      id: "calendar",
+      label: `day, ${day}`,
+      text: day,
+      set: value !== "",
+      choices: () => dayMenu(menu("calendar")),
+    },
+    {
+      id: "clock",
+      label: `${zone === browserTimezone() ? "time" : "time on their clock"}, ${clock}`,
+      text: clock,
+      set: time !== null,
+      choices: () => timeMenu(menu("clock")),
+    },
+  ] as const;
 
   return (
     <View style={styles.row}>
-      <ToolMenu
-        icon="calendar"
-        label={`day, ${day}`}
-        text={day}
-        set={value !== ""}
-        open={open === "calendar"}
-        choices={dayMenu(menu("calendar"))}
-      />
-      <ToolMenu
-        icon="clock"
-        label={`${zone === browserTimezone() ? "time" : "time on their clock"}, ${clock}`}
-        text={clock}
-        set={time !== null}
-        open={open === "clock"}
-        choices={timeMenu(menu("clock"))}
-      />
+      {tools.map(({ id, label, text, set, choices }) =>
+        open === id ? (
+          <ToolButton
+            key={id}
+            icon={id}
+            label={`${label}, hide the ${id}`}
+            text={text}
+            open
+            onPress={() => onOpen(id)}
+          />
+        ) : (
+          <ToolMenu key={id} icon={id} label={label} text={text} set={set} choices={choices()} />
+        )
+      )}
     </View>
   );
 }
