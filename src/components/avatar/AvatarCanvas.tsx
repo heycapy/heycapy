@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, type PointerEvent } from "react";
-import { cellAt, cellsBetween, type AvatarCells } from "@/lib/account/avatar";
-import { AVATAR_SIZE } from "@/lib/account/constants";
+import { cellAt, type AvatarCells } from "@heycapy/core/people/avatar";
+import { AVATAR_SIZE } from "@heycapy/core/people/constants";
+import { cellsBetween } from "@/lib/account/avatar";
 import { cn } from "@/lib/utils";
 import { AVATAR_CANVAS } from "./avatar-constants";
 import { AvatarPixels } from "./Avatar";

@@ -1,0 +1,38 @@
+import { PixelRatio, StyleSheet, View } from "react-native";
+import Svg, { Rect } from "react-native-svg";
+import { avatarFor, avatarRuns } from "@heycapy/core/people/avatar";
+import { AVATAR_SIZE } from "@heycapy/core/people/constants";
+import { useLookParts } from "@/looks/LookProvider";
+import { AVATAR_COLORS, COLORS } from "@/theme/constants";
+import { FACE_SIZE } from "./constants";
+
+type FaceProps = { userId: number; avatar: string | null };
+
+// The picture a person drew, or the one made up for them. Every cell is a whole number of the
+// screen's pixels, or thin lines show between them
+export function Face({ userId, avatar }: FaceProps) {
+  const { radius } = useLookParts();
+  const size = PixelRatio.roundToNearestPixel(FACE_SIZE / AVATAR_SIZE) * AVATAR_SIZE;
+  return (
+    <View
+      style={[styles.face, { width: size, height: size, borderRadius: radius > 0 ? size / 2 : 0 }]}
+    >
+      <Svg width={size} height={size} viewBox={`0 0 ${AVATAR_SIZE} ${AVATAR_SIZE}`}>
+        {avatarRuns(avatarFor(avatar, userId)).map(({ x, y, width, colour }) => (
+          <Rect
+            key={`${x}-${y}`}
+            x={x}
+            y={y}
+            width={width}
+            height={1}
+            fill={AVATAR_COLORS[colour]}
+          />
+        ))}
+      </Svg>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  face: { overflow: "hidden", backgroundColor: COLORS.muted },
+});

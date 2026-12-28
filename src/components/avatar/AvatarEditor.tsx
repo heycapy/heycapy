@@ -8,17 +8,11 @@ import {
   avatarFor,
   blankCells,
   defaultAvatar,
-  fill,
-  paint,
-  toAvatar,
-  toCells,
   type AvatarCells,
-} from "@/lib/account/avatar";
-import {
-  AVATAR_DISPLAY_SIZES,
-  AVATAR_EMPTY,
-  AVATAR_PREVIEW_BACKGROUNDS,
-} from "@/lib/account/constants";
+} from "@heycapy/core/people/avatar";
+import { AVATAR_EMPTY } from "@heycapy/core/people/constants";
+import { fill, paint, toAvatar, toCells } from "@/lib/account/avatar";
+import { AVATAR_DISPLAY_SIZES, AVATAR_PREVIEW_BACKGROUNDS } from "@/lib/account/constants";
 import { cn } from "@/lib/utils";
 import { LABEL, MUTED } from "@/components/layout/settings-constants";
 import { Avatar } from "./Avatar";

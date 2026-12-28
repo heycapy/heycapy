@@ -17,7 +17,8 @@ import {
 import { sendEmail } from "@/lib/notifications/email";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { AVATAR_PATTERN, toAvatar } from "@/lib/account/avatar";
+import { AVATAR_PATTERN } from "@heycapy/core/people/avatar";
+import { toAvatar } from "@/lib/account/avatar";
 import { deleteAccount, ownedSharedBuckets, type SharedBucket } from "@/lib/account/delete";
 import { memberBucketIds } from "@/lib/buckets/access";
 import { personChanged } from "@/lib/events";

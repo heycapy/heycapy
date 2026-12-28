@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { blankCells, type AvatarCells } from "@/lib/account/avatar";
+import { blankCells, type AvatarCells } from "@heycapy/core/people/avatar";
 import { AVATAR_HISTORY_LIMIT } from "./avatar-constants";
 
 type Drawing = { cells: AvatarCells; past: AvatarCells[]; future: AvatarCells[] };

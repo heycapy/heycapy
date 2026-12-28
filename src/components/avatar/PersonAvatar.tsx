@@ -1,4 +1,4 @@
-import { avatarFor } from "@/lib/account/avatar";
+import { avatarFor } from "@heycapy/core/people/avatar";
 import { Avatar } from "./Avatar";
 
 type PersonAvatarProps = {

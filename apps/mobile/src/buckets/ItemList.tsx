@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import type { SyncedItem } from "@heycapy/core/items/list";
@@ -11,6 +11,7 @@ import { bucketColor } from "./color";
 import { useItemActions } from "./ItemActionsProvider";
 import { ItemRow } from "./ItemRow";
 import { canChange, isOpen, type ListedItem } from "./items";
+import { membersByBucket, othersFor } from "./others";
 import { SwipeToMove } from "./SwipeToMove";
 import { UndoBar } from "./UndoBar";
 
@@ -23,9 +24,10 @@ type ItemListProps = {
 };
 
 export function ItemList({ items, now, emptyText, showBucket = false }: ItemListProps) {
-  const { refresh } = useSync();
+  const { refresh, userId } = useSync();
   const { snapshot, toggle, settleItem } = useItemActions();
   const router = useRouter();
+  const members = useMemo(() => membersByBucket(snapshot?.records ?? []), [snapshot?.records]);
   const [refreshing, setRefreshing] = useState(false);
 
   async function open(pathname: "/edit" | "/move", item: SyncedItem) {
@@ -53,6 +55,7 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
                 color={bucketColor(bucket.colorIndex)}
                 now={now}
                 bucketName={showBucket ? bucket.name : undefined}
+                others={othersFor(item, members, userId)}
                 remindsAt={movedReminderAt(
                   item,
                   bucket,

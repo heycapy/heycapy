@@ -442,9 +442,6 @@ export const USERNAME_ACTIVITIES = [
   "zooming",
 ] as const;
 
-export const AVATAR_SIZE = 16;
-export const AVATAR_EMPTY = ".";
-
 export const AVATAR_PALETTE = [
   { name: "black", fill: "fill-avatar-0", swatch: "bg-avatar-0" },
   { name: "white", fill: "fill-avatar-1", swatch: "bg-avatar-1" },
@@ -464,8 +461,6 @@ export const AVATAR_PALETTE = [
   { name: "pink", fill: "fill-avatar-f", swatch: "bg-avatar-f" },
 ] as const;
 
-export const AVATAR_DEFAULT_BLOCKS = 6;
-export const AVATAR_DEFAULT_COLOURS = [8, 9, 10, 11, 12, 13, 14, 15] as const;
 export const AVATAR_DISPLAY_SIZES = [16, 32, 48] as const;
 export const AVATAR_PREVIEW_BACKGROUNDS = [
   { name: "light", className: "bg-avatar-light" },

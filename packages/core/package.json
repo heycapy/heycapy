@@ -36,6 +36,8 @@
     "./items/repeat-label": "./src/items/repeat-label.ts",
     "./items/title-date": "./src/items/title-date.ts",
     "./items/patch-rules": "./src/items/patch-rules.ts",
+    "./people/avatar": "./src/people/avatar.ts",
+    "./people/constants": "./src/people/constants.ts",
     "./rules/parse": "./src/rules/parse.ts",
     "./rules/schemas": "./src/rules/schemas.ts",
     "./sync/wire": "./src/sync/wire.ts",

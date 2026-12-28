@@ -1,5 +1,6 @@
-import { avatarRuns, type AvatarCells } from "@/lib/account/avatar";
-import { AVATAR_SIZE } from "@/lib/account/constants";
+import { avatarRuns, type AvatarCells } from "@heycapy/core/people/avatar";
+import { AVATAR_SIZE } from "@heycapy/core/people/constants";
+import { AVATAR_PALETTE } from "@/lib/account/constants";
 import { cn } from "@/lib/utils";
 
 type AvatarProps = {
@@ -17,7 +18,7 @@ export function AvatarPixels({ cells }: { cells: AvatarCells }) {
       y={run.y}
       width={run.width}
       height={1}
-      className={run.fill}
+      className={AVATAR_PALETTE[run.colour].fill}
     />
   ));
 }

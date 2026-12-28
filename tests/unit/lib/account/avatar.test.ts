@@ -6,16 +6,12 @@ import {
   avatarRuns,
   blankCells,
   cellAt,
-  cellsBetween,
   defaultAvatar,
-  fill,
-  paint,
-  presetCells,
-  toAvatar,
-  toCells,
-} from "@/lib/account/avatar";
+} from "@heycapy/core/people/avatar";
+import { AVATAR_COLOURS, AVATAR_DEFAULT_COLOURS } from "@heycapy/core/people/constants";
+import { cellsBetween, fill, paint, presetCells, toAvatar, toCells } from "@/lib/account/avatar";
 import { AVATAR_PRESETS } from "@/lib/account/avatar-presets";
-import { AVATAR_DEFAULT_COLOURS, AVATAR_PALETTE } from "@/lib/account/constants";
+import { AVATAR_PALETTE } from "@/lib/account/constants";
 
 const RED = avatarCode(8);
 const BLUE = avatarCode(13);
@@ -24,6 +20,7 @@ describe("avatar format", () => {
   it("gives every palette colour its own one-character code", () => {
     const codes = AVATAR_PALETTE.map((_, index) => avatarCode(index));
     expect(codes.join("")).toBe("0123456789abcdef");
+    expect(AVATAR_PALETTE).toHaveLength(AVATAR_COLOURS);
   });
 
   it("accepts 256 palette codes or empty cells and nothing else", () => {
@@ -101,7 +98,7 @@ describe("fill", () => {
 describe("rendering", () => {
   it("draws one rect per run of a colour in a row and none for empty cells", () => {
     const cells = paint(blankCells(), [cellAt(1, 0), cellAt(2, 0), cellAt(3, 0)], RED, false);
-    expect(avatarRuns(cells)).toEqual([{ x: 1, y: 0, width: 3, fill: "fill-avatar-8" }]);
+    expect(avatarRuns(cells)).toEqual([{ x: 1, y: 0, width: 3, colour: 8 }]);
     expect(avatarRuns(blankCells())).toEqual([]);
   });
 });

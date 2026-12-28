@@ -8,7 +8,10 @@ import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { Text } from "@/components/Text";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { FOR_NO_ONE } from "./constants";
+import { Faces } from "./Faces";
 import { remindText } from "./later";
+import type { Other } from "./others";
 import { TickMark } from "./TickMark";
 
 const TONE_COLOR: Record<DueTone, keyof typeof COLORS> = {
@@ -25,6 +28,8 @@ type ItemRowProps = {
   now: Date;
   // Shown in a list of more than one bucket
   bucketName?: string;
+  // Who it is for when it is not for this person, null when there is nothing to say
+  others: Other[] | null;
   // When a reminder that was moved goes out
   remindsAt: Date | null;
   // Both left out in a bucket that is view only
@@ -39,6 +44,7 @@ export function ItemRow({
   color,
   now,
   bucketName,
+  others,
   remindsAt,
   onTick,
   onEdit,
@@ -53,6 +59,9 @@ export function ItemRow({
     due && (due.tone === "today" ? `today, ${due.full}` : `${due.state} · ${due.short}`);
   const recurring = parseRecurring(item.recurring);
   const repeat = !completed && recurring?.enabled ? `↺ ${repeatLabel(recurring)}` : null;
+  const about = [due && repeat, due && bucketName, others?.length === 0 && FOR_NO_ONE].filter(
+    (part) => !!part
+  );
   const notes = item.description?.split("\n").find((line) => line.trim());
 
   return (
@@ -75,30 +84,33 @@ export function ItemRow({
         onAccessibilityAction={onMove}
         disabled={!onEdit}
         onPress={onEdit}
-        style={({ pressed }) => [styles.text, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.item, pressed && styles.pressed]}
       >
-        <Text>{item.title}</Text>
-        {notes && (
-          <Text size="small" color="mutedForeground" numberOfLines={1}>
-            {notes}
-          </Text>
-        )}
-        {due && (
-          <Text size="small" color={TONE_COLOR[due.tone]}>
-            {dueText}
-            {(repeat || bucketName) && (
-              <Text size="small" color="mutedForeground">
-                {repeat && ` · ${repeat}`}
-                {bucketName && ` · ${bucketName}`}
-              </Text>
-            )}
-          </Text>
-        )}
-        {remindsAt && (
-          <Text size="small" color="mutedForeground">
-            reminds {remindText(remindsAt, now)}
-          </Text>
-        )}
+        <View style={styles.text}>
+          <Text>{item.title}</Text>
+          {notes && (
+            <Text size="small" color="mutedForeground" numberOfLines={1}>
+              {notes}
+            </Text>
+          )}
+          {(due || about.length > 0) && (
+            <Text size="small" color={TONE_COLOR[due?.tone ?? "later"]}>
+              {dueText}
+              {about.length > 0 && (
+                <Text size="small" color="mutedForeground">
+                  {due && " · "}
+                  {about.join(" · ")}
+                </Text>
+              )}
+            </Text>
+          )}
+          {remindsAt && (
+            <Text size="small" color="mutedForeground">
+              reminds {remindText(remindsAt, now)}
+            </Text>
+          )}
+        </View>
+        {others && others.length > 0 && <Faces people={others} />}
       </Pressable>
     </View>
   );
@@ -120,5 +132,12 @@ const styles = StyleSheet.create({
     paddingTop: 13,
     paddingLeft: SPACE.medium,
   },
-  text: { flex: 1, gap: 2, paddingVertical: 14 },
+  item: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: SPACE.small,
+    paddingVertical: 14,
+  },
+  text: { flex: 1, gap: 2 },
 });
