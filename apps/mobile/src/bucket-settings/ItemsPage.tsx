@@ -1,0 +1,46 @@
+import type { BucketSettingsPatch } from "@heycapy/core/buckets/settings";
+import { MenuRow } from "@/settings/MenuRow";
+import { Rows } from "@/settings/Rows";
+import { SwitchRow } from "@/settings/SwitchRow";
+import { ValueRow } from "@/settings/ValueRow";
+import { RECURRENCE_NAMES, SORT_NAMES } from "./constants";
+import { namedChoices, type BucketValues } from "./values";
+
+export type BucketPageProps = BucketValues & {
+  // Left out for someone who can only look
+  onChange?: (patch: BucketSettingsPatch) => void;
+};
+
+export function ItemsPage({ settings, onChange }: BucketPageProps) {
+  const { sortBy, showCompleted, recurrenceMode } = settings;
+  if (!onChange) {
+    return (
+      <Rows>
+        <ValueRow label="sort by" value={SORT_NAMES[sortBy]} />
+        <ValueRow label="show done items" value={showCompleted ? "yes" : "no"} />
+        <ValueRow label="repeating items" value={RECURRENCE_NAMES[recurrenceMode]} />
+      </Rows>
+    );
+  }
+  return (
+    <Rows>
+      <MenuRow
+        label="sort by"
+        value={SORT_NAMES[sortBy]}
+        choices={namedChoices(SORT_NAMES, sortBy, (picked) => onChange({ sortBy: picked }))}
+      />
+      <SwitchRow
+        label="show done items"
+        on={showCompleted}
+        onChange={(on) => onChange({ showCompleted: on })}
+      />
+      <MenuRow
+        label="repeating items"
+        value={RECURRENCE_NAMES[recurrenceMode]}
+        choices={namedChoices(RECURRENCE_NAMES, recurrenceMode, (picked) =>
+          onChange({ recurrenceMode: picked })
+        )}
+      />
+    </Rows>
+  );
+}

@@ -1,0 +1,26 @@
+import type { BucketSettingsPatch, FROM_TWEAKS } from "@heycapy/core/buckets/settings";
+import type { IconName } from "@/components/icons";
+
+export const BUCKET_PAGES = ["items", "reminders"] as const;
+export type BucketPage = (typeof BUCKET_PAGES)[number];
+export const PAGE_ICONS: Record<BucketPage, IconName> = { items: "list", reminders: "bell" };
+
+export const SAME_AS_TWEAKS = "same as tweaks";
+export const BUCKET_NAME_MAX_LENGTH = 100;
+
+type Names<Key extends "sortBy" | "recurrenceMode" | "repeat"> = Record<
+  Exclude<NonNullable<BucketSettingsPatch[Key]>, typeof FROM_TWEAKS>,
+  string
+>;
+
+export const SORT_NAMES: Names<"sortBy"> = {
+  deadline: "due date",
+  created_at: "date added",
+  manual: "my own order",
+};
+export const RECURRENCE_NAMES: Names<"recurrenceMode"> = {
+  wait: "wait for me",
+  moveOn: "move on if missed",
+  afterCompletion: "after i'm done",
+};
+export const REPEAT_NAMES: Names<"repeat"> = { once: "no", daily: "every day" };

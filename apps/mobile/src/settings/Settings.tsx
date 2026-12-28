@@ -1,14 +1,13 @@
 import type { ComponentType } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Icon } from "@/components/Icon";
 import type { IconName } from "@/components/icons";
 import { Text } from "@/components/Text";
-import { TextButton } from "@/components/TextButton";
 import { useLook, useLookParts } from "@/looks/LookProvider";
 import { useReminders } from "@/reminders/RemindersProvider";
-import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { SPACE } from "@/theme/constants";
 import { PAGES, type Page } from "./constants";
+import { PageBar } from "./PageBar";
 import { PageRow } from "./PageRow";
 import { AccountPage } from "./pages/AccountPage";
 import { GeneralPage } from "./pages/GeneralPage";
@@ -47,22 +46,7 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingRight: right }]}>
-      <View style={styles.bar}>
-        {page && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="back to tweaks"
-            onPress={() => onPage(undefined)}
-            style={({ pressed }) => [styles.back, pressed && styles.pressed]}
-          >
-            <Icon name="left" color="primarySoftForeground" />
-            <Text color="primarySoftForeground">tweaks</Text>
-          </Pressable>
-        )}
-        <View style={styles.done}>
-          <TextButton label="done" onPress={onClose} />
-        </View>
-      </View>
+      <PageBar from={page && "tweaks"} onBack={() => onPage(undefined)} onClose={onClose} />
       <ScrollView
         key={page}
         keyboardShouldPersistTaps="handled"
@@ -94,21 +78,5 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  bar: {
-    minHeight: CONTROL_HEIGHT,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: SPACE.medium,
-  },
-  // Its arrow has room around it, this lines it up with the title
-  back: {
-    marginLeft: -8,
-    minHeight: CONTROL_HEIGHT,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  done: { marginLeft: "auto" },
-  pressed: { opacity: 0.6 },
   content: { gap: SPACE.medium, padding: SPACE.medium },
 });

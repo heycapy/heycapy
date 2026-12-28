@@ -89,7 +89,14 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <ListHeading title={bucket?.icon ? `${bucket.icon} ${name}` : name} open={open} late={late} />
+      <ListHeading
+        title={bucket?.icon ? `${bucket.icon} ${name}` : name}
+        open={open}
+        late={late}
+        onSettings={
+          bucket && (() => router.push({ pathname: "/bucket", params: { bucket: bucket.id } }))
+        }
+      />
       <SyncNotice />
       <RefusedNotice />
       <ReminderOffer />

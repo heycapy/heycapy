@@ -1,0 +1,63 @@
+import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
+import { reminderChoices } from "@/item-form/reminder-choices";
+import { remindersText } from "@/settings/default-reminders";
+import { MenuRow } from "@/settings/MenuRow";
+import { Rows } from "@/settings/Rows";
+import { ValueRow } from "@/settings/ValueRow";
+import { REPEAT_NAMES, SAME_AS_TWEAKS } from "./constants";
+import type { BucketPageProps } from "./ItemsPage";
+import { namedChoices, tweaksChoice } from "./values";
+
+const yesNo = (on: boolean) => (on ? "yes" : "no");
+
+export function RemindersPage({ settings, own, onChange }: BucketPageProps) {
+  const { defaultReminders, repeat, overdue } = settings;
+  if (!onChange) {
+    return (
+      <Rows>
+        <ValueRow label="remind" value={remindersText(own.defaultReminders)} />
+        <ValueRow label="keep reminding" value={REPEAT_NAMES[own.repeat]} />
+        <ValueRow label="tell when overdue" value={yesNo(own.overdue)} />
+      </Rows>
+    );
+  }
+  const picked = defaultReminders === FROM_TWEAKS ? [] : defaultReminders;
+  return (
+    <Rows>
+      <MenuRow
+        label="remind"
+        value={defaultReminders === FROM_TWEAKS ? SAME_AS_TWEAKS : remindersText(defaultReminders)}
+        choices={[
+          tweaksChoice(defaultReminders === FROM_TWEAKS, () =>
+            onChange({ defaultReminders: FROM_TWEAKS })
+          ),
+          ...reminderChoices({
+            reminders: picked,
+            allDay: false,
+            onChange: (next) => onChange({ defaultReminders: next }),
+          }),
+        ]}
+      />
+      <MenuRow
+        label="keep reminding"
+        value={repeat === FROM_TWEAKS ? SAME_AS_TWEAKS : REPEAT_NAMES[repeat]}
+        choices={[
+          tweaksChoice(repeat === FROM_TWEAKS, () => onChange({ repeat: FROM_TWEAKS })),
+          ...namedChoices(REPEAT_NAMES, repeat, (next) => onChange({ repeat: next })),
+        ]}
+      />
+      <MenuRow
+        label="tell when overdue"
+        value={overdue === FROM_TWEAKS ? SAME_AS_TWEAKS : yesNo(overdue)}
+        choices={[
+          tweaksChoice(overdue === FROM_TWEAKS, () => onChange({ overdue: FROM_TWEAKS })),
+          ...[true, false].map((on) => ({
+            label: yesNo(on),
+            picked: overdue === on,
+            onPick: () => onChange({ overdue: on }),
+          })),
+        ]}
+      />
+    </Rows>
+  );
+}

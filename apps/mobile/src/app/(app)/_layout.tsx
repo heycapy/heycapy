@@ -35,6 +35,10 @@ export default function AppLayout() {
                 options={{ ...DRAWER, sheetAllowedDetents: "fitToContents" }}
               />
               <Stack.Screen
+                name="bucket"
+                options={{ ...DRAWER, sheetAllowedDetents: "fitToContents" }}
+              />
+              <Stack.Screen
                 name="move"
                 options={{ ...DRAWER, sheetAllowedDetents: "fitToContents" }}
               />

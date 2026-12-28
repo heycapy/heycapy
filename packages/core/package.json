@@ -11,6 +11,7 @@
     "./time/duration": "./src/time/duration.ts",
     "./time/editor": "./src/time/editor.ts",
     "./buckets/list": "./src/buckets/list.ts",
+    "./buckets/settings": "./src/buckets/settings.ts",
     "./items/constants": "./src/items/constants.ts",
     "./items/status": "./src/items/status.ts",
     "./reminders/constants": "./src/reminders/constants.ts",

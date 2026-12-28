@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import type { SyncedBucket } from "@heycapy/core/buckets/list";
+import { BucketSettingsPatch, FROM_TWEAKS } from "@heycapy/core/buckets/settings";
+import {
+  RECURRENCE_NAMES,
+  REPEAT_NAMES,
+  SAME_AS_TWEAKS,
+  SORT_NAMES,
+} from "@/bucket-settings/constants";
+import { bucketValues, namedChoices, tweaksChoice } from "@/bucket-settings/values";
+
+const bucket = (items = {}, notifications = {}, fieldSchema: object | null = null) =>
+  ({
+    itemsRules: JSON.stringify(items),
+    notificationsRules: JSON.stringify(notifications),
+    fieldSchema,
+  }) as SyncedBucket;
+
+describe("what a bucket's settings show", () => {
+  it("is what the list itself does when nothing was ever set", () => {
+    expect(bucketValues(bucket(), {}).settings).toEqual({
+      sortBy: "manual",
+      showCompleted: true,
+      recurrenceMode: "wait",
+      defaultReminders: [0],
+      repeat: "once",
+      overdue: false,
+    });
+  });
+
+  it("is the bucket's own values, or that they come from tweaks", () => {
+    const { settings, own } = bucketValues(
+      bucket(
+        { sortBy: "deadline", showCompleted: false, recurrenceMode: "moveOn" },
+        { defaultReminders: [60], repeat: "daily", followsTweaks: ["defaultReminders", "overdue"] },
+        { fields: [], notifyWhenOverdue: true }
+      ),
+      {}
+    );
+    expect(settings).toEqual({
+      sortBy: "deadline",
+      showCompleted: false,
+      recurrenceMode: "moveOn",
+      defaultReminders: FROM_TWEAKS,
+      repeat: "daily",
+      overdue: FROM_TWEAKS,
+    });
+    expect(own).toEqual({ defaultReminders: [60], repeat: "daily", overdue: true });
+  });
+
+  it("has what was just changed on top, before the server has it", () => {
+    const follows = bucket({ sortBy: "deadline" }, { followsTweaks: ["repeat"] });
+    expect(bucketValues(follows, { repeat: "daily", showCompleted: false }).settings).toMatchObject(
+      { sortBy: "deadline", repeat: "daily", showCompleted: false }
+    );
+    expect(bucketValues(bucket(), { overdue: FROM_TWEAKS }).settings.overdue).toBe(FROM_TWEAKS);
+  });
+});
+
+describe("the menus", () => {
+  it("offer only what the server takes", () => {
+    const keys = { sortBy: SORT_NAMES, recurrenceMode: RECURRENCE_NAMES, repeat: REPEAT_NAMES };
+    for (const [key, names] of Object.entries(keys)) {
+      for (const value of Object.keys(names)) {
+        expect(BucketSettingsPatch.safeParse({ [key]: value }).success).toBe(true);
+      }
+    }
+  });
+
+  it("tick what is set and pass on what is picked", () => {
+    const picked: string[] = [];
+    const choices = namedChoices(SORT_NAMES, "manual", (value) => picked.push(value));
+    expect(choices.filter((c) => c.picked).map((c) => c.label)).toEqual(["my own order"]);
+    choices[0]?.onPick();
+    expect(picked).toEqual(["deadline"]);
+    expect(namedChoices(REPEAT_NAMES, FROM_TWEAKS, () => {}).some((c) => c.picked)).toBe(false);
+    expect(tweaksChoice(true, () => {})).toMatchObject({ label: SAME_AS_TWEAKS, picked: true });
+  });
+});
