@@ -93,8 +93,7 @@ describe("the buttons under the title", () => {
     ]);
     expect(details({ due: "2026-12-28" })[2]).toMatchObject({
       name: "remind me",
-      value: "8 am\n9 am",
-      short: "2 times",
+      value: "2 times",
     });
   });
 });

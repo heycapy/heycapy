@@ -17,8 +17,6 @@ export type Detail = {
   icon: IconName;
   name: string;
   value: string;
-  // For where there is only one line
-  short?: string;
   set: boolean;
 };
 
@@ -72,8 +70,7 @@ export function detailsOf(
     reminders: {
       icon: "bell",
       name: remindsYou(people, draft.assigned) ? "remind me" : "remind them",
-      value: times.join("\n") || "never",
-      short: times.length > 1 ? `${times.length} times` : undefined,
+      value: times.length > 1 ? `${times.length} times` : (times[0] ?? "never"),
       set: draft.reminders !== null,
     },
     for: {

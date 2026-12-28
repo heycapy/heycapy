@@ -71,23 +71,21 @@ export function AddTools({
           }))}
         />
       )}
-      {detailsOf(bucket, draft, people, zone, now, timeOf).map(
-        ({ id, icon, name, value, short, set }) => {
-          if (id === "due") return null;
-          return isMenu(id) ? (
-            <ToolMenu
-              key={id}
-              label={`${name}, ${value}`}
-              icon={icon}
-              text={set ? (short ?? value) : undefined}
-              set={set}
-              choices={menuOf(id, { bucket, people, draft, now, timeOf, onChange, onCustom })}
-            />
-          ) : (
-            <ToolButton key={id} label={name} icon={icon} set={set} open={more} onPress={onMore} />
-          );
-        }
-      )}
+      {detailsOf(bucket, draft, people, zone, now, timeOf).map(({ id, icon, name, value, set }) => {
+        if (id === "due") return null;
+        return isMenu(id) ? (
+          <ToolMenu
+            key={id}
+            label={`${name}, ${value}`}
+            icon={icon}
+            text={set ? value : undefined}
+            set={set}
+            choices={menuOf(id, { bucket, people, draft, now, timeOf, onChange, onCustom })}
+          />
+        ) : (
+          <ToolButton key={id} label={name} icon={icon} set={set} open={more} onPress={onMore} />
+        );
+      })}
     </ScrollView>
   );
 }
