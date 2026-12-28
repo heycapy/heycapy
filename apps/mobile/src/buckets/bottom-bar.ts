@@ -1,6 +1,12 @@
 import { useMemo, useSyncExternalStore } from "react";
 import Storage from "expo-sqlite/kv-store";
-import { BAR_BUTTONS, BOTTOM_BAR_KEY, HIDEABLE_BUTTONS, type BarButton } from "./constants";
+import {
+  BAR_BUTTONS,
+  BOTTOM_BAR_KEY,
+  HIDDEN_AT_FIRST,
+  HIDEABLE_BUTTONS,
+  type BarButton,
+} from "./constants";
 
 export type BottomBarChoice = { order: BarButton[]; hidden: BarButton[] };
 
@@ -26,13 +32,16 @@ export function readBottomBar(json: string | null): BottomBarChoice {
   const order = [...new Set(listed(saved, "order"))].flatMap(
     (each) => BAR_BUTTONS.find((button) => button === each) ?? []
   );
+  const added = BAR_BUTTONS.filter((button) => !order.includes(button));
   // One the app got after the order was saved goes behind the one it usually follows
   BAR_BUTTONS.forEach((button, index) => {
     if (order.includes(button)) return;
     order.splice(index === 0 ? 0 : order.indexOf(BAR_BUTTONS[index - 1]) + 1, 0, button);
   });
   const hidden = listed(saved, "hidden");
-  return { order, hidden: HIDEABLE_BUTTONS.filter((button) => hidden.includes(button)) };
+  const isHidden = (button: BarButton) =>
+    added.includes(button) ? HIDDEN_AT_FIRST.includes(button) : hidden.includes(button);
+  return { order, hidden: HIDEABLE_BUTTONS.filter(isHidden) };
 }
 
 const savedJson = () => Storage.getItemSync(BOTTOM_BAR_KEY);

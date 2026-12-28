@@ -26,6 +26,9 @@ export const FACES_MAX = 3;
 export const NO_ITEMS = "no items yet";
 export const NOTHING_TODAY = "nothing late or due today";
 export const ALL_DONE = "nothing open here";
+export const SEARCH_HINT = "type to search every bucket";
+export const NO_MATCH = "no items match";
+export const SEARCH_MAX_LENGTH = 200;
 
 export const FIRST_SYNC_NOTICES: Partial<Record<SyncStatus, string>> = {
   retry: "can't reach heycapy · check your connection",
@@ -41,11 +44,13 @@ export const MONDAY = 1;
 export const UNDO_MS = 5_000;
 
 // The bottom bar from left to right, until someone arranges it
-export const BAR_BUTTONS = ["lists", "capy", "add"] as const;
+export const BAR_BUTTONS = ["lists", "search", "capy", "add"] as const;
 export type BarButton = (typeof BAR_BUTTONS)[number];
-export const HIDEABLE_BUTTONS: readonly BarButton[] = ["capy"];
+export const HIDEABLE_BUTTONS: readonly BarButton[] = ["search", "capy"];
+export const HIDDEN_AT_FIRST: readonly BarButton[] = ["search"];
 export const BAR_BUTTON_NAMES: Record<BarButton, string> = {
   lists: "list picker",
+  search: "search",
   capy: "capy",
   add: "add",
 };

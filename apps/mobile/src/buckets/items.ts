@@ -30,6 +30,28 @@ export const withChange = (snapshot: Snapshot, mutation: NewMutation): Snapshot 
   queue: [...snapshot.queue, { seq: Number.MAX_SAFE_INTEGER, sent: false, mutation }],
 });
 
+// The open items of every bucket, the soonest first and those without a date last
+export function openItems(
+  snapshot: Snapshot,
+  buckets: SyncedBucket[],
+  userId: number
+): ListedItem[] {
+  const due = ({ item }: ListedItem) => item.deadline?.getTime() ?? Number.MAX_SAFE_INTEGER;
+  return buckets
+    .flatMap((bucket) =>
+      itemsOf(snapshot, bucket, userId)
+        .filter(isOpen)
+        .map((item) => ({ item, bucket }))
+    )
+    .sort((a, b) => due(a) - due(b) || (a.item.id < b.item.id ? -1 : 1));
+}
+
+export function matching(items: ListedItem[], query: string): ListedItem[] {
+  const term = query.trim().toLowerCase();
+  if (!term) return [];
+  return items.filter(({ item }) => item.title.toLowerCase().includes(term));
+}
+
 // What is late or due today in every bucket, the soonest first
 export function todayItems(
   snapshot: Snapshot,
@@ -37,12 +59,7 @@ export function todayItems(
   userId: number
 ): ListedItem[] {
   const byId = new Map(buckets.map((bucket) => [bucket.id, bucket]));
-  const open = buckets
-    .flatMap((bucket) => itemsOf(snapshot, bucket, userId).filter(isOpen))
-    .sort(
-      (a, b) =>
-        (a.deadline?.getTime() ?? 0) - (b.deadline?.getTime() ?? 0) || (a.id < b.id ? -1 : 1)
-    );
+  const open = openItems(snapshot, buckets, userId).map(({ item }) => item);
   return groupForToday(open, snapshot.readAt)
     .flatMap((section) => section.items)
     .flatMap((item) => {

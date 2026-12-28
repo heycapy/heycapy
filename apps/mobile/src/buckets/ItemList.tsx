@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
-import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
+import { FlatList, Keyboard, RefreshControl, StyleSheet, View } from "react-native";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { movedReminderAt } from "@heycapy/core/reminders/later";
 import { browserTimezone } from "@heycapy/core/time/editor";
@@ -22,9 +22,17 @@ type ItemListProps = {
   emptyText: string;
   // For a list of more than one bucket
   showBucket?: boolean;
+  // Pulling down moves the drawer there, so it can't refresh
+  inDrawer?: boolean;
 };
 
-export function ItemList({ items, now, emptyText, showBucket = false }: ItemListProps) {
+export function ItemList({
+  items,
+  now,
+  emptyText,
+  showBucket = false,
+  inDrawer = false,
+}: ItemListProps) {
   const { theme } = useTheme();
   const { colors } = theme;
   const { refresh, userId } = useSync();
@@ -34,6 +42,7 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
   const [refreshing, setRefreshing] = useState(false);
 
   async function open(pathname: "/edit" | "/move", item: SyncedItem) {
+    Keyboard.dismiss();
     // The drawer starts from what is kept on the phone
     await settleItem(item.id);
     router.push({ pathname, params: { bucket: item.bucketId, item: item.id } });
@@ -48,6 +57,9 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
     <View style={styles.screen}>
       <FlatList
         data={items}
+        nestedScrollEnabled={inDrawer}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         keyExtractor={({ item }) => item.id}
         renderItem={({ item: { item, bucket } }) => {
           const swipes = canChange(bucket) && isOpen(item);
@@ -74,11 +86,13 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
           );
         }}
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={pull}
-            tintColor={colors.mutedForeground}
-          />
+          inDrawer ? undefined : (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={pull}
+              tintColor={colors.mutedForeground}
+            />
+          )
         }
         ListEmptyComponent={
           <Text color="mutedForeground" style={styles.empty}>

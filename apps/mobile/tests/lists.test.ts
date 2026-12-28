@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
-import { countItems, itemsOf, todayItems } from "@/buckets/items";
+import { countItems, itemsOf, matching, openItems, todayItems } from "@/buckets/items";
 import type { Snapshot } from "@/sync/snapshot";
 
 const zoneBefore = process.env.TZ;
@@ -80,6 +80,37 @@ describe("the today list", () => {
       ["tomorrow", 1],
       ["tonight", 1],
     ]);
+  });
+});
+
+describe("searching", () => {
+  const find = (query: string, mutations?: NewMutation[]) =>
+    matching(openItems(snapshot(mutations), [home, work], ME), query).map(({ item }) => item.id);
+
+  it("finds open items in every bucket, the soonest first and undated ones last", () => {
+    expect(find("t")).toEqual(["last week", "this morning", "tonight", "tomorrow", "undated"]);
+    expect(find("d")).toEqual(["all day", "undated"]);
+  });
+
+  it("minds neither capitals nor spaces around it", () => {
+    expect(find("  MORN ")).toEqual(["this morning"]);
+    expect(find("s m")).toEqual(["this morning"]);
+  });
+
+  it("finds nothing without a word, and takes signs as they are", () => {
+    for (const query of ["", "   ", "%", "_", ".*", "nothing like it"]) {
+      expect(find(query)).toEqual([]);
+    }
+  });
+
+  it("follows changes that were not sent yet", () => {
+    const changes: NewMutation[] = [
+      { type: "item.patch", id: "tonight", patch: { title: "Dentist" } },
+      { type: "item.patch", id: "tomorrow", patch: { status: "completed" } },
+      { type: "item.delete", id: "this morning" },
+    ];
+    expect(find("dent", changes)).toEqual(["tonight"]);
+    expect(find("mor", changes)).toEqual([]);
   });
 });
 

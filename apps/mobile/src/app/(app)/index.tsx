@@ -116,6 +116,7 @@ export default function Home() {
         onSwitch={() =>
           router.push({ pathname: "/lists", params: { bucket: bucket?.id ?? TODAY } })
         }
+        onSearch={() => router.push("/search")}
         onCapy={() => router.push("/capy")}
         onAdd={add}
         canAdd={!!add}

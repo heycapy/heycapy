@@ -14,6 +14,7 @@ export type BarButtonsProps = {
   listName: string;
   color: string;
   onSwitch?: () => void;
+  onSearch?: () => void;
   onCapy?: () => void;
   onAdd?: () => void;
   // Left out where nothing can be added
@@ -21,10 +22,21 @@ export type BarButtonsProps = {
 };
 
 // In the person's own order, without the ones they hid
-export function BarButtons({ listName, color, onSwitch, onCapy, onAdd, canAdd }: BarButtonsProps) {
+export function BarButtons({
+  listName,
+  color,
+  onSwitch,
+  onSearch,
+  onCapy,
+  onAdd,
+  canAdd,
+}: BarButtonsProps) {
   const styles = useStyles();
   const { barRadius } = useLookParts();
   const { order, hidden } = useBottomBar();
+  const shown = order.filter((button) => !hidden.includes(button) && (button !== "add" || canAdd));
+  // Leaves the list's name as much room as there is
+  const full = shown.length === order.length;
 
   const buttons: Record<BarButton, ReactNode> = {
     lists: (
@@ -34,6 +46,7 @@ export function BarButtons({ listName, color, onSwitch, onCapy, onAdd, canAdd }:
         onPress={onSwitch}
         style={({ pressed }) => [
           styles.list,
+          full && styles.tight,
           { borderRadius: barRadius },
           pressed && styles.pressed,
         ]}
@@ -42,7 +55,22 @@ export function BarButtons({ listName, color, onSwitch, onCapy, onAdd, canAdd }:
         <Text numberOfLines={1} style={styles.name}>
           {listName}
         </Text>
-        <Icon name="choose" color="mutedForeground" />
+        {!full && <Icon name="choose" color="mutedForeground" />}
+      </Pressable>
+    ),
+    search: (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="search"
+        onPress={onSearch}
+        style={({ pressed }) => [
+          styles.square,
+          styles.quiet,
+          { borderRadius: barRadius },
+          pressed && styles.pressed,
+        ]}
+      >
+        <Icon name="search" color="mutedForeground" />
       </Pressable>
     ),
     capy: (
@@ -52,7 +80,7 @@ export function BarButtons({ listName, color, onSwitch, onCapy, onAdd, canAdd }:
         onPress={onCapy}
         style={({ pressed }) => [
           styles.square,
-          styles.capy,
+          styles.quiet,
           { borderRadius: barRadius },
           pressed && styles.pressed,
         ]}
@@ -60,7 +88,7 @@ export function BarButtons({ listName, color, onSwitch, onCapy, onAdd, canAdd }:
         <Capy size={36} moves={false} />
       </Pressable>
     ),
-    add: canAdd && (
+    add: (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="add item"
@@ -79,11 +107,9 @@ export function BarButtons({ listName, color, onSwitch, onCapy, onAdd, canAdd }:
 
   return (
     <View style={styles.buttons}>
-      {order
-        .filter((button) => !hidden.includes(button))
-        .map((button) => (
-          <Fragment key={button}>{buttons[button]}</Fragment>
-        ))}
+      {shown.map((button) => (
+        <Fragment key={button}>{buttons[button]}</Fragment>
+      ))}
     </View>
   );
 }
@@ -100,6 +126,7 @@ const useStyles = themedStyles((colors) =>
       paddingHorizontal: SPACE.medium + 2,
       backgroundColor: colors.muted,
     },
+    tight: { gap: 6, paddingHorizontal: 12 },
     name: { flex: 1 },
     square: {
       width: BAR_HEIGHT,
@@ -107,7 +134,7 @@ const useStyles = themedStyles((colors) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    capy: { backgroundColor: colors.muted },
+    quiet: { backgroundColor: colors.muted },
     add: { backgroundColor: colors.primary },
     pressed: { opacity: 0.75 },
   })

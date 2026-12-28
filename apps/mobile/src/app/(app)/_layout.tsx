@@ -44,6 +44,15 @@ export default function AppLayout() {
                   }}
                 />
                 <Stack.Screen
+                  name="search"
+                  options={{
+                    ...DRAWER,
+                    sheetAllowedDetents: [1],
+                    // The rows are made for the list's own color. As high as the drawer, like capy's
+                    contentStyle: { backgroundColor: colors.background, bottom: 0 },
+                  }}
+                />
+                <Stack.Screen
                   name="add"
                   options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
                 />
