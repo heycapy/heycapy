@@ -65,7 +65,7 @@ export default function Lists() {
       )}
       <Group>
         <ListRow
-          label="settings"
+          label="tweaks"
           onPress={() => {
             router.back();
             settings.open();

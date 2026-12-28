@@ -15,7 +15,13 @@ import DrawerLayout, {
 } from "react-native-gesture-handler/ReanimatedDrawerLayout";
 import { useReminderTap } from "@/reminders/useReminderTap";
 import { COLORS } from "@/theme/constants";
-import { PANEL_MAX_WIDTH, PANEL_PART, PANEL_SWIPE_DISTANCE, PANEL_SWIPE_PART } from "./constants";
+import {
+  PANEL_MAX_WIDTH,
+  PANEL_PART,
+  PANEL_SWIPE_DISTANCE,
+  PANEL_SWIPE_PART,
+  type Page,
+} from "./constants";
 import { Settings } from "./Settings";
 
 type Panel = { open: () => void; close: () => void };
@@ -32,6 +38,7 @@ export function SettingsPanel({ children }: PropsWithChildren) {
   const { width } = useWindowDimensions();
   const drawer = useRef<DrawerLayoutMethods>(null);
   const [shown, setShown] = useState(false);
+  const [page, setPage] = useState<Page>();
   const panel = useMemo(
     () => ({
       open: () => drawer.current?.openDrawer(),
@@ -45,11 +52,19 @@ export function SettingsPanel({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!shown) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
-      panel.close();
+      if (page) setPage(undefined);
+      else panel.close();
       return true;
     });
     return () => listener.remove();
-  }, [shown, panel]);
+  }, [shown, page, panel]);
+
+  function moved(state: DrawerState, willShow: boolean) {
+    const showing = state !== DrawerState.IDLE || willShow;
+    setShown(showing);
+    // It opens on the list of pages again
+    if (!showing) setPage(undefined);
+  }
 
   return (
     <Context value={panel}>
@@ -60,7 +75,7 @@ export function SettingsPanel({ children }: PropsWithChildren) {
         drawerBackgroundColor={COLORS.card}
         edgeWidth={width * PANEL_SWIPE_PART}
         minSwipeDistance={PANEL_SWIPE_DISTANCE}
-        onDrawerStateChanged={(state, willShow) => setShown(state !== DrawerState.IDLE || willShow)}
+        onDrawerStateChanged={moved}
         renderNavigationView={() => (
           // It waits beside the screen, where a screen reader would still find it
           <View
@@ -68,7 +83,7 @@ export function SettingsPanel({ children }: PropsWithChildren) {
             importantForAccessibility={shown ? "auto" : "no-hide-descendants"}
             style={styles.panel}
           >
-            <Settings onClose={panel.close} />
+            <Settings page={page} onPage={setPage} onClose={panel.close} />
           </View>
         )}
       >

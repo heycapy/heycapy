@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,6 +16,7 @@ import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { ReminderOffer } from "@/reminders/ReminderOffer";
 import { useSettingsPanel } from "@/settings/SettingsPanel";
+import { firstList, saveLastList } from "@/settings/start-list";
 import { RefusedNotice } from "@/sync/RefusedNotice";
 import { SyncNotice } from "@/sync/SyncNotice";
 import { useSync } from "@/sync/SyncProvider";
@@ -28,12 +29,18 @@ export default function Home() {
   const { userId } = useSync();
   const { snapshot } = useItemActions();
   // In the address, so a tapped reminder can open its bucket. Anything else is the today list
-  const { bucket: openId } = useLocalSearchParams<{ bucket?: string }>();
+  const [startId] = useState(firstList);
+  const { bucket: openId = startId } = useLocalSearchParams<{ bucket?: string }>();
   const buckets = useMemo(
     () => (snapshot ? listBuckets(snapshot.records, userId) : []),
     [snapshot, userId]
   );
   const bucket = buckets.find((b) => String(b.id) === openId);
+
+  const shownList = buckets.length > 0 ? String(bucket?.id ?? TODAY) : undefined;
+  useEffect(() => {
+    if (shownList) saveLastList(shownList);
+  }, [shownList]);
 
   const [lastId, setLastId] = useState<number>();
   if (bucket && bucket.id !== lastId) setLastId(bucket.id);
@@ -55,7 +62,7 @@ export default function Home() {
           <Text accessibilityRole="header" style={FONT.pixel}>
             heycapy
           </Text>
-          <TextButton label="settings" onPress={settings.open} />
+          <TextButton label="tweaks" onPress={settings.open} />
         </View>
         <RefusedNotice />
         <NoBuckets />

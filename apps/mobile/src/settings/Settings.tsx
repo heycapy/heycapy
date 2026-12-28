@@ -1,55 +1,76 @@
-import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import type { ComponentType } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSession } from "@/auth/SessionProvider";
+import { Group } from "@/components/Group";
+import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
-import { LookPicker } from "@/looks/LookPicker";
-import { ReminderSetting } from "@/reminders/ReminderSetting";
-import { UNSENT_WARNING } from "@/sync/constants";
-import { useSync } from "@/sync/SyncProvider";
-import { MAX_FORM_WIDTH, SPACE } from "@/theme/constants";
+import { useLook, useLookParts } from "@/looks/LookProvider";
+import { useReminders } from "@/reminders/RemindersProvider";
+import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { PAGES, type Page } from "./constants";
+import { PageRow } from "./PageRow";
+import { AccountPage } from "./pages/AccountPage";
+import { GeneralPage } from "./pages/GeneralPage";
+import { LookPage } from "./pages/LookPage";
+import { RemindersPage } from "./pages/RemindersPage";
 
-export function Settings({ onClose }: { onClose: () => void }) {
-  const { session } = useSession();
+const CONTENT: Record<Page, ComponentType> = {
+  general: GeneralPage,
+  look: LookPage,
+  reminders: RemindersPage,
+  account: AccountPage,
+};
+
+type SettingsProps = {
+  // undefined for the list of pages
+  page: Page | undefined;
+  onPage: (page: Page | undefined) => void;
+  onClose: () => void;
+};
+
+export function Settings({ page, onPage, onClose }: SettingsProps) {
   const { top, right, bottom } = useSafeAreaInsets();
-  const { signOut, countUnsent } = useSync();
-  const [leaving, setLeaving] = useState(false);
-
-  function leave() {
-    if (leaving) return;
-    setLeaving(true);
-    void signOut().finally(() => setLeaving(false));
-  }
-
-  async function askToLeave() {
-    const unsent = await countUnsent();
-    if (unsent === 0) return leave();
-    Alert.alert(UNSENT_WARNING.title, UNSENT_WARNING.message(unsent), [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: leave },
-    ]);
-  }
+  const { heading } = useLookParts();
+  const { look } = useLook();
+  const { choice } = useReminders();
+  const values: Partial<Record<Page, string>> = { look, reminders: choice === "on" ? "on" : "off" };
+  const Content = page && CONTENT[page];
 
   return (
     <View style={[styles.screen, { paddingTop: top, paddingRight: right }]}>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" strong>
-          settings
-        </Text>
-        <TextButton label="done" onPress={onClose} />
+      <View style={styles.bar}>
+        {page && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="back to tweaks"
+            onPress={() => onPage(undefined)}
+            style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+          >
+            <Icon name="left" color="primarySoftForeground" />
+            <Text color="primarySoftForeground">tweaks</Text>
+          </Pressable>
+        )}
+        <View style={styles.done}>
+          <TextButton label="done" onPress={onClose} />
+        </View>
       </View>
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}>
-        <LookPicker />
-        <ReminderSetting />
-        <Text size="small" color="mutedForeground">
-          signed in as {session?.user.email}
+      <ScrollView
+        key={page}
+        contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}
+      >
+        <Text accessibilityRole="header" style={[heading, styles.title]}>
+          {page ?? "tweaks"}
         </Text>
-        <TextButton
-          label={leaving ? "signing out" : "sign out"}
-          tone="danger"
-          onPress={() => void askToLeave()}
-        />
+        {Content ? (
+          <Content />
+        ) : (
+          <Group>
+            {PAGES.map((each) => (
+              <PageRow key={each} label={each} value={values[each]} onPress={() => onPage(each)} />
+            ))}
+          </Group>
+        )}
       </ScrollView>
     </View>
   );
@@ -57,18 +78,15 @@ export function Settings({ onClose }: { onClose: () => void }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
+  bar: {
+    minHeight: CONTROL_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: SPACE.medium,
   },
-  content: {
-    width: "100%",
-    maxWidth: MAX_FORM_WIDTH,
-    alignSelf: "center",
-    alignItems: "center",
-    gap: SPACE.large,
-    padding: SPACE.medium,
-  },
+  back: { minHeight: CONTROL_HEIGHT, flexDirection: "row", alignItems: "center", gap: 4 },
+  done: { marginLeft: "auto" },
+  pressed: { opacity: 0.6 },
+  content: { gap: SPACE.medium, padding: SPACE.medium },
+  title: { paddingHorizontal: 4 },
 });

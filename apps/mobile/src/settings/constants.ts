@@ -5,3 +5,12 @@ export const PANEL_MAX_WIDTH = 400;
 // panel follows: less would open it while scrolling
 export const PANEL_SWIPE_PART = 0.5;
 export const PANEL_SWIPE_DISTANCE = 12;
+
+export const PAGES = ["general", "look", "reminders", "account"] as const;
+export type Page = (typeof PAGES)[number];
+
+// The list the app starts on
+export const START_LISTS = ["today", "last used"] as const;
+export type StartList = (typeof START_LISTS)[number];
+export const START_LIST_KEY = "startList";
+export const LAST_LIST_KEY = "lastList";
