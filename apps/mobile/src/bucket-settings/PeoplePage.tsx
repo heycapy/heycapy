@@ -5,7 +5,7 @@ import { TextButton } from "@/components/TextButton";
 import type { Person } from "@/item-form/people";
 import { ROW } from "@/settings/row";
 import { Rows } from "@/settings/Rows";
-import { INVITE_NOTE, PEOPLE_HEIGHT_PART } from "./constants";
+import { INVITE_NOTE, LIST_HEIGHT_PART } from "./constants";
 import { timeLeft } from "./invites";
 import { PersonRow } from "./PersonRow";
 import { useBucketPeople } from "./useBucketPeople";
@@ -24,7 +24,7 @@ export function PeoplePage({ bucket, people, owned }: PeoplePageProps) {
     <>
       <ScrollView
         nestedScrollEnabled
-        style={[styles.list, { maxHeight: height * PEOPLE_HEIGHT_PART }]}
+        style={[styles.list, { maxHeight: height * LIST_HEIGHT_PART }]}
       >
         <Rows>
           {people.map((person) => (

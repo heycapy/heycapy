@@ -1,6 +1,7 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { FROM_TWEAKS, type BucketSettingsPatch } from "@heycapy/core/buckets/settings";
 import {
+  parseFields,
   parseItemsRules,
   parseNotificationRules,
   parseOverdueRules,
@@ -29,6 +30,7 @@ export function bucketValues(bucket: SyncedBucket, changed: BucketSettingsPatch)
     defaultReminders: followsTweaks.includes("defaultReminders") ? FROM_TWEAKS : defaultReminders,
     repeat: followsTweaks.includes("repeat") ? FROM_TWEAKS : repeat,
     overdue: followsTweaks.includes("overdue") ? FROM_TWEAKS : own.overdue,
+    fields: parseFields(bucket.fieldSchema),
     ...changed,
   };
   return { settings, own };

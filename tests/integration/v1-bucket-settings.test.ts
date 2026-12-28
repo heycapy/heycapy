@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { PATCH } from "@/app/api/v1/buckets/[id]/route";
 import { parseBucketSettings } from "@/components/buckets/parseBucketSettings";
+import { parseFields } from "@heycapy/core/rules/parse";
 import { issueApiToken } from "@/lib/auth/api-tokens";
 import { db } from "@/lib/db";
 import { buckets } from "@/lib/db/schema";
@@ -109,6 +110,38 @@ describe("changing a bucket's settings from the app", () => {
     expect(JSON.stringify(rowOf(bucketId).fieldSchema)).toContain("price");
   });
 
+  it("saves the fields in their order, and nothing else kept beside them changes", async () => {
+    const { userId, bucketId } = await fullBucket();
+    const before = settingsOf(bucketId);
+    const fields = [
+      { key: "plan", label: "plan", type: "select", options: ["basic", "pro"] },
+      { key: "price", label: "monthly cost", type: "number", validation: { required: true } },
+    ];
+    expect((await patchAs(userId, bucketId, { fields })).status).toBe(204);
+    expect(parseFields(rowOf(bucketId).fieldSchema)).toEqual(fields);
+    expect(settingsOf(bucketId)).toEqual(before);
+  });
+
+  it("saves fields and settings sent together", async () => {
+    const { userId, bucketId } = await fullBucket();
+    const patch = { fields: [], overdue: false, name: "groceries" };
+    expect((await patchAs(userId, bucketId, patch)).status).toBe(204);
+    expect(parseFields(rowOf(bucketId).fieldSchema)).toEqual([]);
+    expect(settingsOf(bucketId)).toMatchObject({ name: "groceries", notifyWhenOverdue: false });
+  });
+
+  it("refuses fields that can't work, along with whatever came with them", async () => {
+    const { userId, bucketId } = await fullBucket();
+    const before = rowOf(bucketId);
+    const fields = [{ key: "plan", label: "plan", type: "select", options: [] }];
+    const refused = await patchAs(userId, bucketId, { name: "groceries", fields });
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({
+      error: '"plan" is a choice field and needs options',
+    });
+    expect(rowOf(bucketId)).toEqual(before);
+  });
+
   it("follows tweaks when asked to, and stops once the bucket has its own", async () => {
     const userId = await seedUser();
     const bucketId = await seedBucket(userId);
@@ -148,6 +181,7 @@ describe("changing a bucket's settings from the app", () => {
     const before = rowOf(bucketId);
     for (const userId of [member, await seedUser()]) {
       expect((await patchAs(userId, bucketId, { name: "mine now" })).status).toBe(400);
+      expect((await patchAs(userId, bucketId, { fields: [] })).status).toBe(400);
     }
     expect(rowOf(bucketId)).toEqual(before);
   });

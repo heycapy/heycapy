@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { ReminderOffsets } from "../rules/schemas";
+import { FieldDef, ReminderOffsets } from "../rules/schemas";
 
 // Instead of a value: whatever the owner's tweaks say
 export const FROM_TWEAKS = "tweaks";
@@ -14,6 +14,8 @@ export const BucketSettingsPatch = z.strictObject({
   defaultReminders: z.optional(z.union([ReminderOffsets, fromTweaks])),
   repeat: z.optional(z.enum(["once", "daily", FROM_TWEAKS])),
   overdue: z.optional(z.union([z.boolean(), fromTweaks])),
+  // All of them, in their order
+  fields: z.optional(z.array(FieldDef)),
 });
 
 export type BucketSettingsPatch = z.infer<typeof BucketSettingsPatch>;

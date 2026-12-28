@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/ui/icons";
 
-import type { RecurrenceMode, StatusDef } from "@heycapy/core/rules/schemas";
+import { CURRENCIES, type RecurrenceMode, type StatusDef } from "@heycapy/core/rules/schemas";
 import type { BucketMember } from "@/lib/buckets/members";
 import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
@@ -135,13 +135,7 @@ export const TELEGRAM_RECURRING_OPTIONS: { value: TelegramRecurringDefault; labe
   { value: "yearly", label: "yearly" },
 ];
 
-export const CURRENCY_OPTIONS = [
-  { value: "$", label: "$" },
-  { value: "€", label: "€" },
-  { value: "₹", label: "₹" },
-] as const;
-
-export type CurrencySymbol = (typeof CURRENCY_OPTIONS)[number]["value"];
+export const CURRENCY_OPTIONS = CURRENCIES.map((sign) => ({ value: sign, label: sign }));
 
 export const FIELD_LABEL = "text-muted-foreground font-ui text-xs";
 export const FIELD_INPUT =

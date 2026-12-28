@@ -126,6 +126,8 @@ export const FIELD_TYPES = [
 
 export type FieldType = (typeof FIELD_TYPES)[number];
 
+export const CURRENCIES = ["$", "€", "₹"] as const;
+
 export const FieldValidation = z.object({
   required: z.optional(z.boolean()),
   min: z.optional(z.number()),

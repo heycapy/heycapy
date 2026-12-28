@@ -23,6 +23,7 @@ describe("what a bucket's settings show", () => {
       defaultReminders: [0],
       repeat: "once",
       overdue: false,
+      fields: [],
     });
   });
 
@@ -42,6 +43,7 @@ describe("what a bucket's settings show", () => {
       defaultReminders: FROM_TWEAKS,
       repeat: "daily",
       overdue: FROM_TWEAKS,
+      fields: [],
     });
     expect(own).toEqual({ defaultReminders: [60], repeat: "daily", overdue: true });
   });
