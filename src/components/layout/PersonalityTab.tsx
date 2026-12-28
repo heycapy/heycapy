@@ -2,7 +2,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { OptionGroup } from "@/components/ui/OptionGroup";
 import { LABEL, TONE_OPTIONS, FAVORITE_TONE_OPTIONS, HINT } from "./settings-constants";
 import type { UserTone } from "./settings-constants";
-import { CUSTOM_PROMPT_MAX_LENGTH } from "@/constants";
+import { CUSTOM_PROMPT_MAX_LENGTH } from "@heycapy/core/capy/settings";
 
 type PersonalityTabProps = {
   personalityTone: UserTone;

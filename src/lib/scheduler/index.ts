@@ -42,7 +42,8 @@ import {
 } from "@/lib/reminders/constants";
 import { SCHEDULER_AI_TIMEOUT_MS, SCHEDULER_STALE_MS, SCHEDULER_WATCHDOG_MS } from "./constants";
 import type { AgentMessage } from "@/lib/ai/types";
-import { CONDUCT_RULE, toneInstruction, type PersonalityTone } from "@/lib/ai/personality";
+import type { PersonalityTone } from "@heycapy/core/capy/settings";
+import { CONDUCT_RULE, toneInstruction } from "@/lib/ai/personality";
 
 type PersonalityRow = {
   aiProvider: string | null;

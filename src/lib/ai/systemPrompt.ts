@@ -4,7 +4,8 @@ import { memberChannels, parseFields, parseItemsRules } from "@heycapy/core/rule
 import { toLocal, utcOffset } from "@heycapy/core/time/zoned";
 import type { chatSessions } from "@/lib/db/schema";
 import { describeFields, localDeadline, type UpcomingItem } from "./capyTools";
-import { CONDUCT_RULE, toneInstruction, type PersonalityTone } from "./personality";
+import type { PersonalityTone } from "@heycapy/core/capy/settings";
+import { CONDUCT_RULE, toneInstruction } from "./personality";
 
 type PersonalitySettings = {
   personalityTone: PersonalityTone;

@@ -23,6 +23,7 @@ import {
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import { PERSONALITY_TONES } from "@heycapy/core/capy/settings";
 import type { BucketSchema } from "@heycapy/core/rules/schemas";
 import type { StoredKeybinds } from "@/lib/keybinds/schema";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
@@ -114,11 +115,7 @@ export const userSettings = sqliteTable("user_settings", {
   bucketSort: text("bucket_sort", { enum: BUCKET_SORTS }).notNull().default(BUCKET_SORT.custom),
   keybinds: text("keybinds", { mode: "json" }).$type<StoredKeybinds>().notNull().default({}),
   timezone: text("timezone").notNull().default("UTC"),
-  personalityTone: text("personality_tone", {
-    enum: ["chill", "professional", "motivational", "rude_funny", "custom"],
-  })
-    .notNull()
-    .default("chill"),
+  personalityTone: text("personality_tone", { enum: PERSONALITY_TONES }).notNull().default("chill"),
   personalityEmoji: integer("personality_emoji", { mode: "boolean" }).notNull().default(true),
   personalityCustomPrompt: text("personality_custom_prompt"),
   aiProvider: text("ai_provider", { enum: ["ollama", "openai", "anthropic", "groq", "gemini"] }),

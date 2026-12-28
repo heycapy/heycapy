@@ -1,3 +1,7 @@
+import type { PersonalityTone } from "@heycapy/core/capy/settings";
+
+type Line = { text: string; emoji: string };
+
 // How much of the screen the panel covers, the rest shows what is under it
 export const PANEL_PART = 0.86;
 export const PANEL_MAX_WIDTH = 400;
@@ -6,7 +10,7 @@ export const PANEL_MAX_WIDTH = 400;
 export const PANEL_SWIPE_PART = 0.5;
 export const PANEL_SWIPE_DISTANCE = 12;
 
-export const PAGES = ["general", "look", "reminders", "account"] as const;
+export const PAGES = ["general", "look", "reminders", "capy", "account"] as const;
 export type Page = (typeof PAGES)[number];
 
 // The list the app starts on
@@ -23,4 +27,23 @@ export const USUAL_REMINDERS = "unless an item or its bucket says otherwise";
 
 // The server has the last word on names, this only stops the typing
 export const USERNAME_MAX_LENGTH = 32;
+export const TONE_NAMES: Record<PersonalityTone, string> = {
+  chill: "chill",
+  professional: "professional",
+  motivational: "motivational",
+  rude_funny: "rude & funny",
+  custom: "custom",
+};
+// What capy says to show a tone
+export const TONE_LINES: Record<Exclude<PersonalityTone, "custom">, Line> = {
+  chill: { text: "rent's due at 6, no rush", emoji: "🌿" },
+  professional: { text: "Your rent is due today at 6 pm.", emoji: "📌" },
+  motivational: { text: "rent day! two minutes and it's done", emoji: "💪" },
+  rude_funny: { text: "rent. again. it does this every month, you know", emoji: "🙄" },
+};
+export const CUSTOM_LINES = {
+  empty: { text: "tell me how to sound", emoji: "👂" },
+  saved: { text: "i'll talk the way you wrote", emoji: "👍" },
+} satisfies Record<string, Line>;
+
 export const NOT_SIGNED_OUT = "that device wasn't signed out";

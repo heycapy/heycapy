@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./auth/constants": "./src/auth/constants.ts",
+    "./capy/settings": "./src/capy/settings.ts",
     "./timezones": "./src/timezones.ts",
     "./time/constants": "./src/time/constants.ts",
     "./time/zoned": "./src/time/zoned.ts",

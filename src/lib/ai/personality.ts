@@ -1,7 +1,6 @@
-import { CUSTOM_PROMPT_MAX_LENGTH, CUSTOM_PROMPT_REJECTED_ERROR } from "@/constants";
+import { CUSTOM_PROMPT_MAX_LENGTH, type PersonalityTone } from "@heycapy/core/capy/settings";
+import { CUSTOM_PROMPT_REJECTED_ERROR } from "@/constants";
 import type { AIProvider } from "./types";
-
-export type PersonalityTone = "chill" | "professional" | "motivational" | "rude_funny" | "custom";
 
 const TONE_TEXT: Record<Exclude<PersonalityTone, "custom">, string> = {
   chill: "casual and warm — lowercase is fine",

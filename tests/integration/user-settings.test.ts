@@ -12,11 +12,8 @@ import {
   updateUserSettingsAction,
 } from "@/app/(app)/user-settings-actions";
 import { decryptValue, encryptValue } from "@/lib/crypto";
-import {
-  CUSTOM_PROMPT_MAX_LENGTH,
-  CUSTOM_PROMPT_REJECTED_ERROR,
-  CUSTOM_PROMPT_REQUIRED_ERROR,
-} from "@/constants";
+import { CUSTOM_PROMPT_MAX_LENGTH } from "@heycapy/core/capy/settings";
+import { CUSTOM_PROMPT_REJECTED_ERROR, CUSTOM_PROMPT_REQUIRED_ERROR } from "@/constants";
 import {
   reminderOf,
   resetSchedulerEnvironment,
@@ -351,6 +348,20 @@ it("doesn't review a prompt that isn't in use", async () => {
 
   expect(result.ok).toBe(true);
   expect(review.calls).toBe(0);
+  vi.unstubAllEnvs();
+});
+
+it("reviews a prompt that was saved unseen, once it is used", async () => {
+  vi.stubEnv("HOSTED", "true");
+  const userId = await seedUser();
+  session = { userId };
+  await updateUserSettingsAction({ ...saved, ...pirate, personalityTone: "chill" });
+  review.answer = "REJECT";
+
+  const result = await updateUserSettingsAction({ ...saved, ...pirate });
+
+  expect(result).toEqual({ ok: false, error: CUSTOM_PROMPT_REJECTED_ERROR });
+  expect((await row(userId)).personalityTone).toBe("chill");
   vi.unstubAllEnvs();
 });
 

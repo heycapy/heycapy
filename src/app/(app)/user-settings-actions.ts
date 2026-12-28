@@ -37,14 +37,13 @@ import { createTelegramLinkCode } from "@/lib/notifications/telegram-link";
 import { telegramWebhookSecret } from "@/lib/notifications/telegram-webhook";
 import type { NotificationMedium } from "@/lib/notifications/queue";
 import { isE2ETestMode } from "@/lib/e2e";
-import { errorMessage, logAIError } from "@/lib/errors";
-import { getAIProvider } from "@/lib/ai";
-import { reviewCustomPrompt, type PersonalityTone } from "@/lib/ai/personality";
+import { errorMessage } from "@/lib/errors";
+import { CUSTOM_PROMPT_MAX_LENGTH, type PersonalityTone } from "@heycapy/core/capy/settings";
+import { customPromptError } from "@/lib/ai/capy-settings";
 import {
   AI_COMPACT_THRESHOLD_MAX,
   AI_COMPACT_THRESHOLD_MIN,
   APP_NAME,
-  CUSTOM_PROMPT_MAX_LENGTH,
   CUSTOM_PROMPT_REQUIRED_ERROR,
   EMAIL_COLORS,
   CONTROL_SIZES,
@@ -158,20 +157,6 @@ export async function getUserSettingsAction(): Promise<
   };
 }
 
-async function customPromptError(
-  tone: string,
-  prompt: string | null,
-  savedPrompt: string | null | undefined
-): Promise<string | null> {
-  if (!isHosted() || tone !== "custom" || !prompt || prompt === savedPrompt) return null;
-  try {
-    return await reviewCustomPrompt(getAIProvider(), prompt);
-  } catch (err) {
-    logAIError(err, "personality-review");
-    return null;
-  }
-}
-
 export async function updateUserSettingsAction(
   data: UserSettingsUpdate
 ): Promise<ActionResult<{ aiChanged: boolean }>> {
@@ -219,9 +204,8 @@ export async function updateUserSettingsAction(
     where: eq(userSettings.userId, session.userId),
   });
   const promptError = await customPromptError(
-    data.personalityTone,
-    customPrompt,
-    saved?.personalityCustomPrompt
+    { tone: data.personalityTone, prompt: customPrompt },
+    saved
   );
   if (promptError) return { ok: false, error: promptError };
   const aiKeys = applyAIKeyEdits(saved ? savedAIKeysOf(saved) : {}, keyEdits.data);

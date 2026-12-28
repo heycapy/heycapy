@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
 import { Text } from "@/components/Text";
-import { TextButton } from "@/components/TextButton";
 import { UNSENT_WARNING } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
 import { DeviceRow } from "../DeviceRow";
+import { LoadProblem } from "../LoadProblem";
 import { Rows } from "../Rows";
 import { ROW } from "../row";
 import { useAccount } from "../useAccount";
@@ -70,19 +70,11 @@ export function AccountPage() {
           </Rows>
         </View>
       )}
-      {error && (
-        <View style={styles.problem}>
-          <Text size="small" color="mutedForeground" style={ROW.label}>
-            {error}
-          </Text>
-          <TextButton label="try again" onPress={retry} />
-        </View>
-      )}
+      {error && <LoadProblem error={error} onRetry={retry} />}
     </>
   );
 }
 
 const styles = StyleSheet.create({
   devices: { gap: 4 },
-  problem: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

@@ -218,7 +218,6 @@ export const STATUS_NAME_MAX_LENGTH = 50;
 
 // Settings field limits
 export const CAPY_NAME = "capy";
-export const CUSTOM_PROMPT_MAX_LENGTH = 1000;
 export const CUSTOM_PROMPT_REQUIRED_ERROR = "Write a custom prompt, or pick another tone";
 export const CUSTOM_PROMPT_REJECTED_ERROR =
   "That custom prompt can't be used. Keep it to a way of speaking, and keep it friendly.";
