@@ -1,5 +1,5 @@
 import type { PersonalityTone } from "@heycapy/core/capy/settings";
-import type { Channel, NotificationDefaults } from "@heycapy/core/rules/schemas";
+import type { NotificationDefaults } from "@heycapy/core/rules/schemas";
 
 type Line = { text: string; emoji: string };
 
@@ -11,10 +11,21 @@ export const PANEL_MAX_WIDTH = 400;
 export const PANEL_SWIPE_PART = 0.5;
 export const PANEL_SWIPE_DISTANCE = 12;
 
-export const PAGES = ["general", "look", "bottom bar", "reminders", "capy", "account"] as const;
+export const PAGES = [
+  "general",
+  "look",
+  "bottom bar",
+  "reminders",
+  "capy",
+  "account",
+  "advanced",
+] as const;
 // Opened from the account page
 export const ACCOUNT_PAGES = ["picture", "timezone", "delete account"] as const;
-export type Page = (typeof PAGES)[number] | (typeof ACCOUNT_PAGES)[number];
+// Opened from the advanced page, "app" is one of the other apps
+export const CHANNEL_PAGES = ["telegram", "ntfy", "email", "other apps"] as const;
+export type Page =
+  (typeof PAGES)[number] | (typeof ACCOUNT_PAGES)[number] | (typeof CHANNEL_PAGES)[number] | "app";
 
 // The list the app starts on
 export const START_LISTS = ["today", "last used"] as const;
@@ -30,13 +41,6 @@ export const REPEAT_NAMES: Record<NotificationDefaults["repeat"], string> = {
   once: "no",
   daily: "every day",
 };
-export const CHANNEL_NAMES: Record<Channel, string> = {
-  email: "email",
-  push: "browser push",
-  telegram: "telegram",
-  ntfy: "ntfy",
-};
-export const NO_CHANNELS = "set up email, telegram and more in the web app";
 export const USUAL_REMINDERS = "unless an item or its bucket says otherwise";
 
 // The server has the last word on names, this only stops the typing

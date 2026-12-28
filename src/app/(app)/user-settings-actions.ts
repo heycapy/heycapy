@@ -28,34 +28,28 @@ import { placeName } from "@/lib/timezones/place";
 import { parseClock } from "@heycapy/core/time/zoned";
 import { ALL_CHANNELS, getChannelSettings, workingChannels } from "@/lib/notifications/channels";
 import { quietHoursError } from "@/lib/notifications/quiet-hours";
-import { sendNotificationEmail } from "@/lib/notifications/email";
-import { sendNtfy } from "@/lib/notifications/ntfy";
 import { publicAddress } from "@/lib/notifications/public-address";
-import { sendWebPush } from "@/lib/notifications/web-push";
-import { sendTelegram } from "@/lib/notifications/telegram";
+import { createTelegramLink, disconnectTelegram } from "@/lib/notifications/telegram-setup";
 import { dismissChannelFailures } from "@/lib/notifications/failures";
-import { createTelegramLinkCode } from "@/lib/notifications/telegram-link";
-import { telegramWebhookSecret } from "@/lib/notifications/telegram-webhook";
+import {
+  sendTestEmail,
+  sendTestNotification,
+  type TestEmailConfig,
+} from "@/lib/notifications/test-send";
 import type { NotificationMedium } from "@/lib/notifications/queue";
-import { isE2ETestMode } from "@/lib/e2e";
 import { errorMessage } from "@/lib/errors";
 import { CUSTOM_PROMPT_MAX_LENGTH, type PersonalityTone } from "@heycapy/core/capy/settings";
 import { customPromptError } from "@/lib/ai/capy-settings";
 import {
   AI_COMPACT_THRESHOLD_MAX,
   AI_COMPACT_THRESHOLD_MIN,
-  APP_NAME,
   CUSTOM_PROMPT_REQUIRED_ERROR,
-  EMAIL_COLORS,
   CONTROL_SIZES,
   HANDS,
   TEXT_SIZES,
   TICK_SOUNDS,
   LOOKS,
-  TELEGRAM_API_BASE,
-  TELEGRAM_LINK_BASE,
 } from "@/constants";
-import { emailLayout } from "@/lib/email/layout";
 import { markGuideTaskDone } from "@/lib/guide/guide";
 import {
   AIKeyEditsSchema,
@@ -322,67 +316,16 @@ export async function logoutEverywhereAction() {
   redirect("/login");
 }
 
-export async function setupTelegramAction(): Promise<ActionResult<{ botUsername: string }>> {
-  const session = await getSession();
-  if (!session) return { ok: false, error: "Unauthorized" };
-
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  if (!botToken) return { ok: false, error: "TELEGRAM_BOT_TOKEN is not set in .env" };
-  // Tests must never repoint the real bot
-  if (isE2ETestMode()) return { ok: true, botUsername: "heycapy_test_bot" };
-
-  const h = await headers();
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  const host = h.get("host") ?? "localhost:3000";
-  const appUrl = process.env.APP_URL ?? `${proto}://${host}`;
-  const webhookUrl = `${appUrl}/api/telegram`;
-
-  try {
-    const [webhookRes, meRes] = await Promise.all([
-      fetch(`${TELEGRAM_API_BASE}/bot${botToken}/setWebhook`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: webhookUrl, secret_token: telegramWebhookSecret(botToken) }),
-      }),
-      fetch(`${TELEGRAM_API_BASE}/bot${botToken}/getMe`),
-    ]);
-
-    if (!meRes.ok) return { ok: false, error: "Invalid bot token — check TELEGRAM_BOT_TOKEN" };
-
-    type TelegramMeResult = { ok: boolean; result?: { username?: string } };
-    const meJson = (await meRes.json()) as TelegramMeResult;
-    const botUsername = meJson.result?.username ?? "your bot";
-
-    if (!webhookRes.ok) {
-      return { ok: false, error: `Webhook registration failed — check APP_URL in .env` };
-    }
-
-    return { ok: true, botUsername };
-  } catch {
-    return { ok: false, error: "Could not reach Telegram API" };
-  }
-}
-
 export async function createTelegramLinkAction(): Promise<ActionResult<{ url: string }>> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
-
-  const setup = await setupTelegramAction();
-  if (!setup.ok) return setup;
-  const code = await createTelegramLinkCode(session.userId);
-  return { ok: true, url: `${TELEGRAM_LINK_BASE}/${setup.botUsername}?start=${code}` };
+  return createTelegramLink(session.userId, await headers());
 }
 
 export async function disconnectTelegramAction(): Promise<ActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
-
-  await db
-    .update(userSettings)
-    .set({ telegramChatId: null, notificationsTelegram: false })
-    .where(eq(userSettings.userId, session.userId));
-  await applyNotificationDefaults(session.userId);
-
+  await disconnectTelegram(session.userId);
   revalidatePath("/");
   return { ok: true };
 }
@@ -568,57 +511,14 @@ export async function setReduceMotionAction(reduce: boolean): Promise<ActionResu
   return { ok: true };
 }
 
-export async function testSmtpAction(config: {
-  smtpHost: string;
-  smtpPort: string;
-  smtpUser: string;
-  smtpPass: string | null; // null = use saved encrypted value from DB
-  sendTo: string;
-}): Promise<ActionResult<{ credits?: number }>> {
+export async function testSmtpAction(
+  config: TestEmailConfig
+): Promise<ActionResult<{ credits?: number }>> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
-
-  if (!config.smtpHost) return { ok: false, error: "SMTP host is required" };
-  if (!config.sendTo) return { ok: false, error: "Recipient email is required" };
-
-  const parsedPort = config.smtpPort ? parseInt(config.smtpPort, 10) : null;
-
-  let smtpPass: string | null = config.smtpPass;
-  if (!smtpPass) {
-    const saved = await db.query.userSettings.findFirst({
-      where: eq(userSettings.userId, session.userId),
-    });
-    smtpPass = saved?.smtpPass ? decryptValue(saved.smtpPass) : null;
-  }
-
-  try {
-    await sendNotificationEmail(
-      {
-        to: config.sendTo,
-        subject: `[${APP_NAME}] smtp test`,
-        text: "your smtp is working correctly.",
-        html: emailLayout({
-          label: "smtp test",
-          preheader: "your smtp is working correctly",
-          body: `<p style="margin:0;font-size:14px;line-height:1.6;color:${EMAIL_COLORS.text};">your smtp is working correctly.</p>`,
-        }),
-      },
-      {
-        emailProvider: "smtp",
-        smtpHost: config.smtpHost,
-        smtpPort: parsedPort && !isNaN(parsedPort) ? parsedPort : null,
-        smtpUser: config.smtpUser || null,
-        smtpPass,
-        smtpFrom: config.smtpUser || null,
-      }
-    );
-    await clearFailuresAfterTest(session.userId, "email");
-    const credits = await markGuideTaskDone(session.userId, "smtp");
-    revalidatePath("/");
-    return { ok: true, ...(credits > 0 && { credits }) };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Failed to send test email" };
-  }
+  const result = await sendTestEmail(session.userId, config);
+  if (result.ok) revalidatePath("/");
+  return result;
 }
 
 export async function sendTestNotificationAction(
@@ -627,51 +527,9 @@ export async function sendTestNotificationAction(
 ): Promise<ActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
-
-  const title = `[${APP_NAME}] test`;
-  const message = "your notifications are working";
-
-  let send: () => Promise<void>;
-  if (channel === "ntfy") {
-    const url = ntfy?.url.trim() ?? "";
-    const topic = ntfy?.topic.trim() ?? "";
-    if (!url || !topic) return { ok: false, error: "enter a server url and topic first" };
-    let protocol: string;
-    try {
-      protocol = new URL(url).protocol;
-    } catch {
-      return { ok: false, error: "server url is not valid" };
-    }
-    if (protocol !== "https:" && protocol !== "http:") {
-      return { ok: false, error: "server url must start with http:// or https://" };
-    }
-    send = () => sendNtfy(url, topic, title, message);
-  } else if (channel === "push") {
-    const userId = session.userId;
-    send = () => sendWebPush(userId, { title, body: message });
-  } else {
-    const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    const settings = await db.query.userSettings.findFirst({
-      where: eq(userSettings.userId, session.userId),
-    });
-    if (!botToken) return { ok: false, error: "telegram isn't enabled on this server" };
-    if (!settings?.telegramChatId) return { ok: false, error: "connect telegram first" };
-    const chatId = settings.telegramChatId;
-    send = () => sendTelegram(botToken, chatId, `${title}\n${message}`);
-  }
-
-  try {
-    if (!isE2ETestMode()) await send();
-  } catch (err) {
-    return { ok: false, error: errorMessage(err) };
-  }
-  await clearFailuresAfterTest(session.userId, channel);
-  return { ok: true };
-}
-
-async function clearFailuresAfterTest(userId: number, medium: NotificationMedium): Promise<void> {
-  await dismissChannelFailures(userId, medium);
-  revalidatePath("/");
+  const result = await sendTestNotification(session.userId, channel, ntfy);
+  if (result.ok) revalidatePath("/");
+  return result;
 }
 
 export async function dismissDeliveryFailuresAction(

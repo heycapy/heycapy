@@ -5,7 +5,6 @@ import { reminderChoices } from "@/item-form/reminder-choices";
 import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "@/reminders/constants";
 import { useReminders } from "@/reminders/RemindersProvider";
 import { SPACE } from "@/theme/constants";
-import { ChannelRows } from "../ChannelRows";
 import { REPEAT_NAMES, USUAL_REMINDERS } from "../constants";
 import { remindersText } from "../default-reminders";
 import { MenuRow } from "../MenuRow";
@@ -18,13 +17,7 @@ import { useReminderSettings } from "../useReminderSettings";
 export function RemindersPage() {
   const { choice, allowed, failed, turnOn, turnOff } = useReminders();
   const { settings, change } = useReminderSettings();
-  const {
-    defaultReminders: reminders,
-    repeat,
-    notifyWhenOverdue,
-    medium,
-    workingChannels,
-  } = settings ?? {};
+  const { defaultReminders: reminders, repeat, notifyWhenOverdue } = settings ?? {};
   const on = choice === "on";
   return (
     <>
@@ -88,13 +81,6 @@ export function RemindersPage() {
             {USUAL_REMINDERS}
           </Text>
         </View>
-      )}
-      {workingChannels && medium !== undefined && (
-        <ChannelRows
-          picked={medium}
-          working={workingChannels}
-          onChange={(next) => change({ medium: next })}
-        />
       )}
     </>
   );

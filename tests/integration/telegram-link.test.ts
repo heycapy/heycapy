@@ -9,6 +9,7 @@ import { MINUTE, resetSchedulerEnvironment, seedUser, useSchedulerEnvironment } 
 
 const session = vi.hoisted(() => ({ userId: 0, email: "" }));
 vi.mock("@/lib/auth/session", () => ({ getSession: async () => session }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "app.example.com" }) }));
 
 const T0 = new Date("2026-03-10T12:00:00Z");
 let chatCounter = 5000;

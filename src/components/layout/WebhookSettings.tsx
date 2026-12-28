@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { TextButton } from "@/components/ui/TextButton";
-import { getWebhooksAction, type OutgoingWebhook } from "@/app/(app)/actions";
+import { getWebhooksAction } from "@/app/(app)/actions";
+import type { OutgoingWebhook } from "@/lib/notifications/outgoing-webhooks";
 import { chatWebhookApp } from "@/lib/notifications/webhook-app";
 import { MAX_OUTGOING_WEBHOOKS } from "@/constants";
 import { BOX, SECTION, HINT } from "./settings-constants";

@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { Fragment, type ComponentType } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { IconName } from "@/components/icons";
@@ -10,15 +10,22 @@ import { AccountProvider } from "./AccountProvider";
 import { PAGES, type Page } from "./constants";
 import { PageBar } from "./PageBar";
 import { PageRow } from "./PageRow";
-import { isAccountPage, pageBefore } from "./pages-order";
+import { isAccountPage, isChannelPage, pageBefore } from "./pages-order";
 import { AccountPage } from "./pages/AccountPage";
+import { AdvancedPage } from "./pages/AdvancedPage";
+import { AppPage } from "./pages/AppPage";
+import { AppsPage } from "./pages/AppsPage";
 import { BarPage } from "./pages/BarPage";
 import { CapyPage } from "./pages/CapyPage";
 import { DeletePage } from "./pages/DeletePage";
+import { EmailPage } from "./pages/EmailPage";
 import { GeneralPage } from "./pages/GeneralPage";
 import { LookPage } from "./pages/LookPage";
+import { NtfyPage } from "./pages/NtfyPage";
 import { PicturePage } from "./pages/PicturePage";
+import { TelegramPage } from "./pages/TelegramPage";
 import { TimezonePage } from "./pages/TimezonePage";
+import { ChannelsProvider } from "./reminder-channels/ChannelsProvider";
 import { Rows } from "./Rows";
 import { RemindersPage } from "./pages/RemindersPage";
 
@@ -31,9 +38,15 @@ const CONTENT: Record<Page, ComponentType<PageProps>> = {
   reminders: RemindersPage,
   capy: CapyPage,
   account: AccountPage,
+  advanced: AdvancedPage,
   picture: PicturePage,
   timezone: TimezonePage,
   "delete account": DeletePage,
+  telegram: TelegramPage,
+  ntfy: NtfyPage,
+  email: EmailPage,
+  "other apps": AppsPage,
+  app: AppPage,
 };
 
 const ICONS: Record<(typeof PAGES)[number], IconName> = {
@@ -43,6 +56,7 @@ const ICONS: Record<(typeof PAGES)[number], IconName> = {
   reminders: "bell",
   capy: "chat",
   account: "user",
+  advanced: "more",
 };
 
 type SettingsProps = {
@@ -62,9 +76,11 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
 
   const before = page && pageBefore(page);
   const ofAccount = page === "account" || (page && isAccountPage(page));
+  const ofChannels = page === "advanced" || (page && isChannelPage(page));
+  const Provider = ofAccount ? AccountProvider : ofChannels ? ChannelsProvider : Fragment;
 
-  // The picture has its own, with a button next to it
-  const title = page !== "picture" && (
+  // The picture has its own, with a button next to it, and an app starts with its name
+  const title = page !== "picture" && page !== "app" && (
     <Text accessibilityRole="header" style={heading}>
       {page ?? "tweaks"}
     </Text>
@@ -109,7 +125,7 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
         onBack={() => onPage(before)}
         onClose={onClose}
       />
-      {ofAccount ? <AccountProvider>{content}</AccountProvider> : content}
+      <Provider>{content}</Provider>
     </View>
   );
 }

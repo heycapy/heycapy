@@ -1,12 +1,8 @@
 import { useState, useTransition } from "react";
 import { Toggle } from "@/components/ui/Toggle";
 import { TextButton } from "@/components/ui/TextButton";
-import {
-  deleteWebhookAction,
-  saveWebhookAction,
-  sendTestWebhookAction,
-  type OutgoingWebhook,
-} from "@/app/(app)/actions";
+import { deleteWebhookAction, saveWebhookAction, sendTestWebhookAction } from "@/app/(app)/actions";
+import type { OutgoingWebhook } from "@/lib/notifications/outgoing-webhooks";
 import { chatWebhookApp } from "@/lib/notifications/webhook-app";
 import { SETTINGS_URL_MAX_LENGTH, WEBHOOK_NAME_MAX_LENGTH } from "@/constants";
 import { INPUT, LABEL, HINT } from "./settings-constants";
