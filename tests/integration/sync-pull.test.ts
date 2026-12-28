@@ -114,10 +114,12 @@ describe("reminder settings", () => {
     expect(page.reminderSettings).toEqual({
       timezone: "Asia/Kolkata",
       quietHours: { from: "22:00", to: "07:00" },
+      defaultReminders: [0],
     });
     expect(fetchPage(owner, 0).reminderSettings).toEqual({
       timezone: "Asia/Kolkata",
       quietHours: null,
+      defaultReminders: [0],
     });
   });
 

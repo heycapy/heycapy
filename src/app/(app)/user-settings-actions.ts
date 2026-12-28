@@ -26,6 +26,7 @@ import { isKnownTimezone } from "@/lib/timezones/valid";
 import { placeName } from "@/lib/timezones/place";
 import { parseClock } from "@heycapy/core/time/zoned";
 import { ALL_CHANNELS, getChannelSettings, workingChannels } from "@/lib/notifications/channels";
+import { quietHoursError } from "@/lib/notifications/quiet-hours";
 import { sendNotificationEmail } from "@/lib/notifications/email";
 import { sendNtfy } from "@/lib/notifications/ntfy";
 import { publicAddress } from "@/lib/notifications/public-address";
@@ -700,13 +701,4 @@ export async function dismissDeliveryFailuresAction(
   if (!session || !ALL_CHANNELS.includes(medium)) return;
   await dismissChannelFailures(session.userId, medium, webhookId);
   revalidatePath("/");
-}
-
-function quietHoursError(from: string | null, to: string | null): string | null {
-  if (from === null && to === null) return null;
-  if (from === null || to === null || parseClock(from) === null || parseClock(to) === null) {
-    return "quiet hours need a start and an end time";
-  }
-  if (parseClock(from) === parseClock(to)) return "start and end can't be the same time";
-  return null;
 }

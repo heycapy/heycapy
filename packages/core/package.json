@@ -17,6 +17,7 @@
     "./reminders/custom": "./src/reminders/custom.ts",
     "./reminders/later": "./src/reminders/later.ts",
     "./reminders/plan": "./src/reminders/plan.ts",
+    "./reminders/settings": "./src/reminders/settings.ts",
     "./reminders/schedule": "./src/reminders/schedule.ts",
     "./items/occurrence": "./src/items/occurrence.ts",
     "./items/clock": "./src/items/clock.ts",

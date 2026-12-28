@@ -1,14 +1,22 @@
 import { Linking, StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
+import { reminderChoices } from "@/item-form/reminder-choices";
 import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "@/reminders/constants";
 import { useReminders } from "@/reminders/RemindersProvider";
 import { SPACE } from "@/theme/constants";
+import { USUAL_REMINDERS } from "../constants";
+import { remindersText } from "../default-reminders";
+import { MenuRow } from "../MenuRow";
+import { QuietHoursRows } from "../QuietHoursRows";
 import { Rows } from "../Rows";
 import { SwitchRow } from "../SwitchRow";
+import { useReminderSettings } from "../useReminderSettings";
 
 export function RemindersPage() {
   const { choice, allowed, failed, turnOn, turnOff } = useReminders();
+  const { settings, change } = useReminderSettings();
+  const reminders = settings?.defaultReminders;
   const on = choice === "on";
   return (
     <>
@@ -35,10 +43,33 @@ export function RemindersPage() {
           {REMINDERS_FAILED}
         </Text>
       )}
+      {settings && (
+        <QuietHoursRows
+          value={settings.quietHours}
+          onChange={(quietHours) => change({ quietHours })}
+        />
+      )}
+      {reminders && (
+        <View style={styles.usual}>
+          <MenuRow
+            label="remind me"
+            value={remindersText(reminders)}
+            choices={reminderChoices({
+              reminders,
+              allDay: false,
+              onChange: (next) => change({ defaultReminders: next }),
+            })}
+          />
+          <Text size="small" color="mutedForeground">
+            {USUAL_REMINDERS}
+          </Text>
+        </View>
+      )}
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  usual: { gap: 4 },
   problem: { alignItems: "flex-start", gap: SPACE.small },
 });

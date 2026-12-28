@@ -89,7 +89,12 @@ export type PullTombstone = {
 
 // The person's own part of when a reminder may go out. Not a row with a revision: it is small, so
 // every page carries it as it is now
-export type WireReminderSettings = { timezone: string; quietHours: QuietHours | null };
+export type WireReminderSettings = {
+  timezone: string;
+  quietHours: QuietHours | null;
+  // Minutes before, for every bucket that has none of its own. Left out by older servers
+  defaultReminders?: number[];
+};
 
 export type PullPage = {
   reset: false;

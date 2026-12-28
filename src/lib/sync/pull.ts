@@ -11,6 +11,7 @@ import {
   userSettings,
 } from "@/lib/db/schema";
 import { memberBucketIds } from "@/lib/buckets/access";
+import { parseNotificationDefaults } from "@/lib/buckets/follow";
 import { assigneeIdsByItem } from "@/lib/items/assignees";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import type {
@@ -96,6 +97,7 @@ function reminderSettingsOf(h: DbHandle, userId: number): WireReminderSettings {
       timezone: userSettings.timezone,
       from: userSettings.quietHoursFrom,
       to: userSettings.quietHoursTo,
+      defaults: userSettings.notificationDefaults,
     })
     .from(userSettings)
     .where(eq(userSettings.userId, userId))
@@ -103,6 +105,7 @@ function reminderSettingsOf(h: DbHandle, userId: number): WireReminderSettings {
   return {
     timezone: row?.timezone ?? UNSET_TIMEZONE,
     quietHours: row?.from && row.to ? { from: row.from, to: row.to } : null,
+    defaultReminders: parseNotificationDefaults(row?.defaults).defaultReminders,
   };
 }
 

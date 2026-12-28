@@ -1,15 +1,12 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
-import { MAX_REMINDERS_PER_ITEM } from "@heycapy/core/reminders/constants";
-import { withReminder } from "@heycapy/core/reminders/custom";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { MenuChoice } from "@/components/Menu";
-import { REMINDER_CHOICES } from "./constants";
 import { remindersOf, type DetailId } from "./details";
 import type { Draft } from "./draft";
 import { assignedIds, clockFor, toggled, type Person } from "./people";
-import { reminderName } from "./reminder-times";
+import { isFull, reminderChoices } from "./reminder-choices";
 import { isChoice, isCustom, repeatChoices, repeatName } from "./repeat-choices";
 import { withAssigned, withPickedRepeat } from "./title";
 import { todayIn } from "./when";
@@ -57,25 +54,16 @@ function repeatMenu({ people, draft, now, onChange, onCustom }: MenuContext): Me
 
 function reminderMenu({ bucket, draft, onChange, onCustom }: MenuContext): MenuChoice[] {
   const reminders = remindersOf(bucket, draft);
-  const full = reminders.length >= MAX_REMINDERS_PER_ITEM;
-  const offered = [...new Set([...REMINDER_CHOICES, ...reminders])].sort((a, b) => a - b);
   return [
-    ...offered.map((mins) => {
-      const picked = reminders.includes(mins);
-      return {
-        label: reminderName(mins, !draft.due.includes("T")),
-        picked,
-        disabled: full && !picked,
-        onPick: () =>
-          onChange({
-            reminders: picked ? reminders.filter((m) => m !== mins) : withReminder(reminders, mins),
-          }),
-      };
+    ...reminderChoices({
+      reminders,
+      allDay: !draft.due.includes("T"),
+      onChange: (next) => onChange({ reminders: next }),
     }),
     {
       label: "custom…",
       picked: false,
-      disabled: full,
+      disabled: isFull(reminders),
       onPick: () => onCustom("custom reminder"),
     },
   ];
