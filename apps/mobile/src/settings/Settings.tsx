@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession } from "@/auth/SessionProvider";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
@@ -11,9 +10,9 @@ import { UNSENT_WARNING } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
 import { MAX_FORM_WIDTH, SPACE } from "@/theme/constants";
 
-export default function Settings() {
-  const router = useRouter();
+export function Settings({ onClose }: { onClose: () => void }) {
   const { session } = useSession();
+  const { top, right, bottom } = useSafeAreaInsets();
   const { signOut, countUnsent } = useSync();
   const [leaving, setLeaving] = useState(false);
 
@@ -33,14 +32,14 @@ export default function Settings() {
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <View style={[styles.screen, { paddingTop: top, paddingRight: right }]}>
       <View style={styles.header}>
         <Text accessibilityRole="header" strong>
           settings
         </Text>
-        <TextButton label="done" onPress={() => router.back()} />
+        <TextButton label="done" onPress={onClose} />
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}>
         <LookPicker />
         <ReminderSetting />
         <Text size="small" color="mutedForeground">
@@ -48,10 +47,11 @@ export default function Settings() {
         </Text>
         <TextButton
           label={leaving ? "signing out" : "sign out"}
+          tone="danger"
           onPress={() => void askToLeave()}
         />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

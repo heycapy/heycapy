@@ -11,6 +11,8 @@ type SegmentsProps<Value> = {
   onPress: (value: Value) => void;
 };
 
+const TRACK_PADDING = 3;
+
 // A few short choices side by side, all the same width
 export function Segments<Value extends string | number | boolean>({
   label,
@@ -27,7 +29,7 @@ export function Segments<Value extends string | number | boolean>({
       accessibilityLabel={label}
       style={[styles.track, { borderRadius: radius }]}
     >
-      {options.map((option, index) => {
+      {options.map((option) => {
         const selected = isSelected(option.value);
         return (
           <Pressable
@@ -38,15 +40,15 @@ export function Segments<Value extends string | number | boolean>({
             onPress={() => onPress(option.value)}
             style={({ pressed }) => [
               styles.segment,
-              index > 0 && styles.line,
-              selected && { backgroundColor: inverted ? COLORS.foreground : COLORS.primary },
+              { borderRadius: Math.max(0, radius - TRACK_PADDING) },
+              selected && { backgroundColor: inverted ? COLORS.foreground : COLORS.raised },
               pressed && styles.pressed,
             ]}
           >
             <Text
               size="small"
               strong={selected}
-              color={!selected ? "foreground" : inverted ? "background" : "primaryForeground"}
+              color={!selected ? "mutedForeground" : inverted ? "background" : "foreground"}
               numberOfLines={1}
             >
               {option.label}
@@ -61,16 +63,14 @@ export function Segments<Value extends string | number | boolean>({
 const styles = StyleSheet.create({
   track: {
     flexDirection: "row",
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    overflow: "hidden",
+    padding: TRACK_PADDING,
+    backgroundColor: COLORS.muted,
   },
   segment: {
     flex: 1,
-    minHeight: CONTROL_HEIGHT,
+    minHeight: CONTROL_HEIGHT - 2 * TRACK_PADDING,
     alignItems: "center",
     justifyContent: "center",
   },
-  line: { borderLeftWidth: 1, borderLeftColor: COLORS.border },
   pressed: { opacity: 0.6 },
 });

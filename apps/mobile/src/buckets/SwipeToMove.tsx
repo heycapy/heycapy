@@ -6,6 +6,9 @@ import { Text } from "@/components/Text";
 import { tapFeedback } from "@/components/haptics";
 import { COLORS } from "@/theme/constants";
 
+// Further than any finger can go
+const NEVER = -10_000;
+
 type SwipeToMoveProps = PropsWithChildren<{ enabled: boolean; onSwipe: () => void }>;
 
 // Letting go after a swipe to the right asks where the item goes, and the row slides back
@@ -16,6 +19,8 @@ export function SwipeToMove({ enabled, onSwipe, children }: SwipeToMoveProps) {
       ref={row}
       enabled={enabled}
       overshootLeft={false}
+      // Swiping left opens the settings, so a row leaves it alone
+      dragOffsetFromRight={NEVER}
       childrenContainerStyle={styles.row}
       onSwipeableWillOpen={() => {
         tapFeedback();

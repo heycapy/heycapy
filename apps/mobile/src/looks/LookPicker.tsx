@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Chip } from "@/components/Chip";
+import { Segments } from "@/components/Segments";
 import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
 import { LOOKS } from "./constants";
@@ -13,24 +13,16 @@ export function LookPicker() {
       <Text strong size="small" style={{ textTransform: sectionCase }}>
         look
       </Text>
-      <View accessibilityRole="radiogroup" style={styles.options}>
-        {LOOKS.map((option) => (
-          <Chip
-            key={option}
-            role="radio"
-            label={option}
-            selected={option === look}
-            onPress={() => setLook(option)}
-            style={styles.option}
-          />
-        ))}
-      </View>
+      <Segments
+        label="look"
+        options={LOOKS.map((option) => ({ value: option, label: option }))}
+        isSelected={(option) => option === look}
+        onPress={setLook}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   section: { alignSelf: "stretch", gap: SPACE.small },
-  options: { flexDirection: "row", gap: SPACE.small },
-  option: { flex: 1 },
 });

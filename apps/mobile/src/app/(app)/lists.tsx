@@ -10,11 +10,13 @@ import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { ListDot } from "@/buckets/ListDot";
 import { ListRow } from "@/buckets/ListRow";
 import { Group } from "@/components/Group";
+import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { useSync } from "@/sync/SyncProvider";
 import { COLORS, SPACE } from "@/theme/constants";
 
 export default function Lists() {
   const router = useRouter();
+  const settings = useSettingsPanel();
   const { bottom } = useSafeAreaInsets();
   const { bucket: current } = useLocalSearchParams<{ bucket: string }>();
   const { userId } = useSync();
@@ -62,7 +64,13 @@ export default function Lists() {
         </Group>
       )}
       <Group>
-        <ListRow label="settings" onPress={() => router.replace("/settings")} />
+        <ListRow
+          label="settings"
+          onPress={() => {
+            router.back();
+            settings.open();
+          }}
+        />
       </Group>
     </ScrollView>
   );

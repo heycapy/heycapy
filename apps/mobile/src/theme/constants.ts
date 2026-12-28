@@ -4,10 +4,15 @@ export const COLORS = {
   foreground: "#d6c7a9",
   card: "#26211c",
   muted: "#38332e",
+  raised: "#574e44",
   mutedForeground: "#bda976",
   primary: "#c49331",
   primaryForeground: "#26211c",
+  // See-through, so they suit whatever they lie on
+  primarySoft: "#c4933133",
+  primarySoftForeground: "#e0ab45",
   destructive: "#e17575",
+  destructiveSoft: "#e1757524",
   border: "#3e3832",
 } as const;
 
@@ -20,6 +25,7 @@ export const CONTROL_HEIGHT = 48;
 // Around a tool's icon, taken off again where the icon has to line up with text above it
 export const TOOL_PADDING = 12;
 export const BAR_HEIGHT = 56;
+export const PILL_HEIGHT = 36;
 // Parts of the screen a long drawer rests at
 export const DRAWER_HEIGHTS = [0.6, 1];
 export const MAX_FORM_WIDTH = 384;

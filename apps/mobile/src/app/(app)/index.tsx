@@ -15,6 +15,7 @@ import { NoBuckets } from "@/buckets/NoBuckets";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { ReminderOffer } from "@/reminders/ReminderOffer";
+import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { RefusedNotice } from "@/sync/RefusedNotice";
 import { SyncNotice } from "@/sync/SyncNotice";
 import { useSync } from "@/sync/SyncProvider";
@@ -23,6 +24,7 @@ import { FONT } from "@/theme/fonts";
 
 export default function Home() {
   const router = useRouter();
+  const settings = useSettingsPanel();
   const { userId } = useSync();
   const { snapshot } = useItemActions();
   // In the address, so a tapped reminder can open its bucket. Anything else is the today list
@@ -53,7 +55,7 @@ export default function Home() {
           <Text accessibilityRole="header" style={FONT.pixel}>
             heycapy
           </Text>
-          <TextButton label="settings" onPress={() => router.push("/settings")} />
+          <TextButton label="settings" onPress={settings.open} />
         </View>
         <RefusedNotice />
         <NoBuckets />
@@ -90,7 +92,6 @@ export default function Home() {
         now={snapshot.readAt}
         emptyText={emptyText}
         showBucket={!bucket}
-        onAdd={add}
       />
       <BottomBar
         listName={name}

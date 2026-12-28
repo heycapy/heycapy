@@ -1,32 +1,39 @@
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { COLORS, CONTROL_HEIGHT, PILL_HEIGHT, SPACE } from "@/theme/constants";
 import { Text } from "./Text";
 
-type TextButtonProps = { label: string; onPress: () => void };
+const TONES = {
+  main: { fill: "primarySoft", text: "primarySoftForeground" },
+  // The answer next to the main one
+  quiet: { fill: "muted", text: "mutedForeground" },
+  danger: { fill: "destructiveSoft", text: "destructive" },
+} as const;
 
-export function TextButton({ label, onPress }: TextButtonProps) {
-  const { textButton, radius } = useLookParts();
-  const bracketed = textButton === "bracketed";
-  const color = bracketed ? "primary" : "foreground";
+type TextButtonProps = { label: string; tone?: keyof typeof TONES; onPress: () => void };
+
+// A small pill, with room around it that can be tapped too
+export function TextButton({ label, tone = "main", onPress }: TextButtonProps) {
+  const { pillRadius } = useLookParts();
+  const { fill, text } = TONES[tone];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        !bracketed && [styles.framed, { borderRadius: radius }],
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <Text color={color}>{bracketed ? `[${label}]` : label}</Text>
+      <View style={[styles.pill, { borderRadius: pillRadius, backgroundColor: COLORS[fill] }]}>
+        <Text strong={tone !== "quiet"} color={text}>
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: { minHeight: CONTROL_HEIGHT, alignItems: "center", justifyContent: "center" },
-  framed: { borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: SPACE.medium },
+  pill: { minHeight: PILL_HEIGHT, justifyContent: "center", paddingHorizontal: SPACE.medium },
   pressed: { opacity: 0.6 },
 });

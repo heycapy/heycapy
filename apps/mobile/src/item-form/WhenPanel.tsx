@@ -19,13 +19,16 @@ export function WhenPanel({ clear, ...picker }: WhenPanelProps) {
           {clear && (
             <TextButton
               label={clear.label}
+              tone="quiet"
               onPress={() => {
                 clear.onPress();
                 picker.onClose();
               }}
             />
           )}
-          <TextButton label="done" onPress={picker.onClose} />
+          <View style={styles.done}>
+            <TextButton label="done" onPress={picker.onClose} />
+          </View>
         </View>
       )}
     </View>
@@ -33,5 +36,6 @@ export function WhenPanel({ clear, ...picker }: WhenPanelProps) {
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: SPACE.medium },
+  actions: { flexDirection: "row", gap: SPACE.medium },
+  done: { marginLeft: "auto" },
 });

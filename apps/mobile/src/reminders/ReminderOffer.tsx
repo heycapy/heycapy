@@ -14,7 +14,7 @@ export function ReminderOffer() {
       <Text size="small">{REMINDER_OFFER}</Text>
       <View style={styles.answers}>
         <TextButton label="turn on" onPress={() => void turnOn()} />
-        <TextButton label="not now" onPress={turnOff} />
+        <TextButton label="not now" tone="quiet" onPress={turnOff} />
       </View>
     </View>
   );

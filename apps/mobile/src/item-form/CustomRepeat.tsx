@@ -3,9 +3,9 @@ import { LAST_DAY_OF_MONTH, RECURRING_FREQUENCIES } from "@heycapy/core/items/co
 import { toggleRepeatDay } from "@heycapy/core/items/repeat";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { MONDAY_FIRST, WEEKDAY_NAMES } from "@heycapy/core/time/constants";
-import { Button } from "@/components/Button";
 import { Segments } from "@/components/Segments";
 import { Text } from "@/components/Text";
+import { TextButton } from "@/components/TextButton";
 import { SPACE } from "@/theme/constants";
 import { AmountWheels } from "./AmountWheels";
 import { FIRST_END_DAYS, REPEAT_WHEEL_MAX } from "./constants";
@@ -46,9 +46,6 @@ export function CustomRepeat({ value, day, onChange, onClose }: CustomRepeatProp
           onChange({ ...value, frequency, weekdays: undefined, anchorDay: undefined });
         }}
       />
-      <Text accessibilityLiveRegion="polite" style={styles.says}>
-        repeats {repeatName(value)}
-      </Text>
       {value.frequency === "weekly" && (
         <FormRow label="on" hint={value.weekdays ? undefined : "the due date's day"}>
           <Segments
@@ -83,12 +80,18 @@ export function CustomRepeat({ value, day, onChange, onClose }: CustomRepeatProp
           onChange={(end) => onChange({ ...value, endDate: end || null })}
         />
       </FormRow>
-      <Button label="done" onPress={onClose} />
+      <View style={styles.end}>
+        <Text accessibilityLiveRegion="polite" style={styles.says}>
+          repeats {repeatName(value)}
+        </Text>
+        <TextButton label="done" onPress={onClose} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   custom: { gap: SPACE.medium, paddingVertical: SPACE.small },
-  says: { textAlign: "center" },
+  end: { flexDirection: "row", alignItems: "center", gap: SPACE.medium },
+  says: { flex: 1 },
 });

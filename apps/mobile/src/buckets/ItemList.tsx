@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { movedReminderAt } from "@heycapy/core/reminders/later";
 import { browserTimezone } from "@heycapy/core/time/editor";
@@ -20,11 +20,9 @@ type ItemListProps = {
   emptyText: string;
   // For a list of more than one bucket
   showBucket?: boolean;
-  // Tapping the empty space does it too. Left out where nothing can be added
-  onAdd?: () => void;
 };
 
-export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: ItemListProps) {
+export function ItemList({ items, now, emptyText, showBucket = false }: ItemListProps) {
   const { refresh } = useSync();
   const { snapshot, toggle, settleItem } = useItemActions();
   const router = useRouter();
@@ -76,17 +74,11 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
             tintColor={COLORS.mutedForeground}
           />
         }
-        ListFooterComponent={
-          // The plus says the same to a screen reader
-          <Pressable accessible={false} disabled={!onAdd} onPress={onAdd} style={styles.space}>
-            {items.length === 0 && (
-              <Text color="mutedForeground" style={styles.empty}>
-                {emptyText}
-              </Text>
-            )}
-          </Pressable>
+        ListEmptyComponent={
+          <Text color="mutedForeground" style={styles.empty}>
+            {emptyText}
+          </Text>
         }
-        ListFooterComponentStyle={styles.space}
         contentContainerStyle={styles.content}
       />
       <UndoBar />
@@ -96,7 +88,7 @@ export function ItemList({ items, now, emptyText, showBucket = false, onAdd }: I
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { flexGrow: 1 },
-  space: { flexGrow: 1, minHeight: 96 },
+  // Room to scroll the last item clear of the undo message
+  content: { flexGrow: 1, paddingBottom: 96 },
   empty: { textAlign: "center", padding: SPACE.large },
 });

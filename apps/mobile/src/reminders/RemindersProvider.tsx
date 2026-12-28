@@ -6,7 +6,6 @@ import { useSync } from "@/sync/SyncProvider";
 import { saveChoice, savedChoice } from "./choice-store";
 import { MAX_SCHEDULED, type ReminderChoice } from "./constants";
 import { askForNotifications, notificationsAllowed, phoneReminders } from "./notifier";
-import { useReminderTap } from "./useReminderTap";
 
 type RemindersContext = {
   // undefined until the person has picked
@@ -31,7 +30,6 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   const [choice, setChoice] = useState(savedChoice);
   const [allowed, setAllowed] = useState<boolean>();
   const [failed, setFailed] = useState(false);
-  useReminderTap();
 
   // It can be changed in the phone's settings while the app waits
   useEffect(() => {

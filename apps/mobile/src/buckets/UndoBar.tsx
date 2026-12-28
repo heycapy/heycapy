@@ -37,9 +37,7 @@ const styles = StyleSheet.create({
     paddingLeft: SPACE.medium,
     paddingRight: SPACE.small,
     paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.muted,
   },
   title: { flex: 1 },
 });

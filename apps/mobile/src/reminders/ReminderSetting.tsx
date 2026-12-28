@@ -1,11 +1,16 @@
 import { Linking, StyleSheet, View } from "react-native";
-import { Chip } from "@/components/Chip";
+import { Segments } from "@/components/Segments";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useLookParts } from "@/looks/LookProvider";
 import { SPACE } from "@/theme/constants";
 import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "./constants";
 import { useReminders } from "./RemindersProvider";
+
+const ON_OFF = [
+  { value: true, label: "on" },
+  { value: false, label: "off" },
+];
 
 export function ReminderSetting() {
   const { sectionCase } = useLookParts();
@@ -16,16 +21,12 @@ export function ReminderSetting() {
       <Text strong size="small" style={{ textTransform: sectionCase }}>
         reminders on this phone
       </Text>
-      <View accessibilityRole="radiogroup" style={styles.options}>
-        <Chip
-          role="radio"
-          label="on"
-          selected={on}
-          onPress={() => void turnOn()}
-          style={styles.option}
-        />
-        <Chip role="radio" label="off" selected={!on} onPress={turnOff} style={styles.option} />
-      </View>
+      <Segments
+        label="reminders on this phone"
+        options={ON_OFF}
+        isSelected={(value) => value === on}
+        onPress={(value) => (value ? void turnOn() : turnOff())}
+      />
       {on && allowed === false && (
         <>
           <Text accessibilityRole="alert" size="small" color="destructive">
@@ -48,6 +49,4 @@ export function ReminderSetting() {
 
 const styles = StyleSheet.create({
   section: { alignSelf: "stretch", gap: SPACE.small },
-  options: { flexDirection: "row", gap: SPACE.small },
-  option: { flex: 1 },
 });

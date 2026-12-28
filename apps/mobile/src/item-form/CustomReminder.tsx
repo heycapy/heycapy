@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
+import { TextButton } from "@/components/TextButton";
 import { SPACE } from "@/theme/constants";
 import { AmountWheels } from "./AmountWheels";
 import { FIRST_REMINDER, REMINDER_UNITS } from "./constants";
@@ -42,12 +43,14 @@ export function CustomReminder({ reminders, says, onAdd, onClose }: CustomRemind
       <Text accessibilityLiveRegion="polite" style={styles.says}>
         {says(mins)}
       </Text>
-      <Button
-        label={already ? "already set" : "add this reminder"}
-        disabled={already}
-        onPress={() => onAdd(mins)}
-      />
-      <Button label="cancel" variant="plain" onPress={onClose} />
+      <View style={styles.answers}>
+        <TextButton label="cancel" tone="quiet" onPress={onClose} />
+        <Button
+          label={already ? "already set" : "add reminder"}
+          disabled={already}
+          onPress={() => onAdd(mins)}
+        />
+      </View>
     </View>
   );
 }
@@ -55,4 +58,5 @@ export function CustomReminder({ reminders, says, onAdd, onClose }: CustomRemind
 const styles = StyleSheet.create({
   custom: { gap: SPACE.small, paddingVertical: SPACE.small },
   says: { textAlign: "center" },
+  answers: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 });
