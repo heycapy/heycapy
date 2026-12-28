@@ -86,6 +86,37 @@ test("a saved field persists and shows up in the item dialog and list", async ({
   await expect(itemRow(page, title)).toContainText("office");
 });
 
+test("a renamed field keeps its values, and its old name can be used again", async ({ page }) => {
+  let { dialog: schema, settings } = await openSchema(page);
+  await addField(schema, "Amount");
+  await saveSchema(schema);
+  await closeDialog(settings);
+
+  const title = uniqueName("netflix");
+  await page.getByRole("button", { name: "add item", exact: true }).click();
+  const dialog = itemDialog(page);
+  await dialog.locator("textarea").first().fill(title);
+  await openDetail(dialog, "Amount");
+  await dialog.getByPlaceholder("Amount").fill("499");
+  await dialog.getByRole("button", { name: "add", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(itemRow(page, title)).toContainText("499");
+
+  ({ dialog: schema, settings } = await openSchema(page));
+  await fieldRows(schema).first().getByPlaceholder("field name").fill("Price");
+  await addField(schema, "Amount");
+  await saveSchema(schema);
+  await closeDialog(settings);
+  await page.reload();
+  await expect(itemRow(page, title)).toContainText("499");
+
+  await openEditForm(page, title);
+  await openDetail(editForm(page), "Price");
+  await expect(editForm(page).getByPlaceholder("Price")).toHaveValue("499");
+  await openDetail(editForm(page), "Amount");
+  await expect(editForm(page).getByPlaceholder("Amount")).toHaveValue("");
+});
+
 test("a field without a name blocks saving", async ({ page }) => {
   const { dialog: schema } = await openSchema(page);
   await schema.getByRole("button", { name: "add field" }).click();

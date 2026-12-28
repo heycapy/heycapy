@@ -12,6 +12,7 @@
     "./time/zoned": "./src/time/zoned.ts",
     "./time/duration": "./src/time/duration.ts",
     "./time/editor": "./src/time/editor.ts",
+    "./buckets/fields": "./src/buckets/fields.ts",
     "./buckets/invite-code": "./src/buckets/invite-code.ts",
     "./buckets/list": "./src/buckets/list.ts",
     "./buckets/new": "./src/buckets/new.ts",

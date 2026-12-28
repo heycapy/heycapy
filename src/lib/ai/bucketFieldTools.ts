@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { findAccessibleBucket } from "@/lib/buckets/access";
-import { checkFields, fieldKey, type FieldsCheck } from "@/lib/buckets/field-schema";
+import { checkFields, type FieldsCheck } from "@heycapy/core/buckets/fields";
 import { saveBucketFields } from "@/lib/buckets/save-fields";
 import { CURRENCY_OPTIONS } from "@/components/buckets/constants";
 import { FIELD_TYPES, type FieldDef } from "@heycapy/core/rules/schemas";
@@ -88,7 +88,7 @@ function toFieldDef(raw: unknown, existing: FieldDef[]): unknown {
   const currency = typeof f.currency === "string" ? f.currency : kept?.currency;
   return {
     ...kept,
-    key: key || fieldKey(label ?? ""),
+    key,
     label,
     type: f.type ?? kept?.type,
     ...(options && { options }),

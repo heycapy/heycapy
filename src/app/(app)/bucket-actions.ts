@@ -25,7 +25,7 @@ import {
   TELEGRAM_RECURRING_OPTIONS,
   type TelegramBotConfig,
 } from "@/components/buckets/constants";
-import { checkFields } from "@/lib/buckets/field-schema";
+import { checkFields } from "@heycapy/core/buckets/fields";
 import { saveBucketFields } from "@/lib/buckets/save-fields";
 
 const TelegramBotConfigInput = z.object({

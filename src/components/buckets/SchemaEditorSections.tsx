@@ -7,7 +7,6 @@ import { OptionGroup } from "@/components/ui/OptionGroup";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { FIELD_TYPES } from "@heycapy/core/rules/schemas";
 import { CURRENCY_OPTIONS } from "./constants";
-import { fieldKey } from "@/lib/buckets/field-schema";
 import { FIELD_LABEL_MAX_LENGTH } from "@/constants";
 import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/ui/IconButton";
@@ -67,12 +66,7 @@ function FieldRow({
             className={`${INPUT} w-full`}
             value={field.label}
             maxLength={FIELD_LABEL_MAX_LENGTH}
-            onChange={(e) =>
-              onUpdate({
-                label: e.target.value,
-                key: fieldKey(e.target.value),
-              })
-            }
+            onChange={(e) => onUpdate({ label: e.target.value })}
             placeholder="field name"
             disabled={disabled}
           />
