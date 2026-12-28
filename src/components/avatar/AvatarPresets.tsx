@@ -1,8 +1,8 @@
 "use client";
 
 import type { AvatarCells } from "@heycapy/core/people/avatar";
-import { presetCells } from "@/lib/account/avatar";
-import { AVATAR_PRESETS } from "@/lib/account/avatar-presets";
+import { presetCells } from "@heycapy/core/people/avatar-drawing";
+import { AVATAR_PRESETS } from "@heycapy/core/people/avatar-presets";
 import { LABEL } from "@/components/layout/settings-constants";
 import { Avatar } from "./Avatar";
 

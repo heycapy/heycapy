@@ -22,6 +22,7 @@ import {
   PANEL_SWIPE_PART,
   type Page,
 } from "./constants";
+import { pageBefore } from "./pages-order";
 import { Settings } from "./Settings";
 
 type Panel = { open: () => void; close: () => void };
@@ -53,7 +54,7 @@ export function SettingsPanel({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!shown) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (page) setPage(undefined);
+      if (page) setPage(pageBefore(page));
       else panel.close();
       return true;
     });

@@ -11,7 +11,7 @@ import {
   type AvatarCells,
 } from "@heycapy/core/people/avatar";
 import { AVATAR_EMPTY } from "@heycapy/core/people/constants";
-import { fill, paint, toAvatar, toCells } from "@/lib/account/avatar";
+import { fill, paint, toAvatar, toCells } from "@heycapy/core/people/avatar-drawing";
 import { AVATAR_DISPLAY_SIZES, AVATAR_PREVIEW_BACKGROUNDS } from "@/lib/account/constants";
 import { cn } from "@/lib/utils";
 import { LABEL, MUTED } from "@/components/layout/settings-constants";

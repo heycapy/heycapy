@@ -1,20 +1,24 @@
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
+import { Face } from "@/components/Face";
 import { Text } from "@/components/Text";
 import { UNSENT_WARNING } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
+import { useLoadedAccount } from "../AccountProvider";
+import { NO_TIMEZONE, PICTURE_SIZE } from "../constants";
 import { DeviceRow } from "../DeviceRow";
 import { LoadProblem } from "../LoadProblem";
+import { OpenRow } from "../OpenRow";
 import { Rows } from "../Rows";
+import type { PageProps } from "../Settings";
 import { ROW } from "../row";
-import { useAccount } from "../useAccount";
 import { UsernameRow } from "../UsernameRow";
 
-export function AccountPage() {
+export function AccountPage({ onPage }: PageProps) {
   const { session } = useSession();
   const { signOut, countUnsent } = useSync();
-  const { account, error, retry, rename, signOutDevice } = useAccount();
+  const { account, error, retry, rename, signOutDevice } = useLoadedAccount();
   const [leaving, setLeaving] = useState(false);
 
   function leave() {
@@ -35,6 +39,13 @@ export function AccountPage() {
   return (
     <>
       <Rows>
+        {account && session && (
+          <OpenRow
+            label="picture"
+            mark={<Face userId={session.user.id} avatar={account.avatar} size={PICTURE_SIZE} />}
+            onPress={() => onPage("picture")}
+          />
+        )}
         <View accessible style={ROW.row}>
           <Text>email</Text>
           <Text color="mutedForeground" numberOfLines={1} style={ROW.value}>
@@ -46,6 +57,13 @@ export function AccountPage() {
             username={account.username ?? ""}
             changes={account.changes}
             onRename={rename}
+          />
+        )}
+        {account && (
+          <OpenRow
+            label="timezone"
+            value={account.timezone?.city ?? NO_TIMEZONE}
+            onPress={() => onPage("timezone")}
           />
         )}
         <Pressable
@@ -69,6 +87,9 @@ export function AccountPage() {
             ))}
           </Rows>
         </View>
+      )}
+      {account && (
+        <OpenRow label="delete account" danger onPress={() => onPage("delete account")} />
       )}
       {error && <LoadProblem error={error} onRetry={retry} />}
     </>

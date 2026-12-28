@@ -1,11 +1,5 @@
-import {
-  AVATAR_PATTERN,
-  avatarCode,
-  blankCells,
-  cellAt,
-  type AvatarCells,
-} from "@heycapy/core/people/avatar";
-import { AVATAR_EMPTY, AVATAR_SIZE } from "@heycapy/core/people/constants";
+import { AVATAR_PATTERN, avatarCode, blankCells, cellAt, type AvatarCells } from "./avatar";
+import { AVATAR_EMPTY, AVATAR_SIZE } from "./constants";
 
 const CELLS = AVATAR_SIZE * AVATAR_SIZE;
 

@@ -6,9 +6,14 @@ import { themedStyles } from "@/theme/themed-styles";
 import { useColors } from "@/theme/ThemeProvider";
 import { SEARCH_MAX_LENGTH } from "./constants";
 
-type SearchBoxProps = { value: string; onChange: (text: string) => void };
+type SearchBoxProps = {
+  label: string;
+  value: string;
+  onChange: (text: string) => void;
+  autoFocus?: boolean;
+};
 
-export function SearchBox({ value, onChange }: SearchBoxProps) {
+export function SearchBox({ label, value, onChange, autoFocus = false }: SearchBoxProps) {
   const colors = useColors();
   const styles = useStyles();
   const { font, barRadius } = useLookParts();
@@ -16,14 +21,14 @@ export function SearchBox({ value, onChange }: SearchBoxProps) {
     <View style={[styles.box, { borderRadius: barRadius }]}>
       <Icon name="search" color="mutedForeground" size={20} />
       <TextInput
-        accessibilityLabel="search every bucket"
+        accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
-        placeholder="search every bucket"
+        placeholder={label}
         placeholderTextColor={colors.mutedForeground}
         selectionColor={colors.primary}
         maxLength={SEARCH_MAX_LENGTH}
-        autoFocus
+        autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
         style={[styles.input, font.regular]}

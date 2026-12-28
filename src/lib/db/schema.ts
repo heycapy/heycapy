@@ -34,7 +34,7 @@ export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   email: text("email").notNull().unique(),
   username: text("username").unique(),
-  // 256 palette codes, one per cell (lib/account/avatar.ts), null until the person draws one
+  // 256 palette codes, one per cell (core's people/avatar.ts), null until the person draws one
   avatar: text("avatar"),
   usernameBonusChanges: integer("username_bonus_changes").notNull().default(0),
   // The newest "what's new" release this person has opened, a dot shows until it's the latest.

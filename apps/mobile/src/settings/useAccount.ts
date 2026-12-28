@@ -28,6 +28,7 @@ export function useAccount() {
     setLoaded((now) => (now?.ok ? { ok: true, value: change(now.value) } : now));
 
   return {
+    api,
     account: loaded?.ok ? loaded.value : undefined,
     error: loaded && !loaded.ok ? loaded.error : undefined,
     retry() {
@@ -39,6 +40,18 @@ export function useAccount() {
       if (!result.ok) return result.error;
       update((account) => ({ ...account, ...result.value }));
       // Lists show people by their name
+      void refresh();
+    },
+    async draw(avatar: string | null): Promise<string | undefined> {
+      const result = await api.draw(avatar);
+      if (!result.ok) return result.error;
+      update((account) => ({ ...account, ...result.value }));
+      void refresh();
+    },
+    async moveTo(timezone: string): Promise<string | undefined> {
+      const result = await api.moveTo(timezone);
+      if (!result.ok) return result.error;
+      update((account) => ({ ...account, ...result.value }));
       void refresh();
     },
     async signOutDevice(id: number): Promise<string | undefined> {

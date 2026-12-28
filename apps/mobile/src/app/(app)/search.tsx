@@ -40,7 +40,7 @@ export default function Search() {
         showBucket
         inDrawer
       />
-      <SearchBox value={query} onChange={setQuery} />
+      <SearchBox label="search every bucket" value={query} onChange={setQuery} autoFocus />
     </View>
   );
 }

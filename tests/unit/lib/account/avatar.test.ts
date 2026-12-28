@@ -9,8 +9,15 @@ import {
   defaultAvatar,
 } from "@heycapy/core/people/avatar";
 import { AVATAR_COLOURS, AVATAR_DEFAULT_COLOURS } from "@heycapy/core/people/constants";
-import { cellsBetween, fill, paint, presetCells, toAvatar, toCells } from "@/lib/account/avatar";
-import { AVATAR_PRESETS } from "@/lib/account/avatar-presets";
+import {
+  cellsBetween,
+  fill,
+  paint,
+  presetCells,
+  toAvatar,
+  toCells,
+} from "@heycapy/core/people/avatar-drawing";
+import { AVATAR_PRESETS } from "@heycapy/core/people/avatar-presets";
 import { AVATAR_PALETTE } from "@/lib/account/constants";
 
 const RED = avatarCode(8);

@@ -12,7 +12,9 @@ export const PANEL_SWIPE_PART = 0.5;
 export const PANEL_SWIPE_DISTANCE = 12;
 
 export const PAGES = ["general", "look", "bottom bar", "reminders", "capy", "account"] as const;
-export type Page = (typeof PAGES)[number];
+// Opened from the account page
+export const ACCOUNT_PAGES = ["picture", "timezone", "delete account"] as const;
+export type Page = (typeof PAGES)[number] | (typeof ACCOUNT_PAGES)[number];
 
 // The list the app starts on
 export const START_LISTS = ["today", "last used"] as const;
@@ -59,3 +61,12 @@ export const CUSTOM_LINES = {
 } satisfies Record<string, Line>;
 
 export const NOT_SIGNED_OUT = "that device wasn't signed out";
+
+export const PICTURE_SIZE = 32;
+export const NO_TIMEZONE = "not set";
+export const NO_PLACE = "no place matches";
+export const DELETE_WARNING =
+  "this deletes your buckets, items, history and settings for good. it can't be undone.";
+export const COPY_FIRST = "want a copy first? download your data on the web.";
+export const BEFORE_DELETING =
+  "in each bucket's people, make someone else the owner or remove everyone. or delete the bucket.";

@@ -3,7 +3,7 @@
 import { useRef, type PointerEvent } from "react";
 import { cellAt, type AvatarCells } from "@heycapy/core/people/avatar";
 import { AVATAR_SIZE } from "@heycapy/core/people/constants";
-import { cellsBetween } from "@/lib/account/avatar";
+import { cellsBetween } from "@heycapy/core/people/avatar-drawing";
 import { cn } from "@/lib/utils";
 import { AVATAR_CANVAS } from "./avatar-constants";
 import { AvatarPixels } from "./Avatar";

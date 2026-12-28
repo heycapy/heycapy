@@ -7,14 +7,14 @@ import { AVATAR_COLORS } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { FACE_SIZE } from "./constants";
 
-type FaceProps = { userId: number; avatar: string | null };
+type FaceProps = { userId: number; avatar: string | null; size?: number };
 
 // The picture a person drew, or the one made up for them. Every cell is a whole number of the
 // screen's pixels, or thin lines show between them
-export function Face({ userId, avatar }: FaceProps) {
+export function Face({ userId, avatar, size: wanted = FACE_SIZE }: FaceProps) {
   const styles = useStyles();
   const { radius } = useLookParts();
-  const size = PixelRatio.roundToNearestPixel(FACE_SIZE / AVATAR_SIZE) * AVATAR_SIZE;
+  const size = PixelRatio.roundToNearestPixel(wanted / AVATAR_SIZE) * AVATAR_SIZE;
   return (
     <View
       style={[styles.face, { width: size, height: size, borderRadius: radius > 0 ? size / 2 : 0 }]}

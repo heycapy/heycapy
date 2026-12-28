@@ -22,6 +22,7 @@ import {
 } from "@/lib/notifications/defaults";
 import { parseNotificationDefaults } from "@/lib/buckets/follow";
 import { MemberChannels, NotificationDefaults } from "@heycapy/core/rules/schemas";
+import { saveTimezone } from "@/lib/account/save-timezone";
 import { isKnownTimezone } from "@/lib/timezones/valid";
 import { placeName } from "@/lib/timezones/place";
 import { parseClock } from "@heycapy/core/time/zoned";
@@ -451,13 +452,9 @@ export async function timezoneMoveAction(browserTimezone: string): Promise<Timez
 export async function switchTimezoneAction(timezone: string): Promise<ActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
-  if (!isKnownTimezone(timezone)) {
-    return { ok: false, error: `Unknown timezone "${timezone}" — use one like Europe/London` };
-  }
-  await db.update(userSettings).set({ timezone }).where(eq(userSettings.userId, session.userId));
-  refreshUserReminders(db, session.userId);
-  revalidatePath("/");
-  return { ok: true };
+  const result = await saveTimezone(session.userId, timezone);
+  if (result.ok) revalidatePath("/");
+  return result;
 }
 
 export async function setLookAction(look: string): Promise<ActionResult> {

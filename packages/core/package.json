@@ -42,6 +42,8 @@
     "./items/title-date": "./src/items/title-date.ts",
     "./items/patch-rules": "./src/items/patch-rules.ts",
     "./people/avatar": "./src/people/avatar.ts",
+    "./people/avatar-drawing": "./src/people/avatar-drawing.ts",
+    "./people/avatar-presets": "./src/people/avatar-presets.ts",
     "./people/constants": "./src/people/constants.ts",
     "./rules/parse": "./src/rules/parse.ts",
     "./rules/schemas": "./src/rules/schemas.ts",

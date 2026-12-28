@@ -1,11 +1,21 @@
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DELETE } from "@/app/api/v1/account/devices/[id]/route";
+import { POST as DELETION } from "@/app/api/v1/account/deletion/route";
 import { GET, PATCH } from "@/app/api/v1/account/route";
+import { GET as TIMEZONES } from "@/app/api/v1/timezones/route";
 import { USERNAME_CHANGES_PER_WINDOW } from "@/lib/account/constants";
 import { assignUsername } from "@/lib/account/username";
 import { issueApiToken } from "@/lib/auth/api-tokens";
 import { db } from "@/lib/db";
-import { resetSchedulerEnvironment, seedUser, useSchedulerEnvironment } from "./helpers";
+import { bucketMembers, itemReminders, items, users, userSettings } from "@/lib/db/schema";
+import {
+  resetSchedulerEnvironment,
+  seedBucket,
+  seedItem,
+  seedUser,
+  useSchedulerEnvironment,
+} from "./helpers";
 
 const T0 = new Date("2026-03-10T12:00:00Z");
 beforeEach(() => useSchedulerEnvironment(T0));
@@ -13,6 +23,9 @@ afterEach(() => resetSchedulerEnvironment());
 
 type Account = {
   username: string;
+  avatar: string | null;
+  timezone: { id: string; city: string } | null;
+  sharedBuckets: { id: number; name: string }[];
   changes: { allowed: boolean; note: string };
   devices: { id: number; name: string; lastUsedAt: string; current: boolean }[];
 };
@@ -27,6 +40,12 @@ function device(userId: number, name: string) {
     account: async () => (await (await GET(new Request(url, { headers }))).json()) as Account,
     rename: (body: unknown) =>
       PATCH(new Request(url, { method: "PATCH", headers, body: JSON.stringify(body) })),
+    timezones: (here: string) =>
+      TIMEZONES(new Request(`http://localhost/api/v1/timezones?here=${here}`, { headers })),
+    deletion: (body: unknown) =>
+      DELETION(
+        new Request(`${url}/deletion`, { method: "POST", headers, body: JSON.stringify(body) })
+      ),
     signOut: (id: number | string) =>
       DELETE(new Request(`${url}/devices/${id}`, { method: "DELETE", headers }), {
         params: Promise.resolve({ id: String(id) }),
@@ -106,5 +125,97 @@ describe("the account in the app", () => {
     expect((await PATCH(request("PATCH"))).status).toBe(401);
     const params = Promise.resolve({ id: "1" });
     expect((await DELETE(request("DELETE"), { params })).status).toBe(401);
+  });
+});
+
+describe("the picture in the app", () => {
+  it("is kept, and goes away when nothing is drawn", async () => {
+    const phone = device(await seedUser(), "iPhone");
+    expect((await phone.account()).avatar).toBeNull();
+    const drawing = "a".repeat(255) + ".";
+    expect(await (await phone.rename({ avatar: drawing })).json()).toEqual({ avatar: drawing });
+    expect((await phone.account()).avatar).toBe(drawing);
+    expect(await (await phone.rename({ avatar: ".".repeat(256) })).json()).toEqual({
+      avatar: null,
+    });
+    expect((await phone.account()).avatar).toBeNull();
+  });
+
+  it("has to be a picture, and one change at a time", async () => {
+    const phone = device(await seedUser(), "iPhone");
+    for (const body of [
+      { avatar: "a" },
+      { avatar: "z".repeat(256) },
+      { avatar: null, timezone: "UTC" },
+    ]) {
+      expect((await phone.rename(body)).status).toBe(400);
+    }
+  });
+});
+
+describe("the timezone in the app", () => {
+  it("is saved, unless there is no such place", async () => {
+    const userId = await seedUser();
+    const phone = device(userId, "iPhone");
+    await db.update(userSettings).set({ timezone: "UTC" }).where(eq(userSettings.userId, userId));
+    expect((await phone.account()).timezone).toBeNull();
+
+    const saved = await phone.rename({ timezone: "Asia/Calcutta" });
+    expect(await saved.json()).toEqual({ timezone: { id: "Asia/Kolkata", city: "Kolkata" } });
+    expect((await phone.account()).timezone?.city).toBe("Kolkata");
+    expect((await phone.rename({ timezone: "Mars/Base" })).status).toBe(400);
+    expect((await phone.account()).timezone?.city).toBe("Kolkata");
+  });
+
+  it("is picked from a list, which knows where the phone is by an old name too", async () => {
+    const phone = device(await seedUser(), "iPhone");
+    const { timezones, here } = (await (await phone.timezones("Asia/Calcutta")).json()) as {
+      timezones: { id: string; city: string; country: string; also: string[] }[];
+      here: string | null;
+    };
+    expect(here).toBe("Asia/Kolkata");
+    const of = (id: string) => timezones.find((zone) => zone.id === id);
+    expect(of("Asia/Kolkata")).toMatchObject({ city: "Kolkata", country: "India" });
+    expect(of("America/New_York")?.city).toBe("New York");
+    expect(of("Europe/Brussels")?.also).toEqual(
+      expect.arrayContaining(["Netherlands", "Amsterdam"])
+    );
+    expect(new Set(timezones.map(({ id }) => id)).size).toBe(timezones.length);
+    expect(((await (await phone.timezones("nowhere")).json()) as { here: null }).here).toBeNull();
+  });
+});
+
+describe("deleting the account in the app", () => {
+  const exists = (userId: number) =>
+    db.select({ id: users.id }).from(users).where(eq(users.id, userId)).get() !== undefined;
+
+  it("takes a code, and then everything is gone and the phone is signed out", async () => {
+    const userId = await seedUser();
+    const itemId = await seedItem(userId, await seedBucket(userId), { deadline: T0 });
+    const phone = device(userId, "iPhone");
+    const { devCode } = (await (await phone.deletion({})).json()) as { devCode: string };
+
+    const wrong = await phone.deletion({ code: devCode === "000000" ? "111111" : "000000" });
+    expect(await wrong.json()).toEqual({ error: "Wrong or expired code." });
+    expect(exists(userId)).toBe(true);
+
+    expect((await phone.deletion({ code: devCode })).status).toBe(204);
+    expect(exists(userId)).toBe(false);
+    expect(db.select().from(items).where(eq(items.id, itemId)).all()).toEqual([]);
+    expect(db.select().from(itemReminders).where(eq(itemReminders.itemId, itemId)).all()).toEqual(
+      []
+    );
+    expect((await phone.get()).status).toBe(401);
+  });
+
+  it("waits until nobody else is in their buckets", async () => {
+    const userId = await seedUser();
+    const phone = device(userId, "iPhone");
+    const bucketId = await seedBucket(userId);
+    await db.insert(bucketMembers).values({ bucketId, userId: await seedUser() });
+
+    expect((await phone.account()).sharedBuckets).toMatchObject([{ id: bucketId }]);
+    expect((await phone.deletion({})).status).toBe(400);
+    expect(exists(userId)).toBe(true);
   });
 });
