@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SessionProvider, useSession } from "@/auth/SessionProvider";
 import { LookProvider } from "@/looks/LookProvider";
 import { COLORS } from "@/theme/constants";
@@ -8,12 +9,14 @@ import { FONT_FILES } from "@/theme/fonts";
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <StatusBar style="light" />
-      <LookProvider>
-        <Screens />
-      </LookProvider>
-    </SessionProvider>
+    <GestureHandlerRootView>
+      <SessionProvider>
+        <StatusBar style="light" />
+        <LookProvider>
+          <Screens />
+        </LookProvider>
+      </SessionProvider>
+    </GestureHandlerRootView>
   );
 }
 

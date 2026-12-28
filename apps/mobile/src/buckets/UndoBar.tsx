@@ -11,7 +11,7 @@ export function UndoBar() {
   if (!notice) return null;
   const { kind, item } = notice;
   // A repeating item makes its next date when ticked, so reopening it would leave two
-  const canUndo = kind === "deleted" || !item.recurring;
+  const canUndo = kind !== "done" || !item.recurring;
 
   return (
     <View accessibilityLiveRegion="polite" style={[styles.bar, { borderRadius: radius }]}>

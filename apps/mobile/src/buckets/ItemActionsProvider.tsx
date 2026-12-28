@@ -10,10 +10,14 @@ import {
 import { Alert, AppState } from "react-native";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import type { SyncedItem } from "@heycapy/core/items/list";
+import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
+import { quickRemindAt } from "@heycapy/core/reminders/later";
+import { browserTimezone } from "@heycapy/core/time/editor";
 import { useSync } from "@/sync/SyncProvider";
 import type { Snapshot } from "@/sync/snapshot";
 import { CHANGE_FAILED } from "./constants";
 import { withoutItem } from "./items";
+import { remindLater } from "./later";
 import { createUndoStore, type Notice, type UndoStore } from "./undo-store";
 
 type ItemActions = Pick<UndoStore, "remove" | "undo"> & {
@@ -21,6 +25,7 @@ type ItemActions = Pick<UndoStore, "remove" | "undo"> & {
   snapshot: Snapshot | undefined;
   notice: Notice | null;
   toggle: (item: SyncedItem) => Promise<void>;
+  remindAgain: (item: SyncedItem, choice: QuickRemindChoice) => Promise<void>;
 };
 
 const Context = createContext<ItemActions | null>(null);
@@ -59,8 +64,18 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     else await store.done(item);
   }
 
+  async function remindAgain(item: SyncedItem, choice: QuickRemindChoice) {
+    const zone = browserTimezone();
+    const at = quickRemindAt(choice, new Date(), zone);
+    for (const mutation of remindLater(item, at, zone)) {
+      if (!(await change(mutation))) return Alert.alert(CHANGE_FAILED);
+    }
+    await store.reminderMoved(item);
+  }
+
+  const { remove, undo } = store;
   return (
-    <Context value={{ snapshot: shown, notice, toggle, remove: store.remove, undo: store.undo }}>
+    <Context value={{ snapshot: shown, notice, toggle, remindAgain, remove, undo }}>
       {children}
     </Context>
   );

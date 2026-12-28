@@ -1,8 +1,10 @@
 import type { SyncedItem } from "@heycapy/core/items/list";
 import type { NewMutation } from "@heycapy/core/sync/types";
 import { UNDO_MS } from "./constants";
+import { undoRemindLater } from "./later";
 
-export type Notice = { kind: "done" | "deleted"; item: SyncedItem };
+// `item` is as it was before
+export type Notice = { kind: "done" | "deleted" | "reminder moved"; item: SyncedItem };
 type Change = (mutation: NewMutation) => Promise<boolean>;
 
 // The last thing done to an item, while it can still be undone. A delete is only sent once that
@@ -54,6 +56,10 @@ export function createUndoStore(change: Change, onFailed: () => void) {
       await settle();
       show({ kind: "deleted", item });
     },
+    async reminderMoved(item: SyncedItem) {
+      await settle();
+      show({ kind: "reminder moved", item });
+    },
     async undo() {
       const undone = notice;
       if (!undone || sending === undone) return;
@@ -65,6 +71,7 @@ export function createUndoStore(change: Change, onFailed: () => void) {
           patch: { status: undone.item.status },
         });
       }
+      if (undone.kind === "reminder moved") await send(undoRemindLater(undone.item, new Date()));
     },
   };
 }

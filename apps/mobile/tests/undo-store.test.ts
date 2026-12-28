@@ -88,6 +88,34 @@ it("undoes a tick with the status it had", async () => {
   expect(sent).toEqual([{ type: "item.patch", id: "a", patch: { status: "waiting" } }]);
 });
 
+describe("undoing a moved reminder", () => {
+  const NOW = new Date("2026-12-27T06:30:00.000Z");
+  const undo = async (before: Partial<SyncedItem>) => {
+    vi.setSystemTime(NOW);
+    const { store, sent } = setup();
+    await store.reminderMoved({ ...item("a"), deadline: NOW, remindNotBefore: null, ...before });
+    await store.undo();
+    return sent;
+  };
+
+  it("takes it back, or puts back the one that was waiting", async () => {
+    expect(await undo({})).toEqual([{ type: "item.remind", id: "a", at: null }]);
+    expect(await undo({ remindNotBefore: new Date(NOW.getTime() - 1) })).toEqual([
+      { type: "item.remind", id: "a", at: null },
+    ]);
+    const waiting = new Date("2026-12-28T06:30:00.000Z");
+    expect(await undo({ remindNotBefore: waiting })).toEqual([
+      { type: "item.remind", id: "a", at: waiting.toISOString() },
+    ]);
+  });
+
+  it("takes the date off again when there was none", async () => {
+    expect(await undo({ deadline: null })).toEqual([
+      { type: "item.patch", id: "a", patch: { deadline: null } },
+    ]);
+  });
+});
+
 it("leaves an item being deleted out of the lists", () => {
   const record = (id: string) =>
     ({

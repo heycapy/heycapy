@@ -51,8 +51,6 @@ type Source = {
 // come from the rules the server sends by, carried on as if each one goes out when it is due
 export function planReminders(input: PlanInput): PlannedReminder[] {
   const { records, queue, userId, settings, deviceZone, now, limit } = input;
-  const timezone =
-    settings && settings.timezone !== UNSET_TIMEZONE ? settings.timezone : deviceZone;
   const queued = { queue, userId, zone: deviceZone, now };
 
   const sources: Source[] = [];
@@ -65,7 +63,7 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
       if (!item.deadline || isClosedStatus(item.status) || !item.assigneeIds.includes(userId)) {
         continue;
       }
-      const inputs = inputsFor(item, bucket, timezone, settings);
+      const inputs = inputsFor(item, bucket, settings, deviceZone);
       add({ times: deadlineReminders(inputs, now), kind: "reminder", item, bucket });
       add({ times: overdueAlerts(inputs, now), kind: "overdue", item, bucket });
     }
@@ -83,12 +81,14 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
   return plan;
 }
 
-function inputsFor(
+export function inputsFor(
   item: SyncedItem,
   bucket: SyncedBucket,
-  timezone: string,
-  settings: WireReminderSettings | undefined
+  settings: WireReminderSettings | undefined,
+  deviceZone: string
 ): ReminderInputs {
+  const timezone =
+    settings && settings.timezone !== UNSET_TIMEZONE ? settings.timezone : deviceZone;
   const overdue = parseOverdueRules(bucket.fieldSchema);
   return {
     deadline: item.deadline,

@@ -12,7 +12,7 @@ import { memberBucketIds } from "@/lib/buckets/access";
 import { refreshItemReminders } from "./refresh";
 import type { ReminderActionClaim } from "./action-token";
 import { remindItemAt, type ActionSource } from "./remind-item";
-import { addLocalDays } from "@heycapy/core/time/zoned";
+import { quickRemindAt } from "@heycapy/core/reminders/later";
 import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
@@ -42,11 +42,7 @@ export async function remindItemAgain(
   source: ActionSource,
   now = new Date()
 ): Promise<Date | null> {
-  const at =
-    choice === "tomorrow"
-      ? addLocalDays(now, 1, timezone)
-      : new Date(now.getTime() + Number(choice) * 60_000);
-  return remindItemAt(db, userId, itemId, at, source, now);
+  return remindItemAt(db, userId, itemId, quickRemindAt(choice, now, timezone), source, now);
 }
 
 export type ReminderActionOutcome = {

@@ -8,6 +8,7 @@ import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { Text } from "@/components/Text";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { remindText } from "./later";
 import { TickMark } from "./TickMark";
 
 const TONE_COLOR: Record<DueTone, keyof typeof COLORS> = {
@@ -24,12 +25,25 @@ type ItemRowProps = {
   now: Date;
   // Shown in a list of more than one bucket
   bucketName?: string;
+  // When a reminder that was moved goes out
+  remindsAt: Date | null;
   // Both left out in a bucket that is view only
   onTick?: () => void;
   onEdit?: () => void;
+  // The swipe's buttons, for a screen reader
+  actions: { name: string; label: string; onPick: () => void }[];
 };
 
-export function ItemRow({ item, color, now, bucketName, onTick, onEdit }: ItemRowProps) {
+export function ItemRow({
+  item,
+  color,
+  now,
+  bucketName,
+  remindsAt,
+  onTick,
+  onEdit,
+  actions,
+}: ItemRowProps) {
   const completed = item.status === ITEM_STATUS.completed;
   const due =
     item.deadline && !completed
@@ -57,6 +71,10 @@ export function ItemRow({ item, color, now, bucketName, onTick, onEdit }: ItemRo
         accessible
         accessibilityRole={onEdit && "button"}
         accessibilityHint={onEdit && "opens it to edit"}
+        accessibilityActions={actions.map(({ name, label }) => ({ name, label }))}
+        onAccessibilityAction={({ nativeEvent }) =>
+          actions.find(({ name }) => name === nativeEvent.actionName)?.onPick()
+        }
         disabled={!onEdit}
         onPress={onEdit}
         style={({ pressed }) => [styles.text, pressed && styles.pressed]}
@@ -76,6 +94,11 @@ export function ItemRow({ item, color, now, bucketName, onTick, onEdit }: ItemRo
                 {bucketName && ` · ${bucketName}`}
               </Text>
             )}
+          </Text>
+        )}
+        {remindsAt && (
+          <Text size="small" color="mutedForeground">
+            reminds {remindText(remindsAt, now)}
           </Text>
         )}
       </Pressable>
