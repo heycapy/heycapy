@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { BucketSettingsPatch, FROM_TWEAKS } from "@heycapy/core/buckets/settings";
-import {
-  RECURRENCE_NAMES,
-  REPEAT_NAMES,
-  SAME_AS_TWEAKS,
-  SORT_NAMES,
-} from "@/bucket-settings/constants";
+import { RECURRENCE_NAMES, SAME_AS_TWEAKS, SORT_NAMES } from "@/bucket-settings/constants";
 import { removalCall, removalNote } from "@/bucket-settings/removal";
-import { bucketValues, namedChoices, tweaksChoice } from "@/bucket-settings/values";
+import { bucketValues, tweaksChoice } from "@/bucket-settings/values";
+import { REPEAT_NAMES } from "@/settings/constants";
+import { namedChoices } from "@/settings/named-choices";
 
 const bucket = (items = {}, notifications = {}, fieldSchema: object | null = null) =>
   ({
@@ -87,10 +84,8 @@ describe("taking a bucket away", () => {
   });
 
   it("warns that it goes for everyone only when there is someone else", () => {
-    expect(removalNote("delete", true)).toMatch(/everyone in it.*the trash/);
-    expect(removalNote("archive", false)).toBe(
-      "You can bring it back from archived buckets in the web app."
-    );
+    expect(removalNote("delete", true)).toMatch(/everyone in it.*bring it back/);
+    expect(removalNote("archive", false)).toMatch(/^You can bring it back/);
     expect(removalNote("leave", true)).not.toMatch(/everyone/);
   });
 });

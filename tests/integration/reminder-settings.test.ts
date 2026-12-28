@@ -4,9 +4,13 @@ import { PATCH } from "@/app/api/v1/settings/reminders/route";
 import { issueApiToken } from "@/lib/auth/api-tokens";
 import { parseNotificationDefaults } from "@/lib/buckets/follow";
 import { db } from "@/lib/db";
-import { buckets, userSettings } from "@/lib/db/schema";
+import { bucketMembers, buckets, userSettings } from "@/lib/db/schema";
 import { SYNC_RATE_LIMIT_MAX } from "@/lib/sync/constants";
-import { parseNotificationRules } from "@heycapy/core/rules/parse";
+import {
+  memberChannels,
+  parseNotificationRules,
+  parseOverdueRules,
+} from "@heycapy/core/rules/parse";
 import {
   HOUR,
   reminderOf,
@@ -99,6 +103,53 @@ describe("changing reminder settings from the app", () => {
     expect(parseNotificationDefaults(row?.notificationDefaults)).toMatchObject(saved);
   });
 
+  it("changes repeat and overdue where a bucket follows them, and keeps the overdue times", async () => {
+    const { userId, patch, settings } = await phone();
+    const follows = await seedBucket(userId);
+    const own = await seedBucket(userId);
+    followTweaks(follows, ["repeat", "overdue"]);
+    followTweaks(own, []);
+    db.update(userSettings)
+      .set({ notificationDefaults: JSON.stringify({ overdueRepeatHours: 5 }) })
+      .where(eq(userSettings.userId, userId))
+      .run();
+
+    expect((await patch({ repeat: "daily", notifyWhenOverdue: true })).status).toBe(204);
+    expect(settings()).toMatchObject({ repeat: "daily", notifyWhenOverdue: true });
+    expect(rulesOf(follows).repeat).toBe("daily");
+    expect(rulesOf(own).repeat).toBe("once");
+    const overdue = (id: number) =>
+      db.select().from(buckets).where(eq(buckets.id, id)).get()?.fieldSchema;
+    expect(parseOverdueRules(overdue(follows))).toMatchObject({
+      notifyWhenOverdue: true,
+      overdueRepeatHours: 5,
+    });
+    expect(parseOverdueRules(overdue(own)).notifyWhenOverdue).toBe(false);
+  });
+
+  it("changes the channels, where they follow tweaks", async () => {
+    const { userId, patch, settings } = await phone();
+    const bucketId = await seedBucket(userId);
+    const channels = () =>
+      memberChannels(
+        db.select().from(bucketMembers).where(eq(bucketMembers.bucketId, bucketId)).get()?.channels
+      ).medium;
+    db.update(bucketMembers)
+      .set({ channels: JSON.stringify({ medium: [], webhooks: [], followsTweaks: true }) })
+      .where(eq(bucketMembers.bucketId, bucketId))
+      .run();
+
+    expect((await patch({ medium: ["ntfy", "email", "ntfy"] })).status).toBe(204);
+    expect(settings()?.medium).toEqual(["ntfy", "email"]);
+    expect(channels()).toEqual(["ntfy", "email"]);
+
+    await patch({ repeat: "daily" });
+    expect(settings()?.medium).toEqual(["ntfy", "email"]);
+    expect((await patch({ medium: null })).status).toBe(204);
+    expect(settings()?.medium).toBeNull();
+    expect(channels()).toEqual(settings()?.workingChannels);
+  });
+
   it("only changes the person's own", async () => {
     const me = await phone();
     const other = await phone();
@@ -112,6 +163,8 @@ describe("changing reminder settings from the app", () => {
     ["one end only", { quietHours: { from: "22:00" } }],
     ["too many reminders", { defaultReminders: [1, 2, 3, 4, 5] }],
     ["a reminder after the deadline", { defaultReminders: [-5] }],
+    ["a channel that doesn't exist", { medium: ["pigeon"] }],
+    ["another way to repeat", { repeat: "hourly" }],
     ["a setting it doesn't know", { theme: "dark" }],
     ["something that isn't JSON", "{"],
   ])("refuses %s and changes nothing", async (_, body) => {

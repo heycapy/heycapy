@@ -1,4 +1,5 @@
 import type { PersonalityTone } from "@heycapy/core/capy/settings";
+import type { Channel, NotificationDefaults } from "@heycapy/core/rules/schemas";
 
 type Line = { text: string; emoji: string };
 
@@ -23,6 +24,17 @@ export const LAST_LIST_KEY = "lastList";
 export const SAVE_WAIT_MS = 700;
 export const NOT_SAVED = "that wasn't saved";
 export const FIRST_QUIET_HOURS = { from: "22:00", to: "07:00" } as const;
+export const REPEAT_NAMES: Record<NotificationDefaults["repeat"], string> = {
+  once: "no",
+  daily: "every day",
+};
+export const CHANNEL_NAMES: Record<Channel, string> = {
+  email: "email",
+  push: "browser push",
+  telegram: "telegram",
+  ntfy: "ntfy",
+};
+export const NO_CHANNELS = "set up email, telegram and more in the web app";
 export const USUAL_REMINDERS = "unless an item or its bucket says otherwise";
 
 // The server has the last word on names, this only stops the typing

@@ -110,17 +110,38 @@ describe("reminder settings", () => {
     save(friend, "22:00", "07:00");
 
     const page = fetchPage(friend, cursor);
+    const builtIn = {
+      defaultReminders: [0],
+      repeat: "once",
+      notifyWhenOverdue: false,
+      medium: null,
+      workingChannels: ["telegram"],
+    };
     expect(page.records).toEqual([]);
     expect(page.reminderSettings).toEqual({
       timezone: "Asia/Kolkata",
       quietHours: { from: "22:00", to: "07:00" },
-      defaultReminders: [0],
+      ...builtIn,
     });
     expect(fetchPage(owner, 0).reminderSettings).toEqual({
       timezone: "Asia/Kolkata",
       quietHours: null,
-      defaultReminders: [0],
+      ...builtIn,
     });
+  });
+
+  it("say which channels are set up, without how", async () => {
+    vi.stubEnv("SMTP_HOST", "");
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
+    const me = await seedUser();
+    db.update(userSettings)
+      .set({ notificationsPush: true, ntfyUrl: "https://ntfy.test", ntfyTopic: "secret-topic" })
+      .where(eq(userSettings.userId, me))
+      .run();
+    const page = fetchPage(me, 0);
+    expect(page.reminderSettings?.workingChannels).toEqual(["ntfy"]);
+    expect(JSON.stringify(page)).not.toContain("secret-topic");
+    vi.unstubAllEnvs();
   });
 
   it("has no quiet hours when only one end is saved", async () => {

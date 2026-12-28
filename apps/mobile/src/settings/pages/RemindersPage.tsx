@@ -5,9 +5,11 @@ import { reminderChoices } from "@/item-form/reminder-choices";
 import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "@/reminders/constants";
 import { useReminders } from "@/reminders/RemindersProvider";
 import { SPACE } from "@/theme/constants";
-import { USUAL_REMINDERS } from "../constants";
+import { ChannelRows } from "../ChannelRows";
+import { REPEAT_NAMES, USUAL_REMINDERS } from "../constants";
 import { remindersText } from "../default-reminders";
 import { MenuRow } from "../MenuRow";
+import { namedChoices } from "../named-choices";
 import { QuietHoursRows } from "../QuietHoursRows";
 import { Rows } from "../Rows";
 import { SwitchRow } from "../SwitchRow";
@@ -16,7 +18,13 @@ import { useReminderSettings } from "../useReminderSettings";
 export function RemindersPage() {
   const { choice, allowed, failed, turnOn, turnOff } = useReminders();
   const { settings, change } = useReminderSettings();
-  const reminders = settings?.defaultReminders;
+  const {
+    defaultReminders: reminders,
+    repeat,
+    notifyWhenOverdue,
+    medium,
+    workingChannels,
+  } = settings ?? {};
   const on = choice === "on";
   return (
     <>
@@ -51,19 +59,42 @@ export function RemindersPage() {
       )}
       {reminders && (
         <View style={styles.usual}>
-          <MenuRow
-            label="remind me"
-            value={remindersText(reminders)}
-            choices={reminderChoices({
-              reminders,
-              allDay: false,
-              onChange: (next) => change({ defaultReminders: next }),
-            })}
-          />
+          <Rows>
+            <MenuRow
+              label="remind me"
+              value={remindersText(reminders)}
+              choices={reminderChoices({
+                reminders,
+                allDay: false,
+                onChange: (next) => change({ defaultReminders: next }),
+              })}
+            />
+            {repeat && (
+              <MenuRow
+                label="keep reminding"
+                value={REPEAT_NAMES[repeat]}
+                choices={namedChoices(REPEAT_NAMES, repeat, (next) => change({ repeat: next }))}
+              />
+            )}
+            {notifyWhenOverdue !== undefined && (
+              <SwitchRow
+                label="tell when overdue"
+                on={notifyWhenOverdue}
+                onChange={(next) => change({ notifyWhenOverdue: next })}
+              />
+            )}
+          </Rows>
           <Text size="small" color="mutedForeground">
             {USUAL_REMINDERS}
           </Text>
         </View>
+      )}
+      {workingChannels && medium !== undefined && (
+        <ChannelRows
+          picked={medium}
+          working={workingChannels}
+          onChange={(next) => change({ medium: next })}
+        />
       )}
     </>
   );

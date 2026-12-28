@@ -11,7 +11,7 @@ export type PatchResult = { ok: true } | { ok: false; error: string };
 
 export async function patchReminderSettings(
   userId: number,
-  { quietHours, defaultReminders }: ReminderSettingsPatch
+  { quietHours, defaultReminders, medium, ...rest }: ReminderSettingsPatch
 ): Promise<PatchResult> {
   const error = quietHours ? quietHoursError(quietHours.from, quietHours.to) : null;
   if (error) return { ok: false, error };
@@ -31,12 +31,12 @@ export async function patchReminderSettings(
           quietHoursFrom: quietHours?.from ?? null,
           quietHoursTo: quietHours?.to ?? null,
         }),
-        ...(defaultReminders && {
-          notificationDefaults: JSON.stringify({
-            ...defaults,
-            defaultReminders: ReminderOffsets.parse(defaultReminders),
-          }),
-        }),
+        notificationDefaults: JSON.stringify({
+          ...defaults,
+          ...rest,
+          ...(defaultReminders && { defaultReminders: ReminderOffsets.parse(defaultReminders) }),
+          ...(medium !== undefined && { medium: medium && [...new Set(medium)] }),
+        } satisfies NotificationDefaults),
         updatedAt: new Date(),
       })
       .where(mine)

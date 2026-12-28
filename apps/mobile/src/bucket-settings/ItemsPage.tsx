@@ -4,7 +4,8 @@ import { Rows } from "@/settings/Rows";
 import { SwitchRow } from "@/settings/SwitchRow";
 import { ValueRow } from "@/settings/ValueRow";
 import { RECURRENCE_NAMES, SORT_NAMES } from "./constants";
-import { namedChoices, type BucketValues } from "./values";
+import { namedChoices } from "@/settings/named-choices";
+import type { BucketValues } from "./values";
 
 export type BucketPageProps = BucketValues & {
   // Left out for someone who can only look

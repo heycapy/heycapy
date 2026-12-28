@@ -1,5 +1,5 @@
 import type { QuietHours } from "../reminders/schedule";
-import type { BucketSchema } from "../rules/schemas";
+import type { BucketSchema, Channel, NotificationDefaults } from "../rules/schemas";
 
 // What a pull page holds, as it travels: every date is an ISO string. A field is only sent if it is
 // written out here and in the server's mapper, so a column added to a table is not sent by default
@@ -92,8 +92,12 @@ export type PullTombstone = {
 export type WireReminderSettings = {
   timezone: string;
   quietHours: QuietHours | null;
-  // Minutes before, for every bucket that has none of its own. Left out by older servers
+  // The rest is left out by older servers. Minutes before, for every bucket that has none of its own
   defaultReminders?: number[];
+  repeat?: NotificationDefaults["repeat"];
+  notifyWhenOverdue?: boolean;
+  medium?: NotificationDefaults["medium"];
+  workingChannels?: Channel[];
 };
 
 export type PullPage = {

@@ -13,6 +13,8 @@ import {
 import { memberBucketIds } from "@/lib/buckets/access";
 import { parseNotificationDefaults } from "@/lib/buckets/follow";
 import { assigneeIdsByItem } from "@/lib/items/assignees";
+import { channelColumns, workingChannels } from "@/lib/notifications/channels";
+import { MemberChannels } from "@heycapy/core/rules/schemas";
 import { UNSET_TIMEZONE } from "@heycapy/core/timezones";
 import type {
   PullRecord,
@@ -98,14 +100,22 @@ function reminderSettingsOf(h: DbHandle, userId: number): WireReminderSettings {
       from: userSettings.quietHoursFrom,
       to: userSettings.quietHoursTo,
       defaults: userSettings.notificationDefaults,
+      ...channelColumns,
     })
     .from(userSettings)
     .where(eq(userSettings.userId, userId))
     .get();
+  const { defaultReminders, repeat, notifyWhenOverdue, medium } = parseNotificationDefaults(
+    row?.defaults
+  );
   return {
     timezone: row?.timezone ?? UNSET_TIMEZONE,
     quietHours: row?.from && row.to ? { from: row.from, to: row.to } : null,
-    defaultReminders: parseNotificationDefaults(row?.defaults).defaultReminders,
+    defaultReminders,
+    repeat,
+    notifyWhenOverdue,
+    medium,
+    workingChannels: MemberChannels.shape.medium.parse(row ? workingChannels(row) : []),
   };
 }
 

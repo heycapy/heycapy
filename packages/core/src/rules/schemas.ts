@@ -19,7 +19,9 @@ export const ReminderOffsets = z.pipe(
   z.transform((offsets) => [...new Set(offsets)].sort((a, b) => b - a))
 );
 
-const CHANNEL_MEDIA = z.array(z.enum(["ntfy", "email", "telegram", "push"]));
+export const CHANNELS = ["email", "push", "telegram", "ntfy"] as const;
+export type Channel = (typeof CHANNELS)[number];
+const CHANNEL_MEDIA = z.array(z.enum(CHANNELS));
 
 // One person's channels for one bucket, kept on their bucket_members row
 export const MemberChannels = z.object({

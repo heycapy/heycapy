@@ -4,9 +4,11 @@ import { remindersText } from "@/settings/default-reminders";
 import { MenuRow } from "@/settings/MenuRow";
 import { Rows } from "@/settings/Rows";
 import { ValueRow } from "@/settings/ValueRow";
-import { REPEAT_NAMES, SAME_AS_TWEAKS } from "./constants";
+import { REPEAT_NAMES } from "@/settings/constants";
+import { namedChoices } from "@/settings/named-choices";
+import { SAME_AS_TWEAKS } from "./constants";
 import type { BucketPageProps } from "./ItemsPage";
-import { namedChoices, tweaksChoice } from "./values";
+import { tweaksChoice } from "./values";
 
 const yesNo = (on: boolean) => (on ? "yes" : "no");
 

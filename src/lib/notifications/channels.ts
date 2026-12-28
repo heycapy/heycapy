@@ -38,6 +38,19 @@ export const userWebhooks = sql<
     }))
 );
 
+export const channelColumns = {
+  notificationsEmail: userSettings.notificationsEmail,
+  emailProvider: userSettings.emailProvider,
+  smtpHost: userSettings.smtpHost,
+  notificationsPush: userSettings.notificationsPush,
+  ntfyUrl: userSettings.ntfyUrl,
+  ntfyTopic: userSettings.ntfyTopic,
+  notificationsTelegram: userSettings.notificationsTelegram,
+  telegramChatId: userSettings.telegramChatId,
+  hasPushDevice,
+  webhooks: userWebhooks,
+};
+
 export async function getChannelSettings(userId: number) {
   const [row] = await db
     .select({ ...getTableColumns(userSettings), hasPushDevice, webhooks: userWebhooks })
