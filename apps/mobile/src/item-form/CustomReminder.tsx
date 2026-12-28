@@ -2,8 +2,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
-import { Wheel } from "@/components/Wheel";
 import { SPACE } from "@/theme/constants";
+import { AmountWheels } from "./AmountWheels";
 import { FIRST_REMINDER, REMINDER_UNITS } from "./constants";
 
 type CustomReminderProps = {
@@ -26,27 +26,19 @@ export function CustomReminder({ reminders, says, onAdd, onClose }: CustomRemind
 
   return (
     <View style={styles.custom}>
-      <View style={styles.wheels}>
-        <Wheel
-          label="how long before"
-          value={amount}
-          options={Array.from({ length: maxOf(unit) }, (_, i) => ({
-            value: i + 1,
-            label: String(i + 1),
-          }))}
-          onChange={setAmount}
-        />
-        <Wheel
-          label="unit"
-          value={unit}
-          options={UNITS}
-          onChange={(next) => {
-            setUnit(next);
-            setAmount(Math.min(amount, maxOf(next)));
-          }}
-        />
-        <Text color="mutedForeground">before</Text>
-      </View>
+      <AmountWheels
+        label="how long before"
+        after="before"
+        amount={amount}
+        max={maxOf(unit)}
+        unit={unit}
+        units={UNITS}
+        onAmount={setAmount}
+        onUnit={(next) => {
+          setUnit(next);
+          setAmount(Math.min(amount, maxOf(next)));
+        }}
+      />
       <Text accessibilityLiveRegion="polite" style={styles.says}>
         {says(mins)}
       </Text>
@@ -62,6 +54,5 @@ export function CustomReminder({ reminders, says, onAdd, onClose }: CustomRemind
 
 const styles = StyleSheet.create({
   custom: { gap: SPACE.small, paddingVertical: SPACE.small },
-  wheels: { flexDirection: "row", alignItems: "center", gap: SPACE.small },
   says: { textAlign: "center" },
 });

@@ -4,7 +4,6 @@ import { MAX_REMINDERS_PER_ITEM } from "@heycapy/core/reminders/constants";
 import { newDraft, type Draft } from "@/item-form/draft";
 import { menuOf, type CustomId, type MenuId } from "@/item-form/menus";
 import type { Person } from "@/item-form/people";
-import { reminderTimes } from "@/item-form/reminder-times";
 
 const ZONE = "Asia/Kolkata";
 const NOON = new Date("2026-12-27T06:30:00.000Z");
@@ -25,7 +24,6 @@ function open(id: MenuId, changed: Partial<Draft> = {}) {
       people: [you, sam],
       draft,
       now: NOON,
-      timeOf: reminderTimes({ bucket, people: [you], draft, settings: undefined, now: NOON }),
       onChange: (next) => void (draft = { ...draft, ...next }),
       onCustom: (custom) => void customs.push(custom),
     });
@@ -69,6 +67,23 @@ describe("the repeat menu", () => {
   });
 });
 
+it("a repeat of your own is a line in the menu, opened by tapping it", () => {
+  const recurring = { enabled: true, frequency: "daily", interval: 2, endDate: null } as const;
+  const repeat = open("repeat", { recurring });
+  expect(repeat.ticked()).toEqual(["every 2 days"]);
+  repeat.pick("every 2 days");
+  expect(repeat.draft().recurring).toEqual(recurring);
+  expect(repeat.customs).toEqual(["custom repeat"]);
+  repeat.pick("every day");
+  expect(repeat.ticked()).toEqual(["every day"]);
+  expect(repeat.menu().map(({ label }) => label)).not.toContain("every 2 days");
+
+  const ending = open("repeat", {
+    recurring: { ...recurring, interval: 1, endDate: "2027-03-01" },
+  });
+  expect(ending.ticked()).toEqual(["every day until 1 mar 2027"]);
+});
+
 describe("the reminder menu", () => {
   it("starts from the bucket's own and takes them on and off", () => {
     const reminders = open("reminders", { due: "2026-12-30T03:30:00.000Z" });
@@ -80,16 +95,17 @@ describe("the reminder menu", () => {
     expect(reminders.draft().reminders).toEqual([]);
   });
 
-  it("says when each one goes out", () => {
-    const labels = open("reminders", { due: "2026-12-30T09:30:00.000Z" })
+  it("says only how long before, with one of your own among them", () => {
+    const labels = open("reminders", { due: "2026-12-30T09:30:00.000Z", reminders: [45] })
       .menu()
       .map(({ label }) => label);
     expect(labels).toEqual([
-      "when it's due · 3 pm",
-      "15 min before · 2:45 pm",
-      "1 hour before · 2 pm",
-      "1 day before · tue 29 dec, 3 pm",
-      "1 week before · wed 23 dec 2026, 3 pm",
+      "when it's due",
+      "15 min before",
+      "45 min before",
+      "1 hour before",
+      "1 day before",
+      "1 week before",
       "custom…",
     ]);
   });

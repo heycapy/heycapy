@@ -9,8 +9,8 @@ import { REMINDER_CHOICES } from "./constants";
 import { remindersOf, type DetailId } from "./details";
 import type { Draft } from "./draft";
 import { assignedIds, clockFor, toggled, type Person } from "./people";
-import { reminderName, reminderTimeText, type ReminderTimes } from "./reminder-times";
-import { isChoice, isCustom, repeatChoices } from "./repeat-choices";
+import { reminderName } from "./reminder-times";
+import { isChoice, isCustom, repeatChoices, repeatName } from "./repeat-choices";
 import { withAssigned, withPickedRepeat } from "./title";
 import { todayIn } from "./when";
 
@@ -22,7 +22,6 @@ type MenuContext = {
   people: Person[];
   draft: Draft;
   now: Date;
-  timeOf: ReminderTimes;
   onChange: (changed: Partial<Draft>) => void;
   // What a menu has no room for, null once a plain choice is made instead
   onCustom: (id: CustomId | null) => void;
@@ -34,40 +33,37 @@ function repeatMenu({ people, draft, now, onChange, onCustom }: MenuContext): Me
   const day = draft.due ? deadlineDate(draft.due, zone) : today;
   const { recurring } = draft;
   const set = (next: RecurringConfig | null) => onChange(withPickedRepeat(draft, next, zone, now));
+  const own = recurring !== null && isCustom(recurring, day) ? recurring : null;
+  const pick = (config: RecurringConfig | null) => () => {
+    set(config);
+    onCustom(null);
+  };
+  const openCustom = () => {
+    if (!recurring) set(CUSTOM_REPEAT);
+    onCustom("custom repeat");
+  };
   return [
-    { label: "never", config: null },
-    ...repeatChoices(day, recurring),
-    { label: "custom…", config: undefined },
-  ].map(({ label, config }) => ({
-    label,
-    picked:
-      config === undefined
-        ? recurring !== null && isCustom(recurring, day)
-        : config === null || recurring === null
-          ? config === recurring
-          : isChoice({ label, config }, recurring, day),
-    onPick: () => {
-      if (config !== undefined) {
-        set(config);
-        return onCustom(null);
-      }
-      if (!recurring) set(CUSTOM_REPEAT);
-      onCustom("custom repeat");
-    },
-  }));
+    { label: "never", picked: recurring === null, onPick: pick(null) },
+    ...repeatChoices(day, recurring).map((choice) => ({
+      label: choice.label,
+      picked: recurring !== null && isChoice(choice, recurring, day),
+      onPick: pick(choice.config),
+    })),
+    // Named, so it is clear what is set and where to change it
+    ...(own ? [{ label: repeatName(own), picked: true, onPick: openCustom }] : []),
+    { label: "custom…", picked: false, onPick: openCustom },
+  ];
 }
 
-function reminderMenu({ bucket, draft, timeOf, onChange, onCustom }: MenuContext): MenuChoice[] {
+function reminderMenu({ bucket, draft, onChange, onCustom }: MenuContext): MenuChoice[] {
   const reminders = remindersOf(bucket, draft);
   const full = reminders.length >= MAX_REMINDERS_PER_ITEM;
   const offered = [...new Set([...REMINDER_CHOICES, ...reminders])].sort((a, b) => a - b);
   return [
     ...offered.map((mins) => {
       const picked = reminders.includes(mins);
-      const name = reminderName(mins, !draft.due.includes("T"));
-      const time = timeOf(mins);
       return {
-        label: time ? `${name} · ${reminderTimeText(time)}` : name,
+        label: reminderName(mins, !draft.due.includes("T")),
         picked,
         disabled: full && !picked,
         onPick: () =>

@@ -1,12 +1,12 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { dateShortcuts } from "@heycapy/core/items/edit-draft";
-import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import { parseFields, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
 import { filledIn, type Draft } from "./draft";
 import { assignedIds, type Person } from "./people";
-import { remindsYou, reminderTimeText, type ReminderTimes } from "./reminder-times";
+import { reminderName, remindsYou } from "./reminder-times";
+import { repeatName } from "./repeat-choices";
 import { dayText, timeText, type When } from "./when";
 
 export type DetailId = "due" | "repeat" | "reminders" | "for" | "more";
@@ -47,30 +47,31 @@ export function detailsOf(
   draft: Draft,
   people: Person[],
   zone: string,
-  now: Date,
-  timeOf: ReminderTimes
+  now: Date
 ): Detail[] {
   const due = draft.due ? dueText(draft.due, zone, now) : undefined;
   const names = assignedIds(people, draft.assigned).flatMap(
     (id) => people.find((p) => p.userId === id)?.name ?? []
   );
   const reminders = remindersOf(bucket, draft);
-  const times = reminders.flatMap((mins) => {
-    const time = timeOf(mins);
-    return time ? [reminderTimeText(time)] : [];
-  });
+  const [only] = reminders;
   const details: Record<DetailId, Omit<Detail, "id">> = {
     due: { icon: "calendar", name: "due", value: due ?? "no date", set: due !== undefined },
     repeat: {
       icon: "repeat",
       name: "repeat",
-      value: draft.recurring ? describeRepeat(draft.recurring) : "never",
+      value: draft.recurring ? repeatName(draft.recurring) : "never",
       set: draft.recurring !== null,
     },
     reminders: {
       icon: "bell",
       name: remindsYou(people, draft.assigned) ? "remind me" : "remind them",
-      value: times.length > 1 ? `${times.length} times` : (times[0] ?? "never"),
+      value:
+        reminders.length > 1
+          ? `${reminders.length} times`
+          : only === undefined
+            ? "never"
+            : reminderName(only, !draft.due.includes("T")),
       set: draft.reminders !== null,
     },
     for: {

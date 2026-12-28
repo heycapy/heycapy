@@ -41,6 +41,7 @@ type ItemDrawerProps = {
   done: boolean;
   error: string | null;
   onChange: (changed: Partial<Draft>) => void;
+  onExpand: () => void;
   // Left out for an item that is gone
   onTick?: () => void;
   onDelete?: () => void;
@@ -54,6 +55,7 @@ export function ItemDrawer({
   done,
   error,
   onChange,
+  onExpand,
   onTick,
   onDelete,
 }: ItemDrawerProps) {
@@ -64,11 +66,19 @@ export function ItemDrawer({
   const theirs = otherClock(people, draft.assigned);
   const now = new Date();
   const timeOf = reminderTimes({ bucket, people, draft, settings, now });
-  const rows = detailsOf(bucket, draft, people, zone, now, timeOf);
+  const rows = detailsOf(bucket, draft, people, zone, now);
 
   function toggle(id: InputId) {
     Keyboard.dismiss();
     setOpen(open === id ? null : id);
+  }
+
+  // A repeat or a reminder of one's own needs more room than half a drawer has
+  function openCustom(id: CustomId | null) {
+    if (id === null) return setOpen(null);
+    Keyboard.dismiss();
+    onExpand();
+    setOpen(id);
   }
 
   const input = (id: InputId): ReactNode => (
@@ -154,9 +164,8 @@ export function ItemDrawer({
                 people,
                 draft,
                 now,
-                timeOf,
                 onChange,
-                onCustom: (next) => (next === null ? setOpen(null) : toggle(next)),
+                onCustom: openCustom,
               })}
             >
               {custom && open === custom && input(custom)}

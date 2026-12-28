@@ -1,4 +1,5 @@
 import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
+import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { WEEKDAY_NAMES, WORK_WEEK } from "@heycapy/core/time/constants";
 import { dayNumber, shortMonth, weekdayOf } from "./month";
@@ -56,3 +57,11 @@ export const isChoice = ({ config }: RepeatChoice, value: RecurringConfig, day: 
 
 export const isCustom = (value: RecurringConfig, day: string): boolean =>
   !repeatChoices(day, value).some((choice) => isChoice(choice, value, day));
+
+// "every 2 weeks on wed", with its end when it has one
+export function repeatName(value: RecurringConfig): string {
+  const { endDate } = value;
+  if (!endDate) return describeRepeat(value);
+  const end = `${dayNumber(endDate)} ${shortMonth(endDate)} ${endDate.slice(0, 4)}`;
+  return `${describeRepeat(value)} until ${end}`;
+}

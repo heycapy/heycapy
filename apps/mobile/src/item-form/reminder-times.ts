@@ -50,9 +50,6 @@ export function reminderTimes(input: ReminderTimesInput): ReminderTimes {
   };
 }
 
-export const reminderTimeText = ({ day, clock }: ReminderTime): string =>
-  day ? `${day}, ${clock}` : clock;
-
 // "tomorrow at 3 pm", "on tue 29 dec at 3 pm"
 export function reminderMoment({ day, clock }: ReminderTime): string {
   if (!day) return `at ${clock}`;

@@ -65,6 +65,7 @@ export function DetailInput({
             value={draft.recurring}
             day={deadlineDate(draft.due, zone)}
             onChange={(recurring) => onChange(withPickedRepeat(draft, recurring, zone, new Date()))}
+            onClose={onClose}
           />
         )
       );

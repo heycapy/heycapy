@@ -150,7 +150,6 @@ export function AddDrawer({
           people={people}
           draft={draft}
           zone={zone}
-          timeOf={timeOf}
           panel={panel}
           more={more}
           onChange={onChange}

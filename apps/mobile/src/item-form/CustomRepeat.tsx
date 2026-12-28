@@ -3,12 +3,15 @@ import { LAST_DAY_OF_MONTH, RECURRING_FREQUENCIES } from "@heycapy/core/items/co
 import { toggleRepeatDay } from "@heycapy/core/items/repeat";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { MONDAY_FIRST, WEEKDAY_NAMES } from "@heycapy/core/time/constants";
+import { Button } from "@/components/Button";
 import { Segments } from "@/components/Segments";
+import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
-import { FIRST_END_DAYS, MAX_REPEAT_INTERVAL } from "./constants";
+import { AmountWheels } from "./AmountWheels";
+import { FIRST_END_DAYS, REPEAT_WHEEL_MAX } from "./constants";
 import { DateField } from "./DateField";
 import { FormRow } from "./FormRow";
-import { Stepper } from "./Stepper";
+import { repeatName } from "./repeat-choices";
 import { dayAfter } from "./when";
 
 type CustomRepeatProps = {
@@ -16,6 +19,7 @@ type CustomRepeatProps = {
   // The day it starts on, "YYYY-MM-DD"
   day: string;
   onChange: (value: RecurringConfig) => void;
+  onClose: () => void;
 };
 
 const DAYS = MONDAY_FIRST.map((day) => ({ value: day, label: WEEKDAY_NAMES[day] ?? "" }));
@@ -24,32 +28,27 @@ const MONTH_DAYS = [
   { value: true, label: "last day" },
 ];
 
-export function CustomRepeat({ value, day, onChange }: CustomRepeatProps) {
+export function CustomRepeat({ value, day, onChange, onClose }: CustomRepeatProps) {
   const lastDay = value.anchorDay === LAST_DAY_OF_MONTH;
-  const units = RECURRING_FREQUENCIES.map(({ value: frequency, label }) => ({
-    value: frequency,
-    label: value.interval === 1 ? label : `${label}s`,
-  }));
 
   return (
     <View style={styles.custom}>
-      <FormRow label="every">
-        <Stepper
-          label="how many"
-          value={value.interval}
-          max={MAX_REPEAT_INTERVAL}
-          onChange={(interval) => onChange({ ...value, interval })}
-        />
-        <Segments
-          label="every"
-          options={units}
-          isSelected={(frequency) => frequency === value.frequency}
-          onPress={(frequency) => {
-            if (frequency === value.frequency) return;
-            onChange({ ...value, frequency, weekdays: undefined, anchorDay: undefined });
-          }}
-        />
-      </FormRow>
+      <AmountWheels
+        label="how many"
+        before="every"
+        amount={value.interval}
+        max={Math.max(REPEAT_WHEEL_MAX, value.interval)}
+        unit={value.frequency}
+        units={RECURRING_FREQUENCIES}
+        onAmount={(interval) => onChange({ ...value, interval })}
+        onUnit={(frequency) => {
+          if (frequency === value.frequency) return;
+          onChange({ ...value, frequency, weekdays: undefined, anchorDay: undefined });
+        }}
+      />
+      <Text accessibilityLiveRegion="polite" style={styles.says}>
+        repeats {repeatName(value)}
+      </Text>
       {value.frequency === "weekly" && (
         <FormRow label="on" hint={value.weekdays ? undefined : "the due date's day"}>
           <Segments
@@ -84,10 +83,12 @@ export function CustomRepeat({ value, day, onChange }: CustomRepeatProps) {
           onChange={(end) => onChange({ ...value, endDate: end || null })}
         />
       </FormRow>
+      <Button label="done" onPress={onClose} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  custom: { gap: SPACE.medium, paddingTop: SPACE.small },
+  custom: { gap: SPACE.medium, paddingVertical: SPACE.small },
+  says: { textAlign: "center" },
 });

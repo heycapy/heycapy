@@ -19,10 +19,19 @@ type EditItemFormProps = {
   item: SyncedItem;
   // As it is now, null when it was deleted or moved away since
   current: SyncedItem | null;
+  // Makes the drawer as high as it goes
+  onExpand: () => void;
   onClose: () => void;
 };
 
-export function EditItemForm({ bucket, people, item, current, onClose }: EditItemFormProps) {
+export function EditItemForm({
+  bucket,
+  people,
+  item,
+  current,
+  onExpand,
+  onClose,
+}: EditItemFormProps) {
   const { snapshot, change } = useSync();
   const { toggle, remove } = useItemActions();
   const [draft, setDraft] = useState(() => draftOf(item, people));
@@ -90,6 +99,7 @@ export function EditItemForm({ bucket, people, item, current, onClose }: EditIte
       done={(current ?? item).status === ITEM_STATUS.completed}
       error={current ? problem : ITEM_GONE}
       onChange={(next: Partial<Draft>) => setDraft({ ...draft, ...next })}
+      onExpand={onExpand}
       onTick={current ? () => void tick(current) : undefined}
       onDelete={current ? () => deleteItem(current) : undefined}
     />
