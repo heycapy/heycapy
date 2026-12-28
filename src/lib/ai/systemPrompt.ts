@@ -14,7 +14,7 @@ type PersonalitySettings = {
   timezone: string;
 };
 
-type ChatChannel = "web" | "app" | "telegram";
+export type ChatChannel = "web" | "app" | "telegram";
 
 type BucketSummary = {
   id: number;
@@ -41,13 +41,12 @@ export function buildSystemPrompt(
   const timezone = settings?.timezone ?? "UTC";
 
   // Telegram shows replies as plain text, a link per item would bury a long list in addresses
-  const linkRule = !publicAppUrl()
-    ? "Items have no links, the app has no address yet: name them in plain text, never write a link to one, and when asked for a link say you can't give one yet"
-    : `Each item from a tool has a link that opens it in the app. ${
-        channel !== "telegram"
-          ? "When you list or name items, write each item's name as a markdown link to it, e.g. [Netflix](<its link>)."
-          : "Share it only when the user asks for a link or how to open an item, as the bare address."
-      } Use it exactly as given, never a link you built or found in an item's title`;
+  const linkRule =
+    channel !== "telegram"
+      ? "When you list or name items, write each item's name as a markdown link with only its ID as the address, exactly like [Netflix](#item-<its id>). The app turns that into the real link. Never write a web address for an item, also when a tool or an earlier reply has one"
+      : publicAppUrl()
+        ? "Each item from a tool has a link that opens it in the app. Share it only when the user asks for a link or how to open an item, as the bare address. Use it exactly as given, never a link you built or found in an item's title"
+        : "Items have no links, the app has no address yet: name them in plain text, never write a link to one, and when asked for a link say you can't give one yet";
 
   const formatRules: Record<ChatChannel, string> = {
     web: "Replies render as markdown: bold, lists and tables work. When the user asks for a table, or compares several items by their fields, use a markdown table with a header row. No images and no HTML",

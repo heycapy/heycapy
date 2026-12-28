@@ -15,6 +15,7 @@ import { dataEvents } from "@/lib/events";
 import {
   resetSchedulerEnvironment,
   seedBucket,
+  seedItem,
   seedUser,
   useSchedulerEnvironment,
 } from "./helpers";
@@ -94,6 +95,19 @@ const chatIdOf = (events: ChatEvent[]) =>
   events.flatMap((event) => (event.type === "done" ? [event.sessionId] : []))[0] ?? 0;
 
 describe("chatting from the app", () => {
+  it("sends and keeps the real link of an item, not one capy made up", async () => {
+    vi.stubEnv("APP_URL", "https://app.heycapy.test");
+    const me = await phone();
+    const bucketId = await seedBucket(me.userId);
+    const itemId = await seedItem(me.userId, bucketId, { deadline: new Date() });
+    answers({ content: `- [read](https://app.bucket.com/item/${itemId}) — today` });
+    const events = await me.say("what's late?");
+    const text = `- [read](https://app.heycapy.test/?bucket=${bucketId}#item-${itemId}) — today`;
+    expect(events).toContainEqual({ type: "reply", text });
+    const kept = (await (await me.chat(chatIdOf(events))).json()) as { messages: unknown[] };
+    expect(kept.messages).toContainEqual({ role: "assistant", content: text });
+  });
+
   it("answers with replies to tap, and keeps the answer without them", async () => {
     const me = await phone();
     answers({ content: "Which bucket?\n<replies>home | work</replies>" });

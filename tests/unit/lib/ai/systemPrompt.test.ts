@@ -43,16 +43,24 @@ it.each([
   expect(prompt).toContain(rule);
 });
 
-it.each(["web", "app", "telegram"] as const)(
-  "on %s, says items have no links when the app has no address",
+it.each(["web", "app"] as const)(
+  "on %s, links items by their id, also when the app has no address",
   (channel) => {
-    vi.stubEnv("APP_URL", "");
-    const prompt = buildSystemPrompt(null, [], "a@heycapy.test", new Date(), [], channel);
-    expect(prompt).toContain("Items have no links");
-    expect(prompt).not.toContain("markdown link");
-    expect(prompt).not.toContain("only when the user asks for a link");
+    for (const address of ["", "https://app.heycapy.test"]) {
+      vi.stubEnv("APP_URL", address);
+      const prompt = buildSystemPrompt(null, [], "a@heycapy.test", new Date(), [], channel);
+      expect(prompt).toContain("[Netflix](#item-<its id>)");
+      expect(prompt).not.toContain("Items have no links");
+    }
   }
 );
+
+it("on telegram, says items have no links when the app has no address", () => {
+  vi.stubEnv("APP_URL", "");
+  const prompt = buildSystemPrompt(null, [], "a@heycapy.test", new Date(), [], "telegram");
+  expect(prompt).toContain("Items have no links");
+  expect(prompt).not.toContain("only when the user asks for a link");
+});
 
 it.each([
   ["web", "use a markdown table with a header row"],

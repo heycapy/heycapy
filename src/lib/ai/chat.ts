@@ -11,6 +11,7 @@ import { getUpcomingItems } from "./capyTools";
 import { findChat, saveExchange } from "./chat-store";
 import { chatHistory, compactSessionIfNeeded } from "./compact";
 import { getAIProvider } from "./index";
+import { withItemLinks } from "./item-links";
 import { takeReplies } from "./replies";
 import { runAgent, type AgentStep } from "./runAgent";
 import { recordKeyResult } from "./status";
@@ -91,7 +92,7 @@ export async function answerChat({
   let reply: ReturnType<typeof takeReplies>;
   let answered = false;
   try {
-    const answer = await runAgent({
+    const written = await runAgent({
       provider,
       messages,
       userId,
@@ -109,6 +110,7 @@ export async function answerChat({
       throw err;
     });
     await recordKeyResult(userId, provider.meta);
+    const answer = withItemLinks(userId, written, channel);
 
     reply = channel === "app" ? takeReplies(answer) : { text: answer, replies: [] };
     if (reply.text) {

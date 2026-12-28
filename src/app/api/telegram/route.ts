@@ -6,6 +6,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { chatMessages, chatSessions, users } from "@/lib/db/schema";
 import { getAIProvider } from "@/lib/ai";
+import { withItemLinks } from "@/lib/ai/item-links";
 import { decryptValue } from "@/lib/crypto";
 import { buildSystemPrompt } from "@/lib/ai/systemPrompt";
 import { getUpcomingItems } from "@/lib/ai/capyTools";
@@ -895,6 +896,7 @@ async function handleUpdate(botToken: string, body: TelegramUpdate): Promise<Res
   }
 
   clearInterval(typingInterval);
+  finalText = withItemLinks(userId, finalText, "telegram");
   await recordKeyResult(userId, provider.meta);
   recordUsage({
     userId,

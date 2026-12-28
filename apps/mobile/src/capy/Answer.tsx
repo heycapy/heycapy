@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
-import { itemLink } from "@heycapy/core/items/item-link";
+import { idInAddress, itemLink } from "@heycapy/core/items/item-link";
 import { bucketColor } from "@/buckets/color";
 import { ListDot } from "@/buckets/ListDot";
 import { Text } from "@/components/Text";
@@ -23,7 +23,7 @@ export function Answer({ text, openable, onOpen }: AnswerProps) {
   const blocks = useMemo(() => parseMarkdown(text), [text]);
 
   function linked(link: string | undefined) {
-    const itemId = link && itemLink(link)?.itemId;
+    const itemId = link && idInAddress(link);
     const bucket = itemId && openable.get(itemId);
     return bucket ? { bucket, open: () => onOpen(bucket.id, itemId) } : undefined;
   }
@@ -31,7 +31,7 @@ export function Answer({ text, openable, onOpen }: AnswerProps) {
   const words = (inlines: Inline[]) =>
     inlines.map(({ text: part, strong, link }, index) => {
       const item = linked(link);
-      const address = link && !itemLink(link) && !link.includes(part) ? ` (${link})` : "";
+      const address = link && !item && !itemLink(link) && !link.includes(part) ? ` (${link})` : "";
       return (
         <Text
           key={index}
