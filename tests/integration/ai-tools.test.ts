@@ -531,6 +531,7 @@ describe("item details capy reads", () => {
       recurring_frequency: "monthly",
       recurring_last_day_of_month: true,
       reminder_offsets_mins: [1440],
+      urgent: true,
     });
 
     const listed = JSON.parse(
@@ -550,8 +551,17 @@ describe("item details capy reads", () => {
       properties: { price: 15, plan: "premium" },
       recurring: { frequency: "monthly", anchorDay: 31 },
       reminderOffsets: [1440],
+      urgent: true,
     });
     expect(found[0]).toMatchObject(listed[0] ?? {});
+
+    const itemId = found[0]?.id;
+    const urgent = async () =>
+      (await db.query.items.findFirst({ where: eq(items.id, String(itemId)) }))?.urgent;
+    await tool(userId, "update_item", { item_id: itemId, title: "netflix plan" });
+    expect(await urgent()).toBe(true);
+    await tool(userId, "update_item", { item_id: itemId, urgent: false });
+    expect(await urgent()).toBe(false);
   });
 });
 

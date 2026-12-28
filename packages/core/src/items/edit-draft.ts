@@ -20,6 +20,7 @@ export type ItemPatch = {
   recurring?: RecurringConfig | null;
   properties?: Record<string, unknown> | null;
   reminders?: number[] | null;
+  urgent?: boolean;
   assigneeIds?: number[];
   clock?: string | null;
 };
@@ -90,6 +91,7 @@ export type InlineDraft = {
   recurring: RecurringConfig | null;
   status: string;
   reminders: number[] | null;
+  urgent: boolean;
   assigneeIds: number[];
   properties: Record<string, unknown>;
 };
@@ -115,6 +117,7 @@ export function inlinePatch(
   if (!same(draft.recurring, saved.recurring)) patch.recurring = draft.recurring;
   if (draft.status !== saved.status) patch.status = draft.status;
   if (!same(draft.reminders, saved.reminders)) patch.reminders = draft.reminders;
+  if (draft.urgent !== saved.urgent) patch.urgent = draft.urgent;
   if (!same(sorted(draft.assigneeIds), sorted(saved.assigneeIds))) {
     patch.assigneeIds = draft.assigneeIds;
   }

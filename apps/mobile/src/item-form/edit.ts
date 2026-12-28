@@ -22,6 +22,7 @@ export function draftOf(item: SyncedItem, people: Person[]): Draft {
     repeatPicked: true,
     repeatTyped: false,
     reminders: item.reminderOffsets,
+    urgent: item.urgent,
     assigned: people.every((p) => item.assigneeIds.includes(p.userId)) ? null : item.assigneeIds,
     properties: item.properties ? (JSON.parse(item.properties) as Record<string, unknown>) : {},
   };
@@ -34,6 +35,7 @@ const comparable = (draft: Draft, people: Person[], status: string): InlineDraft
   recurring: draft.recurring,
   status,
   reminders: draft.reminders,
+  urgent: draft.urgent,
   assigneeIds: assignedIds(people, draft.assigned),
   properties: filledIn(draft.properties),
 });

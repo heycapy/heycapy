@@ -1,0 +1,1 @@
+ALTER TABLE `items` ADD `urgent` integer DEFAULT false NOT NULL;

@@ -342,6 +342,8 @@ export const items = sqliteTable(
     externalUrl: text("external_url"),
     // Minutes before the deadline, largest first, null follows the bucket's default
     reminderOffsets: text("reminder_offsets", { mode: "json" }).$type<number[]>(),
+    // Rings an alarm on the phone at the deadline
+    urgent: integer("urgent", { mode: "boolean" }).notNull().default(false),
     // Set for everyone: a trigger (migration 0034) copies each write to every item_reminders row
     notifiedAt: integer("notified_at", { mode: "timestamp" }),
     overdueNotifiedAt: integer("overdue_notified_at", { mode: "timestamp" }),

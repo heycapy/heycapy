@@ -49,3 +49,18 @@ it("keeps repeat and reminders shut until there is a date", () => {
   fireEvent.click(chip(/^repeat/));
   expect(chip(/^repeat/).getAttribute("aria-expanded")).toBe("false");
 });
+
+it("turns urgent on and off with a click, without opening anything", () => {
+  const onUrgentChange = vi.fn();
+  const input = { ...base, datePart: "2031-03-09", onUrgentChange };
+  const { rerender } = render(<ItemDetails {...input} urgent={false} />);
+  expect(chip(/^urgent$/).getAttribute("aria-pressed")).toBe("false");
+  expect(chip(/^urgent$/).hasAttribute("aria-expanded")).toBe(false);
+  fireEvent.click(chip(/^urgent$/));
+  expect(onUrgentChange).toHaveBeenLastCalledWith(true);
+
+  rerender(<ItemDetails {...input} urgent />);
+  expect(chip(/^urgent$/).getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(chip(/^urgent$/));
+  expect(onUrgentChange).toHaveBeenLastCalledWith(false);
+});

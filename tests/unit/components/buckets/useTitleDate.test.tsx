@@ -25,6 +25,7 @@ const draft: InlineDraft = {
   recurring: null,
   status: "active",
   reminders: null,
+  urgent: false,
   assigneeIds: [2],
   properties: {},
 };

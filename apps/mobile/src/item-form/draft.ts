@@ -26,6 +26,7 @@ export type Draft = {
   repeatTyped: boolean;
   // null until picked: the bucket's own
   reminders: number[] | null;
+  urgent: boolean;
   assigned: Assigned;
   properties: Record<string, unknown>;
 };
@@ -42,6 +43,7 @@ export const newDraft = (bucket: SyncedBucket, dueToday = false): Draft => ({
   repeatPicked: false,
   repeatTyped: false,
   reminders: null,
+  urgent: false,
   assigned: null,
   properties: {},
 });
@@ -99,6 +101,8 @@ export function buildItem(bucket: SyncedBucket, draft: Draft, people: Person[], 
       deadline: draft.due || null,
       recurring: draft.recurring ?? undefined,
       reminders: draft.reminders ?? undefined,
+      // Left out when off, as older servers refuse it
+      urgent: draft.urgent || undefined,
       assigneeIds: draft.assigned ? assignedIds(people, draft.assigned) : undefined,
       clock: otherClock(people, draft.assigned) ?? undefined,
       properties,

@@ -2,6 +2,7 @@ import type { PropsWithChildren } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { Menu, type MenuChoice } from "@/components/Menu";
+import { Switch } from "@/components/Switch";
 import { Text } from "@/components/Text";
 import { COLORS, SPACE } from "@/theme/constants";
 import type { Detail } from "./details";
@@ -32,6 +33,22 @@ export function DetailRow({ detail, choices, children }: DetailRowProps) {
   );
 }
 
+export function DetailSwitch({
+  detail,
+  onChange,
+}: {
+  detail: Detail;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <View style={styles.row}>
+      <Icon name={detail.icon} color="mutedForeground" />
+      <Text style={styles.name}>{detail.name}</Text>
+      <Switch label={detail.name} on={detail.set} onChange={onChange} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: {
     minHeight: 52,
@@ -40,6 +57,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: SPACE.medium,
   },
+  name: { flex: 1 },
   value: { flex: 1, textAlign: "right" },
   // The drawer's own colour, as what is picked here is marked with the group's
   input: { margin: 2, marginTop: 0, padding: 12, gap: SPACE.small, backgroundColor: COLORS.card },

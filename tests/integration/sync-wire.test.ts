@@ -62,6 +62,7 @@ const ITEM_FIELDS = [
   "status",
   "title",
   "updatedAt",
+  "urgent",
   "userId",
 ];
 

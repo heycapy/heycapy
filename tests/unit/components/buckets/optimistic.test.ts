@@ -38,11 +38,13 @@ describe("withPatch", () => {
     const next = withPatch(item, {
       status: "completed",
       reminders: [60],
+      urgent: true,
       assigneeIds: [3],
       properties: { amount: 4 },
     });
     expect(next.status).toBe("completed");
     expect(next.reminderOffsets).toEqual([60]);
+    expect(next.urgent).toBe(true);
     expect(next.assigneeIds).toEqual([3]);
     expect(next.properties).toBe('{"amount":4}');
   });

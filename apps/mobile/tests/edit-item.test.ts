@@ -32,6 +32,7 @@ const item = (over: Partial<SyncedItem> = {}) =>
     recurring: null,
     status: "active",
     reminderOffsets: null,
+    urgent: false,
     assigneeIds: [1, 2],
     properties: null,
     ...over,
@@ -57,6 +58,13 @@ describe("editPatch", () => {
     ]) {
       expect(patchFrom(opened, {})).toEqual({});
     }
+  });
+
+  it("sends urgent alone when only that changed", () => {
+    const patch = patchFrom(item(), { urgent: true });
+    expect(patch).toEqual({ urgent: true });
+    expect(Mutation.safeParse({ seq: 1, type: "item.patch", id: ID, patch }).success).toBe(true);
+    expect(patchFrom(item({ urgent: true }), { urgent: false })).toEqual({ urgent: false });
   });
 
   it("names the day of a monthly repeat, as the server would keep the old one", () => {

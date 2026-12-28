@@ -43,7 +43,7 @@ export function ItemDetails(input: ItemDetailsProps) {
     entry.clear?.();
   }
 
-  const editor = open && (
+  const editor = open?.editor && (
     <div data-detail-editor className={EDITOR}>
       {open.editor(() => close(open))}
     </div>
@@ -64,7 +64,8 @@ export function ItemDetails(input: ItemDetailsProps) {
         invalid={entry.invalid}
         open={panel === entry.id}
         hint={entry.needsDate && !hasDate ? NEEDS_DATE : undefined}
-        onClick={() => toggle(entry)}
+        pressed={entry.toggle && entry.set}
+        onClick={entry.toggle ?? (() => toggle(entry))}
         onClear={entry.clear && (() => clearEntry(entry))}
       />
     );

@@ -133,6 +133,8 @@ export function InlineEditorLayout({
     onStatusChange: (status) => update({ ...draft, status }),
     onRecurringChange: state.changeRepeat,
     onRemindersChange: (reminders) => update({ ...draft, reminders }),
+    urgent: draft.urgent,
+    onUrgentChange: state.changeUrgent,
   };
   const picker = useHashPicker({
     entries: buildDetails(detailsInput),

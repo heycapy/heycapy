@@ -69,6 +69,7 @@ describe("buildItem", () => {
     due: "",
     recurring: null,
     reminders: null,
+    urgent: false,
     assigned: null,
     duePicked: false,
     dueBefore: null,
@@ -91,6 +92,13 @@ describe("buildItem", () => {
         description: undefined,
       },
     });
+    if (built.ok) expect(Mutation.safeParse({ ...built.mutation, seq: 1 }).success).toBe(true);
+  });
+
+  it("sends urgent only when it is on, as older servers refuse it", () => {
+    expect(buildItem(bucket(), draft, [], ID)).not.toHaveProperty("mutation.urgent", false);
+    const built = buildItem(bucket(), { ...draft, urgent: true }, [], ID);
+    expect(built).toHaveProperty("mutation.urgent", true);
     if (built.ok) expect(Mutation.safeParse({ ...built.mutation, seq: 1 }).success).toBe(true);
   });
 

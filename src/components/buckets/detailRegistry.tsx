@@ -39,6 +39,8 @@ export type DetailsInput = {
   onStatusChange: (v: string) => void;
   onRecurringChange?: (v: RecurringConfig | null) => void;
   onRemindersChange?: (v: number[]) => void;
+  urgent?: boolean;
+  onUrgentChange?: (v: boolean) => void;
 };
 
 export type DetailEntry = {
@@ -55,7 +57,9 @@ export type DetailEntry = {
   needsDate: boolean;
   fieldKey?: string;
   clear?: () => void;
-  editor: (close: () => void) => ReactNode;
+  // One or the other: a chip opens an editor, or goes on and off itself
+  editor?: (close: () => void) => ReactNode;
+  toggle?: () => void;
 };
 
 function remindersLabel(list: number[], allDay: boolean): string {
@@ -126,6 +130,22 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
           onChange={onRemindersChange}
         />
       ),
+    });
+  }
+
+  const { urgent = false, onUrgentChange } = input;
+  if (hasDate && onUrgentChange) {
+    entries.push({
+      id: "urgent",
+      group: "main",
+      name: "urgent",
+      label: "urgent",
+      icon: "alarm",
+      required: false,
+      set: urgent,
+      invalid: false,
+      needsDate: true,
+      toggle: () => onUrgentChange(!urgent),
     });
   }
 

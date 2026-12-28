@@ -60,6 +60,7 @@ export function NewItemEditor({
     recurring: stored.recurring,
     status: stored.status ?? defaultStatus,
     reminders: stored.reminders,
+    urgent: stored.urgent ?? false,
     assigneeIds: resolveAssignees(members, stored.assigneeIds),
     properties: stored.properties,
   }));
@@ -72,6 +73,7 @@ export function NewItemEditor({
       deadline: datePicked || next.deadline !== initial.deadline ? next.deadline : null,
       recurring: next.recurring,
       reminders: next.reminders,
+      urgent: next.urgent,
       assigneeIds: sameIds(next.assigneeIds, everyone) ? null : next.assigneeIds,
       properties: next.properties,
     };
@@ -101,6 +103,7 @@ export function NewItemEditor({
           recurring: sent.recurring,
           properties: Object.keys(sent.properties).length > 0 ? sent.properties : null,
           reminders: sent.reminders,
+          urgent: sent.urgent || undefined,
           assigneeIds: restore.assigneeIds ?? undefined,
           clock: clock.clock,
           description: sent.description.trim() || undefined,

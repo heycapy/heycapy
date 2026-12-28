@@ -201,3 +201,18 @@ it("a new item keeps its notes trimmed, and refuses ones over the limit", async 
   );
   expect(tooLong).toEqual({ ok: false, error: "Notes too long" });
 });
+
+it("urgent is saved on its own and stays through other changes", async () => {
+  const { itemId } = await setUp();
+  const reminderBefore = await reminderOf(itemId);
+  expect((await saved(itemId)).urgent).toBe(false);
+
+  expect(await patchItemAction(itemId, { urgent: true })).toEqual({ ok: true });
+  await patchItemAction(itemId, { title: "pay rent" });
+  const after = await saved(itemId);
+  expect(after).toMatchObject({ urgent: true, title: "pay rent", reminderOffsets: [60] });
+  expect(await reminderOf(itemId)).toEqual(reminderBefore);
+
+  await patchItemAction(itemId, { urgent: false });
+  expect((await saved(itemId)).urgent).toBe(false);
+});

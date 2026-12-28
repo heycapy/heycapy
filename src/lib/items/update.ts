@@ -46,6 +46,7 @@ export function updateItem(
     recurring,
     properties,
     reminders,
+    urgent,
     assigneeIds,
     clock,
   } = patch;
@@ -132,6 +133,7 @@ export function updateItem(
           properties: properties ? JSON.stringify(properties) : null,
         }),
         ...(reminders !== undefined && { reminderOffsets: parsedReminders?.data ?? null }),
+        ...(urgent !== undefined && { urgent }),
         updatedAt: now,
       })
       .where(eq(items.id, itemId))

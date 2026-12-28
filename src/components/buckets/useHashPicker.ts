@@ -42,6 +42,11 @@ export function useHashPicker({
   function openDetail(id: string) {
     const entry = entries.find((candidate) => candidate.id === id);
     if (!entry) return;
+    if (entry.toggle) {
+      entry.toggle();
+      focusTitle();
+      return;
+    }
     setFromHash(true);
     setPanel(entry.id);
     requestAnimationFrame(() =>
@@ -60,11 +65,9 @@ export function useHashPicker({
     }
   }
 
-  const hash: HashPicker = {
-    date: datePart || deadlineDate(new Date().toISOString(), zone),
-    details: entries.filter((entry) => hasDate || !entry.needsDate),
-    onPick,
-  };
+  const date = datePart || deadlineDate(new Date().toISOString(), zone);
+  const details = entries.filter((entry) => hasDate || !entry.needsDate);
+  const hash: HashPicker = { date, details, onPick };
 
   // Typed through the textarea's own input event, so the title's # handling sees it like a keystroke
   function insertHash() {
@@ -77,10 +80,7 @@ export function useHashPicker({
     el.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  const strip = stripOptions(
-    hashOptions("", { now: new Date(), date: hash.date, details: hash.details }),
-    hasDate
-  );
+  const strip = stripOptions(hashOptions("", { now: new Date(), date, details }), hasDate);
 
   function changePanel(next: SetStateAction<DetailPanelId | null>) {
     setFromHash(false);

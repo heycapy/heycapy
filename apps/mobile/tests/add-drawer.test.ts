@@ -37,7 +37,7 @@ const details = (changed: Partial<Draft>, among = people) =>
   detailsOf(withFields, draft(changed), among, ZONE, NOON);
 
 describe("the buttons under the title", () => {
-  it("offer reminders only with a date, and people only when shared", () => {
+  it("offer reminders and urgent only with a date, and people only when shared", () => {
     const ids = (changed: Partial<Draft>, among: Person[]) =>
       details(changed, among).map(({ id }) => id);
     expect(ids({ due: "" }, [you])).toEqual(["due", "repeat", "more"]);
@@ -45,6 +45,7 @@ describe("the buttons under the title", () => {
       "due",
       "repeat",
       "reminders",
+      "urgent",
       "for",
       "more",
     ]);
@@ -62,12 +63,14 @@ describe("the buttons under the title", () => {
       recurring: daily,
       assigned: [2],
       reminders: [],
+      urgent: true,
       properties: { price: 0, site: " " },
     });
     expect(shown.map(({ name, value, set }) => [name, value, set])).toEqual([
       ["due", "tomorrow", true],
       ["repeat", "every day", true],
       ["remind them", "never", true],
+      ["urgent", "on", true],
       ["for", "sam", true],
       ["more details", "", true],
     ]);
@@ -76,6 +79,7 @@ describe("the buttons under the title", () => {
   it("light up only for what differs from the bucket's own", () => {
     expect(details({ due: "2026-12-28", properties: { site: " " } }).map((d) => d.set)).toEqual([
       true,
+      false,
       false,
       false,
       false,

@@ -63,6 +63,7 @@ async function seedRecurring(opts: {
       recurring: opts.recurring ?? MONTHLY,
       properties: opts.properties ?? null,
       reminderOffsets: [60, 0],
+      urgent: true,
     })
     .returning();
   assignEveryone(db, item.id, bucketId);
@@ -123,6 +124,7 @@ describe("the next occurrence", () => {
     const [, next] = await bucketItems(bucketId);
     expect(next.title).toBe("pay rent");
     expect(next.reminderOffsets).toEqual([60, 0]);
+    expect(next.urgent).toBe(true);
     expect(next.recurring).toBe(MONTHLY_ON_13);
     expect(next.properties).toBe(JSON.stringify({ amount: 1200 }));
   });

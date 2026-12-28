@@ -251,6 +251,7 @@ const ITEM_DETAIL_COLUMNS = {
   deadline: items.deadline,
   deadlineTimezone: items.deadlineTimezone,
   reminderOffsets: items.reminderOffsets,
+  urgent: items.urgent,
   recurring: items.recurring,
   properties: items.properties,
   completedAt: items.completedAt,
@@ -290,6 +291,7 @@ type ItemDetailRow = {
   deadline: Date | null;
   deadlineTimezone: string | null;
   reminderOffsets: number[] | null;
+  urgent: boolean;
   recurring: string | null;
   properties: string | null;
   completedAt: Date | null;
@@ -344,6 +346,7 @@ function itemDetails(row: ItemDetailRow, assignees: Assignee[], userId: number, 
       a.userId === userId ? "the user" : memberName({ username: a.username })
     ),
     reminderOffsets: row.reminderOffsets,
+    urgent: row.urgent,
     recurring: parseRecurring(row.recurring),
     properties: row.properties ? (JSON.parse(row.properties) as unknown) : null,
     completedAt: row.completedAt ? localTime(row.completedAt, timezone) : null,
@@ -605,6 +608,7 @@ async function executeToolCallInner(
           ...dueOn(deadline, clock),
           ...initialReminderState(deadline, clock),
           reminderOffsets: reminders.value,
+          urgent: args.urgent === true,
           recurring: recurring ? JSON.stringify(recurring) : null,
           properties: propertiesJson,
           source: "ai",
@@ -661,6 +665,7 @@ async function executeToolCallInner(
         overdueNotifiedAt?: Date | null;
         remindNotBefore?: Date | null;
         reminderOffsets?: number[] | null;
+        urgent?: boolean;
         recurring?: string | null;
         status?: string;
         completedAt?: Date | null;
@@ -729,6 +734,7 @@ async function executeToolCallInner(
         if (!reminders.ok) return reminders.error;
         updates.reminderOffsets = reminders.value;
       }
+      if (typeof args.urgent === "boolean") updates.urgent = args.urgent;
 
       if (args.status !== undefined) {
         const statusName = String(args.status).trim();

@@ -6,6 +6,7 @@ import { parseRecurring } from "@heycapy/core/items/occurrence";
 import { repeatLabel } from "@heycapy/core/items/repeat-label";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
+import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import { FOR_NO_ONE } from "./constants";
@@ -57,6 +58,8 @@ export function ItemRow({
       : null;
   const dueText =
     due && (due.tone === "today" ? `today, ${due.full}` : `${due.state} · ${due.short}`);
+  const tone = TONE_COLOR[due?.tone ?? "later"];
+  const rings = item.urgent && due && due.tone !== "closed";
   const recurring = parseRecurring(item.recurring);
   const repeat = !completed && recurring?.enabled ? `↺ ${repeatLabel(recurring)}` : null;
   const about = [due && repeat, due && bucketName, others?.length === 0 && FOR_NO_ONE].filter(
@@ -94,15 +97,22 @@ export function ItemRow({
             </Text>
           )}
           {(due || about.length > 0) && (
-            <Text size="small" color={TONE_COLOR[due?.tone ?? "later"]}>
-              {dueText}
-              {about.length > 0 && (
-                <Text size="small" color="mutedForeground">
-                  {due && " · "}
-                  {about.join(" · ")}
-                </Text>
+            <View style={styles.due}>
+              {rings && (
+                <View accessibilityLabel="urgent" style={styles.alarm}>
+                  <Icon name="alarm" color={tone} size={14} />
+                </View>
               )}
-            </Text>
+              <Text size="small" color={tone} style={styles.dueText}>
+                {dueText}
+                {about.length > 0 && (
+                  <Text size="small" color="mutedForeground">
+                    {due && " · "}
+                    {about.join(" · ")}
+                  </Text>
+                )}
+              </Text>
+            </View>
           )}
           {remindsAt && (
             <Text size="small" color="mutedForeground">
@@ -117,6 +127,9 @@ export function ItemRow({
 }
 
 const styles = StyleSheet.create({
+  due: { flexDirection: "row", gap: 4 },
+  dueText: { flexShrink: 1 },
+  alarm: { marginTop: 3 },
   row: {
     flexDirection: "row",
     paddingRight: SPACE.medium,

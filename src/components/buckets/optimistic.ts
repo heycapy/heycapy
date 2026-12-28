@@ -21,6 +21,7 @@ export function withPatch(item: ListItem, patch: ItemPatch): ListItem {
   }
   if (patch.status !== undefined) next.status = patch.status;
   if (patch.reminders !== undefined) next.reminderOffsets = patch.reminders;
+  if (patch.urgent !== undefined) next.urgent = patch.urgent;
   if (patch.assigneeIds !== undefined) next.assigneeIds = patch.assigneeIds;
   if (patch.properties !== undefined) {
     next.properties = patch.properties ? JSON.stringify(patch.properties) : null;

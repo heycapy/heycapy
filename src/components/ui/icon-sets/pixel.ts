@@ -1,3 +1,4 @@
+import { AlarmClock } from "pixelarticons/react/AlarmClock.js";
 import { Archive } from "pixelarticons/react/Archive.js";
 import { ArrowLeft } from "pixelarticons/react/ArrowLeft.js";
 import { ArrowUp } from "pixelarticons/react/ArrowUp.js";
@@ -44,6 +45,7 @@ export const PIXEL_ICON_SET: IconSet = {
   size: 12,
   svg: { shapeRendering: "crispEdges" },
   icons: {
+    alarm: AlarmClock,
     archive: Archive,
     "arrow-left": ArrowLeft,
     "arrow-up": ArrowUp,

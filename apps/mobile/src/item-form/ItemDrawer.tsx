@@ -13,7 +13,7 @@ import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
 import { DetailInput, type InputId } from "./DetailInput";
-import { DetailRow } from "./DetailRow";
+import { DetailRow, DetailSwitch } from "./DetailRow";
 import { detailsOf } from "./details";
 import type { Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
@@ -153,6 +153,11 @@ export function ItemDrawer({
       <Group>
         {rows.map((detail) => {
           const { id } = detail;
+          if (id === "urgent") {
+            return (
+              <DetailSwitch key={id} detail={detail} onChange={(urgent) => onChange({ urgent })} />
+            );
+          }
           if (!isMenu(id)) return null;
           const custom = CUSTOM[id];
           return (

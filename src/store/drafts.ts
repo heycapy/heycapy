@@ -10,6 +10,7 @@ export type ItemDraft = {
   status: string | null;
   recurring: RecurringConfig | null;
   reminders: number[] | null;
+  urgent: boolean;
   properties: Record<string, unknown>;
 };
 
@@ -21,6 +22,7 @@ export const EMPTY_DRAFT: ItemDraft = {
   status: null,
   recurring: null,
   reminders: null,
+  urgent: false,
   properties: {},
 };
 
@@ -68,6 +70,7 @@ export function isEmptyDraft(draft: ItemDraft): boolean {
     draft.status === null &&
     draft.recurring === null &&
     draft.reminders === null &&
+    !draft.urgent &&
     Object.keys(draft.properties).length === 0
   );
 }

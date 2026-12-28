@@ -48,6 +48,21 @@ export function ToolButton({ label, onPress, ...face }: Labelled & { onPress: ()
   );
 }
 
+// Goes on and off itself
+export function ToolSwitch({ label, onPress, ...face }: Labelled & { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: face.set ?? false }}
+      onPress={onPress}
+      style={({ pressed }) => pressed && styles.pressed}
+    >
+      <ToolFace {...face} />
+    </Pressable>
+  );
+}
+
 export function ToolMenu({ label, choices, ...face }: Labelled & { choices: MenuChoice[] }) {
   return (
     <Menu choices={choices}>

@@ -170,6 +170,7 @@ describe("inlinePatch", () => {
     recurring: null,
     status: "active",
     reminders: null,
+    urgent: false,
     assigneeIds: [1, 2],
     properties: {},
   };
@@ -182,6 +183,12 @@ describe("inlinePatch", () => {
     expect(inlinePatch(saved, { ...saved, title: "  pay rent " }, null)).toEqual({
       title: "pay rent",
     });
+  });
+
+  it("carries urgent both ways", () => {
+    const urgent = { ...saved, urgent: true };
+    expect(inlinePatch(saved, urgent, null)).toEqual({ urgent: true });
+    expect(inlinePatch(urgent, saved, null)).toEqual({ urgent: false });
   });
 
   it("carries changed notes, trimmed, and null once they are emptied", () => {

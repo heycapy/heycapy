@@ -1,6 +1,7 @@
 type IconSet = { drawn: "filled" | "stroked"; paths: Record<IconName, string> };
 
 export type IconName =
+  | "alarm"
   | "arrow-up"
   | "bell"
   | "brush"
@@ -28,6 +29,8 @@ export const ICON_SETS = {
   pixel: {
     drawn: "filled",
     paths: {
+      alarm:
+        "M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z",
       "arrow-up":
         "M11 20h2V4h-2zm2-12h2V6h-2zm2 2h2V8h-2zm2 2h2v-2h-2zm-6-4H9V6h2zM15 10H7V8h8zm2 2H5v-2h12z",
       bell: "M9 2h6v2H9zM7 4h2v2H7zm8 0h2v2h-2zM5 6h2v7H5zm12 0h2v7h-2zM3 13h2v4H3zm16 0h2v4h-2zM3 15h18v2H3zm5 3h2v2H8zm6 0h2v2h-2zm-4 2h4v2h-4z",
@@ -66,6 +69,8 @@ export const ICON_SETS = {
   line: {
     drawn: "stroked",
     paths: {
+      alarm:
+        "M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 9v4l2 2M5 3 2 6M22 6l-3-3M6.38 18.7 4 21M17.64 18.67 20 21",
       "arrow-up": "m5 12 7-7 7 7M12 19V5",
       bell: "M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
       brush:

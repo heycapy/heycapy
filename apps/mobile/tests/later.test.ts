@@ -85,6 +85,12 @@ const moved = (item: SyncedItem, settings?: typeof QUIET) =>
 
 const ask: NewMutation = { type: "item.remind", id: "a", at: HOUR.toISOString() };
 
+it("knows an urgent item, also from a copy stored before items could be", () => {
+  const { item } = phone("2026-12-27T12:30:00.000Z");
+  expect(item().urgent).toBe(false);
+  expect(item([{ type: "item.patch", id: "a", patch: { urgent: true } }]).urgent).toBe(true);
+});
+
 describe("a reminder that was moved, on the web or from the reminder itself", () => {
   it("is shown while it is waiting, and leaves the date", () => {
     const due = "2026-12-27T12:30:00.000Z";

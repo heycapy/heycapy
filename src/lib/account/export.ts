@@ -244,6 +244,7 @@ export async function buildAccountExport(userId: number, now = new Date()) {
       scheduledAt: i.scheduledAt,
       recurring: parsed(i.recurring),
       reminderOffsets: i.reminderOffsets,
+      urgent: i.urgent,
       fields: parsed(i.properties),
       source: i.source,
       completedAt: i.completedAt,

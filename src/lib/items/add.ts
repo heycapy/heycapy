@@ -34,6 +34,7 @@ export type NewItem = {
   recurring?: RecurringConfig | null;
   properties?: Record<string, unknown> | null;
   reminders?: number[] | null;
+  urgent?: boolean;
   assigneeIds?: number[];
   clock?: string | null;
   description?: string;
@@ -47,7 +48,7 @@ export function addItem(
 ): ActionResult<{ id: ItemId }> {
   const { bucketId, deadline, status, recurring, properties, reminders, assigneeIds, clock } =
     input;
-  const { description } = input;
+  const { description, urgent } = input;
 
   const title = input.title.trim();
   if (!title) return { ok: false, error: "Title is required" };
@@ -104,6 +105,7 @@ export function addItem(
         recurring: recurring?.enabled ? JSON.stringify(recurring) : null,
         properties: properties ? JSON.stringify(properties) : null,
         reminderOffsets: parsedReminders?.data ?? null,
+        urgent,
       })
       .returning({ id: items.id })
       .get();

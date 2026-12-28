@@ -49,6 +49,8 @@ export type WireItem = {
   externalId: string | null;
   externalUrl: string | null;
   reminderOffsets: number[] | null;
+  // Missing on rows a device stored before it was sent
+  urgent?: boolean;
   notifiedAt: string | null;
   overdueNotifiedAt: string | null;
   remindNotBefore: string | null;

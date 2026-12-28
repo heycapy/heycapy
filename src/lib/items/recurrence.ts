@@ -63,6 +63,7 @@ function insertOccurrence(
       deadline,
       deadlineTimezone: seriesZone(from, ctx),
       reminderOffsets: from.reminderOffsets,
+      urgent: from.urgent,
       recurring: JSON.stringify(withAnchor(config, seriesDate(from), seriesZone(from, ctx))),
       source: from.source,
     })

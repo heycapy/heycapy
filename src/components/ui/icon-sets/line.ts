@@ -1,4 +1,5 @@
 import {
+  AlarmClock,
   Archive,
   ArrowLeft,
   ArrowUp,
@@ -45,6 +46,7 @@ export const LINE_ICON_SET: IconSet = {
   size: 16,
   svg: { strokeWidth: 1.75 },
   icons: {
+    alarm: AlarmClock,
     archive: Archive,
     "arrow-left": ArrowLeft,
     "arrow-up": ArrowUp,

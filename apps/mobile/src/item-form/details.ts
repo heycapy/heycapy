@@ -9,7 +9,7 @@ import { reminderName, remindsYou } from "./reminder-times";
 import { repeatName } from "./repeat-choices";
 import { dayText, timeText, type When } from "./when";
 
-export type DetailId = "due" | "repeat" | "reminders" | "for" | "more";
+export type DetailId = "due" | "repeat" | "reminders" | "urgent" | "for" | "more";
 
 // `set`: differs from what a new item in this bucket has
 export type Detail = {
@@ -23,12 +23,12 @@ export type Detail = {
 export const remindersOf = (bucket: SyncedBucket, draft: Draft): number[] =>
   draft.reminders ?? parseNotificationRules(bucket.notificationsRules).defaultReminders;
 
-// Without a date there is nothing to remind about
+// Without a date there is nothing to remind about or ring for
 export function detailIds(bucket: SyncedBucket, draft: Draft, people: Person[]): DetailId[] {
   return [
     "due",
     "repeat",
-    ...(draft.due ? (["reminders"] as const) : []),
+    ...(draft.due ? (["reminders", "urgent"] as const) : []),
     ...(people.length > 1 ? (["for"] as const) : []),
     ...(parseFields(bucket.fieldSchema).length > 0 ? (["more"] as const) : []),
   ];
@@ -73,6 +73,12 @@ export function detailsOf(
             ? "never"
             : reminderName(only, !draft.due.includes("T")),
       set: draft.reminders !== null,
+    },
+    urgent: {
+      icon: "alarm",
+      name: "urgent",
+      value: draft.urgent ? "on" : "off",
+      set: draft.urgent,
     },
     for: {
       icon: "user-plus",

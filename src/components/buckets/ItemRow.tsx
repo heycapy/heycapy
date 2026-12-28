@@ -175,7 +175,9 @@ export function ItemRow({
   const titleLines = item.title.split("\n").filter((line) => line.trim());
   const notesLine = item.description?.split("\n").find((line) => line.trim());
   const badges = fields ? getShowInRowBadges(fields, item.properties) : [];
-  const dueChip = due && <ItemDue due={due} status={item.status} timeOnly={dueTimeOnly} />;
+  const dueChip = due && (
+    <ItemDue due={due} status={item.status} timeOnly={dueTimeOnly} urgent={item.urgent} />
+  );
   const meta = [
     otherClock && <span key="clock">({otherClock})</span>,
     assignees && assignees.length > 0 && (

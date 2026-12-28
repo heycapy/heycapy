@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { bucketColor } from "@/buckets/color";
 import { ListDot } from "@/buckets/ListDot";
-import { ToolButton, ToolMenu } from "@/components/ToolButton";
+import { ToolButton, ToolMenu, ToolSwitch } from "@/components/ToolButton";
 import { TOOL_PADDING } from "@/theme/constants";
 import type { InputId } from "./DetailInput";
 import { detailsOf } from "./details";
@@ -70,6 +70,18 @@ export function AddTools({
       )}
       {detailsOf(bucket, draft, people, zone, now).map(({ id, icon, name, value, set }) => {
         if (id === "due") return null;
+        if (id === "urgent") {
+          return (
+            <ToolSwitch
+              key={id}
+              label={name}
+              icon={icon}
+              text={set ? name : undefined}
+              set={set}
+              onPress={() => onChange({ urgent: !set })}
+            />
+          );
+        }
         return isMenu(id) ? (
           <ToolMenu
             key={id}

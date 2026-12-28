@@ -216,6 +216,7 @@ function itemData(row: Item, assigneeIds: number[]): WireItem {
     externalId: row.externalId,
     externalUrl: row.externalUrl,
     reminderOffsets: row.reminderOffsets,
+    urgent: row.urgent,
     notifiedAt: iso(row.notifiedAt),
     overdueNotifiedAt: iso(row.overdueNotifiedAt),
     remindNotBefore: iso(row.remindNotBefore),

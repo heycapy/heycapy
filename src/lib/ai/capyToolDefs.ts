@@ -12,7 +12,7 @@ import {
 const ITEM_RESULT =
   "Each item comes with everything the item form shows: its custom field values (properties, " +
   "keyed by the bucket's field keys), repeat (recurring), reminders (reminderOffsets, minutes before " +
-  "the deadline; null = the bucket's default reminders), status and createdAt (when it was added). " +
+  "the deadline; null = the bucket's default reminders), urgent, status and createdAt (when it was added). " +
   "assignedTo lists who it's for (an empty list = no one, a plain reminder). deadlineOtherClock is the " +
   "same deadline on the clock of whoever it's assigned to, or the one it was set on, when that " +
   "isn't the user's clock. link opens the item in the app (missing when the app has no address). ";
@@ -193,6 +193,10 @@ export const ITEM_AND_BUCKET_TOOLS: Tool[] = [
             "Common values: 0 (at deadline), 30, 60, 1440 (1 day before), 10080 (1 week before). " +
             "Leave unset to use the bucket's default.",
         },
+        urgent: {
+          type: "boolean",
+          description: "Marks the item as urgent. Only when the user says it is.",
+        },
         ...REPEAT_PROPERTIES,
         allow_past: {
           type: "boolean",
@@ -220,7 +224,7 @@ export const ITEM_AND_BUCKET_TOOLS: Tool[] = [
   {
     name: "update_item",
     description:
-      "Update an existing item's title, notes, deadline, reminders, repeat, or who it's assigned to. " +
+      "Update an existing item's title, notes, deadline, reminders, urgency, repeat, or who it's assigned to. " +
       "Changing only the assignee keeps the deadline where it is; leave deadline out then. " +
       "Only include fields you want to change — omitted fields are left as-is, including each repeat field " +
       "(e.g. only recurring_interval: 2 makes a monthly item every 2 months). " +
@@ -257,6 +261,10 @@ export const ITEM_AND_BUCKET_TOOLS: Tool[] = [
           description:
             "The item's full new list of reminders, as minutes before the deadline " +
             "([] for none), or null to go back to the bucket's default.",
+        },
+        urgent: {
+          type: "boolean",
+          description: "Whether the item is marked as urgent. Only when the user asks for it.",
         },
         ...REPEAT_PROPERTIES,
         clear_recurring: {

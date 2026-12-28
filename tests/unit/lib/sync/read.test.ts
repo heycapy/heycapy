@@ -24,6 +24,7 @@ function item(n: number, over: Partial<ItemData> = {}): StoredRecord {
     externalId: null,
     externalUrl: null,
     reminderOffsets: null,
+    urgent: false,
     notifiedAt: null,
     overdueNotifiedAt: null,
     remindNotBefore: null,

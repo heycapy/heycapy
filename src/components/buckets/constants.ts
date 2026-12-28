@@ -192,7 +192,7 @@ export const VIEW_FADE = {
   gone: { opacity: 0, y: -6 },
 } as const;
 
-export const ITEM_DETAIL_PANELS = ["repeat", "reminders", "assignee", "status"] as const;
+export const ITEM_DETAIL_PANELS = ["repeat", "reminders", "urgent", "assignee", "status"] as const;
 export type ItemDetailPanel = (typeof ITEM_DETAIL_PANELS)[number];
 export type DetailPanelId = ItemDetailPanel | `field:${string}`;
 export const AUTO_CLOSE_FIELD_TYPES: readonly string[] = ["boolean", "select", "date"];

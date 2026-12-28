@@ -38,6 +38,7 @@ function startingDraft(item: ListItem): InlineDraft {
     recurring: parseRecurring(item.recurring),
     status: item.status,
     reminders: item.reminderOffsets,
+    urgent: item.urgent,
     assigneeIds: item.assigneeIds,
     properties: item.properties ? (JSON.parse(item.properties) as Record<string, unknown>) : {},
   };

@@ -18,6 +18,7 @@ const Fields = {
   recurring: Recurring.nullable(),
   properties: Properties.nullable(),
   reminders: z.array(z.number()).nullable(),
+  urgent: z.boolean(),
   assigneeIds: z.array(z.int()),
   clock: z.string().nullable(),
 };
@@ -36,6 +37,7 @@ export const ItemCreate = z.strictObject({
   recurring: Fields.recurring.optional(),
   properties: Fields.properties.optional(),
   reminders: Fields.reminders.optional(),
+  urgent: Fields.urgent.optional(),
   assigneeIds: Fields.assigneeIds.optional(),
   clock: Fields.clock.optional(),
 });
@@ -48,6 +50,7 @@ const Patch = z.strictObject({
   recurring: Fields.recurring.optional(),
   properties: Fields.properties.optional(),
   reminders: Fields.reminders.optional(),
+  urgent: Fields.urgent.optional(),
   assigneeIds: Fields.assigneeIds.optional(),
   clock: Fields.clock.optional(),
 });

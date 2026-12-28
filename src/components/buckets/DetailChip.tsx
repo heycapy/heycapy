@@ -14,6 +14,8 @@ type DetailChipProps = {
   required?: boolean;
   set: boolean;
   open: boolean;
+  // Only for a chip that goes on and off itself
+  pressed?: boolean;
   icon?: IconName;
   dot?: string;
   hint?: string;
@@ -31,6 +33,7 @@ export function DetailChip({
   required,
   set,
   open,
+  pressed,
   icon,
   dot,
   hint,
@@ -53,14 +56,15 @@ export function DetailChip({
         data-field-key={fieldKey}
         active={open}
         pill
-        aria-pressed={undefined}
-        aria-expanded={open}
-        aria-label={set ? `${name}: ${label}` : name}
+        aria-pressed={pressed}
+        aria-expanded={pressed === undefined ? open : undefined}
+        aria-label={set && pressed === undefined ? `${name}: ${label}` : name}
         onClick={onClick}
         aria-describedby={hint ? hintId : undefined}
         className={cn(
           "inline-flex max-w-full items-center gap-1.5",
           set && !open && "text-foreground",
+          pressed && "border-primary/40 bg-primary/10 text-primary hover:text-primary",
           invalid && "border-destructive text-destructive",
           hint && !open && "opacity-50"
         )}

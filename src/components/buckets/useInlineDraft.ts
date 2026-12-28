@@ -62,6 +62,10 @@ export function useInlineDraft(
     });
   }
 
+  function changeUrgent(urgent: boolean) {
+    update({ ...draftRef.current, urgent });
+  }
+
   function setProperty(key: string, value: unknown) {
     update({ ...draft, properties: { ...draft.properties, [key]: value } });
   }
@@ -88,6 +92,7 @@ export function useInlineDraft(
     pickClock,
     changeRepeat,
     changeAssignees,
+    changeUrgent,
     setProperty,
     clearProperty,
     pickZone,

@@ -14,6 +14,7 @@ const date = (value: string | null) => (value === null ? null : new Date(value))
 function reviveItem(d: ItemData) {
   return {
     ...d,
+    urgent: d.urgent ?? false,
     deadline: date(d.deadline),
     scheduledAt: date(d.scheduledAt),
     notifiedAt: date(d.notifiedAt),
@@ -100,6 +101,7 @@ function provisional(
     externalId: null,
     externalUrl: null,
     reminderOffsets: m.reminders ?? null,
+    urgent: m.urgent ?? false,
     notifiedAt: null,
     overdueNotifiedAt: null,
     remindNotBefore: null,
@@ -163,6 +165,7 @@ function patched(
       properties: patch.properties ? JSON.stringify(patch.properties) : null,
     }),
     ...(patch.reminders !== undefined && { reminderOffsets: patch.reminders }),
+    ...(patch.urgent !== undefined && { urgent: patch.urgent }),
     ...(patch.assigneeIds && { assigneeIds: patch.assigneeIds }),
     updatedAt: q.now,
   };

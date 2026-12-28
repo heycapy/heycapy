@@ -55,6 +55,7 @@ export const HANDLES_ESCAPE_SELECTOR = "[data-handles-escape]";
 
 // Every icon set supplies all of these, so swapping sets can never leave a hole
 export const ICON_NAMES = [
+  "alarm",
   "archive",
   "arrow-left",
   "arrow-up",

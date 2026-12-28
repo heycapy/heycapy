@@ -15,6 +15,7 @@ const base: DetailsInput = {
   onStatusChange: vi.fn(),
   onRecurringChange: vi.fn(),
   onRemindersChange: vi.fn(),
+  onUrgentChange: vi.fn(),
 };
 
 const price: FieldDef = {
@@ -31,6 +32,7 @@ it("lists the built-in details in chip order, then the bucket's fields", () => {
   expect(ids({ ...base, fieldChips: fields })).toEqual([
     "repeat",
     "reminders",
+    "urgent",
     "assignee",
     "status",
     "field:price",
@@ -44,6 +46,7 @@ it("leaves out a detail whose handler or data is missing", () => {
     assignee: undefined,
     onRecurringChange: undefined,
     bucketReminders: undefined,
+    onUrgentChange: undefined,
   };
   expect(ids(input)).toEqual([]);
 });
@@ -103,4 +106,8 @@ it("offers a clear action only on a detail that holds a value", () => {
   const empty = Object.fromEntries(buildDetails(base).map((e) => [e.id, e]));
   expect(empty.repeat?.clear).toBeUndefined();
   expect(empty.assignee?.clear).toBeUndefined();
+});
+
+it("offers urgent only with a date", () => {
+  expect(ids({ ...base, datePart: "" })).not.toContain("urgent");
 });
