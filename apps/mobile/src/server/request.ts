@@ -5,12 +5,17 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
+// Either kind of zod schema
+export type Answer<T> = {
+  safeParse: (data: unknown) => { success: true; data: T } | { success: false };
+};
+
 type Call<T> = {
   url: string;
   method: Method;
   body?: unknown;
   token?: string;
-  answer: z.ZodType<T>;
+  answer: Answer<T>;
 };
 
 const Refusal = z.object({ error: z.string() });

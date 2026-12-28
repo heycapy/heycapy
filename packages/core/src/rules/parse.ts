@@ -54,6 +54,16 @@ export function parseFields(fieldSchema: unknown): FieldDef[] {
   }
 }
 
+// Kept along with the fields too
+export function parseNotifyOnArrival(raw: unknown): boolean {
+  try {
+    const parsed = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
+    return (parsed as BucketSchema | null | undefined)?.notifyOnArrival === true;
+  } catch {
+    return false;
+  }
+}
+
 // A bucket keeps when to alert about overdue items along with its fields
 export function parseOverdueRules(raw: unknown): {
   notifyWhenOverdue: boolean;

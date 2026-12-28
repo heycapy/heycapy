@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { FieldDef, ReminderOffsets } from "../rules/schemas";
+import { FieldDef, MemberChannels, ReminderOffsets } from "../rules/schemas";
 
 // Instead of a value: whatever the owner's tweaks say
 export const FROM_TWEAKS = "tweaks";
@@ -14,8 +14,28 @@ export const BucketSettingsPatch = z.strictObject({
   defaultReminders: z.optional(z.union([ReminderOffsets, fromTweaks])),
   repeat: z.optional(z.enum(["once", "daily", FROM_TWEAKS])),
   overdue: z.optional(z.union([z.boolean(), fromTweaks])),
+  // Tells the owner about an item another app sent
+  notifyOnArrival: z.optional(z.boolean()),
   // All of them, in their order
   fields: z.optional(z.array(FieldDef)),
 });
 
 export type BucketSettingsPatch = z.infer<typeof BucketSettingsPatch>;
+
+const Media = MemberChannels.shape.medium;
+
+// Where one person's reminders for the bucket go. While it follows tweaks the picks are theirs
+export const BucketChannelsPatch = z.strictObject({
+  followsTweaks: z.boolean(),
+  medium: Media,
+  webhooks: MemberChannels.shape.webhooks,
+});
+export type BucketChannelsPatch = z.infer<typeof BucketChannelsPatch>;
+
+export const BucketChannels = z.object({
+  ...BucketChannelsPatch.shape,
+  // What can be picked: channels that are set up, and the person's other apps
+  working: Media,
+  apps: z.array(z.object({ id: z.number(), name: z.string() })),
+});
+export type BucketChannels = z.infer<typeof BucketChannels>;

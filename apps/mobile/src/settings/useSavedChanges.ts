@@ -9,7 +9,7 @@ import { NOT_SAVED, SAVE_WAIT_MS } from "./constants";
 import { createSaver } from "./saver";
 
 // Changes are shown at once, on top of what the last sync brought, and sent by themselves
-export function useSavedChanges<Patch extends object>(path: string) {
+export function useSavedChanges<Patch extends object>(path: string, onRefused?: () => void) {
   const { session } = useSession();
   const { refresh } = useSync();
   const [changed, setChanged] = useState<Partial<Patch>>({});
@@ -28,6 +28,7 @@ export function useSavedChanges<Patch extends object>(path: string) {
       onSaved: () => void refresh(),
       onFailed: (error) => {
         setChanged({});
+        onRefused?.();
         Alert.alert(NOT_SAVED, error);
       },
     })

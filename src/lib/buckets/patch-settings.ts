@@ -48,7 +48,7 @@ async function patchRules(
   const bucket = await findOwned(userId, bucketId);
   if (!bucket) return { ok: false, error: "Bucket not found" };
 
-  const { name, defaultReminders, repeat, overdue, ...items } = patch;
+  const { name, defaultReminders, repeat, overdue, notifyOnArrival, ...items } = patch;
   const now = parseBucketSettings(bucket);
   const picked = { defaultReminders, repeat, overdue };
   const useTweaks = (Object.keys(picked) as (keyof typeof picked & FollowableSetting)[]).filter(
@@ -68,10 +68,10 @@ async function patchRules(
       defaultReminders: ownValue(defaultReminders, now.defaultReminders),
       repeat: ownValue(repeat, now.repeat),
     },
-    ...(typeof overdue === "boolean" && {
+    ...((typeof overdue === "boolean" || notifyOnArrival !== undefined) && {
       notificationTriggers: {
-        notifyOnArrival: now.notifyOnArrival,
-        notifyWhenOverdue: overdue,
+        notifyOnArrival: notifyOnArrival ?? now.notifyOnArrival,
+        notifyWhenOverdue: ownValue(overdue, now.notifyWhenOverdue),
         overdueRepeatHours: now.overdueRepeatHours,
         overdueFirstAlertMins: now.overdueFirstAlertMins,
       },

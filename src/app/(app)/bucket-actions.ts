@@ -7,12 +7,12 @@ import { getSession } from "@/lib/auth/session";
 import { requireSession } from "./action-helpers";
 import { db } from "@/lib/db";
 import { buckets, userSettings } from "@/lib/db/schema";
-import { encryptValue, decryptValue, generateWebhookKey } from "@/lib/crypto";
 import { z } from "zod";
 import { BUCKET_SORTS, TELEGRAM_ALIAS_MAX_LENGTH, TELEGRAM_RESERVED_COMMANDS } from "@/constants";
 import { BucketOrder, orderBuckets } from "@/lib/buckets/order";
 import { makeBucketFromTemplate } from "@/lib/buckets/create";
 import { setBucketHidden } from "@/lib/buckets/hide";
+import { getWebhookKey, newWebhookKey } from "@/lib/buckets/webhook-key";
 import { restoreBucket } from "@/lib/buckets/restore";
 import {
   saveBucketSettings,
@@ -240,32 +240,17 @@ export async function rotateWebhookKeyAction(
   bucketId: number
 ): Promise<ActionResult<{ key: string }>> {
   const session = await requireSession();
-
-  const bucket = await db.query.buckets.findFirst({
-    where: (b, { eq: qeq, and: qand }) => qand(qeq(b.id, bucketId), qeq(b.userId, session.userId)),
-  });
-  if (!bucket) return { ok: false, error: "Bucket not found" };
-
-  const key = generateWebhookKey();
-  await db
-    .update(buckets)
-    .set({ webhookKey: encryptValue(key), updatedAt: new Date() })
-    .where(and(eq(buckets.id, bucketId), eq(buckets.userId, session.userId)));
-
-  revalidatePath("/");
-  return { ok: true, key };
+  const result = await newWebhookKey(session.userId, bucketId);
+  if (result.ok) revalidatePath("/");
+  return result;
 }
 
 export async function getWebhookKeyAction(
   bucketId: number
 ): Promise<ActionResult<{ key: string }>> {
   const session = await requireSession();
-
-  const bucket = await db.query.buckets.findFirst({
-    where: (b, { eq: qeq, and: qand }) => qand(qeq(b.id, bucketId), qeq(b.userId, session.userId)),
-  });
-  if (!bucket) return { ok: false, error: "Bucket not found" };
-  if (!bucket.webhookKey) return { ok: false, error: "No webhook key set" };
-
-  return { ok: true, key: decryptValue(bucket.webhookKey) };
+  const result = await getWebhookKey(session.userId, bucketId);
+  if (!result.ok) return result;
+  if (!result.key) return { ok: false, error: "No webhook key set" };
+  return { ok: true, key: result.key };
 }

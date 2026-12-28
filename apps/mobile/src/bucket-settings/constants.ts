@@ -1,14 +1,18 @@
 import type { BucketSettingsPatch } from "@heycapy/core/buckets/settings";
-import type { FieldType } from "@heycapy/core/rules/schemas";
+import type { Channel, FieldType } from "@heycapy/core/rules/schemas";
 import type { IconName } from "@/components/icons";
 
-export const BUCKET_PAGES = ["items", "fields", "reminders", "people"] as const;
+export const BUCKET_PAGES = ["items", "fields", "reminders", "people", "advanced"] as const;
 export type BucketPage = (typeof BUCKET_PAGES)[number];
+// Opened from the advanced page
+export const ADVANCED_PAGES = ["channels", "items from other apps"] as const;
+export type AdvancedPageName = (typeof ADVANCED_PAGES)[number];
 export const PAGE_ICONS: Record<BucketPage, IconName> = {
   items: "list",
   fields: "field",
   reminders: "bell",
   people: "user-plus",
+  advanced: "more",
 };
 
 export const SAME_AS_TWEAKS = "same as tweaks";
@@ -51,3 +55,21 @@ export const NO_FIELDS =
   "items here have a title and a date. a field adds more, like an amount or a link.";
 export const FIELD_NAME_TAKEN = "another field has this name";
 export const NO_CHOICES_YET = "add at least one choice";
+
+export const CHANNEL_NAMES: Record<Channel, string> = {
+  telegram: "telegram",
+  ntfy: "ntfy",
+  email: "email",
+  push: "browser push",
+};
+export const CHANNELS_NOTE = "where your reminders for this bucket go, besides the phone.";
+export const NO_CHANNELS =
+  "nothing is set up yet. telegram, email and more are in tweaks, advanced.";
+export const WEBHOOK_NOTE = "another app can add items here by sending them to its web address.";
+export const ARRIVAL_NOTE = "goes to this bucket's channels.";
+export const KEY_NOTE = "the other app sends this key along, so only it can add items.";
+export const KEY_MASK = "••••••••••••";
+export const NEW_KEY = {
+  title: "make a new key?",
+  message: "the old key stops working, so the other app needs the new one.",
+} as const;

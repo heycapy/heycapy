@@ -1,10 +1,9 @@
 import { useCallback } from "react";
-import type { z } from "zod";
 import { useSession } from "@/auth/SessionProvider";
 import { SERVER } from "./current";
-import { request, type Method, type Result } from "./request";
+import { request, type Answer, type Method, type Result } from "./request";
 
-export type ServerCall<T> = { path: string; method: Method; body?: unknown; answer: z.ZodType<T> };
+export type ServerCall<T> = { path: string; method: Method; body?: unknown; answer: Answer<T> };
 
 // As the person who is signed in
 export function useServerCall() {

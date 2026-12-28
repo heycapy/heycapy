@@ -14,7 +14,16 @@ import { Rows } from "@/settings/Rows";
 import { SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { BucketName } from "./BucketName";
-import { BUCKET_PAGES, PAGE_ICONS, SAME_AS_TWEAKS, SORT_NAMES, type BucketPage } from "./constants";
+import { AdvancedPages } from "./AdvancedPages";
+import {
+  ADVANCED_PAGES,
+  BUCKET_PAGES,
+  PAGE_ICONS,
+  SAME_AS_TWEAKS,
+  SORT_NAMES,
+  type AdvancedPageName,
+  type BucketPage,
+} from "./constants";
 import { FieldPage } from "./FieldPage";
 import { FieldsPage } from "./FieldsPage";
 import { ItemsPage } from "./ItemsPage";
@@ -52,11 +61,11 @@ export function BucketDrawer({
   const styles = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { heading } = useLookParts();
-  const [page, setPage] = useState<BucketPage>();
+  const [page, setPage] = useState<BucketPage | AdvancedPageName>();
   const { defaultReminders, sortBy, fields } = values.settings;
   const editor = useFieldEditor(fields, (next) => onChange({ fields: next }));
   const { draft, leave } = editor;
-  const summary: Record<BucketPage, string> = {
+  const summary: Partial<Record<BucketPage, string>> = {
     items: SORT_NAMES[sortBy],
     fields: String(fields.length),
     reminders:
@@ -67,11 +76,12 @@ export function BucketDrawer({
           ),
     people: String(people.length),
   };
+  const advanced = ADVANCED_PAGES.find((each) => each === page);
   const Content = page === "items" || page === "reminders" ? CONTENT[page] : undefined;
 
   function back() {
     if (draft) leave();
-    else setPage(undefined);
+    else setPage(advanced && "advanced");
   }
 
   useEffect(() => {
@@ -87,7 +97,7 @@ export function BucketDrawer({
     // The drawer takes its height from this view, so it has to stay a real one
     <View collapsable={false} style={[styles.drawer, { paddingBottom: bottom + SPACE.medium }]}>
       <PageBar
-        from={draft ? "fields" : page && bucket.name}
+        from={draft ? "fields" : advanced ? "advanced" : page && bucket.name}
         onBack={back}
         onClose={() => {
           if (leave()) onClose();
@@ -100,6 +110,15 @@ export function BucketDrawer({
           </Text>
         )}
         {page === "people" && <PeoplePage bucket={bucket} people={people} owned={!owner} />}
+        {(page === "advanced" || advanced) && (
+          <AdvancedPages
+            bucketId={bucket.id}
+            page={advanced}
+            onPage={setPage}
+            notifyOnArrival={values.settings.notifyOnArrival}
+            onChange={owner ? undefined : onChange}
+          />
+        )}
         {page === "fields" &&
           (draft ? (
             <FieldPage draft={draft} editor={editor} />
