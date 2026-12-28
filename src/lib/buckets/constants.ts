@@ -30,3 +30,5 @@ export const MEMBER_ERRORS = {
   is_owner: "The owner can't be removed or leave. Make someone else the owner first.",
   name_taken: "They already have a bucket with this name. Rename this one first.",
 } as const;
+
+export const INVITE_GONE = "That invite is already used or gone.";

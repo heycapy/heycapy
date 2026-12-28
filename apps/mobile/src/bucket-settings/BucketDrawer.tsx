@@ -15,6 +15,7 @@ import { COLORS, SPACE } from "@/theme/constants";
 import { BucketName } from "./BucketName";
 import { BUCKET_PAGES, PAGE_ICONS, SAME_AS_TWEAKS, SORT_NAMES, type BucketPage } from "./constants";
 import { ItemsPage } from "./ItemsPage";
+import { PeoplePage } from "./PeoplePage";
 import type { Removal } from "./removal";
 import { RemoveRows } from "./RemoveRows";
 import { RemindersPage } from "./RemindersPage";
@@ -26,7 +27,7 @@ type BucketDrawerProps = {
   bucket: SyncedBucket;
   // Whose bucket it is, undefined when it is this person's own
   owner: Person | undefined;
-  shared: boolean;
+  people: Person[];
   values: BucketValues;
   onChange: (patch: BucketSettingsPatch) => void;
   onRename: (name: string) => Promise<string | undefined>;
@@ -37,7 +38,7 @@ type BucketDrawerProps = {
 export function BucketDrawer({
   bucket,
   owner,
-  shared,
+  people,
   values,
   onChange,
   onRename,
@@ -56,8 +57,9 @@ export function BucketDrawer({
         : remindersText(
             defaultReminders === FROM_TWEAKS ? values.own.defaultReminders : defaultReminders
           ),
+    people: String(people.length),
   };
-  const Content = page && CONTENT[page];
+  const Content = page && page !== "people" ? CONTENT[page] : undefined;
 
   useEffect(() => {
     if (!page) return;
@@ -73,11 +75,14 @@ export function BucketDrawer({
     <View collapsable={false} style={[styles.drawer, { paddingBottom: bottom + SPACE.medium }]}>
       <PageBar from={page && bucket.name} onBack={() => setPage(undefined)} onClose={onClose} />
       <View style={styles.content}>
-        {Content ? (
+        {page && (
+          <Text accessibilityRole="header" style={heading}>
+            {page}
+          </Text>
+        )}
+        {page === "people" && <PeoplePage bucket={bucket} people={people} owned={!owner} />}
+        {Content && (
           <>
-            <Text accessibilityRole="header" style={heading}>
-              {page}
-            </Text>
             <Content {...values} onChange={owner ? undefined : onChange} />
             {owner && (
               <Text size="small" color="mutedForeground">
@@ -85,7 +90,8 @@ export function BucketDrawer({
               </Text>
             )}
           </>
-        ) : (
+        )}
+        {!page && (
           <>
             <BucketName
               name={bucket.name}
@@ -104,7 +110,12 @@ export function BucketDrawer({
               ))}
             </Rows>
             <View style={styles.remove}>
-              <RemoveRows name={bucket.name} owned={!owner} shared={shared} onRemove={onRemove} />
+              <RemoveRows
+                name={bucket.name}
+                owned={!owner}
+                shared={people.length > 1}
+                onRemove={onRemove}
+              />
             </View>
           </>
         )}

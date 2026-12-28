@@ -41,7 +41,7 @@ function OpenBucket({ bucket, people, onClose, onRemoved }: OpenBucketProps) {
     <BucketDrawer
       bucket={bucket}
       owner={owner}
-      shared={people.length > 1}
+      people={people}
       values={values}
       onChange={change}
       onRename={rename}

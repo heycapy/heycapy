@@ -3,7 +3,9 @@ import { requireV1Session } from "@/lib/auth/v1-session";
 import { checkSyncRate } from "@/lib/sync/rate-limit";
 import type { ActionResult } from "@/types/result";
 
-const BucketId = z.coerce.number().int().positive();
+export const Id = z.coerce.number().int().positive();
+
+export const invalidRequest = () => Response.json({ error: "Invalid request" }, { status: 400 });
 
 type BucketCall = { userId: number; bucketId: number };
 
@@ -16,8 +18,8 @@ export async function requireBucketCall(
   if (authErr) return [null, authErr];
   const limited = checkSyncRate("settings", session.userId);
   if (limited) return [null, limited];
-  const id = BucketId.safeParse((await params).id);
-  if (!id.success) return [null, Response.json({ error: "Invalid request" }, { status: 400 })];
+  const id = Id.safeParse((await params).id);
+  if (!id.success) return [null, invalidRequest()];
   return [{ userId: session.userId, bucketId: id.data }, null];
 }
 

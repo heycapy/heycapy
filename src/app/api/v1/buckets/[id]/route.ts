@@ -1,7 +1,7 @@
 import { BucketSettingsPatch } from "@heycapy/core/buckets/settings";
 import { setBucketHidden } from "@/lib/buckets/hide";
 import { patchBucketSettings } from "@/lib/buckets/patch-settings";
-import { changed, requireBucketCall } from "@/lib/buckets/v1-call";
+import { changed, invalidRequest, requireBucketCall } from "@/lib/buckets/v1-call";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export async function PATCH(request: Request, { params }: Context) {
   const [call, refused] = await requireBucketCall(request, params);
   if (refused) return refused;
   const patch = BucketSettingsPatch.safeParse(await request.json().catch(() => null));
-  if (!patch.success) return Response.json({ error: "Invalid request" }, { status: 400 });
+  if (!patch.success) return invalidRequest();
   return changed(await patchBucketSettings(call.userId, call.bucketId, patch.data));
 }
 

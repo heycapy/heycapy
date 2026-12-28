@@ -3,9 +3,11 @@ import { REQUEST_TIMEOUT_MS, UNEXPECTED_ERROR, UNREACHABLE_ERROR } from "./const
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
+export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
 type Call<T> = {
   url: string;
-  method: "GET" | "POST" | "PATCH" | "DELETE";
+  method: Method;
   body?: unknown;
   token?: string;
   answer: z.ZodType<T>;

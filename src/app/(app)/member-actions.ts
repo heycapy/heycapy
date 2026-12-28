@@ -22,15 +22,9 @@ import {
   revokeInvite,
   type PendingInvite,
 } from "@/lib/buckets/invites";
-import { MEMBER_ERRORS } from "@/lib/buckets/constants";
-import { leaveBucketNow } from "@/lib/buckets/leave";
-import {
-  listMembers,
-  removeMember,
-  transferOwnership,
-  type BucketMember,
-  type MemberChangeResult,
-} from "@/lib/buckets/members";
+import { INVITE_GONE } from "@/lib/buckets/constants";
+import { leaveBucketNow, removeMemberNow, transferOwnershipNow } from "@/lib/buckets/membership";
+import { listMembers, type BucketMember } from "@/lib/buckets/members";
 
 const InviteCode = z.string().max(64);
 
@@ -39,10 +33,6 @@ const JOIN_ERRORS = {
   invalid: "That code isn't valid or has expired.",
   full: "That bucket is full.",
 } as const;
-
-function memberChange(result: MemberChangeResult): ActionResult {
-  return result.ok ? { ok: true } : { ok: false, error: MEMBER_ERRORS[result.reason] };
-}
 
 export async function joinBucketAction(
   code: string
@@ -81,7 +71,7 @@ export async function createInviteAction(
 export async function revokeInviteAction(inviteId: number): Promise<ActionResult> {
   const session = await requireSession();
   if (!(await revokeInvite(session.userId, inviteId))) {
-    return { ok: false, error: "That invite is already used or gone." };
+    return { ok: false, error: INVITE_GONE };
   }
   return { ok: true };
 }
@@ -129,12 +119,8 @@ export async function removeMemberAction(
   memberId: number
 ): Promise<ActionResult> {
   const session = await requireSession();
-  const result = memberChange(removeMember(session.userId, bucketId, memberId));
-  if (result.ok) {
-    refreshBucketReminders(db, bucketId);
-    dataEvents.emit("refresh", memberId);
-    revalidatePath("/");
-  }
+  const result = removeMemberNow(session.userId, bucketId, memberId);
+  if (result.ok) revalidatePath("/");
   return result;
 }
 
@@ -150,11 +136,7 @@ export async function transferOwnershipAction(
   newOwnerId: number
 ): Promise<ActionResult> {
   const session = await requireSession();
-  const result = memberChange(transferOwnership(session.userId, bucketId, newOwnerId));
-  if (result.ok) {
-    refreshBucketReminders(db, bucketId);
-    dataEvents.emit("refresh", newOwnerId);
-    revalidatePath("/");
-  }
+  const result = transferOwnershipNow(session.userId, bucketId, newOwnerId);
+  if (result.ok) revalidatePath("/");
   return result;
 }

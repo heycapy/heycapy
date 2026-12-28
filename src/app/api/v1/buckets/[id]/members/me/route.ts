@@ -1,4 +1,4 @@
-import { leaveBucketNow } from "@/lib/buckets/leave";
+import { leaveBucketNow } from "@/lib/buckets/membership";
 import { changed, requireBucketCall } from "@/lib/buckets/v1-call";
 
 export const runtime = "nodejs";
