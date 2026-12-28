@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatEvent, ChatMessage } from "@heycapy/core/capy/chat";
 import { agree, hasAgreed } from "@/capy/agreed";
-import { capyButtonShown, showCapyButton } from "@/capy/capy-button";
 import { chatDay } from "@/capy/chat-day";
 import { createChatStore } from "@/capy/chat-store";
 import { streamChat, type StreamFetch } from "@/capy/chat-stream";
@@ -211,14 +210,6 @@ describe("the open chat", () => {
 });
 
 describe("what is kept on the phone", () => {
-  it("shows capy's button until it is hidden", () => {
-    expect(capyButtonShown()).toBe(true);
-    showCapyButton(false);
-    expect(capyButtonShown()).toBe(false);
-    showCapyButton(true);
-    expect(capyButtonShown()).toBe(true);
-  });
-
   it("asks each person once", () => {
     agree(1);
     expect([hasAgreed(1), hasAgreed(2)]).toEqual([true, false]);

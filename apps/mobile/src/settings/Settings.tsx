@@ -10,6 +10,7 @@ import { PAGES, type Page } from "./constants";
 import { PageBar } from "./PageBar";
 import { PageRow } from "./PageRow";
 import { AccountPage } from "./pages/AccountPage";
+import { BarPage } from "./pages/BarPage";
 import { CapyPage } from "./pages/CapyPage";
 import { GeneralPage } from "./pages/GeneralPage";
 import { LookPage } from "./pages/LookPage";
@@ -19,6 +20,7 @@ import { RemindersPage } from "./pages/RemindersPage";
 const CONTENT: Record<Page, ComponentType> = {
   general: GeneralPage,
   look: LookPage,
+  "bottom bar": BarPage,
   reminders: RemindersPage,
   capy: CapyPage,
   account: AccountPage,
@@ -27,6 +29,7 @@ const CONTENT: Record<Page, ComponentType> = {
 const ICONS: Record<Page, IconName> = {
   general: "sliders",
   look: "brush",
+  "bottom bar": "bar",
   reminders: "bell",
   capy: "chat",
   account: "user",

@@ -11,7 +11,7 @@ export const PANEL_MAX_WIDTH = 400;
 export const PANEL_SWIPE_PART = 0.5;
 export const PANEL_SWIPE_DISTANCE = 12;
 
-export const PAGES = ["general", "look", "reminders", "capy", "account"] as const;
+export const PAGES = ["general", "look", "bottom bar", "reminders", "capy", "account"] as const;
 export type Page = (typeof PAGES)[number];
 
 // The list the app starts on

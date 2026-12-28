@@ -39,3 +39,14 @@ export const EVENING = 18 * 60;
 export const MONDAY = 1;
 
 export const UNDO_MS = 5_000;
+
+// The bottom bar from left to right, until someone arranges it
+export const BAR_BUTTONS = ["lists", "capy", "add"] as const;
+export type BarButton = (typeof BAR_BUTTONS)[number];
+export const HIDEABLE_BUTTONS: readonly BarButton[] = ["capy"];
+export const BAR_BUTTON_NAMES: Record<BarButton, string> = {
+  lists: "list picker",
+  capy: "capy",
+  add: "add",
+};
+export const BOTTOM_BAR_KEY = "bottomBar";

@@ -1,4 +1,3 @@
-export const CAPY_BUTTON_KEY = "capyButton";
 export const CHAT_AGREED_KEY = "chatAgreed";
 // The server sends something every 15 seconds, so this long without a word means it is gone
 export const CHAT_SILENCE_MS = 45_000;
