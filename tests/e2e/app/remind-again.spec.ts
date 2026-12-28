@@ -11,6 +11,7 @@ import {
 } from "../helpers/buckets";
 import { daysFromNow, enableWebhook, postItem } from "../helpers/webhook";
 import { E2E_DATABASE_FILE, E2E_JWT_SECRET } from "../helpers/env";
+import { formatShortTime } from "@/lib/format-date";
 import { signReminderAction } from "@/lib/reminders/action-token";
 
 test.use({ storageState: authState("remind-again") });
@@ -50,11 +51,16 @@ test("remind again from an email shows on the item and in its history, and can b
   const itemId = await addDatedItem(page, title);
 
   await page.goto(emailLink(itemId));
+  const tapped = Date.now();
   await page.getByRole("button", { name: "[ remind me again in 15 min ]" }).click();
   await expect(page.getByRole("status")).toContainText(`"${title}" — I'll remind you again`);
 
   await page.goto("/");
-  await expect(itemRow(page, title)).toContainText(/⏰ again \w{3} \d+/);
+  // From the tap, though the item itself is only due in two days
+  const again = [15, 16].map((mins) =>
+    formatShortTime(new Date(tapped + mins * 60_000), new Date(tapped))
+  );
+  await expect(itemRow(page, title)).toContainText(new RegExp(`⏰ again (${again.join("|")})`));
 
   const details = await openReminderDetails(page, title);
   await expect(details).toContainText("asked from email");
