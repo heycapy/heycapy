@@ -21,7 +21,11 @@ export function DetailRow({ detail, choices, children }: DetailRowProps) {
         >
           <Icon name={detail.icon} color="mutedForeground" />
           <Text>{detail.name}</Text>
-          <Text color="mutedForeground" numberOfLines={1} style={styles.value}>
+          <Text
+            color="mutedForeground"
+            numberOfLines={detail.short ? undefined : 1}
+            style={styles.value}
+          >
             {detail.value}
           </Text>
           <Icon name="choose" color="mutedForeground" size={16} />
@@ -35,6 +39,7 @@ export function DetailRow({ detail, choices, children }: DetailRowProps) {
 const styles = StyleSheet.create({
   row: {
     minHeight: 52,
+    paddingVertical: SPACE.small,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,

@@ -36,7 +36,14 @@ export const FIELDS_HEIGHT = 0.22;
 export const NOTES_HEIGHT = 96;
 
 export const MAX_REPEAT_INTERVAL = 999;
-export const FIRST_REMINDER_UNIT_MINS = 60;
+// The units on the reminder's wheel, and how far the amount goes for each
+export const REMINDER_UNITS = [
+  { mins: 1, label: "minutes", max: 120 },
+  { mins: 60, label: "hours", max: 48 },
+  { mins: 24 * 60, label: "days", max: 90 },
+  { mins: 7 * 24 * 60, label: "weeks", max: 12 },
+] as const;
+export const FIRST_REMINDER = { amount: 30, unit: 1 };
 // The reminders offered before any others, in minutes before
 export const REMINDER_CHOICES = [0, 15, 60, 1440, 10080];
 

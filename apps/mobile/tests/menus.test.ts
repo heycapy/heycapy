@@ -4,6 +4,7 @@ import { MAX_REMINDERS_PER_ITEM } from "@heycapy/core/reminders/constants";
 import { newDraft, type Draft } from "@/item-form/draft";
 import { menuOf, type CustomId, type MenuId } from "@/item-form/menus";
 import type { Person } from "@/item-form/people";
+import { reminderTimes } from "@/item-form/reminder-times";
 
 const ZONE = "Asia/Kolkata";
 const NOON = new Date("2026-12-27T06:30:00.000Z");
@@ -24,6 +25,7 @@ function open(id: MenuId, changed: Partial<Draft> = {}) {
       people: [you, sam],
       draft,
       now: NOON,
+      timeOf: reminderTimes({ bucket, people: [you], draft, settings: undefined, now: NOON }),
       onChange: (next) => void (draft = { ...draft, ...next }),
       onCustom: (custom) => void customs.push(custom),
     });
@@ -76,6 +78,20 @@ describe("the reminder menu", () => {
     expect(reminders.ticked()).toEqual([first]);
     reminders.pick(first);
     expect(reminders.draft().reminders).toEqual([]);
+  });
+
+  it("says when each one goes out", () => {
+    const labels = open("reminders", { due: "2026-12-30T09:30:00.000Z" })
+      .menu()
+      .map(({ label }) => label);
+    expect(labels).toEqual([
+      "when it's due · 3 pm",
+      "15 min before · 2:45 pm",
+      "1 hour before · 2 pm",
+      "1 day before · tue 29 dec, 3 pm",
+      "1 week before · wed 23 dec 2026, 3 pm",
+      "custom…",
+    ]);
   });
 
   it("only lets go of one when there is no room for more", () => {

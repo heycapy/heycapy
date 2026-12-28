@@ -9,6 +9,7 @@ import { detailsOf } from "./details";
 import type { Draft } from "./draft";
 import { isMenu, menuOf } from "./menus";
 import type { Person } from "./people";
+import type { ReminderTimes } from "./reminder-times";
 
 type AddToolsProps = {
   buckets: SyncedBucket[];
@@ -16,6 +17,7 @@ type AddToolsProps = {
   people: Person[];
   draft: Draft;
   zone: string;
+  timeOf: ReminderTimes;
   panel: InputId | null;
   // The bucket's own fields are shown
   more: boolean;
@@ -35,6 +37,7 @@ export function AddTools({
   people,
   draft,
   zone,
+  timeOf,
   panel,
   more,
   onChange,
@@ -68,21 +71,23 @@ export function AddTools({
           }))}
         />
       )}
-      {detailsOf(bucket, draft, people, zone, now).map(({ id, icon, name, value, set }) => {
-        if (id === "due") return null;
-        return isMenu(id) ? (
-          <ToolMenu
-            key={id}
-            label={`${name}, ${value}`}
-            icon={icon}
-            text={set ? value : undefined}
-            set={set}
-            choices={menuOf(id, { bucket, people, draft, now, onChange, onCustom })}
-          />
-        ) : (
-          <ToolButton key={id} label={name} icon={icon} set={set} open={more} onPress={onMore} />
-        );
-      })}
+      {detailsOf(bucket, draft, people, zone, now, timeOf).map(
+        ({ id, icon, name, value, short, set }) => {
+          if (id === "due") return null;
+          return isMenu(id) ? (
+            <ToolMenu
+              key={id}
+              label={`${name}, ${value}`}
+              icon={icon}
+              text={set ? (short ?? value) : undefined}
+              set={set}
+              choices={menuOf(id, { bucket, people, draft, now, timeOf, onChange, onCustom })}
+            />
+          ) : (
+            <ToolButton key={id} label={name} icon={icon} set={set} open={more} onPress={onMore} />
+          );
+        }
+      )}
     </ScrollView>
   );
 }

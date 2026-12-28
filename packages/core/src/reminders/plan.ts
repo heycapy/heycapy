@@ -82,7 +82,16 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
 }
 
 export function inputsFor(
-  item: SyncedItem,
+  item: Pick<
+    SyncedItem,
+    | "deadline"
+    | "deadlineTimezone"
+    | "status"
+    | "remindNotBefore"
+    | "notifiedAt"
+    | "overdueNotifiedAt"
+    | "reminderOffsets"
+  >,
   bucket: SyncedBucket,
   settings: WireReminderSettings | undefined,
   deviceZone: string

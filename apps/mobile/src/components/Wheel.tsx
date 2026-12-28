@@ -1,0 +1,41 @@
+import { StyleSheet } from "react-native";
+import { Host, Picker, Text } from "@expo/ui/swift-ui";
+import { clipped, frame, labelsHidden, pickerStyle, tag } from "@expo/ui/swift-ui/modifiers";
+
+export type WheelProps = {
+  label: string;
+  value: number;
+  options: readonly { value: number; label: string }[];
+  onChange: (value: number) => void;
+};
+
+const HEIGHT = 160;
+
+// The iPhone's own wheel. Each has a host of its own, whose edges keep a wheel next to it from
+// taking its touches
+export function Wheel({ label, value, options, onChange }: WheelProps) {
+  return (
+    <Host colorScheme="dark" style={styles.wheel}>
+      <Picker
+        label={label}
+        selection={value}
+        onSelectionChange={onChange}
+        modifiers={[
+          pickerStyle("wheel"),
+          frame({ maxWidth: Infinity }),
+          frame({ height: HEIGHT }),
+          clipped(),
+          labelsHidden(),
+        ]}
+      >
+        {options.map((option) => (
+          <Text key={option.value} modifiers={[tag(option.value)]}>
+            {option.label}
+          </Text>
+        ))}
+      </Picker>
+    </Host>
+  );
+}
+
+const styles = StyleSheet.create({ wheel: { flex: 1, height: HEIGHT } });

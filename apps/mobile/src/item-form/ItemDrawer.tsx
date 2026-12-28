@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { parseFields } from "@heycapy/core/rules/parse";
+import type { WireReminderSettings } from "@heycapy/core/sync/wire";
 import { bucketColor } from "@/buckets/color";
 import { TickMark } from "@/buckets/TickMark";
 import { Group } from "@/components/Group";
@@ -19,6 +20,7 @@ import { FieldRows } from "./FieldRows";
 import { isMenu, menuOf, type CustomId, type MenuId } from "./menus";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
+import { reminderTimes } from "./reminder-times";
 import { withPickedDue } from "./title";
 import { cityOf } from "./when";
 import { WhenTools } from "./WhenTools";
@@ -35,6 +37,7 @@ type ItemDrawerProps = {
   bucket: SyncedBucket;
   people: Person[];
   draft: Draft;
+  settings: WireReminderSettings | undefined;
   done: boolean;
   error: string | null;
   onChange: (changed: Partial<Draft>) => void;
@@ -47,6 +50,7 @@ export function ItemDrawer({
   bucket,
   people,
   draft,
+  settings,
   done,
   error,
   onChange,
@@ -59,7 +63,8 @@ export function ItemDrawer({
   const zone = clockFor(people, draft.assigned);
   const theirs = otherClock(people, draft.assigned);
   const now = new Date();
-  const rows = detailsOf(bucket, draft, people, zone, now);
+  const timeOf = reminderTimes({ bucket, people, draft, settings, now });
+  const rows = detailsOf(bucket, draft, people, zone, now, timeOf);
 
   function toggle(id: InputId) {
     Keyboard.dismiss();
@@ -70,8 +75,10 @@ export function ItemDrawer({
     <DetailInput
       id={id}
       bucket={bucket}
+      people={people}
       draft={draft}
       zone={zone}
+      timeOf={timeOf}
       onChange={onChange}
       onClose={() => setOpen(null)}
     />
@@ -147,6 +154,7 @@ export function ItemDrawer({
                 people,
                 draft,
                 now,
+                timeOf,
                 onChange,
                 onCustom: (next) => (next === null ? setOpen(null) : toggle(next)),
               })}

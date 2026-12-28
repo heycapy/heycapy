@@ -23,7 +23,7 @@ type EditItemFormProps = {
 };
 
 export function EditItemForm({ bucket, people, item, current, onClose }: EditItemFormProps) {
-  const { change } = useSync();
+  const { snapshot, change } = useSync();
   const { toggle, remove } = useItemActions();
   const [draft, setDraft] = useState(() => draftOf(item, people));
   const [leaving, setLeaving] = useState(false);
@@ -86,6 +86,7 @@ export function EditItemForm({ bucket, people, item, current, onClose }: EditIte
       bucket={bucket}
       people={people}
       draft={draft}
+      settings={snapshot?.reminderSettings}
       done={(current ?? item).status === ITEM_STATUS.completed}
       error={current ? problem : ITEM_GONE}
       onChange={(next: Partial<Draft>) => setDraft({ ...draft, ...next })}

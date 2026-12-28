@@ -22,7 +22,7 @@ type AddItemFormProps = {
 };
 
 export function AddItemForm({ records, from, buckets, first, onClose }: AddItemFormProps) {
-  const { userId, change } = useSync();
+  const { snapshot, userId, change } = useSync();
   const [kept] = useState(() => readDraft(userId, from));
   const [bucketId, setBucketId] = useState(kept?.bucketId ?? first.id);
   const bucket = buckets.find((b) => b.id === bucketId) ?? first;
@@ -87,6 +87,7 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
       bucket={bucket}
       people={people}
       draft={draft}
+      settings={snapshot?.reminderSettings}
       panel={panel}
       more={more}
       error={error}

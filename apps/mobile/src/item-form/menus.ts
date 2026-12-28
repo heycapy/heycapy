@@ -1,7 +1,7 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
 import { MAX_REMINDERS_PER_ITEM } from "@heycapy/core/reminders/constants";
-import { describeReminder, withReminder } from "@heycapy/core/reminders/custom";
+import { withReminder } from "@heycapy/core/reminders/custom";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { MenuChoice } from "@/components/Menu";
@@ -9,6 +9,7 @@ import { REMINDER_CHOICES } from "./constants";
 import { remindersOf, type DetailId } from "./details";
 import type { Draft } from "./draft";
 import { assignedIds, clockFor, toggled, type Person } from "./people";
+import { reminderName, reminderTimeText, type ReminderTimes } from "./reminder-times";
 import { isChoice, isCustom, repeatChoices } from "./repeat-choices";
 import { withAssigned, withPickedRepeat } from "./title";
 import { todayIn } from "./when";
@@ -21,6 +22,7 @@ type MenuContext = {
   people: Person[];
   draft: Draft;
   now: Date;
+  timeOf: ReminderTimes;
   onChange: (changed: Partial<Draft>) => void;
   // What a menu has no room for, null once a plain choice is made instead
   onCustom: (id: CustomId | null) => void;
@@ -55,15 +57,17 @@ function repeatMenu({ people, draft, now, onChange, onCustom }: MenuContext): Me
   }));
 }
 
-function reminderMenu({ bucket, draft, onChange, onCustom }: MenuContext): MenuChoice[] {
+function reminderMenu({ bucket, draft, timeOf, onChange, onCustom }: MenuContext): MenuChoice[] {
   const reminders = remindersOf(bucket, draft);
   const full = reminders.length >= MAX_REMINDERS_PER_ITEM;
   const offered = [...new Set([...REMINDER_CHOICES, ...reminders])].sort((a, b) => a - b);
   return [
     ...offered.map((mins) => {
       const picked = reminders.includes(mins);
+      const name = reminderName(mins, !draft.due.includes("T"));
+      const time = timeOf(mins);
       return {
-        label: describeReminder(mins, !draft.due.includes("T")),
+        label: time ? `${name} · ${reminderTimeText(time)}` : name,
         picked,
         disabled: full && !picked,
         onPick: () =>

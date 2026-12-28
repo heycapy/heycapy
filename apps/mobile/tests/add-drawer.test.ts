@@ -4,6 +4,7 @@ import { REPEAT_PRESETS } from "@heycapy/core/items/constants";
 import { detailsOf, dueText } from "@/item-form/details";
 import { newDraft, type Draft } from "@/item-form/draft";
 import type { Person } from "@/item-form/people";
+import { reminderTimes } from "@/item-form/reminder-times";
 import { withBucketChanged, withTitle } from "@/item-form/title";
 
 const ZONE = "Asia/Kolkata";
@@ -33,8 +34,10 @@ const you: Person = { userId: 1, name: "you", isYou: true, timezone: ZONE };
 const sam: Person = { userId: 2, name: "sam", isYou: false, timezone: "Europe/London" };
 const people = [you, sam];
 const draft = (changed: Partial<Draft> = {}): Draft => ({ ...newDraft(bucket), ...changed });
+const timesFor = (of: Draft) =>
+  reminderTimes({ bucket: withFields, people, draft: of, settings: undefined, now: NOON });
 const details = (changed: Partial<Draft>, among = people) =>
-  detailsOf(withFields, draft(changed), among, ZONE, NOON);
+  detailsOf(withFields, draft(changed), among, ZONE, NOON, timesFor(draft(changed)));
 
 describe("the buttons under the title", () => {
   it("offer reminders only with a date, and people only when shared", () => {
@@ -51,7 +54,14 @@ describe("the buttons under the title", () => {
   });
 
   it("offer more only for a bucket with fields of its own", () => {
-    const plain = detailsOf(bucket, draft({ due: "" }), [you], ZONE, NOON);
+    const plain = detailsOf(
+      bucket,
+      draft({ due: "" }),
+      [you],
+      ZONE,
+      NOON,
+      timesFor(draft({ due: "" }))
+    );
     expect(plain.map(({ id }) => id)).toEqual(["due", "repeat"]);
   });
 
@@ -67,7 +77,7 @@ describe("the buttons under the title", () => {
     expect(shown.map(({ name, value, set }) => [name, value, set])).toEqual([
       ["due", "tomorrow", true],
       ["repeat", "every day", true],
-      ["reminders", "none", true],
+      ["remind them", "never", true],
       ["for", "sam", true],
       ["more details", "", true],
     ]);
@@ -81,7 +91,11 @@ describe("the buttons under the title", () => {
       false,
       false,
     ]);
-    expect(details({ due: "2026-12-28" })[2]?.value).toBe("2");
+    expect(details({ due: "2026-12-28" })[2]).toMatchObject({
+      name: "remind me",
+      value: "8 am\n9 am",
+      short: "2 times",
+    });
   });
 });
 

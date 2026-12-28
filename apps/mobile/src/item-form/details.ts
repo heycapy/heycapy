@@ -1,18 +1,26 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { dateShortcuts } from "@heycapy/core/items/edit-draft";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
-import { describeReminder } from "@heycapy/core/reminders/custom";
 import { parseFields, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
 import { filledIn, type Draft } from "./draft";
 import { assignedIds, type Person } from "./people";
+import { remindsYou, reminderTimeText, type ReminderTimes } from "./reminder-times";
 import { dayText, timeText, type When } from "./when";
 
 export type DetailId = "due" | "repeat" | "reminders" | "for" | "more";
 
 // `set`: differs from what a new item in this bucket has
-export type Detail = { id: DetailId; icon: IconName; name: string; value: string; set: boolean };
+export type Detail = {
+  id: DetailId;
+  icon: IconName;
+  name: string;
+  value: string;
+  // For where there is only one line
+  short?: string;
+  set: boolean;
+};
 
 export const remindersOf = (bucket: SyncedBucket, draft: Draft): number[] =>
   draft.reminders ?? parseNotificationRules(bucket.notificationsRules).defaultReminders;
@@ -41,14 +49,18 @@ export function detailsOf(
   draft: Draft,
   people: Person[],
   zone: string,
-  now: Date
+  now: Date,
+  timeOf: ReminderTimes
 ): Detail[] {
   const due = draft.due ? dueText(draft.due, zone, now) : undefined;
   const names = assignedIds(people, draft.assigned).flatMap(
     (id) => people.find((p) => p.userId === id)?.name ?? []
   );
   const reminders = remindersOf(bucket, draft);
-  const [only] = reminders;
+  const times = reminders.flatMap((mins) => {
+    const time = timeOf(mins);
+    return time ? [reminderTimeText(time)] : [];
+  });
   const details: Record<DetailId, Omit<Detail, "id">> = {
     due: { icon: "calendar", name: "due", value: due ?? "no date", set: due !== undefined },
     repeat: {
@@ -59,11 +71,9 @@ export function detailsOf(
     },
     reminders: {
       icon: "bell",
-      name: "reminders",
-      value:
-        only !== undefined && reminders.length === 1
-          ? describeReminder(only, !draft.due.includes("T"))
-          : String(reminders.length || "none"),
+      name: remindsYou(people, draft.assigned) ? "remind me" : "remind them",
+      value: times.join("\n") || "never",
+      short: times.length > 1 ? `${times.length} times` : undefined,
       set: draft.reminders !== null,
     },
     for: {

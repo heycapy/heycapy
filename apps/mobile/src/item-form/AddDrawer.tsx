@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { parseFields } from "@heycapy/core/rules/parse";
+import type { WireReminderSettings } from "@heycapy/core/sync/wire";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useKeyboardShown } from "@/components/use-keyboard-shown";
@@ -25,6 +26,7 @@ import type { Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
+import { reminderTimes } from "./reminder-times";
 import { withPickedDue, withTitle } from "./title";
 import { cityOf } from "./when";
 import { WhenTools } from "./WhenTools";
@@ -34,6 +36,7 @@ type AddDrawerProps = {
   bucket: SyncedBucket;
   people: Person[];
   draft: Draft;
+  settings: WireReminderSettings | undefined;
   // What is open in the keyboard's place
   panel: InputId | null;
   // The bucket's own fields are shown
@@ -52,6 +55,7 @@ export function AddDrawer({
   bucket,
   people,
   draft,
+  settings,
   panel,
   more,
   error,
@@ -66,6 +70,7 @@ export function AddDrawer({
   const { height } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
   const zone = clockFor(people, draft.assigned);
+  const timeOf = reminderTimes({ bucket, people, draft, settings, now: new Date() });
   const theirs = otherClock(people, draft.assigned);
   const typing = useKeyboardShown(true);
   const fields = parseFields(bucket.fieldSchema);
@@ -145,6 +150,7 @@ export function AddDrawer({
           people={people}
           draft={draft}
           zone={zone}
+          timeOf={timeOf}
           panel={panel}
           more={more}
           onChange={onChange}
@@ -180,8 +186,10 @@ export function AddDrawer({
           <DetailInput
             id={panel}
             bucket={bucket}
+            people={people}
             draft={draft}
             zone={zone}
+            timeOf={timeOf}
             onChange={onChange}
             onClose={close}
           />
