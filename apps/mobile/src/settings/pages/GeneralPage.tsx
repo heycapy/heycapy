@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Group } from "@/components/Group";
 import { ChoiceRow } from "../ChoiceRow";
 import { START_LISTS, type StartList } from "../constants";
+import { Rows } from "../Rows";
 import { savedStartList, saveStartList } from "../start-list";
 
 export function GeneralPage() {
@@ -13,8 +13,8 @@ export function GeneralPage() {
   }
 
   return (
-    <Group>
+    <Rows>
       <ChoiceRow label="open the app on" value={startList} options={START_LISTS} onPick={pick} />
-    </Group>
+    </Rows>
   );
 }

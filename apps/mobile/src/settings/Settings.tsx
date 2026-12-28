@@ -1,8 +1,8 @@
 import type { ComponentType } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Group } from "@/components/Group";
 import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useLook, useLookParts } from "@/looks/LookProvider";
@@ -13,6 +13,7 @@ import { PageRow } from "./PageRow";
 import { AccountPage } from "./pages/AccountPage";
 import { GeneralPage } from "./pages/GeneralPage";
 import { LookPage } from "./pages/LookPage";
+import { Rows } from "./Rows";
 import { RemindersPage } from "./pages/RemindersPage";
 
 const CONTENT: Record<Page, ComponentType> = {
@@ -20,6 +21,13 @@ const CONTENT: Record<Page, ComponentType> = {
   look: LookPage,
   reminders: RemindersPage,
   account: AccountPage,
+};
+
+const ICONS: Record<Page, IconName> = {
+  general: "sliders",
+  look: "brush",
+  reminders: "bell",
+  account: "user",
 };
 
 type SettingsProps = {
@@ -59,17 +67,23 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
         key={page}
         contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}
       >
-        <Text accessibilityRole="header" style={[heading, styles.title]}>
+        <Text accessibilityRole="header" style={heading}>
           {page ?? "tweaks"}
         </Text>
         {Content ? (
           <Content />
         ) : (
-          <Group>
+          <Rows>
             {PAGES.map((each) => (
-              <PageRow key={each} label={each} value={values[each]} onPress={() => onPage(each)} />
+              <PageRow
+                key={each}
+                icon={ICONS[each]}
+                label={each}
+                value={values[each]}
+                onPress={() => onPage(each)}
+              />
             ))}
-          </Group>
+          </Rows>
         )}
       </ScrollView>
     </View>
@@ -84,9 +98,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: SPACE.medium,
   },
-  back: { minHeight: CONTROL_HEIGHT, flexDirection: "row", alignItems: "center", gap: 4 },
+  // Its arrow has room around it, this lines it up with the title
+  back: {
+    marginLeft: -8,
+    minHeight: CONTROL_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
   done: { marginLeft: "auto" },
   pressed: { opacity: 0.6 },
   content: { gap: SPACE.medium, padding: SPACE.medium },
-  title: { paddingHorizontal: 4 },
 });

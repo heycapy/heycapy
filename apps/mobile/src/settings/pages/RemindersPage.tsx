@@ -1,10 +1,10 @@
 import { Linking, StyleSheet, View } from "react-native";
-import { Group } from "@/components/Group";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "@/reminders/constants";
 import { useReminders } from "@/reminders/RemindersProvider";
 import { SPACE } from "@/theme/constants";
+import { Rows } from "../Rows";
 import { SwitchRow } from "../SwitchRow";
 
 export function RemindersPage() {
@@ -12,13 +12,13 @@ export function RemindersPage() {
   const on = choice === "on";
   return (
     <>
-      <Group>
+      <Rows>
         <SwitchRow
           label="on this phone"
           on={on}
           onChange={(next) => (next ? void turnOn() : turnOff())}
         />
-      </Group>
+      </Rows>
       {on && allowed === false && (
         <View style={styles.problem}>
           <Text accessibilityRole="alert" size="small" color="destructive">
@@ -40,5 +40,5 @@ export function RemindersPage() {
 }
 
 const styles = StyleSheet.create({
-  problem: { alignItems: "flex-start", gap: SPACE.small, paddingHorizontal: SPACE.medium },
+  problem: { alignItems: "flex-start", gap: SPACE.small },
 });

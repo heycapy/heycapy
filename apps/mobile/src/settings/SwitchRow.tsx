@@ -1,4 +1,4 @@
-import { Switch, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 import { Text } from "@/components/Text";
 import { COLORS } from "@/theme/constants";
 import { ROW } from "./row";
@@ -10,6 +10,8 @@ export function SwitchRow({ label, on, onChange }: SwitchRowProps) {
     <View style={ROW.row}>
       <Text style={ROW.label}>{label}</Text>
       <Switch
+        // It sits at the top of its row otherwise
+        style={styles.switch}
         accessibilityLabel={label}
         value={on}
         onValueChange={onChange}
@@ -20,3 +22,5 @@ export function SwitchRow({ label, on, onChange }: SwitchRowProps) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({ switch: { alignSelf: "center" } });

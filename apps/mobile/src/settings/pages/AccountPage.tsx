@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
-import { Group } from "@/components/Group";
 import { Text } from "@/components/Text";
 import { UNSENT_WARNING } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
+import { Rows } from "../Rows";
 import { ROW } from "../row";
 
 export function AccountPage() {
@@ -28,26 +28,22 @@ export function AccountPage() {
   }
 
   return (
-    <>
-      <Group>
-        <View accessible style={ROW.row}>
-          <Text>email</Text>
-          <Text color="mutedForeground" numberOfLines={1} style={ROW.value}>
-            {session?.user.email}
-          </Text>
-        </View>
-      </Group>
-      <Group>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy: leaving }}
-          disabled={leaving}
-          onPress={() => void askToLeave()}
-          style={({ pressed }) => [ROW.row, pressed && ROW.pressed]}
-        >
-          <Text color="destructive">{leaving ? "signing out" : "sign out"}</Text>
-        </Pressable>
-      </Group>
-    </>
+    <Rows>
+      <View accessible style={ROW.row}>
+        <Text>email</Text>
+        <Text color="mutedForeground" numberOfLines={1} style={ROW.value}>
+          {session?.user.email}
+        </Text>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ busy: leaving }}
+        disabled={leaving}
+        onPress={() => void askToLeave()}
+        style={({ pressed }) => [ROW.row, pressed && ROW.pressed]}
+      >
+        <Text color="destructive">{leaving ? "signing out" : "sign out"}</Text>
+      </Pressable>
+    </Rows>
   );
 }
