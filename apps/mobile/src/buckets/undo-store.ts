@@ -2,7 +2,7 @@ import type { SyncedItem } from "@heycapy/core/items/list";
 import type { NewMutation } from "@heycapy/core/sync/types";
 import { UNDO_MS } from "./constants";
 
-export type Notice = {
+type ItemNotice = {
   kind: "done" | "deleted" | "moved";
   // As it was before
   item: SyncedItem;
@@ -11,12 +11,24 @@ export type Notice = {
   // Where it was moved, "tomorrow, 3 pm"
   to?: string;
 };
+// Already gone on the server, undo brings it back from there
+type BucketNotice = {
+  kind: "bucket";
+  how: "archived" | "deleted";
+  bucket: { id: number; name: string };
+};
+export type Notice = ItemNotice | BucketNotice;
+
 type Change = (mutation: NewMutation) => Promise<boolean>;
 
 // The last thing done to an item, while it can still be undone. A delete and a move are held
 // until then: the server can't bring an item back for the phone, and a late item given its old date
 // back would send its late alert again
-export function createUndoStore(change: Change, onFailed: () => void) {
+export function createUndoStore(
+  change: Change,
+  onFailed: () => void,
+  bringBack: (bucketId: number) => Promise<void>
+) {
   let notice: Notice | null = null;
   let sending: Notice | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -40,7 +52,7 @@ export function createUndoStore(change: Change, onFailed: () => void) {
     const settled = notice;
     if (!settled || sending === settled) return;
     clearTimeout(timer);
-    if (settled.held) {
+    if (settled.kind !== "bucket" && settled.held) {
       sending = settled;
       await send(settled.held);
       sending = null;
@@ -57,7 +69,7 @@ export function createUndoStore(change: Change, onFailed: () => void) {
     settle,
     // Before anything else changes that item
     async settleItem(id: string) {
-      if (notice?.item.id === id) await settle();
+      if (notice && notice.kind !== "bucket" && notice.item.id === id) await settle();
     },
     async done(item: SyncedItem) {
       await settle();
@@ -71,10 +83,15 @@ export function createUndoStore(change: Change, onFailed: () => void) {
       await settle();
       show({ kind: "moved", item, held, to });
     },
+    async bucketGone(bucket: BucketNotice["bucket"], how: BucketNotice["how"]) {
+      await settle();
+      show({ kind: "bucket", how, bucket });
+    },
     async undo() {
       const undone = notice;
       if (!undone || sending === undone) return;
       show(null);
+      if (undone.kind === "bucket") await bringBack(undone.bucket.id);
       if (undone.kind === "done") {
         await send({
           type: "item.patch",

@@ -12,11 +12,16 @@ const item = (id: string, status = "active") => ({ id, title: id, status }) as S
 function setup(saves = true) {
   const sent: NewMutation[] = [];
   const failed = vi.fn();
-  const store = createUndoStore(async (mutation) => {
-    sent.push(mutation);
-    return saves;
-  }, failed);
-  return { store, sent, failed };
+  const bringBack = vi.fn(async () => {});
+  const store = createUndoStore(
+    async (mutation) => {
+      sent.push(mutation);
+      return saves;
+    },
+    failed,
+    bringBack
+  );
+  return { store, sent, failed, bringBack };
 }
 
 beforeEach(() => void vi.useFakeTimers());
@@ -56,10 +61,14 @@ describe("deleting an item", () => {
   it("is sent once when the app closes as the time runs out, and can't be undone then", async () => {
     let finish = () => {};
     const sent: NewMutation[] = [];
-    const store = createUndoStore((mutation) => {
-      sent.push(mutation);
-      return new Promise((resolve) => (finish = () => resolve(true)));
-    }, vi.fn());
+    const store = createUndoStore(
+      (mutation) => {
+        sent.push(mutation);
+        return new Promise((resolve) => (finish = () => resolve(true)));
+      },
+      vi.fn(),
+      vi.fn()
+    );
     await store.remove(item("a"));
     void store.settle();
     void store.settle();
@@ -116,6 +125,34 @@ describe("moving an item", () => {
     expect(sent).toEqual([]);
     await store.settleItem("a");
     expect(sent).toEqual([move]);
+  });
+});
+
+describe("a bucket that was put away", () => {
+  const garden = { id: 7, name: "garden" };
+
+  it("is brought back when undone, and only then", async () => {
+    const { store, sent, bringBack } = setup();
+    await store.bucketGone(garden, "archived");
+    expect(store.getNotice()).toEqual({ kind: "bucket", how: "archived", bucket: garden });
+    await store.settleItem("a");
+    await store.undo();
+    expect(bringBack.mock.calls).toEqual([[7]]);
+    expect(store.getNotice()).toBeNull();
+
+    await store.bucketGone(garden, "deleted");
+    await vi.advanceTimersByTimeAsync(UNDO_MS);
+    expect(store.getNotice()).toBeNull();
+    await store.undo();
+    expect(bringBack).toHaveBeenCalledOnce();
+    expect(sent).toEqual([]);
+  });
+
+  it("sends the item change that was still held", async () => {
+    const { store, sent } = setup();
+    await store.remove(item("a"));
+    await store.bucketGone(garden, "deleted");
+    expect(sent).toEqual([{ type: "item.delete", id: "a" }]);
   });
 });
 

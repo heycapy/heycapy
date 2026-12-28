@@ -1,16 +1,21 @@
+import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
+import { listOldBuckets } from "@heycapy/core/buckets/old";
 import { Capy } from "@/components/Capy";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
-import { FIRST_SYNC_NOTICES, GETTING_BUCKETS, NO_BUCKETS } from "./constants";
+import { FIRST_SYNC_NOTICES, GETTING_BUCKETS, NO_BUCKETS, OLD_BUCKETS, TODAY } from "./constants";
+import { UndoBar } from "./UndoBar";
 
 // Either there are none, or they have not reached this phone yet
 export function NoBuckets() {
-  const { snapshot, status, refresh } = useSync();
+  const router = useRouter();
+  const { snapshot, status, refresh, userId } = useSync();
   const known = snapshot?.downloaded || status === "ok";
   const problem = status && FIRST_SYNC_NOTICES[status];
+  const old = snapshot ? listOldBuckets(snapshot.records, userId) : [];
   return (
     <View style={styles.screen}>
       <Capy size={96} />
@@ -18,6 +23,16 @@ export function NoBuckets() {
         {problem ?? (known ? NO_BUCKETS : GETTING_BUCKETS)}
       </Text>
       {(known || problem) && <TextButton label="check again" onPress={() => void refresh()} />}
+      {old.length > 0 && (
+        <TextButton
+          label={OLD_BUCKETS}
+          tone="quiet"
+          onPress={() =>
+            router.push({ pathname: "/lists", params: { bucket: TODAY, page: "old" } })
+          }
+        />
+      )}
+      <UndoBar />
     </View>
   );
 }

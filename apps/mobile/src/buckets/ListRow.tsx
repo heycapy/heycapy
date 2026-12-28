@@ -9,14 +9,16 @@ type ListRowProps = {
   mark?: ReactNode;
   count?: number;
   open?: boolean;
+  // Leads to a page in the drawer instead of a list
+  page?: boolean;
   onPress: () => void;
 };
 
-export function ListRow({ label, mark, count, open = false, onPress }: ListRowProps) {
+export function ListRow({ label, mark, count, open = false, page = false, onPress }: ListRowProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={count === undefined ? label : `${label}, ${count} open`}
+      accessibilityLabel={count === undefined ? label : `${label}, ${count}${page ? "" : " open"}`}
       accessibilityState={{ selected: open }}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -27,6 +29,7 @@ export function ListRow({ label, mark, count, open = false, onPress }: ListRowPr
       </Text>
       {open && <Icon name="check" color="primary" />}
       {count !== undefined && <Text color="mutedForeground">{count}</Text>}
+      {page && <Icon name="right" color="mutedForeground" size={16} />}
     </Pressable>
   );
 }

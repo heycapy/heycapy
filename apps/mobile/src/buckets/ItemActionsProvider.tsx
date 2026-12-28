@@ -14,12 +14,13 @@ import { browserTimezone } from "@heycapy/core/time/editor";
 import type { When } from "@/item-form/when";
 import { useSync } from "@/sync/SyncProvider";
 import type { Snapshot } from "@/sync/snapshot";
-import { CHANGE_FAILED } from "./constants";
+import { CHANGE_FAILED, NOT_BROUGHT_BACK } from "./constants";
 import { withChange } from "./items";
 import { momentName } from "./move";
+import { useBringBack } from "./useBringBack";
 import { createUndoStore, type Notice, type UndoStore } from "./undo-store";
 
-type ItemActions = Pick<UndoStore, "remove" | "undo" | "settleItem"> & {
+type ItemActions = Pick<UndoStore, "remove" | "undo" | "settleItem" | "bucketGone"> & {
   // What the lists show: with a change that is still held for undo
   snapshot: Snapshot | undefined;
   notice: Notice | null;
@@ -37,7 +38,17 @@ export function useItemActions(): ItemActions {
 
 export function ItemActionsProvider({ children }: PropsWithChildren) {
   const { snapshot, change } = useSync();
-  const [store] = useState(() => createUndoStore(change, () => Alert.alert(CHANGE_FAILED)));
+  const bringBack = useBringBack();
+  const [store] = useState(() =>
+    createUndoStore(
+      change,
+      () => Alert.alert(CHANGE_FAILED),
+      async (bucketId) => {
+        const problem = await bringBack(bucketId);
+        if (problem) Alert.alert(NOT_BROUGHT_BACK, problem);
+      }
+    )
+  );
   const notice = useSyncExternalStore(store.subscribe, store.getNotice);
 
   useEffect(() => {
@@ -48,7 +59,7 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     return () => listener.remove();
   }, [store]);
 
-  const held = notice?.held;
+  const held = notice?.kind === "bucket" ? undefined : notice?.held;
   const shown = useMemo(
     () => (snapshot && held ? withChange(snapshot, held) : snapshot),
     [snapshot, held]
@@ -73,9 +84,11 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     );
   }
 
-  const { remove, undo, settleItem } = store;
+  const { remove, undo, settleItem, bucketGone } = store;
   return (
-    <Context value={{ snapshot: shown, notice, toggle, move, remove, undo, settleItem }}>
+    <Context
+      value={{ snapshot: shown, notice, toggle, move, remove, undo, settleItem, bucketGone }}
+    >
       {children}
     </Context>
   );

@@ -1,6 +1,6 @@
 import type { ItemId } from "@/types/ids";
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
-import { TRASH_RETENTION_DAYS } from "@/constants";
+import { TRASH_RETENTION_DAYS } from "@heycapy/core/buckets/old";
 import { db } from "@/lib/db";
 import { buckets, items, users } from "@/lib/db/schema";
 import { findTrashedItem, memberBucketIds, ownedBucketIds } from "@/lib/buckets/access";

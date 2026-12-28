@@ -11,7 +11,7 @@ import {
   restoreDeletedBucketAction,
   restoreItemAction,
 } from "@/app/(app)/actions";
-import { TRASH_RETENTION_DAYS } from "@/constants";
+import { TRASH_RETENTION_DAYS } from "@heycapy/core/buckets/old";
 import type { TrashedBucket, TrashedItem } from "@/lib/items/trash";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
 

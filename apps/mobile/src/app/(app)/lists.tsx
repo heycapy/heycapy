@@ -1,14 +1,16 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listBuckets } from "@heycapy/core/buckets/list";
+import { listOldBuckets } from "@heycapy/core/buckets/old";
 import { bucketColor } from "@/buckets/color";
-import { TODAY, TODAY_LIST } from "@/buckets/constants";
+import { OLD_BUCKETS, TODAY, TODAY_LIST } from "@/buckets/constants";
 import { countItems, itemsOf, todayItems } from "@/buckets/items";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { ListDot } from "@/buckets/ListDot";
 import { ListRow } from "@/buckets/ListRow";
+import { OldBuckets } from "@/buckets/OldBuckets";
 import { Group } from "@/components/Group";
 import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { useSync } from "@/sync/SyncProvider";
@@ -18,7 +20,9 @@ export default function Lists() {
   const router = useRouter();
   const settings = useSettingsPanel();
   const { bottom } = useSafeAreaInsets();
-  const { bucket: current } = useLocalSearchParams<{ bucket: string }>();
+  const { bucket: current, page } = useLocalSearchParams<{ bucket: string; page?: "old" }>();
+  const [showsOld, setShowsOld] = useState(page === "old");
+  const hideOld = useCallback(() => setShowsOld(false), []);
   const { userId } = useSync();
   const { snapshot } = useItemActions();
   const { today, buckets } = useMemo(() => {
@@ -33,7 +37,24 @@ export default function Lists() {
     };
   }, [snapshot, userId]);
 
+  const old = useMemo(
+    () => (snapshot ? listOldBuckets(snapshot.records, userId) : []),
+    [snapshot, userId]
+  );
+
   const show = (list: string) => router.dismissTo({ pathname: "/", params: { bucket: list } });
+
+  if (showsOld) {
+    return (
+      <ScrollView
+        key="old"
+        nestedScrollEnabled
+        contentContainerStyle={{ paddingTop: SPACE.medium, paddingBottom: bottom + SPACE.large }}
+      >
+        <OldBuckets buckets={old} onBack={hideOld} onClose={() => router.back()} />
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView
@@ -64,6 +85,9 @@ export default function Lists() {
         </Group>
       )}
       <Group>
+        {old.length > 0 && (
+          <ListRow label={OLD_BUCKETS} count={old.length} page onPress={() => setShowsOld(true)} />
+        )}
         <ListRow
           label="tweaks"
           onPress={() => {

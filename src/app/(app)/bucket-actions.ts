@@ -20,6 +20,7 @@ import {
 } from "@/constants";
 import { createBucketFromTemplate, findBucketByName } from "@/lib/db/buckets";
 import { setBucketHidden } from "@/lib/buckets/hide";
+import { restoreBucket } from "@/lib/buckets/restore";
 import {
   saveBucketSettings,
   saveMemberChannels,
@@ -218,21 +219,9 @@ export async function deleteBucketAction(bucketId: number): Promise<ActionResult
 export async function restoreDeletedBucketAction(bucketId: number): Promise<ActionResult> {
   const session = await requireSession();
 
-  const bucket = await db.query.buckets.findFirst({
-    where: (b, { eq: qeq, and: qand }) => qand(qeq(b.id, bucketId), qeq(b.userId, session.userId)),
-  });
-  if (!bucket) return { ok: false, error: "Bucket not found" };
-  if (await findBucketByName(session.userId, bucket.name, bucketId)) {
-    return {
-      ok: false,
-      error: `A bucket named "${bucket.name}" already exists. Rename it before restoring this one.`,
-    };
-  }
-
-  setBucketHidden(session.userId, bucketId, { deletedAt: null });
-
+  const result = await restoreBucket(session.userId, bucketId, { deletedAt: null });
   revalidatePath("/");
-  return { ok: true };
+  return result;
 }
 
 export async function permanentlyDeleteBucketAction(bucketId: number): Promise<ActionResult> {

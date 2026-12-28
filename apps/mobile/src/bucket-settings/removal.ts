@@ -1,3 +1,5 @@
+import { TRASH_RETENTION_DAYS } from "@heycapy/core/buckets/old";
+
 export type Removal = "archive" | "delete" | "leave";
 
 type Words = { label: string; busy: string; button: string; ask: (name: string) => string };
@@ -26,8 +28,8 @@ export const REMOVALS: Record<Removal, Words> = {
 export function removalNote(how: Removal, shared: boolean): string {
   if (how === "leave") return "You need a new invite to come back.";
   const gone = shared ? "It disappears for everyone in it. " : "";
-  const where = how === "archive" ? "archived buckets" : "the trash";
-  return `${gone}You can bring it back from ${where} in the web app.`;
+  const until = how === "delete" ? ` for ${TRASH_RETENTION_DAYS} days` : "";
+  return `${gone}You can bring it back from old buckets${until}.`;
 }
 
 export function removalCall(how: Removal, bucketId: number) {

@@ -3,6 +3,7 @@ import { listBuckets, type SyncedBucket } from "@heycapy/core/buckets/list";
 import { BucketDrawer } from "@/bucket-settings/BucketDrawer";
 import { useBucketSettings } from "@/bucket-settings/useBucketSettings";
 import { TODAY } from "@/buckets/constants";
+import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { BUCKET_GONE } from "@/item-form/constants";
 import { GoneNotice } from "@/item-form/GoneNotice";
 import { peopleIn, type Person } from "@/item-form/people";
@@ -37,6 +38,7 @@ type OpenBucketProps = {
 function OpenBucket({ bucket, people, onClose, onRemoved }: OpenBucketProps) {
   const owner = people.find((person) => person.userId === bucket.userId && !person.isYou);
   const { values, change, rename, remove } = useBucketSettings(bucket);
+  const { bucketGone } = useItemActions();
   return (
     <BucketDrawer
       bucket={bucket}
@@ -47,8 +49,11 @@ function OpenBucket({ bucket, people, onClose, onRemoved }: OpenBucketProps) {
       onRename={rename}
       onRemove={async (how) => {
         const problem = await remove(how);
-        if (!problem) onRemoved();
-        return problem;
+        if (problem) return problem;
+        if (how !== "leave") {
+          void bucketGone(bucket, how === "archive" ? "archived" : "deleted");
+        }
+        onRemoved();
       }}
       onClose={onClose}
     />

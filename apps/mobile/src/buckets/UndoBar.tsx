@@ -4,24 +4,29 @@ import { TextButton } from "@/components/TextButton";
 import { useLookParts } from "@/looks/LookProvider";
 import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import { useItemActions } from "./ItemActionsProvider";
+import type { Notice } from "./undo-store";
 
 export function UndoBar() {
   const { notice, undo } = useItemActions();
   const { radius } = useLookParts();
   if (!notice) return null;
-  const { kind, item, to } = notice;
   // A repeating item makes its next date when ticked, so reopening it would leave two
-  const canUndo = kind !== "done" || !item.recurring;
+  const canUndo = notice.kind !== "done" || !notice.item.recurring;
 
   return (
     <View accessibilityLiveRegion="polite" style={[styles.bar, { borderRadius: radius }]}>
       <Text size="small" numberOfLines={1} style={styles.title}>
-        {kind}
-        {to && ` to ${to}`} “{item.title}”
+        {noticeText(notice)}
       </Text>
       {canUndo && <TextButton label="undo" onPress={() => void undo()} />}
     </View>
   );
+}
+
+function noticeText(notice: Notice): string {
+  if (notice.kind === "bucket") return `${notice.how} “${notice.bucket.name}”`;
+  const { kind, to, item } = notice;
+  return `${kind}${to ? ` to ${to}` : ""} “${item.title}”`;
 }
 
 const styles = StyleSheet.create({
