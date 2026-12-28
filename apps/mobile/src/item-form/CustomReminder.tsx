@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { SPACE } from "@/theme/constants";
@@ -45,7 +44,7 @@ export function CustomReminder({ reminders, says, onAdd, onClose }: CustomRemind
       </Text>
       <View style={styles.answers}>
         <TextButton label="cancel" tone="quiet" onPress={onClose} />
-        <Button
+        <TextButton
           label={already ? "already set" : "add reminder"}
           disabled={already}
           onPress={() => onAdd(mins)}

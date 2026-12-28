@@ -6,6 +6,7 @@ import { MONDAY_FIRST, WEEKDAY_NAMES } from "@heycapy/core/time/constants";
 import { Segments } from "@/components/Segments";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
+import { Toggles } from "@/components/Toggles";
 import { SPACE } from "@/theme/constants";
 import { AmountWheels } from "./AmountWheels";
 import { FIRST_END_DAYS, REPEAT_WHEEL_MAX } from "./constants";
@@ -48,11 +49,9 @@ export function CustomRepeat({ value, day, onChange, onClose }: CustomRepeatProp
       />
       {value.frequency === "weekly" && (
         <FormRow label="on" hint={value.weekdays ? undefined : "the due date's day"}>
-          <Segments
-            label="on"
-            many
+          <Toggles
             options={DAYS}
-            isSelected={(day) => value.weekdays?.includes(day) ?? false}
+            isOn={(day) => value.weekdays?.includes(day) ?? false}
             onPress={(day) => onChange(toggleRepeatDay(value, day))}
           />
         </FormRow>

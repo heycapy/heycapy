@@ -10,18 +10,25 @@ const TONES = {
   danger: { fill: "destructiveSoft", text: "destructive" },
 } as const;
 
-type TextButtonProps = { label: string; tone?: keyof typeof TONES; onPress: () => void };
+type TextButtonProps = {
+  label: string;
+  tone?: keyof typeof TONES;
+  disabled?: boolean;
+  onPress: () => void;
+};
 
 // A small pill, with room around it that can be tapped too
-export function TextButton({ label, tone = "main", onPress }: TextButtonProps) {
+export function TextButton({ label, tone = "main", disabled = false, onPress }: TextButtonProps) {
   const { pillRadius } = useLookParts();
   const { fill, text } = TONES[tone];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.off]}
     >
       <View style={[styles.pill, { borderRadius: pillRadius, backgroundColor: COLORS[fill] }]}>
         <Text strong={tone !== "quiet"} color={text}>
@@ -36,4 +43,5 @@ const styles = StyleSheet.create({
   button: { minHeight: CONTROL_HEIGHT, alignItems: "center", justifyContent: "center" },
   pill: { minHeight: PILL_HEIGHT, justifyContent: "center", paddingHorizontal: SPACE.medium },
   pressed: { opacity: 0.6 },
+  off: { opacity: 0.5 },
 });

@@ -7,7 +7,6 @@ type SegmentsProps<Value> = {
   label: string;
   options: readonly { value: Value; label: string }[];
   isSelected: (value: Value) => boolean;
-  many?: boolean;
   onPress: (value: Value) => void;
 };
 
@@ -18,14 +17,13 @@ export function Segments<Value extends string | number | boolean>({
   label,
   options,
   isSelected,
-  many = false,
   onPress,
 }: SegmentsProps<Value>) {
   const { radius, selected: selectedPart } = useLookParts();
   const inverted = selectedPart === "inverted";
   return (
     <View
-      accessibilityRole={many ? undefined : "radiogroup"}
+      accessibilityRole="radiogroup"
       accessibilityLabel={label}
       style={[styles.track, { borderRadius: radius }]}
     >
@@ -34,7 +32,7 @@ export function Segments<Value extends string | number | boolean>({
         return (
           <Pressable
             key={String(option.value)}
-            accessibilityRole={many ? "checkbox" : "radio"}
+            accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected }}
             onPress={() => onPress(option.value)}
@@ -63,6 +61,7 @@ export function Segments<Value extends string | number | boolean>({
 const styles = StyleSheet.create({
   track: {
     flexDirection: "row",
+    gap: TRACK_PADDING,
     padding: TRACK_PADDING,
     backgroundColor: COLORS.muted,
   },

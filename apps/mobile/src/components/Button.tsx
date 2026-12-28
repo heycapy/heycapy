@@ -18,7 +18,7 @@ export function Button({
   loading = false,
   disabled = false,
 }: ButtonProps) {
-  const { radius } = useLookParts();
+  const { barRadius } = useLookParts();
   const off = disabled || loading;
   const color = variant === "primary" ? "primaryForeground" : "mutedForeground";
   return (
@@ -30,7 +30,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { borderRadius: radius },
+        { borderRadius: barRadius },
         variant === "primary" && styles.primary,
         pressed && styles.pressed,
         off && styles.off,
