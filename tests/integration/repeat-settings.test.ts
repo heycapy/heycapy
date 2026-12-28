@@ -1,10 +1,12 @@
 import type { ItemId } from "@/types/ids";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type * as SessionModule from "@/lib/auth/session";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { items } from "@/lib/db/schema";
 import { updateItemAction } from "@/app/(app)/item-actions";
+import { executeToolCall } from "@/lib/ai/capyTools";
+import { completeItem } from "@/lib/reminders/quick-actions";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import {
   resetSchedulerEnvironment,
@@ -87,4 +89,26 @@ it("a last-day repeat moves the date to the month's last day, keeping the time",
 
   await updateItemAction(itemId, "rent", "2026-03-15T09:00:00.000Z", "active");
   expect(await deadline()).toBe("2026-03-31T09:00:00.000Z");
+});
+
+it.each([
+  ["in the editor", (id: ItemId) => updateItemAction(id, "rent", "2026-03-20T09:00:00.000Z")],
+  [
+    "by capy",
+    (id: ItemId) =>
+      executeToolCall(
+        { id: "c", name: "update_item", arguments: { item_id: id, deadline: "2026-03-20T09:00" } },
+        session.userId
+      ),
+  ],
+])("a monthly item moved to another day %s repeats on that day from then on", async (_, move) => {
+  const itemId = await monthlyItemOn15th();
+  await move(itemId);
+  await completeItem(session.userId, itemId, "app");
+
+  const next = await db.query.items.findFirst({
+    where: and(eq(items.userId, session.userId), eq(items.status, "active")),
+  });
+  expect(next?.deadline?.toISOString().slice(0, 10)).toBe("2026-04-20");
+  expect((JSON.parse(next?.recurring ?? "{}") as RecurringConfig).anchorDay).toBe(20);
 });

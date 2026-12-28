@@ -48,10 +48,21 @@ function nextPickedWeekday(
   return addLocalDays(deadline, offset, timezone);
 }
 
+// The day a series repeats on. A pinned one counts only while the date is on it, or on the end of a
+// month too short to have it: a date moved to another day takes the series along
+function seriesDay(deadline: Date, config: RecurringConfig, timezone: string): number {
+  const { year, month, day } = toLocal(deadline, timezone);
+  const pinned = config.anchorDay;
+  if (pinned === undefined) return day;
+  return isLastDayRepeat(config) || Math.min(pinned, daysInMonth(year, month)) === day
+    ? pinned
+    : day;
+}
+
 // Steps in the user's local calendar so the clock time survives DST changes
 function advance(deadline: Date, config: RecurringConfig, timezone: string): Date {
   const n = config.interval;
-  const anchorDay = config.anchorDay ?? toLocal(deadline, timezone).day;
+  const anchorDay = seriesDay(deadline, config, timezone);
   switch (config.frequency) {
     case "daily":
       return addLocalDays(deadline, n, timezone);
@@ -145,14 +156,12 @@ export function onLastDayIfAnchored(
   return fromLocal({ ...local, day: lastDay }, timezone);
 }
 
-// Pins the series' day of month the first time it repeats
+// Pins the series' day of month, so a short month doesn't change it
 export function withAnchor(
   config: RecurringConfig,
   deadline: Date,
   timezone: string
 ): RecurringConfig {
-  if (config.anchorDay || (config.frequency !== "monthly" && config.frequency !== "yearly")) {
-    return config;
-  }
-  return { ...config, anchorDay: toLocal(deadline, timezone).day };
+  if (config.frequency !== "monthly" && config.frequency !== "yearly") return config;
+  return { ...config, anchorDay: seriesDay(deadline, config, timezone) };
 }

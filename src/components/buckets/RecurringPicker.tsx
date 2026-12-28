@@ -134,7 +134,14 @@ export function RecurringPicker({
               <OptionButton
                 soft
                 active={recurring.anchorDay !== LAST_DAY_OF_MONTH}
-                onClick={() => onChange({ ...recurring, anchorDay: deadlineDay || undefined })}
+                onClick={() =>
+                  onChange({
+                    ...recurring,
+                    // On the 31st its number would mean the last day
+                    anchorDay:
+                      deadlineDay === LAST_DAY_OF_MONTH ? undefined : deadlineDay || undefined,
+                  })
+                }
                 disabled={disabled}
               >
                 same day

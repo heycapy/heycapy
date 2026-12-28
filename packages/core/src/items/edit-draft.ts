@@ -34,6 +34,16 @@ export function timeOf(deadline: string, zone: string, remembered: ClockTime): C
   return deadline.includes("T") ? timeOfDeadline(deadline, zone) : remembered;
 }
 
+// A repeat on a day of the month goes along to the day that was picked
+export function repeatFrom(
+  recurring: RecurringConfig | null,
+  before: string,
+  picked: string
+): RecurringConfig | null {
+  if (!recurring?.anchorDay || isLastDayRepeat(recurring) || before === picked) return recurring;
+  return { ...recurring, anchorDay: Number(picked.slice(8, 10)) };
+}
+
 export function pickDate(
   { deadline, recurring }: Dated,
   picked: string,
@@ -45,7 +55,7 @@ export function pickDate(
   const next = deadline ? time : defaultTimeFor(date, now, zone);
   return {
     deadline: buildDeadline(date, next.hour, next.min, next.ampm, zone),
-    recurring: picked ? recurring : null,
+    recurring: picked ? repeatFrom(recurring, deadlineDate(deadline, zone), picked) : null,
     time: next,
   };
 }

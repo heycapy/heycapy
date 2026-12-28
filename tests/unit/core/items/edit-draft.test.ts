@@ -84,6 +84,19 @@ describe("pickDate", () => {
     expect(picked.recurring).toBe(lastDay);
   });
 
+  it("takes a repeat on a day of the month along, and leaves it when the day stays", () => {
+    const day = (picked: string, anchorDay: number) =>
+      pickDate(
+        { deadline: "2026-02-28T09:00:00.000Z", recurring: monthly(anchorDay) },
+        picked,
+        NINE_AM,
+        LONDON,
+        NOW
+      ).recurring?.anchorDay;
+    expect(day("2026-03-20", 28)).toBe(20);
+    expect(day("2026-02-28", 30)).toBe(30);
+  });
+
   it("clears the date and the repeat together", () => {
     const picked = pickDate(
       { deadline: "2026-11-18T09:00:00.000Z", recurring: monthly(18) },

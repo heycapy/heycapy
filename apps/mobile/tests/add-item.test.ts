@@ -170,6 +170,9 @@ describe("repeat", () => {
     const monthly = withRepeat("2027-02-10", CUSTOM_REPEAT, ZONE);
     expect(monthly).toEqual({ due: "2027-02-10", recurring: CUSTOM_REPEAT });
     expect(withDue(monthly, "", ZONE)).toEqual({ due: "", recurring: null });
+    const pinned = { due: "2027-02-15", recurring: { ...CUSTOM_REPEAT, anchorDay: 15 } };
+    expect(withDue(pinned, "2027-02-20", ZONE).recurring?.anchorDay).toBe(20);
+    expect(withDue(pinned, "2027-02-15T10:00:00.000Z", ZONE).recurring?.anchorDay).toBe(15);
   });
 });
 

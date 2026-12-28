@@ -221,6 +221,33 @@ describe("monthly on the last day", () => {
   });
 });
 
+describe("a date moved to another day", () => {
+  const pinned = (day: number): RecurringConfig => ({ ...monthly, anchorDay: day });
+  const after = (date: string, config: RecurringConfig) =>
+    followingOccurrence(new Date(`${date}T12:00:00Z`), config, "UTC")
+      ?.toISOString()
+      .slice(0, 10);
+
+  it("takes the series along", () => {
+    expect(after("2026-04-20", pinned(15))).toBe("2026-05-20");
+    expect(after("2026-06-29", pinned(30))).toBe("2026-07-29");
+    expect(after("2026-02-28", pinned(15))).toBe("2026-03-28");
+    expect(after("2026-04-20", { ...pinned(15), frequency: "yearly" })).toBe("2027-04-20");
+  });
+
+  it("isn't mistaken for a month too short to have the day", () => {
+    expect(after("2026-02-28", pinned(30))).toBe("2026-03-30");
+    expect(after("2026-02-28", pinned(31))).toBe("2026-03-31");
+  });
+
+  it("is pinned from then on", () => {
+    const day = (date: string, config: RecurringConfig) =>
+      withAnchor(config, new Date(`${date}T12:00:00Z`), "UTC").anchorDay;
+    expect(day("2026-04-20", pinned(15))).toBe(20);
+    expect(day("2026-02-28", pinned(30))).toBe(30);
+  });
+});
+
 describe("onLastDayIfAnchored", () => {
   const lastDay: RecurringConfig = { ...monthly, anchorDay: 31 };
 

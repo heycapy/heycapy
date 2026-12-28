@@ -1,12 +1,12 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { defaultDeadline } from "@heycapy/core/items/default-deadline";
-import { pickRepeat } from "@heycapy/core/items/edit-draft";
+import { pickRepeat, repeatFrom } from "@heycapy/core/items/edit-draft";
 import { propertiesError } from "@heycapy/core/items/properties";
 import { findTitleDate } from "@heycapy/core/items/title-date";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import type { FieldDef, RecurringConfig } from "@heycapy/core/rules/schemas";
 import type { NewMutation } from "@heycapy/core/sync/types";
-import { browserTimezone, timeOfDeadline } from "@heycapy/core/time/editor";
+import { browserTimezone, deadlineDate, timeOfDeadline } from "@heycapy/core/time/editor";
 import { localDateString } from "@heycapy/core/time/zoned";
 import { TITLE_MISSING } from "./constants";
 import { assignedIds, otherClock, type Assigned, type Person } from "./people";
@@ -58,7 +58,13 @@ export function withRepeat(due: When, recurring: RecurringConfig | null, zone: s
 
 // Without a date there is nothing to repeat
 export const withDue = (draft: Dated, due: When, zone: string): Dated =>
-  withRepeat(due, due ? draft.recurring : null, zone);
+  withRepeat(
+    due,
+    due
+      ? repeatFrom(draft.recurring, deadlineDate(draft.due, zone), deadlineDate(due, zone))
+      : null,
+    zone
+  );
 
 const isBlank = (value: unknown) =>
   value === undefined ||
