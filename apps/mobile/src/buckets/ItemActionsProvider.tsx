@@ -20,7 +20,7 @@ import { momentName } from "./move";
 import { useBringBack } from "./useBringBack";
 import { createUndoStore, type Notice, type UndoStore } from "./undo-store";
 
-type ItemActions = Pick<UndoStore, "remove" | "undo" | "settleItem" | "bucketGone"> & {
+type ItemActions = Pick<UndoStore, "remove" | "undo" | "dismiss" | "settleItem" | "bucketGone"> & {
   // What the lists show: with a change that is still held for undo
   snapshot: Snapshot | undefined;
   notice: Notice | null;
@@ -84,10 +84,20 @@ export function ItemActionsProvider({ children }: PropsWithChildren) {
     );
   }
 
-  const { remove, undo, settleItem, bucketGone } = store;
+  const { remove, undo, dismiss, settleItem, bucketGone } = store;
   return (
     <Context
-      value={{ snapshot: shown, notice, toggle, move, remove, undo, settleItem, bucketGone }}
+      value={{
+        snapshot: shown,
+        notice,
+        toggle,
+        move,
+        remove,
+        undo,
+        dismiss,
+        settleItem,
+        bucketGone,
+      }}
     >
       {children}
     </Context>

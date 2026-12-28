@@ -4,6 +4,7 @@ import type { SyncedItem } from "@heycapy/core/items/list";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 import { UNDO_MS } from "@/buckets/constants";
 import { itemsOf, withChange } from "@/buckets/items";
+import { swipedAway } from "@/buckets/swipe-away";
 import { createUndoStore } from "@/buckets/undo-store";
 import type { Snapshot } from "@/sync/snapshot";
 
@@ -153,6 +154,43 @@ describe("a bucket that was put away", () => {
     await store.remove(item("a"));
     await store.bucketGone(garden, "deleted");
     expect(sent).toEqual([{ type: "item.delete", id: "a" }]);
+  });
+});
+
+describe("swiping the message away", () => {
+  it("sends the change straight away, once", async () => {
+    const { store, sent } = setup();
+    await store.remove(item("a"));
+    const notice = store.getNotice();
+    if (!notice) throw new Error("nothing to dismiss");
+    await store.dismiss(notice);
+    expect(store.getNotice()).toBeNull();
+    await vi.advanceTimersByTimeAsync(UNDO_MS * 2);
+    expect(sent).toEqual([{ type: "item.delete", id: "a" }]);
+  });
+
+  it("leaves a newer message alone", async () => {
+    const { store, sent } = setup();
+    await store.done(item("a"));
+    const old = store.getNotice();
+    if (!old) throw new Error("nothing to dismiss");
+    await store.remove(item("b"));
+    await store.dismiss(old);
+    expect(store.getNotice()).toMatchObject({ kind: "deleted", item: { id: "b" } });
+    expect(sent).toEqual([]);
+  });
+
+  it("goes left, right or down when far or fast enough, and never up", () => {
+    const swipe = (translationX: number, translationY: number, velocityX = 0, velocityY = 0) =>
+      swipedAway({ translationX, translationY, velocityX, velocityY });
+    expect(swipe(-100, 5)).toBe("left");
+    expect(swipe(100, 5)).toBe("right");
+    expect(swipe(5, 100)).toBe("down");
+    expect(swipe(20, 0, 900)).toBe("right");
+    expect(swipe(0, 20, 0, 900)).toBe("down");
+    expect(swipe(20, 10)).toBeUndefined();
+    expect(swipe(0, -200, 0, -900)).toBeUndefined();
+    expect(swipe(80, 0, -900)).toBeUndefined();
   });
 });
 

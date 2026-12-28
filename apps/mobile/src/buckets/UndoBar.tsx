@@ -1,27 +1,32 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useLookParts } from "@/looks/LookProvider";
 import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { useItemActions } from "./ItemActionsProvider";
+import { SwipeAway } from "./SwipeAway";
 import type { Notice } from "./undo-store";
 
 export function UndoBar() {
   const styles = useStyles();
-  const { notice, undo } = useItemActions();
+  const { notice, undo, dismiss } = useItemActions();
   const { radius } = useLookParts();
   if (!notice) return null;
   // A repeating item makes its next date when ticked, so reopening it would leave two
   const canUndo = notice.kind !== "done" || !notice.item.recurring;
 
   return (
-    <View accessibilityLiveRegion="polite" style={[styles.bar, { borderRadius: radius }]}>
+    <SwipeAway
+      key={notice.kind === "bucket" ? notice.bucket.id : notice.item.id}
+      style={[styles.bar, { borderRadius: radius }]}
+      onAway={() => void dismiss(notice)}
+    >
       <Text size="small" numberOfLines={1} style={styles.title}>
         {noticeText(notice)}
       </Text>
       {canUndo && <TextButton label="undo" onPress={() => void undo()} />}
-    </View>
+    </SwipeAway>
   );
 }
 

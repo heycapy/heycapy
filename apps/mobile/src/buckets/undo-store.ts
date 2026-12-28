@@ -67,6 +67,10 @@ export function createUndoStore(
     },
     getNotice: () => notice,
     settle,
+    // Without waiting for the time to undo. Another one may have taken its place by now
+    async dismiss(seen: Notice) {
+      if (notice === seen) await settle();
+    },
     // Before anything else changes that item
     async settleItem(id: string) {
       if (notice && notice.kind !== "bucket" && notice.item.id === id) await settle();
