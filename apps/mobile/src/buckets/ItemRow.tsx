@@ -38,8 +38,10 @@ type ItemRowProps = {
   // Both left out in a bucket that is view only
   onTick?: () => void;
   onEdit?: () => void;
-  // What a swipe does, for a screen reader
+  // What a swipe and dragging do, for a screen reader
   onMove?: () => void;
+  onUp?: () => void;
+  onDown?: () => void;
 };
 
 export function ItemRow({
@@ -52,6 +54,8 @@ export function ItemRow({
   onTick,
   onEdit,
   onMove,
+  onUp,
+  onDown,
 }: ItemRowProps) {
   const styles = useStyles();
   const completed = item.status === ITEM_STATUS.completed;
@@ -70,6 +74,12 @@ export function ItemRow({
   );
   const notes = item.description?.split("\n").find((line) => line.trim());
 
+  const actions = [
+    { name: "move", label: "move to another time", run: onMove },
+    { name: "up", label: "move up", run: onUp },
+    { name: "down", label: "move down", run: onDown },
+  ].filter(({ run }) => run);
+
   return (
     <View style={[styles.row, isClosedStatus(item.status) && styles.closed]}>
       <Pressable
@@ -86,8 +96,10 @@ export function ItemRow({
         accessible
         accessibilityRole={onEdit && "button"}
         accessibilityHint={onEdit && "opens it to edit"}
-        accessibilityActions={onMove && [{ name: "move", label: "move to another time" }]}
-        onAccessibilityAction={onMove}
+        accessibilityActions={actions.map(({ name, label }) => ({ name, label }))}
+        onAccessibilityAction={({ nativeEvent }) =>
+          actions.find(({ name }) => name === nativeEvent.actionName)?.run?.()
+        }
         disabled={!onEdit}
         onPress={onEdit}
         style={({ pressed }) => [styles.item, pressed && styles.pressed]}

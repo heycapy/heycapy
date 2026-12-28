@@ -109,6 +109,7 @@ export default function Home() {
         now={snapshot.readAt}
         emptyText={emptyText}
         showBucket={!bucket}
+        bucket={bucket}
       />
       <BottomBar
         listName={name}

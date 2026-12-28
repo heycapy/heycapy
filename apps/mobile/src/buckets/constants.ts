@@ -16,7 +16,9 @@ export const KIND_HINTS: Record<BucketKind, string> = {
   todo: "your own order, with a priority",
   work: "reminds a day before · quiet after 6 pm",
 };
-export const ARRANGE_ITEMS = "arrange items";
+export const OWN_ORDER = "sort by your own order?";
+export const USE_OWN_ORDER = "Use my own order";
+export const KEEP_SORT = "Cancel";
 export const ARRANGE_BUCKETS = "arrange buckets";
 export const NOT_ARRANGED = "that order wasn't saved";
 export const JOIN_BUCKET = "join a bucket";

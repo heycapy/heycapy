@@ -13,9 +13,16 @@ export const isOpen = (item: SyncedItem) => !isClosedStatus(item.status);
 
 export const canChange = (bucket: SyncedBucket) => !parseItemsRules(bucket.itemsRules).readonly;
 
-// A bucket's items in its own order, with this phone's unsent changes on top
-export function itemsOf(snapshot: Snapshot, bucket: SyncedBucket, userId: number): SyncedItem[] {
-  const { sortBy = "manual" } = parseItemsRules(bucket.itemsRules);
+export const sortOf = (bucket: SyncedBucket) =>
+  parseItemsRules(bucket.itemsRules).sortBy ?? "manual";
+
+// A bucket's items in the order it is sorted by, with this phone's unsent changes on top
+export function itemsOf(
+  snapshot: Snapshot,
+  bucket: SyncedBucket,
+  userId: number,
+  sortBy = sortOf(bucket)
+): SyncedItem[] {
   return listBucketItems(snapshot.records, bucket.id, sortBy, {
     queue: snapshot.queue,
     userId,

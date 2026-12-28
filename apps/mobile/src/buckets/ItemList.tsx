@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "expo-router";
-import { FlatList, Keyboard, RefreshControl, StyleSheet, View } from "react-native";
+import { Keyboard, RefreshControl, StyleSheet, View } from "react-native";
+import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { movedReminderAt } from "@heycapy/core/reminders/later";
 import { browserTimezone } from "@heycapy/core/time/editor";
+import { DragList } from "@/components/DragList";
 import { Text } from "@/components/Text";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
@@ -15,6 +17,7 @@ import { canChange, isOpen, type ListedItem } from "./items";
 import { membersByBucket, othersFor } from "./others";
 import { SwipeToMove } from "./SwipeToMove";
 import { UndoBar } from "./UndoBar";
+import { useItemOrder } from "./useItemOrder";
 
 type ItemListProps = {
   items: ListedItem[];
@@ -22,6 +25,8 @@ type ItemListProps = {
   emptyText: string;
   // For a list of more than one bucket
   showBucket?: boolean;
+  // The one all items are in, to hold and drag them into another order
+  bucket?: SyncedBucket;
   // Pulling down moves the drawer there, so it can't refresh
   inDrawer?: boolean;
 };
@@ -31,12 +36,14 @@ export function ItemList({
   now,
   emptyText,
   showBucket = false,
+  bucket: only,
   inDrawer = false,
 }: ItemListProps) {
   const { theme } = useTheme();
   const { colors } = theme;
   const { refresh, userId } = useSync();
   const { snapshot, toggle, settleItem } = useItemActions();
+  const { ordered, drop } = useItemOrder(items, only);
   const router = useRouter();
   const members = useMemo(() => membersByBucket(snapshot?.records ?? []), [snapshot?.records]);
   const [refreshing, setRefreshing] = useState(false);
@@ -55,13 +62,14 @@ export function ItemList({
 
   return (
     <View style={styles.screen}>
-      <FlatList
-        data={items}
+      <DragList
+        data={ordered}
+        keyOf={({ item }) => item.id}
+        onDrop={drop}
         nestedScrollEnabled={inDrawer}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        keyExtractor={({ item }) => item.id}
-        renderItem={({ item: { item, bucket } }) => {
+        renderRow={({ item, bucket }, index) => {
           const swipes = canChange(bucket) && isOpen(item);
           return (
             <SwipeToMove enabled={swipes} onSwipe={() => void open("/move", item)}>
@@ -81,6 +89,10 @@ export function ItemList({
                 onTick={canChange(bucket) ? () => void toggle(item) : undefined}
                 onEdit={canChange(bucket) ? () => void open("/edit", item) : undefined}
                 onMove={swipes ? () => void open("/move", item) : undefined}
+                onUp={drop && index > 0 ? () => drop(item.id, index - 1) : undefined}
+                onDown={
+                  drop && index < ordered.length - 1 ? () => drop(item.id, index + 1) : undefined
+                }
               />
             </SwipeToMove>
           );
