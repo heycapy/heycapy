@@ -23,3 +23,10 @@ export const INVITE_ACTIVE_MAX = 10;
 export const BUCKET_MEMBERS_MAX = 5;
 export const INVITE_FAIL_MAX = 5;
 export const INVITE_LOCKOUT_MS = 15 * 60 * 1000;
+
+export const MEMBER_ERRORS = {
+  not_found: "That person isn't in this bucket.",
+  not_owner: "Only the owner can do that.",
+  is_owner: "The owner can't be removed or leave. Make someone else the owner first.",
+  name_taken: "They already have a bucket with this name. Rename this one first.",
+} as const;

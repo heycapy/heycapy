@@ -7,6 +7,7 @@ import {
   SAME_AS_TWEAKS,
   SORT_NAMES,
 } from "@/bucket-settings/constants";
+import { removalCall, removalNote } from "@/bucket-settings/removal";
 import { bucketValues, namedChoices, tweaksChoice } from "@/bucket-settings/values";
 
 const bucket = (items = {}, notifications = {}, fieldSchema: object | null = null) =>
@@ -75,5 +76,21 @@ describe("the menus", () => {
     expect(picked).toEqual(["deadline"]);
     expect(namedChoices(REPEAT_NAMES, FROM_TWEAKS, () => {}).some((c) => c.picked)).toBe(false);
     expect(tweaksChoice(true, () => {})).toMatchObject({ label: SAME_AS_TWEAKS, picked: true });
+  });
+});
+
+describe("taking a bucket away", () => {
+  it("asks the server for what was picked", () => {
+    expect(removalCall("archive", 7)).toEqual({ path: "buckets/7/archive", method: "POST" });
+    expect(removalCall("delete", 7)).toEqual({ path: "buckets/7", method: "DELETE" });
+    expect(removalCall("leave", 7)).toEqual({ path: "buckets/7/members/me", method: "DELETE" });
+  });
+
+  it("warns that it goes for everyone only when there is someone else", () => {
+    expect(removalNote("delete", true)).toMatch(/everyone in it.*the trash/);
+    expect(removalNote("archive", false)).toBe(
+      "You can bring it back from archived buckets in the web app."
+    );
+    expect(removalNote("leave", true)).not.toMatch(/everyone/);
   });
 });

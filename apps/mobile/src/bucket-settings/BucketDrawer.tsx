@@ -11,10 +11,12 @@ import { remindersText } from "@/settings/default-reminders";
 import { PageBar } from "@/settings/PageBar";
 import { PageRow } from "@/settings/PageRow";
 import { Rows } from "@/settings/Rows";
-import { SPACE } from "@/theme/constants";
+import { COLORS, SPACE } from "@/theme/constants";
 import { BucketName } from "./BucketName";
 import { BUCKET_PAGES, PAGE_ICONS, SAME_AS_TWEAKS, SORT_NAMES, type BucketPage } from "./constants";
 import { ItemsPage } from "./ItemsPage";
+import type { Removal } from "./removal";
+import { RemoveRows } from "./RemoveRows";
 import { RemindersPage } from "./RemindersPage";
 import type { BucketValues } from "./values";
 
@@ -24,18 +26,22 @@ type BucketDrawerProps = {
   bucket: SyncedBucket;
   // Whose bucket it is, undefined when it is this person's own
   owner: Person | undefined;
+  shared: boolean;
   values: BucketValues;
   onChange: (patch: BucketSettingsPatch) => void;
   onRename: (name: string) => Promise<string | undefined>;
+  onRemove: (how: Removal) => Promise<string | undefined>;
   onClose: () => void;
 };
 
 export function BucketDrawer({
   bucket,
   owner,
+  shared,
   values,
   onChange,
   onRename,
+  onRemove,
   onClose,
 }: BucketDrawerProps) {
   const { bottom } = useSafeAreaInsets();
@@ -97,6 +103,9 @@ export function BucketDrawer({
                 />
               ))}
             </Rows>
+            <View style={styles.remove}>
+              <RemoveRows name={bucket.name} owned={!owner} shared={shared} onRemove={onRemove} />
+            </View>
           </>
         )}
       </View>
@@ -106,5 +115,6 @@ export function BucketDrawer({
 
 const styles = StyleSheet.create({
   drawer: { paddingTop: SPACE.medium },
+  remove: { borderTopWidth: 1, borderTopColor: COLORS.muted },
   content: { gap: SPACE.small, paddingHorizontal: SPACE.medium, paddingTop: SPACE.small },
 });

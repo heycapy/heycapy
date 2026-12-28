@@ -24,3 +24,4 @@ export const RECURRENCE_NAMES: Names<"recurrenceMode"> = {
   afterCompletion: "after i'm done",
 };
 export const REPEAT_NAMES: Names<"repeat"> = { once: "no", daily: "every day" };
+export const NOT_REMOVED = "that didn't work";

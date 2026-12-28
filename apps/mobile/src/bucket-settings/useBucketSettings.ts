@@ -6,6 +6,7 @@ import { SERVER } from "@/server/current";
 import { request } from "@/server/request";
 import { useSavedChanges } from "@/settings/useSavedChanges";
 import { useSync } from "@/sync/SyncProvider";
+import { removalCall, type Removal } from "./removal";
 import { bucketValues } from "./values";
 
 export function useBucketSettings(bucket: SyncedBucket) {
@@ -28,6 +29,19 @@ export function useBucketSettings(bucket: SyncedBucket) {
       });
       if (!result.ok) return result.error;
       await refresh();
+    },
+    async remove(how: Removal): Promise<string | undefined> {
+      // What was changed in the bucket without a connection goes first, afterwards it's refused
+      await refresh();
+      const { path: removal, method } = removalCall(how, bucket.id);
+      const result = await request({
+        url: `${SERVER}/api/v1/${removal}`,
+        method,
+        token: session?.token,
+        answer: z.undefined(),
+      });
+      if (!result.ok) return result.error;
+      void refresh();
     },
   };
 }

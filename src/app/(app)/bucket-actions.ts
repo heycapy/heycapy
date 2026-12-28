@@ -19,7 +19,7 @@ import {
   TELEGRAM_RESERVED_COMMANDS,
 } from "@/constants";
 import { createBucketFromTemplate, findBucketByName } from "@/lib/db/buckets";
-import { refreshBucketReminders } from "@/lib/reminders/refresh";
+import { setBucketHidden } from "@/lib/buckets/hide";
 import {
   saveBucketSettings,
   saveMemberChannels,
@@ -191,11 +191,7 @@ export async function setBucketSortAction(sort: string): Promise<ActionResult> {
 export async function archiveBucketAction(bucketId: number): Promise<ActionResult> {
   const session = await requireSession();
 
-  await db
-    .update(buckets)
-    .set({ archivedAt: new Date() })
-    .where(and(eq(buckets.id, bucketId), eq(buckets.userId, session.userId)));
-  refreshBucketReminders(db, bucketId);
+  setBucketHidden(session.userId, bucketId, { archivedAt: new Date() });
 
   revalidatePath("/");
   return { ok: true };
@@ -204,11 +200,7 @@ export async function archiveBucketAction(bucketId: number): Promise<ActionResul
 export async function restoreBucketAction(bucketId: number): Promise<ActionResult> {
   const session = await requireSession();
 
-  await db
-    .update(buckets)
-    .set({ archivedAt: null })
-    .where(and(eq(buckets.id, bucketId), eq(buckets.userId, session.userId)));
-  refreshBucketReminders(db, bucketId);
+  setBucketHidden(session.userId, bucketId, { archivedAt: null });
 
   revalidatePath("/");
   return { ok: true };
@@ -217,11 +209,7 @@ export async function restoreBucketAction(bucketId: number): Promise<ActionResul
 export async function deleteBucketAction(bucketId: number): Promise<ActionResult> {
   const session = await requireSession();
 
-  await db
-    .update(buckets)
-    .set({ deletedAt: new Date() })
-    .where(and(eq(buckets.id, bucketId), eq(buckets.userId, session.userId)));
-  refreshBucketReminders(db, bucketId);
+  setBucketHidden(session.userId, bucketId, { deletedAt: new Date() });
 
   revalidatePath("/");
   return { ok: true };
@@ -241,11 +229,7 @@ export async function restoreDeletedBucketAction(bucketId: number): Promise<Acti
     };
   }
 
-  await db
-    .update(buckets)
-    .set({ deletedAt: null })
-    .where(and(eq(buckets.id, bucketId), eq(buckets.userId, session.userId)));
-  refreshBucketReminders(db, bucketId);
+  setBucketHidden(session.userId, bucketId, { deletedAt: null });
 
   revalidatePath("/");
   return { ok: true };

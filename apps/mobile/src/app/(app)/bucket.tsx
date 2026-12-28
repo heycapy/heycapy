@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { listBuckets, type SyncedBucket } from "@heycapy/core/buckets/list";
 import { BucketDrawer } from "@/bucket-settings/BucketDrawer";
 import { useBucketSettings } from "@/bucket-settings/useBucketSettings";
+import { TODAY } from "@/buckets/constants";
 import { BUCKET_GONE } from "@/item-form/constants";
 import { GoneNotice } from "@/item-form/GoneNotice";
 import { peopleIn, type Person } from "@/item-form/people";
@@ -16,23 +17,39 @@ export default function Bucket() {
   const bucket = listBuckets(snapshot.records, userId).find((b) => String(b.id) === id);
   const close = () => router.back();
   if (!bucket) return <GoneNotice text={BUCKET_GONE} onClose={close} />;
-  const owner = peopleIn(snapshot.records, bucket.id, userId).find(
-    (person) => person.userId === bucket.userId && !person.isYou
+  return (
+    <OpenBucket
+      bucket={bucket}
+      people={peopleIn(snapshot.records, bucket.id, userId)}
+      onClose={close}
+      onRemoved={() => router.dismissTo({ pathname: "/", params: { bucket: TODAY } })}
+    />
   );
-  return <OpenBucket bucket={bucket} owner={owner} onClose={close} />;
 }
 
-type OpenBucketProps = { bucket: SyncedBucket; owner: Person | undefined; onClose: () => void };
+type OpenBucketProps = {
+  bucket: SyncedBucket;
+  people: Person[];
+  onClose: () => void;
+  onRemoved: () => void;
+};
 
-function OpenBucket({ bucket, owner, onClose }: OpenBucketProps) {
-  const { values, change, rename } = useBucketSettings(bucket);
+function OpenBucket({ bucket, people, onClose, onRemoved }: OpenBucketProps) {
+  const owner = people.find((person) => person.userId === bucket.userId && !person.isYou);
+  const { values, change, rename, remove } = useBucketSettings(bucket);
   return (
     <BucketDrawer
       bucket={bucket}
       owner={owner}
+      shared={people.length > 1}
       values={values}
       onChange={change}
       onRename={rename}
+      onRemove={async (how) => {
+        const problem = await remove(how);
+        if (!problem) onRemoved();
+        return problem;
+      }}
       onClose={onClose}
     />
   );
