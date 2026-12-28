@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { useSession } from "@/auth/SessionProvider";
+import { ChatProvider } from "@/capy/ChatProvider";
 import { ItemActionsProvider } from "@/buckets/ItemActionsProvider";
 import { RemindersProvider } from "@/reminders/RemindersProvider";
 import { SettingsPanel } from "@/settings/SettingsPanel";
@@ -21,35 +22,46 @@ export default function AppLayout() {
     <SyncProvider key={session.token} session={session} endSession={signOut}>
       <RemindersProvider>
         <ItemActionsProvider>
-          <SettingsPanel>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.background },
-              }}
-            >
-              <Stack.Screen
-                name="lists"
-                options={{ ...drawer, sheetAllowedDetents: DRAWER_HEIGHTS }}
-              />
-              <Stack.Screen
-                name="add"
-                options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
-              />
-              <Stack.Screen
-                name="bucket"
-                options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
-              />
-              <Stack.Screen
-                name="move"
-                options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
-              />
-              <Stack.Screen
-                name="edit"
-                options={{ ...drawer, sheetAllowedDetents: DRAWER_HEIGHTS }}
-              />
-            </Stack>
-          </SettingsPanel>
+          <ChatProvider session={session}>
+            <SettingsPanel>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors.background },
+                }}
+              >
+                <Stack.Screen
+                  name="lists"
+                  options={{ ...drawer, sheetAllowedDetents: DRAWER_HEIGHTS }}
+                />
+                <Stack.Screen
+                  name="capy"
+                  options={{
+                    ...drawer,
+                    sheetAllowedDetents: DRAWER_HEIGHTS,
+                    // As high as the drawer, or an iPhone lets the box to type in go off the screen
+                    contentStyle: { ...drawer.contentStyle, bottom: 0 },
+                  }}
+                />
+                <Stack.Screen
+                  name="add"
+                  options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
+                />
+                <Stack.Screen
+                  name="bucket"
+                  options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
+                />
+                <Stack.Screen
+                  name="move"
+                  options={{ ...drawer, sheetAllowedDetents: "fitToContents" }}
+                />
+                <Stack.Screen
+                  name="edit"
+                  options={{ ...drawer, sheetAllowedDetents: DRAWER_HEIGHTS }}
+                />
+              </Stack>
+            </SettingsPanel>
+          </ChatProvider>
         </ItemActionsProvider>
       </RemindersProvider>
     </SyncProvider>

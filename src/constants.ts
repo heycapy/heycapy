@@ -51,6 +51,7 @@ export const OLLAMA_REQUEST_TIMEOUT_MS = 120_000;
 export const AI_MAX_OUTPUT_TOKENS = 4096;
 export const AI_KEY_CHECK_TIMEOUT_MS = 15_000;
 export const AI_TIMEOUT_ERROR = "The AI provider didn't answer in time. Try again.";
+export const NO_AI_APP_ERROR = "no ai is set up yet. add your own key in the web app.";
 export const NO_AI_ERROR = "no ai is set up yet. add your own key or ollama url in tweaks → ai.";
 // model calls per answer so a runaway chain of tools can't cost many times its credit
 export const AGENT_MAX_ROUNDS = 5;
@@ -92,6 +93,14 @@ export const CREDITS_RECENT_DAYS = 30;
 export const CREDITS_LOW_LEFT = 10;
 export const OUT_OF_CREDITS_ERROR =
   "You're out of capy credits. Add your own AI key in tweaks → ai to keep chatting.";
+// The app never says where to buy more: Apple doesn't allow it
+export const OUT_OF_CREDITS_APP_ERROR = "you're out of capy credits";
+// Low once this part of what there was after the last top-up is left
+export const CREDITS_LOW_PART = 0.2;
+export const CHAT_REPLY_MAX_LENGTH = 40;
+export const CHAT_TITLE_LENGTH = 60;
+export const CHATS_SHOWN = 50;
+export const CHAT_BEAT_MS = 15_000;
 // Safari holds back the first 1 KB of a streamed response, which would hide the first status lines
 export const CHAT_STREAM_PADDING = " ".repeat(1024) + "\n";
 export const GROQ_API_BASE = "https://api.groq.com/openai/v1";

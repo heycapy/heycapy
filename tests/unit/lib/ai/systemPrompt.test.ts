@@ -35,6 +35,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 it.each([
   ["web", "write each item's name as a markdown link"],
+  ["app", "write each item's name as a markdown link"],
   ["telegram", "only when the user asks for a link"],
 ] as const)("on %s, gives item links the way that chat shows them", (channel, rule) => {
   vi.stubEnv("APP_URL", "https://app.heycapy.test");
@@ -42,7 +43,7 @@ it.each([
   expect(prompt).toContain(rule);
 });
 
-it.each(["web", "telegram"] as const)(
+it.each(["web", "app", "telegram"] as const)(
   "on %s, says items have no links when the app has no address",
   (channel) => {
     vi.stubEnv("APP_URL", "");
@@ -129,4 +130,14 @@ it("treats several names as one item each and never copies one value to all of t
   expect(prompt).toContain("are one item each");
   expect(prompt).toContain("never join two into one title, and never drop one");
   expect(prompt).toContain("save nothing yet and ask whether it's for each of them");
+});
+
+it("asks for replies to tap only in the app, and for no tables there", () => {
+  const promptOn = (channel: "web" | "app" | "telegram") =>
+    buildSystemPrompt(null, [], "a@heycapy.test", new Date(), [], channel);
+  expect(promptOn("app")).toContain("<replies>");
+  expect(promptOn("app")).toContain("No tables");
+  for (const channel of ["web", "telegram"] as const) {
+    expect(promptOn(channel)).not.toContain("<replies>");
+  }
 });

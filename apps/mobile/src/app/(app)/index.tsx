@@ -12,6 +12,7 @@ import { ItemList } from "@/buckets/ItemList";
 import { canChange, countItems, isOpen, itemsOf, todayItems } from "@/buckets/items";
 import { ListHeading } from "@/buckets/ListHeading";
 import { NoBuckets } from "@/buckets/NoBuckets";
+import { useCapyButton } from "@/capy/capy-button";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { ReminderOffer } from "@/reminders/ReminderOffer";
@@ -29,6 +30,7 @@ export default function Home() {
   const { colors } = theme;
   const router = useRouter();
   const settings = useSettingsPanel();
+  const capyShown = useCapyButton();
   const { userId } = useSync();
   const { snapshot } = useItemActions();
   // In the address, so a tapped reminder can open its bucket. Anything else is the today list
@@ -116,6 +118,7 @@ export default function Home() {
         onSwitch={() =>
           router.push({ pathname: "/lists", params: { bucket: bucket?.id ?? TODAY } })
         }
+        onCapy={capyShown ? () => router.push("/capy") : undefined}
         onAdd={add}
       />
     </SafeAreaView>

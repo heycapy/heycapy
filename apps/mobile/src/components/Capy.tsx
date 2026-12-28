@@ -4,7 +4,7 @@ import sheet from "../../assets/capy-idle-blink.png";
 import { CAPY_FPS, CAPY_FRAMES } from "./constants";
 
 // public/sprites/capy-idle-blink.png, enlarged with hard edges: phones blur pixel art they scale up
-export function Capy({ size }: { size: number }) {
+export function Capy({ size, moves = true }: { size: number; moves?: boolean }) {
   const [frame, setFrame] = useState(0);
   const [still, setStill] = useState(true);
 
@@ -15,10 +15,10 @@ export function Capy({ size }: { size: number }) {
   }, []);
 
   useEffect(() => {
-    if (still) return;
+    if (still || !moves) return;
     const timer = setInterval(() => setFrame((n) => (n + 1) % CAPY_FRAMES), 1000 / CAPY_FPS);
     return () => clearInterval(timer);
-  }, [still]);
+  }, [still, moves]);
 
   return (
     <View

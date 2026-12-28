@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Capy } from "@/components/Capy";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
@@ -11,11 +12,13 @@ type BottomBarProps = {
   listName: string;
   color: string;
   onSwitch: () => void;
+  // Left out when the person hid capy
+  onCapy?: () => void;
   // Left out where nothing can be added
   onAdd?: () => void;
 };
 
-export function BottomBar({ listName, color, onSwitch, onAdd }: BottomBarProps) {
+export function BottomBar({ listName, color, onSwitch, onCapy, onAdd }: BottomBarProps) {
   const styles = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { barRadius } = useLookParts();
@@ -37,12 +40,28 @@ export function BottomBar({ listName, color, onSwitch, onAdd }: BottomBarProps) 
         </Text>
         <Icon name="choose" color="mutedForeground" />
       </Pressable>
+      {onCapy && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="ask capy"
+          onPress={onCapy}
+          style={({ pressed }) => [
+            styles.square,
+            styles.capy,
+            { borderRadius: barRadius },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Capy size={36} moves={false} />
+        </Pressable>
+      )}
       {onAdd && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="add item"
           onPress={onAdd}
           style={({ pressed }) => [
+            styles.square,
             styles.add,
             { borderRadius: barRadius },
             pressed && styles.pressed,
@@ -73,13 +92,14 @@ const useStyles = themedStyles((colors) =>
       backgroundColor: colors.muted,
     },
     name: { flex: 1 },
-    add: {
+    square: {
       width: BAR_HEIGHT,
       height: BAR_HEIGHT,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.primary,
     },
+    capy: { backgroundColor: colors.muted },
+    add: { backgroundColor: colors.primary },
     pressed: { opacity: 0.75 },
   })
 );

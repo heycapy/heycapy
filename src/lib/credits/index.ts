@@ -1,7 +1,7 @@
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { db, type DB } from "@/lib/db";
 import { creditLedger } from "@/lib/db/schema";
-import { CREDITS_FREE_GRANT, CREDITS_PER_MESSAGE } from "@/constants";
+import { CREDITS_FREE_GRANT, CREDITS_LOW_PART, CREDITS_PER_MESSAGE } from "@/constants";
 import type { UsageMeta } from "@/lib/ai/usage";
 
 type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
@@ -44,6 +44,33 @@ export function creditBalance(userId: number): number {
   return db.transaction((tx) => {
     grantIfNew(tx, userId);
     return balanceIn(tx, userId);
+  });
+}
+
+// low is measured against what there was right after credits were last added
+export function creditsLeft(userId: number): { left: number; low: boolean } {
+  return db.transaction((tx) => {
+    grantIfNew(tx, userId);
+    const left = balanceIn(tx, userId);
+    const topUp = tx
+      .select({ id: creditLedger.id })
+      .from(creditLedger)
+      .where(
+        and(
+          eq(creditLedger.userId, userId),
+          gt(creditLedger.amount, 0),
+          inArray(creditLedger.kind, ["grant", "purchase", "admin", "reward"])
+        )
+      )
+      .orderBy(desc(creditLedger.id))
+      .limit(1)
+      .get();
+    const full = tx
+      .select({ total: sql<number>`coalesce(sum(${creditLedger.amount}), 0)` })
+      .from(creditLedger)
+      .where(and(eq(creditLedger.userId, userId), lte(creditLedger.id, topUp?.id ?? 0)))
+      .get();
+    return { left, low: left <= (full?.total ?? 0) * CREDITS_LOW_PART };
   });
 }
 

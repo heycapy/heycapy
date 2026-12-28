@@ -6,7 +6,7 @@ import type { Message } from "@/lib/ai/types";
 import { useUIStore } from "@/store/ui";
 import { useChatStore } from "@/store/chat";
 import { GREETING } from "./chatTypes";
-import type { ChatEvent } from "@/lib/ai/chatEvents";
+import type { ChatEvent } from "@heycapy/core/capy/chat";
 
 const CONNECTION_LOST = "Lost the connection before capy answered. Try again.";
 

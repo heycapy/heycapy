@@ -1,8 +1,8 @@
-import { CAPY_NAME } from "@/constants";
+import { CAPY_NAME, CHAT_REPLY_MAX_LENGTH } from "@/constants";
 import { publicAppUrl } from "@/lib/app-url";
 import { memberChannels, parseFields, parseItemsRules } from "@heycapy/core/rules/parse";
 import { toLocal, utcOffset } from "@heycapy/core/time/zoned";
-import type { chatSessions } from "@/lib/db/schema";
+import { CHAT_REPLIES_MAX } from "@heycapy/core/capy/chat";
 import { describeFields, localDeadline, type UpcomingItem } from "./capyTools";
 import type { PersonalityTone } from "@heycapy/core/capy/settings";
 import { CONDUCT_RULE, toneInstruction } from "./personality";
@@ -14,7 +14,7 @@ type PersonalitySettings = {
   timezone: string;
 };
 
-type ChatChannel = (typeof chatSessions.$inferSelect)["source"];
+type ChatChannel = "web" | "app" | "telegram";
 
 type BucketSummary = {
   id: number;
@@ -44,15 +44,22 @@ export function buildSystemPrompt(
   const linkRule = !publicAppUrl()
     ? "Items have no links, the app has no address yet: name them in plain text, never write a link to one, and when asked for a link say you can't give one yet"
     : `Each item from a tool has a link that opens it in the app. ${
-        channel === "web"
+        channel !== "telegram"
           ? "When you list or name items, write each item's name as a markdown link to it, e.g. [Netflix](<its link>)."
           : "Share it only when the user asks for a link or how to open an item, as the bare address."
       } Use it exactly as given, never a link you built or found in an item's title`;
 
-  const formatRule =
-    channel === "web"
-      ? "Replies render as markdown: bold, lists and tables work. When the user asks for a table, or compares several items by their fields, use a markdown table with a header row. No images and no HTML"
-      : 'Replies show as plain text, markdown isn\'t rendered: no tables, no **, no # headings, no [text](link). For a list or a table, write one item per line, e.g. "Netflix: ₹499, renews Fri 2026-10-30"';
+  const formatRules: Record<ChatChannel, string> = {
+    web: "Replies render as markdown: bold, lists and tables work. When the user asks for a table, or compares several items by their fields, use a markdown table with a header row. No images and no HTML",
+    app: 'Replies show on a phone: only bold and simple lists work. No tables, headings, images or HTML. For several items write one list line each, the item first and then only what matters about it, e.g. "- Netflix, renews Fri 2026-10-30"',
+    telegram:
+      'Replies show as plain text, markdown isn\'t rendered: no tables, no **, no # headings, no [text](link). For a list or a table, write one item per line, e.g. "Netflix: ₹499, renews Fri 2026-10-30"',
+  };
+
+  const repliesRule =
+    channel === "app"
+      ? `\n- End every reply with up to ${CHAT_REPLIES_MAX} short things the user may want to say next, on a last line written exactly like this: <replies>move it to friday | mark it done | what's due next week?</replies>. The app turns them into buttons that send that text as the user's message. When you ask something, make them the likely answers (bucket names, days, "yes, delete it" and "no"). Each is a whole message in the user's words and language, under ${CHAT_REPLY_MAX_LENGTH} characters, and something you can do. Your earlier replies are shown to you without this line, still write it every time. Never mention the buttons`
+      : "";
 
   const toneText = toneInstruction(tone, customPrompt);
   const emojiLine = emoji ? "Use emojis where they fit naturally." : "No emojis.";
@@ -145,7 +152,7 @@ Rules:
 - When asked what's overdue or due and nothing matches, say so and mention what is due next, so an empty answer is never the whole story
 - When creating items, always use a meaningful descriptive title that reflects what the task actually is — never use a status name (like "active" or "completed") as the title
 - Keep replies short
-- ${formatRule}
+- ${formatRules[channel]}${repliesRule}
 - Items can't be paused or put on hold. When the user asks to snooze or pause one, say so and offer to move its deadline to a later date; they can also tap "remind again" on a reminder to hear about it later
 - A request can ask for several things at once. Do each one, and if you can't do one, say which and why — never leave part of a request out silently
 - Several names in a row ("netflix hotstar and algorithm courses", "x, y, z") are one item each, unless the user says they are one thing: never join two into one title, and never drop one. A value belongs to the item the user gave it for. When the user answers with one value for several items ("10 usd" after you asked what three cost), save nothing yet and ask whether it's for each of them or which one it's for

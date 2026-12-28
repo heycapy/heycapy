@@ -2,7 +2,7 @@ import type { ItemId } from "@/types/ids";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { appHref } from "./chatLinks";
-import { itemLink } from "@/lib/items/item-link";
+import { itemLink } from "@heycapy/core/items/item-link";
 
 export type OpenItem = (bucketId: number | null, itemId: ItemId) => void;
 

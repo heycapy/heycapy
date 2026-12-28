@@ -6,6 +6,7 @@ import {
   type CapySettingsPatch,
   type PersonalityTone,
 } from "@heycapy/core/capy/settings";
+import { showCapyButton, useCapyButton } from "@/capy/capy-button";
 import { Capy } from "@/components/Capy";
 import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
@@ -22,8 +23,14 @@ const CAPY_SIZE = 72;
 
 export function CapyPage() {
   const { loaded, error, retry } = useCapySettings();
-  if (loaded) return <CapyRows {...loaded} />;
-  return error ? <LoadProblem error={error} onRetry={retry} /> : null;
+  const shown = useCapyButton();
+  return (
+    <>
+      <SwitchRow label="show in the bottom bar" on={shown} onChange={showCapyButton} />
+      {loaded && <CapyRows {...loaded} />}
+      {!loaded && error && <LoadProblem error={error} onRetry={retry} />}
+    </>
+  );
 }
 
 type CapyRowsProps = {

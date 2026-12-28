@@ -16,6 +16,7 @@ export type LookParts = {
   radius: number;
   barRadius: number;
   pillRadius: number;
+  bubbleRadius: number;
 };
 
 export const LOOK_PARTS: Record<Look, LookParts> = {
@@ -30,6 +31,7 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     radius: 0,
     barRadius: 0,
     pillRadius: 0,
+    bubbleRadius: 0,
   },
   modern: {
     font: FONT.sans,
@@ -42,5 +44,6 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     radius: 8,
     barRadius: BAR_HEIGHT / 2,
     pillRadius: PILL_HEIGHT / 2,
+    bubbleRadius: 18,
   },
 };
