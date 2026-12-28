@@ -5,7 +5,7 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 type Call<T> = {
   url: string;
-  method: "POST" | "PATCH" | "DELETE";
+  method: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   token?: string;
   answer: z.ZodType<T>;

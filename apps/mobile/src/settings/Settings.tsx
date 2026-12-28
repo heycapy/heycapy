@@ -65,6 +65,8 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
       </View>
       <ScrollView
         key={page}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}
       >
         <Text accessibilityRole="header" style={heading}>

@@ -12,19 +12,27 @@ const TONES = {
 
 type TextButtonProps = {
   label: string;
+  // What a screen reader says, where the label alone could mean several things
+  spoken?: string;
   tone?: keyof typeof TONES;
   disabled?: boolean;
   onPress: () => void;
 };
 
 // A small pill, with room around it that can be tapped too
-export function TextButton({ label, tone = "main", disabled = false, onPress }: TextButtonProps) {
+export function TextButton({
+  label,
+  spoken = label,
+  tone = "main",
+  disabled = false,
+  onPress,
+}: TextButtonProps) {
   const { pillRadius } = useLookParts();
   const { fill, text } = TONES[tone];
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={spoken}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

@@ -7,16 +7,14 @@ import type { ActionResult } from "@/types/result";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { personChanged } from "@/lib/events";
 import {
-  changeUsername,
   suggestUsername,
   usernameAllowance,
   usernameAvailability,
   type UsernameAllowance,
   type UsernameAvailability,
-  type UsernameChangeResult,
 } from "@/lib/account/username";
+import { renameSelf } from "@/lib/account/rename";
 import { USERNAME_INPUT_MAX_LENGTH } from "@/lib/account/constants";
 
 const UsernameInput = z.string().max(USERNAME_INPUT_MAX_LENGTH);
@@ -50,21 +48,6 @@ export async function suggestUsernameAction(): Promise<ActionResult<{ username: 
   return { ok: true, username: await suggestUsername(session.userId) };
 }
 
-function changeError(result: Exclude<UsernameChangeResult, { ok: true }>): string {
-  switch (result.reason) {
-    case "invalid":
-      return result.problem;
-    case "taken":
-      return "that username is taken";
-    case "same":
-      return "that's already your username";
-    case "limit":
-      return "no username changes left for now";
-    case "not_found":
-      return "Unauthorized";
-  }
-}
-
 export async function changeUsernameAction(
   name: string
 ): Promise<ActionResult<{ username: string; allowance: UsernameAllowance }>> {
@@ -73,12 +56,8 @@ export async function changeUsernameAction(
   const parsed = UsernameInput.safeParse(name);
   if (!parsed.success) return { ok: false, error: "That username is too long" };
 
-  const result = await changeUsername(session.userId, parsed.data);
-  if (!result.ok) return { ok: false, error: changeError(result) };
-
-  await personChanged(session.userId);
-  const allowance = await usernameAllowance(session.userId);
-  if (!allowance) return { ok: false, error: "Unauthorized" };
+  const result = await renameSelf(session.userId, parsed.data);
+  if (!result.ok) return result;
   revalidatePath("/", "layout");
-  return { ok: true, username: result.username, allowance };
+  return { ok: true, username: result.username, allowance: result.allowance };
 }

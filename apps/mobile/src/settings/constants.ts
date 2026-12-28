@@ -20,3 +20,7 @@ export const SAVE_WAIT_MS = 700;
 export const NOT_SAVED = "that wasn't saved";
 export const FIRST_QUIET_HOURS = { from: "22:00", to: "07:00" } as const;
 export const USUAL_REMINDERS = "unless an item or its bucket says otherwise";
+
+// The server has the last word on names, this only stops the typing
+export const USERNAME_MAX_LENGTH = 32;
+export const NOT_SIGNED_OUT = "that device wasn't signed out";

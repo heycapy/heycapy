@@ -45,6 +45,15 @@ export function verifyApiToken(
   return { userId: row.userId, email: row.email };
 }
 
+export function apiTokenId(h: DbHandle, token: string): number | null {
+  const row = h
+    .select({ id: apiTokens.id })
+    .from(apiTokens)
+    .where(eq(apiTokens.tokenHash, hashToken(token)))
+    .get();
+  return row?.id ?? null;
+}
+
 export type SignedInDevice = { id: number; name: string; lastUsedAt: Date; addedAt: Date };
 
 export function signedInDevices(h: DbHandle, userId: number): SignedInDevice[] {
