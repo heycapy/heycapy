@@ -10,15 +10,13 @@ import { bucketMembers, buckets, userSettings } from "@/lib/db/schema";
 import { encryptValue, decryptValue, generateWebhookKey } from "@/lib/crypto";
 import { z } from "zod";
 import {
-  BUCKET_NAME_MAX_LENGTH,
   BUCKET_ORDER_MAX,
   BUCKET_SORT,
   BUCKET_SORTS,
-  DUPLICATE_BUCKET_NAME_ERROR,
   TELEGRAM_ALIAS_MAX_LENGTH,
   TELEGRAM_RESERVED_COMMANDS,
 } from "@/constants";
-import { createBucketFromTemplate, findBucketByName } from "@/lib/db/buckets";
+import { makeBucketFromTemplate } from "@/lib/buckets/create";
 import { setBucketHidden } from "@/lib/buckets/hide";
 import { restoreBucket } from "@/lib/buckets/restore";
 import {
@@ -59,25 +57,9 @@ export async function createBucketAction(
   name: string
 ): Promise<ActionResult<{ bucketId: number }>> {
   const session = await requireSession();
-
-  const trimmed = name.trim();
-  if (!trimmed) return { ok: false, error: "Name is required" };
-  if (trimmed.length > BUCKET_NAME_MAX_LENGTH) return { ok: false, error: "Name too long" };
-
-  if (await findBucketByName(session.userId, trimmed)) {
-    return { ok: false, error: DUPLICATE_BUCKET_NAME_ERROR };
-  }
-
-  const template = await db.query.templates.findFirst({
-    where: (t, { eq: qeq }) => qeq(t.id, templateId),
-  });
-  if (!template) return { ok: false, error: "Template not found" };
-
-  const bucketId = await createBucketFromTemplate(session.userId, template, trimmed);
-  if (bucketId === null) return { ok: false, error: "Template data is corrupted." };
-
-  revalidatePath("/");
-  return { ok: true, bucketId };
+  const result = await makeBucketFromTemplate(session.userId, name, templateId);
+  if (result.ok) revalidatePath("/");
+  return result;
 }
 
 export async function updateBucketSettingsAction(

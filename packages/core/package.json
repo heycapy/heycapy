@@ -13,6 +13,7 @@
     "./time/editor": "./src/time/editor.ts",
     "./buckets/invite-code": "./src/buckets/invite-code.ts",
     "./buckets/list": "./src/buckets/list.ts",
+    "./buckets/new": "./src/buckets/new.ts",
     "./buckets/old": "./src/buckets/old.ts",
     "./buckets/settings": "./src/buckets/settings.ts",
     "./items/constants": "./src/items/constants.ts",

@@ -1,3 +1,4 @@
+import type { BucketKind } from "@heycapy/core/buckets/new";
 import type { SyncStatus } from "@/sync/runner";
 
 // What the address holds in place of a bucket's id
@@ -5,8 +6,16 @@ export const TODAY = "today";
 export const TODAY_LIST = "today";
 
 export const GETTING_BUCKETS = "getting your buckets";
-export const NO_BUCKETS = "no buckets yet · make your first one in the web app";
+export const NO_BUCKETS = "no buckets yet";
 export const CHANGE_FAILED = "couldn't keep that on this phone · check that it has free space";
+export const NEW_BUCKET = "new bucket";
+export const KIND_HINTS: Record<BucketKind, string> = {
+  blank: "starts empty",
+  reminders: "sorted by when it's due",
+  subscriptions: "amount and plan · reminds 3 days before",
+  todo: "your own order, with a priority",
+  work: "reminds a day before · quiet after 6 pm",
+};
 export const JOIN_BUCKET = "join a bucket";
 export const JOIN_HINT = "type the code someone sent you, or paste their link";
 export const OLD_BUCKETS = "old buckets";

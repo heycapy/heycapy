@@ -1,0 +1,16 @@
+import { expect, it } from "vitest";
+import { BUCKET_KINDS } from "@heycapy/core/buckets/new";
+import { KIND_HINTS } from "@/buckets/constants";
+import { newBucketCall } from "@/buckets/new-bucket";
+
+it("sends the name without the spaces around it, and the kind", () => {
+  expect(newBucketCall({ name: " garden ", kind: "todo" })).toMatchObject({
+    path: "buckets",
+    method: "POST",
+    body: { name: "garden", kind: "todo" },
+  });
+});
+
+it("says what every kind does", () => {
+  for (const kind of BUCKET_KINDS) expect(KIND_HINTS[kind]).not.toBe("");
+});

@@ -5,12 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listBuckets } from "@heycapy/core/buckets/list";
 import { listOldBuckets } from "@heycapy/core/buckets/old";
 import { bucketColor } from "@/buckets/color";
-import { JOIN_BUCKET, OLD_BUCKETS, TODAY, TODAY_LIST } from "@/buckets/constants";
+import { JOIN_BUCKET, NEW_BUCKET, OLD_BUCKETS, TODAY, TODAY_LIST } from "@/buckets/constants";
 import { countItems, itemsOf, todayItems } from "@/buckets/items";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { JoinBucket } from "@/buckets/JoinBucket";
 import { ListDot } from "@/buckets/ListDot";
 import { ListRow } from "@/buckets/ListRow";
+import { NewBucket } from "@/buckets/NewBucket";
 import { OldBuckets } from "@/buckets/OldBuckets";
 import { Group } from "@/components/Group";
 import { useSettingsPanel } from "@/settings/SettingsPanel";
@@ -18,7 +19,7 @@ import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
 import { useTheme } from "@/theme/ThemeProvider";
 
-type Page = "old" | "join";
+type Page = "new" | "old" | "join";
 
 export default function Lists() {
   const { theme } = useTheme();
@@ -60,11 +61,9 @@ export default function Lists() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: SPACE.medium, paddingBottom: bottom + SPACE.large }}
       >
-        {page === "old" ? (
-          <OldBuckets buckets={old} {...pageProps} />
-        ) : (
-          <JoinBucket onJoined={(id) => show(String(id))} {...pageProps} />
-        )}
+        {page === "new" && <NewBucket onMade={(id) => show(String(id))} {...pageProps} />}
+        {page === "old" && <OldBuckets buckets={old} {...pageProps} />}
+        {page === "join" && <JoinBucket onJoined={(id) => show(String(id))} {...pageProps} />}
       </ScrollView>
     );
   }
@@ -98,6 +97,7 @@ export default function Lists() {
         </Group>
       )}
       <Group>
+        <ListRow label={NEW_BUCKET} page onPress={() => setPage("new")} />
         <ListRow label={JOIN_BUCKET} page onPress={() => setPage("join")} />
         {old.length > 0 && (
           <ListRow label={OLD_BUCKETS} count={old.length} page onPress={() => setPage("old")} />

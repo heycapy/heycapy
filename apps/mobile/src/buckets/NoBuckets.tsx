@@ -10,6 +10,7 @@ import {
   FIRST_SYNC_NOTICES,
   GETTING_BUCKETS,
   JOIN_BUCKET,
+  NEW_BUCKET,
   NO_BUCKETS,
   OLD_BUCKETS,
   TODAY,
@@ -23,7 +24,7 @@ export function NoBuckets() {
   const known = snapshot?.downloaded || status === "ok";
   const problem = status && FIRST_SYNC_NOTICES[status];
   const old = snapshot ? listOldBuckets(snapshot.records, userId) : [];
-  const openPage = (page: "old" | "join") =>
+  const openPage = (page: "new" | "old" | "join") =>
     router.push({ pathname: "/lists", params: { bucket: TODAY, page } });
   return (
     <View style={styles.screen}>
@@ -31,10 +32,17 @@ export function NoBuckets() {
       <Text accessibilityLiveRegion="polite" color="mutedForeground" style={styles.text}>
         {problem ?? (known ? NO_BUCKETS : GETTING_BUCKETS)}
       </Text>
-      {(known || problem) && <TextButton label="check again" onPress={() => void refresh()} />}
+      {known && !problem && <TextButton label={NEW_BUCKET} onPress={() => openPage("new")} />}
       {snapshot && <TextButton label={JOIN_BUCKET} tone="quiet" onPress={() => openPage("join")} />}
       {old.length > 0 && (
         <TextButton label={OLD_BUCKETS} tone="quiet" onPress={() => openPage("old")} />
+      )}
+      {(known || problem) && (
+        <TextButton
+          label="check again"
+          tone={problem ? "main" : "quiet"}
+          onPress={() => void refresh()}
+        />
       )}
       <UndoBar />
     </View>

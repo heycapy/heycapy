@@ -1,3 +1,5 @@
+import type { BucketKind } from "@heycapy/core/buckets/new";
+
 export const SETTING_LABELS: Record<string, string> = {
   sortBy: "sort by",
   drag: "allow drag",
@@ -37,3 +39,12 @@ export const JOIN_ERRORS = {
 } as const;
 
 export const INVITE_GONE = "That invite is already used or gone.";
+
+// The built-in template behind each kind the app offers
+export const KIND_TEMPLATES: Record<BucketKind, string> = {
+  blank: "Blank",
+  reminders: "Reminders",
+  subscriptions: "Subscriptions",
+  todo: "Todo",
+  work: "Work",
+};
