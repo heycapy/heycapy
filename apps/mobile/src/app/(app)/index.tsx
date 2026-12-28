@@ -20,10 +20,13 @@ import { firstList, saveLastList } from "@/settings/start-list";
 import { RefusedNotice } from "@/sync/RefusedNotice";
 import { SyncNotice } from "@/sync/SyncNotice";
 import { useSync } from "@/sync/SyncProvider";
-import { COLORS, SPACE } from "@/theme/constants";
+import { SPACE } from "@/theme/constants";
 import { FONT } from "@/theme/fonts";
+import { useTheme } from "@/theme/ThemeProvider";
 
 export default function Home() {
+  const { theme } = useTheme();
+  const { colors } = theme;
   const router = useRouter();
   const settings = useSettingsPanel();
   const { userId } = useSync();
@@ -109,7 +112,7 @@ export default function Home() {
       />
       <BottomBar
         listName={name}
-        color={bucket ? bucketColor(bucket.colorIndex) : COLORS.primary}
+        color={bucket ? bucketColor(theme, bucket.colorIndex) : colors.primary}
         onSwitch={() =>
           router.push({ pathname: "/lists", params: { bucket: bucket?.id ?? TODAY } })
         }

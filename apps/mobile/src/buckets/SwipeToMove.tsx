@@ -4,7 +4,7 @@ import Swipeable, { type SwipeableMethods } from "react-native-gesture-handler/R
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { tapFeedback } from "@/components/haptics";
-import { COLORS } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
 
 // Further than any finger can go
 const NEVER = -10_000;
@@ -13,6 +13,7 @@ type SwipeToMoveProps = PropsWithChildren<{ enabled: boolean; onSwipe: () => voi
 
 // Letting go after a swipe to the right asks where the item goes, and the row slides back
 export function SwipeToMove({ enabled, onSwipe, children }: SwipeToMoveProps) {
+  const styles = useStyles();
   const row = useRef<SwipeableMethods>(null);
   return (
     <Swipeable
@@ -45,14 +46,16 @@ export function SwipeToMove({ enabled, onSwipe, children }: SwipeToMoveProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  // Covers what is under it until it is swiped
-  row: { backgroundColor: COLORS.background },
-  under: {
-    width: 104,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    backgroundColor: COLORS.primary,
-  },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    // Covers what is under it until it is swiped
+    row: { backgroundColor: colors.background },
+    under: {
+      width: 104,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 4,
+      backgroundColor: colors.primary,
+    },
+  })
+);

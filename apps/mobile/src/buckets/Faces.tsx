@@ -2,11 +2,12 @@ import { StyleSheet, View } from "react-native";
 import { Face } from "@/components/Face";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
 import { FACES_MAX } from "./constants";
 import type { Other } from "./others";
 
 export function Faces({ people }: { people: Other[] }) {
+  const styles = useStyles();
   const { radius } = useLookParts();
   const more = people.length - FACES_MAX;
   return (
@@ -31,10 +32,12 @@ export function Faces({ people }: { people: Other[] }) {
   );
 }
 
-const styles = StyleSheet.create({
-  faces: { flexDirection: "row", alignItems: "center" },
-  // Keeps one face apart from the one it lies on
-  edge: { padding: 2, backgroundColor: COLORS.background },
-  round: { borderRadius: 999 },
-  over: { marginLeft: -8 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    faces: { flexDirection: "row", alignItems: "center" },
+    // Keeps one face apart from the one it lies on
+    edge: { padding: 2, backgroundColor: colors.background },
+    round: { borderRadius: 999 },
+    over: { marginLeft: -8 },
+  })
+);

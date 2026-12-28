@@ -11,7 +11,9 @@ import { Group } from "@/components/Group";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
+import { useTheme } from "@/theme/ThemeProvider";
 import { DetailInput, type InputId } from "./DetailInput";
 import { DetailRow, DetailSwitch } from "./DetailRow";
 import { detailsOf } from "./details";
@@ -59,6 +61,9 @@ export function ItemDrawer({
   onTick,
   onDelete,
 }: ItemDrawerProps) {
+  const { theme } = useTheme();
+  const { colors } = theme;
+  const styles = useStyles();
   const { font } = useLookParts();
   const { bottom } = useSafeAreaInsets();
   const [open, setOpen] = useState<InputId | null>(null);
@@ -109,15 +114,15 @@ export function ItemDrawer({
           onPress={onTick}
           style={({ pressed }) => [styles.tick, pressed && styles.pressed]}
         >
-          <TickMark checked={done} color={bucketColor(bucket.colorIndex)} />
+          <TickMark checked={done} color={bucketColor(theme, bucket.colorIndex)} />
         </Pressable>
         <TextInput
           accessibilityLabel="title"
           value={draft.title}
           onChangeText={(title) => onChange({ title })}
           placeholder="title"
-          placeholderTextColor={COLORS.mutedForeground}
-          selectionColor={COLORS.primary}
+          placeholderTextColor={colors.mutedForeground}
+          selectionColor={colors.primary}
           maxLength={ITEM_TITLE_MAX_LENGTH}
           multiline
           scrollEnabled={false}
@@ -195,27 +200,29 @@ export function ItemDrawer({
   );
 }
 
-const styles = StyleSheet.create({
-  content: { gap: SPACE.medium, paddingHorizontal: SPACE.medium, paddingTop: SPACE.large },
-  top: { flexDirection: "row", alignItems: "flex-start" },
-  tick: { width: TICK_WIDTH, minHeight: CONTROL_HEIGHT, paddingTop: 12 },
-  // In line with the title, next to the tick
-  notes: { marginLeft: TICK_WIDTH, marginTop: -SPACE.small },
-  title: {
-    flex: 1,
-    minHeight: CONTROL_HEIGHT,
-    padding: 0,
-    paddingTop: 10,
-    color: COLORS.foreground,
-    fontSize: FONT_SIZE.title,
-    textAlignVertical: "top",
-  },
-  delete: {
-    minHeight: 52,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: SPACE.medium,
-  },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    content: { gap: SPACE.medium, paddingHorizontal: SPACE.medium, paddingTop: SPACE.large },
+    top: { flexDirection: "row", alignItems: "flex-start" },
+    tick: { width: TICK_WIDTH, minHeight: CONTROL_HEIGHT, paddingTop: 12 },
+    // In line with the title, next to the tick
+    notes: { marginLeft: TICK_WIDTH, marginTop: -SPACE.small },
+    title: {
+      flex: 1,
+      minHeight: CONTROL_HEIGHT,
+      padding: 0,
+      paddingTop: 10,
+      color: colors.foreground,
+      fontSize: FONT_SIZE.title,
+      textAlignVertical: "top",
+    },
+    delete: {
+      minHeight: 52,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: SPACE.medium,
+    },
+    pressed: { opacity: 0.6 },
+  })
+);

@@ -6,7 +6,8 @@ import { movedReminderAt } from "@heycapy/core/reminders/later";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { Text } from "@/components/Text";
 import { useSync } from "@/sync/SyncProvider";
-import { COLORS, SPACE } from "@/theme/constants";
+import { SPACE } from "@/theme/constants";
+import { useTheme } from "@/theme/ThemeProvider";
 import { bucketColor } from "./color";
 import { useItemActions } from "./ItemActionsProvider";
 import { ItemRow } from "./ItemRow";
@@ -24,6 +25,8 @@ type ItemListProps = {
 };
 
 export function ItemList({ items, now, emptyText, showBucket = false }: ItemListProps) {
+  const { theme } = useTheme();
+  const { colors } = theme;
   const { refresh, userId } = useSync();
   const { snapshot, toggle, settleItem } = useItemActions();
   const router = useRouter();
@@ -52,7 +55,7 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
             <SwipeToMove enabled={swipes} onSwipe={() => void open("/move", item)}>
               <ItemRow
                 item={item}
-                color={bucketColor(bucket.colorIndex)}
+                color={bucketColor(theme, bucket.colorIndex)}
                 now={now}
                 bucketName={showBucket ? bucket.name : undefined}
                 others={othersFor(item, members, userId)}
@@ -74,7 +77,7 @@ export function ItemList({ items, now, emptyText, showBucket = false }: ItemList
           <RefreshControl
             refreshing={refreshing}
             onRefresh={pull}
-            tintColor={COLORS.mutedForeground}
+            tintColor={colors.mutedForeground}
           />
         }
         ListEmptyComponent={

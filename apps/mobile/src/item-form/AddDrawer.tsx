@@ -18,7 +18,9 @@ import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useKeyboardShown } from "@/components/use-keyboard-shown";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
+import { useColors } from "@/theme/ThemeProvider";
 import { FIELDS_HEIGHT, NOTES_HEIGHT, PANEL_HEIGHT } from "./constants";
 import { AddTools } from "./AddTools";
 import { DetailInput, type InputId } from "./DetailInput";
@@ -66,6 +68,8 @@ export function AddDrawer({
   onMore,
   onAdd,
 }: AddDrawerProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const { font, radius } = useLookParts();
   const { height } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
@@ -100,8 +104,8 @@ export function AddDrawer({
         onChangeText={(title) => onChange(withTitle(draft, title, zone, new Date()))}
         onFocus={() => onOpen(null)}
         placeholder={`add to ${bucket.name}`}
-        placeholderTextColor={COLORS.mutedForeground}
-        selectionColor={COLORS.primary}
+        placeholderTextColor={colors.mutedForeground}
+        selectionColor={colors.primary}
         maxLength={ITEM_TITLE_MAX_LENGTH}
         autoFocus
         returnKeyType="done"
@@ -167,7 +171,7 @@ export function AddDrawer({
           style={({ pressed }) => [styles.add, { borderRadius: radius }, pressed && styles.pressed]}
         >
           {busy ? (
-            <ActivityIndicator color={COLORS.primaryForeground} />
+            <ActivityIndicator color={colors.primaryForeground} />
           ) : (
             <Icon name="arrow-up" color="primaryForeground" />
           )}
@@ -198,30 +202,32 @@ export function AddDrawer({
   );
 }
 
-const styles = StyleSheet.create({
-  drawer: { gap: 12, paddingHorizontal: SPACE.medium, paddingTop: SPACE.large },
-  title: {
-    minHeight: CONTROL_HEIGHT,
-    padding: 0,
-    color: COLORS.foreground,
-    fontSize: FONT_SIZE.title,
-  },
-  notes: { maxHeight: NOTES_HEIGHT },
-  tools: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: SPACE.small,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-  },
-  add: {
-    width: CONTROL_HEIGHT,
-    height: CONTROL_HEIGHT,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: COLORS.primary,
-  },
-  pressed: { opacity: 0.75 },
-  panel: { gap: SPACE.large, paddingVertical: SPACE.small },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    drawer: { gap: 12, paddingHorizontal: SPACE.medium, paddingTop: SPACE.large },
+    title: {
+      minHeight: CONTROL_HEIGHT,
+      padding: 0,
+      color: colors.foreground,
+      fontSize: FONT_SIZE.title,
+    },
+    notes: { maxHeight: NOTES_HEIGHT },
+    tools: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: SPACE.small,
+      paddingTop: 12,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    add: {
+      width: CONTROL_HEIGHT,
+      height: CONTROL_HEIGHT,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primary,
+    },
+    pressed: { opacity: 0.75 },
+    panel: { gap: SPACE.large, paddingVertical: SPACE.small },
+  })
+);

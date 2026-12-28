@@ -14,7 +14,7 @@ import DrawerLayout, {
   type DrawerLayoutMethods,
 } from "react-native-gesture-handler/ReanimatedDrawerLayout";
 import { useReminderTap } from "@/reminders/useReminderTap";
-import { COLORS } from "@/theme/constants";
+import { useColors } from "@/theme/ThemeProvider";
 import {
   PANEL_MAX_WIDTH,
   PANEL_PART,
@@ -35,6 +35,7 @@ export function useSettingsPanel(): Panel {
 
 // Slides in from the right over a part of the screen, opened by swiping left too
 export function SettingsPanel({ children }: PropsWithChildren) {
+  const colors = useColors();
   const { width } = useWindowDimensions();
   const drawer = useRef<DrawerLayoutMethods>(null);
   const [shown, setShown] = useState(false);
@@ -72,7 +73,7 @@ export function SettingsPanel({ children }: PropsWithChildren) {
         ref={drawer}
         drawerPosition={DrawerPosition.RIGHT}
         drawerWidth={Math.min(width * PANEL_PART, PANEL_MAX_WIDTH)}
-        drawerBackgroundColor={COLORS.card}
+        drawerBackgroundColor={colors.card}
         edgeWidth={width * PANEL_SWIPE_PART}
         minSwipeDistance={PANEL_SWIPE_DISTANCE}
         onDrawerStateChanged={moved}

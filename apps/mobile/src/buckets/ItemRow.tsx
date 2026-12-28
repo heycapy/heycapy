@@ -8,14 +8,16 @@ import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
-import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import type { ColorName } from "@/theme/themes";
+import { themedStyles } from "@/theme/themed-styles";
 import { FOR_NO_ONE } from "./constants";
 import { Faces } from "./Faces";
 import { remindText } from "./later";
 import type { Other } from "./others";
 import { TickMark } from "./TickMark";
 
-const TONE_COLOR: Record<DueTone, keyof typeof COLORS> = {
+const TONE_COLOR: Record<DueTone, ColorName> = {
   late: "destructive",
   today: "primary",
   near: "primary",
@@ -51,6 +53,7 @@ export function ItemRow({
   onEdit,
   onMove,
 }: ItemRowProps) {
+  const styles = useStyles();
   const completed = item.status === ITEM_STATUS.completed;
   const due =
     item.deadline && !completed
@@ -126,31 +129,33 @@ export function ItemRow({
   );
 }
 
-const styles = StyleSheet.create({
-  due: { flexDirection: "row", gap: 4 },
-  dueText: { flexShrink: 1 },
-  alarm: { marginTop: 3 },
-  row: {
-    flexDirection: "row",
-    paddingRight: SPACE.medium,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.card,
-  },
-  closed: { opacity: 0.5 },
-  pressed: { opacity: 0.6 },
-  // Lines the box up with the first line of the title inside a full-size target
-  tick: {
-    width: 56,
-    minHeight: CONTROL_HEIGHT,
-    paddingTop: 13,
-    paddingLeft: SPACE.medium,
-  },
-  item: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: SPACE.small,
-    paddingVertical: 14,
-  },
-  text: { flex: 1, gap: 2 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    due: { flexDirection: "row", gap: 4 },
+    dueText: { flexShrink: 1 },
+    alarm: { marginTop: 3 },
+    row: {
+      flexDirection: "row",
+      paddingRight: SPACE.medium,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.card,
+    },
+    closed: { opacity: 0.5 },
+    pressed: { opacity: 0.6 },
+    // Lines the box up with the first line of the title inside a full-size target
+    tick: {
+      width: 56,
+      minHeight: CONTROL_HEIGHT,
+      paddingTop: 13,
+      paddingLeft: SPACE.medium,
+    },
+    item: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: SPACE.small,
+      paddingVertical: 14,
+    },
+    text: { flex: 1, gap: 2 },
+  })
+);

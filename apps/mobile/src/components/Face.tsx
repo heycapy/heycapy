@@ -3,7 +3,8 @@ import Svg, { Rect } from "react-native-svg";
 import { avatarFor, avatarRuns } from "@heycapy/core/people/avatar";
 import { AVATAR_SIZE } from "@heycapy/core/people/constants";
 import { useLookParts } from "@/looks/LookProvider";
-import { AVATAR_COLORS, COLORS } from "@/theme/constants";
+import { AVATAR_COLORS } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
 import { FACE_SIZE } from "./constants";
 
 type FaceProps = { userId: number; avatar: string | null };
@@ -11,6 +12,7 @@ type FaceProps = { userId: number; avatar: string | null };
 // The picture a person drew, or the one made up for them. Every cell is a whole number of the
 // screen's pixels, or thin lines show between them
 export function Face({ userId, avatar }: FaceProps) {
+  const styles = useStyles();
   const { radius } = useLookParts();
   const size = PixelRatio.roundToNearestPixel(FACE_SIZE / AVATAR_SIZE) * AVATAR_SIZE;
   return (
@@ -33,6 +35,8 @@ export function Face({ userId, avatar }: FaceProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  face: { overflow: "hidden", backgroundColor: COLORS.muted },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    face: { overflow: "hidden", backgroundColor: colors.muted },
+  })
+);

@@ -1,23 +1,7 @@
-// The web app's default theme (gruvbox dark)
-export const COLORS = {
-  background: "#1d1816",
-  foreground: "#d6c7a9",
-  card: "#26211c",
-  muted: "#38332e",
-  raised: "#574e44",
-  mutedForeground: "#bda976",
-  primary: "#c49331",
-  primaryForeground: "#26211c",
-  // See-through, so they suit whatever they lie on
-  primarySoft: "#c4933133",
-  primarySoftForeground: "#e0ab45",
-  destructive: "#e17575",
-  destructiveSoft: "#e1757524",
-  border: "#3e3832",
-} as const;
+import type { ThemeId } from "./themes";
 
-// By a bucket's colorIndex
-export const BUCKET_COLORS = ["#d22d2d", "#59a136", "#3f84a6", "#a659a6", "#d05e25"] as const;
+export const DEFAULT_THEME: ThemeId = "gruvbox-dark-2";
+export const THEME_STORAGE_KEY = "theme";
 
 // By an avatar's palette code
 export const AVATAR_COLORS = [

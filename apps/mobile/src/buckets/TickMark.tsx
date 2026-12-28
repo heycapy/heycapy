@@ -1,11 +1,12 @@
 import { StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS } from "@/theme/constants";
+import { useColors } from "@/theme/ThemeProvider";
 
 export function TickMark({ checked, color }: { checked: boolean; color: string }) {
+  const colors = useColors();
   const round = useLookParts().tickBox === "round";
-  const line = checked ? color : COLORS.mutedForeground;
+  const line = checked ? color : colors.mutedForeground;
   return (
     <View
       style={[

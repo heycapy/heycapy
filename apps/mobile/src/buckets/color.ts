@@ -1,5 +1,5 @@
-import { BUCKET_COLORS } from "@/theme/constants";
+import type { Theme } from "@/theme/themes";
 
-export function bucketColor(colorIndex: number): string {
-  return BUCKET_COLORS[Math.max(colorIndex, 0) % BUCKET_COLORS.length] ?? BUCKET_COLORS[0];
+export function bucketColor({ bucketColors }: Theme, colorIndex: number): string {
+  return bucketColors[Math.max(colorIndex, 0) % bucketColors.length] ?? bucketColors[0];
 }

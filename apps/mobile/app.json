@@ -6,7 +6,7 @@
     "scheme": "heycapy",
     "platforms": ["ios", "android"],
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#1d1816",
     "ios": { "supportsTablet": true },
     "plugins": [

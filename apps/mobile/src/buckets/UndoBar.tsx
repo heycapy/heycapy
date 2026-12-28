@@ -2,11 +2,13 @@ import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
 import { useItemActions } from "./ItemActionsProvider";
 import type { Notice } from "./undo-store";
 
 export function UndoBar() {
+  const styles = useStyles();
   const { notice, undo } = useItemActions();
   const { radius } = useLookParts();
   if (!notice) return null;
@@ -29,20 +31,22 @@ function noticeText(notice: Notice): string {
   return `${kind}${to ? ` to ${to}` : ""} “${item.title}”`;
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    position: "absolute",
-    left: SPACE.medium,
-    right: SPACE.medium,
-    bottom: SPACE.small,
-    minHeight: CONTROL_HEIGHT + SPACE.small,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: SPACE.medium,
-    paddingLeft: SPACE.medium,
-    paddingRight: SPACE.small,
-    paddingVertical: 4,
-    backgroundColor: COLORS.muted,
-  },
-  title: { flex: 1 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    bar: {
+      position: "absolute",
+      left: SPACE.medium,
+      right: SPACE.medium,
+      bottom: SPACE.small,
+      minHeight: CONTROL_HEIGHT + SPACE.small,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: SPACE.medium,
+      paddingLeft: SPACE.medium,
+      paddingRight: SPACE.small,
+      paddingVertical: 4,
+      backgroundColor: colors.muted,
+    },
+    title: { flex: 1 },
+  })
+);

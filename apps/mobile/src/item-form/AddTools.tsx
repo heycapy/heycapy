@@ -4,6 +4,7 @@ import { bucketColor } from "@/buckets/color";
 import { ListDot } from "@/buckets/ListDot";
 import { ToolButton, ToolMenu, ToolSwitch } from "@/components/ToolButton";
 import { TOOL_PADDING } from "@/theme/constants";
+import { useTheme } from "@/theme/ThemeProvider";
 import type { InputId } from "./DetailInput";
 import { detailsOf } from "./details";
 import type { Draft } from "./draft";
@@ -43,6 +44,7 @@ export function AddTools({
   onClose,
   onMore,
 }: AddToolsProps) {
+  const { theme } = useTheme();
   const now = new Date();
   const onCustom = (custom: InputId | null) => {
     if (custom) onOpen(custom);
@@ -59,7 +61,7 @@ export function AddTools({
       {buckets.length > 1 && (
         <ToolMenu
           label={`bucket, ${bucket.name}`}
-          mark={<ListDot color={bucketColor(bucket.colorIndex)} />}
+          mark={<ListDot color={bucketColor(theme, bucket.colorIndex)} />}
           text={bucket.name}
           choices={buckets.map((choice) => ({
             label: nameOf(choice),

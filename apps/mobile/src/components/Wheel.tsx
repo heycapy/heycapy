@@ -1,6 +1,7 @@
 import { StyleSheet } from "react-native";
 import { Host, Picker, Text } from "@expo/ui/swift-ui";
 import { clipped, frame, labelsHidden, pickerStyle, tag } from "@expo/ui/swift-ui/modifiers";
+import { useTheme } from "@/theme/ThemeProvider";
 
 export type WheelProps<Value> = {
   label: string;
@@ -19,8 +20,9 @@ export function Wheel<Value extends string | number>({
   options,
   onChange,
 }: WheelProps<Value>) {
+  const { theme } = useTheme();
   return (
-    <Host colorScheme="dark" style={styles.wheel}>
+    <Host colorScheme={theme.scheme} style={styles.wheel}>
       <Picker
         label={label}
         selection={value}

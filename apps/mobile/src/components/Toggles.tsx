@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, PILL_HEIGHT } from "@/theme/constants";
+import { CONTROL_HEIGHT, PILL_HEIGHT } from "@/theme/constants";
+import { useColors } from "@/theme/ThemeProvider";
 import { Text } from "./Text";
 
 type TogglesProps<Value> = {
@@ -15,9 +16,10 @@ export function Toggles<Value extends string | number>({
   isOn,
   onPress,
 }: TogglesProps<Value>) {
+  const colors = useColors();
   const { pillRadius, selected } = useLookParts();
   const inverted = selected === "inverted";
-  const onFill = inverted ? COLORS.foreground : COLORS.primarySoft;
+  const onFill = inverted ? colors.foreground : colors.primarySoft;
   const onText = inverted ? "background" : "primarySoftForeground";
   return (
     <View style={styles.row}>
@@ -35,7 +37,7 @@ export function Toggles<Value extends string | number>({
             <View
               style={[
                 styles.pill,
-                { borderRadius: pillRadius, backgroundColor: on ? onFill : COLORS.muted },
+                { borderRadius: pillRadius, backgroundColor: on ? onFill : colors.muted },
               ]}
             >
               <Text

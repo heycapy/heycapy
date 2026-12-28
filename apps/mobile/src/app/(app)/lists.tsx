@@ -15,11 +15,14 @@ import { OldBuckets } from "@/buckets/OldBuckets";
 import { Group } from "@/components/Group";
 import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { useSync } from "@/sync/SyncProvider";
-import { COLORS, SPACE } from "@/theme/constants";
+import { SPACE } from "@/theme/constants";
+import { useTheme } from "@/theme/ThemeProvider";
 
 type Page = "old" | "join";
 
 export default function Lists() {
+  const { theme } = useTheme();
+  const { colors } = theme;
   const router = useRouter();
   const settings = useSettingsPanel();
   const { bottom } = useSafeAreaInsets();
@@ -74,7 +77,7 @@ export default function Lists() {
       <Group>
         <ListRow
           label={TODAY_LIST}
-          mark={<ListDot color={COLORS.primary} />}
+          mark={<ListDot color={colors.primary} />}
           count={today}
           open={current === TODAY}
           onPress={() => show(TODAY)}
@@ -86,7 +89,7 @@ export default function Lists() {
             <ListRow
               key={bucket.id}
               label={bucket.icon ? `${bucket.icon} ${bucket.name}` : bucket.name}
-              mark={<ListDot color={bucketColor(bucket.colorIndex)} />}
+              mark={<ListDot color={bucketColor(theme, bucket.colorIndex)} />}
               count={open}
               open={current === String(bucket.id)}
               onPress={() => show(String(bucket.id))}

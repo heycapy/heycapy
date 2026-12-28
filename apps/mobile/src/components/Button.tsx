@@ -1,6 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
+import { useColors } from "@/theme/ThemeProvider";
 import { Text } from "./Text";
 
 type ButtonProps = {
@@ -18,6 +20,8 @@ export function Button({
   loading = false,
   disabled = false,
 }: ButtonProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const { barRadius } = useLookParts();
   const off = disabled || loading;
   const color = variant === "primary" ? "primaryForeground" : "mutedForeground";
@@ -37,7 +41,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={COLORS[color]} />
+        <ActivityIndicator color={colors[color]} />
       ) : (
         <Text color={color} strong={variant === "primary"}>
           {label}
@@ -47,14 +51,16 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    minHeight: CONTROL_HEIGHT,
-    paddingHorizontal: SPACE.medium,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primary: { backgroundColor: COLORS.primary },
-  pressed: { opacity: 0.75 },
-  off: { opacity: 0.5 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    button: {
+      minHeight: CONTROL_HEIGHT,
+      paddingHorizontal: SPACE.medium,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    primary: { backgroundColor: colors.primary },
+    pressed: { opacity: 0.75 },
+    off: { opacity: 0.5 },
+  })
+);

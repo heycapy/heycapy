@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT } from "@/theme/constants";
+import { CONTROL_HEIGHT } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
+import { useColors } from "@/theme/ThemeProvider";
 import { Text } from "./Text";
 
 type SegmentsProps<Value> = {
@@ -19,6 +21,8 @@ export function Segments<Value extends string | number | boolean>({
   isSelected,
   onPress,
 }: SegmentsProps<Value>) {
+  const colors = useColors();
+  const styles = useStyles();
   const { radius, selected: selectedPart } = useLookParts();
   const inverted = selectedPart === "inverted";
   return (
@@ -39,7 +43,7 @@ export function Segments<Value extends string | number | boolean>({
             style={({ pressed }) => [
               styles.segment,
               { borderRadius: Math.max(0, radius - TRACK_PADDING) },
-              selected && { backgroundColor: inverted ? COLORS.foreground : COLORS.raised },
+              selected && { backgroundColor: inverted ? colors.foreground : colors.raised },
               pressed && styles.pressed,
             ]}
           >
@@ -58,18 +62,20 @@ export function Segments<Value extends string | number | boolean>({
   );
 }
 
-const styles = StyleSheet.create({
-  track: {
-    flexDirection: "row",
-    gap: TRACK_PADDING,
-    padding: TRACK_PADDING,
-    backgroundColor: COLORS.muted,
-  },
-  segment: {
-    flex: 1,
-    minHeight: CONTROL_HEIGHT - 2 * TRACK_PADDING,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    track: {
+      flexDirection: "row",
+      gap: TRACK_PADDING,
+      padding: TRACK_PADDING,
+      backgroundColor: colors.muted,
+    },
+    segment: {
+      flex: 1,
+      minHeight: CONTROL_HEIGHT - 2 * TRACK_PADDING,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    pressed: { opacity: 0.6 },
+  })
+);

@@ -1,9 +1,10 @@
 import { StyleSheet, Switch as PhoneSwitch } from "react-native";
-import { COLORS } from "@/theme/constants";
+import { useColors } from "@/theme/ThemeProvider";
 
 type SwitchProps = { label: string; on: boolean; onChange: (on: boolean) => void };
 
 export function Switch({ label, on, onChange }: SwitchProps) {
+  const colors = useColors();
   return (
     <PhoneSwitch
       // It sits at the top of its row otherwise
@@ -11,9 +12,9 @@ export function Switch({ label, on, onChange }: SwitchProps) {
       accessibilityLabel={label}
       value={on}
       onValueChange={onChange}
-      trackColor={{ false: COLORS.raised, true: COLORS.primary }}
-      ios_backgroundColor={COLORS.raised}
-      thumbColor={COLORS.foreground}
+      trackColor={{ false: colors.raised, true: colors.primary }}
+      ios_backgroundColor={colors.raised}
+      thumbColor={on ? colors.primaryForeground : colors.foreground}
     />
   );
 }

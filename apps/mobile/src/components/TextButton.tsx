@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, PILL_HEIGHT, SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, PILL_HEIGHT, SPACE } from "@/theme/constants";
+import { useColors } from "@/theme/ThemeProvider";
 import { Text } from "./Text";
 
 const TONES = {
@@ -27,6 +28,7 @@ export function TextButton({
   disabled = false,
   onPress,
 }: TextButtonProps) {
+  const colors = useColors();
   const { pillRadius } = useLookParts();
   const { fill, text } = TONES[tone];
   return (
@@ -38,7 +40,7 @@ export function TextButton({
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.off]}
     >
-      <View style={[styles.pill, { borderRadius: pillRadius, backgroundColor: COLORS[fill] }]}>
+      <View style={[styles.pill, { borderRadius: pillRadius, backgroundColor: colors[fill] }]}>
         <Text strong={tone !== "quiet"} color={text}>
           {label}
         </Text>

@@ -4,7 +4,8 @@ import { browserTimezone } from "@heycapy/core/time/editor";
 import { IconButton } from "@/components/IconButton";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
-import { COLORS, CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
 import type { PickerMode } from "./Picker";
 import { dayText, timeText, type TimeRule, type When } from "./when";
 import { WhenPanel } from "./WhenPanel";
@@ -28,6 +29,7 @@ export function DateField({
   firstDay,
   onChange,
 }: DateFieldProps) {
+  const styles = useStyles();
   const { radius } = useLookParts();
   const [open, setOpen] = useState<PickerMode | null>(null);
   const zone = browserTimezone();
@@ -84,18 +86,20 @@ export function DateField({
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: SPACE.small },
-  boxes: { flexDirection: "row", gap: SPACE.small },
-  box: {
-    flex: 1,
-    minHeight: CONTROL_HEIGHT,
-    justifyContent: "center",
-    paddingHorizontal: SPACE.medium,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.muted,
-  },
-  open: { borderColor: COLORS.primary },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    field: { gap: SPACE.small },
+    boxes: { flexDirection: "row", gap: SPACE.small },
+    box: {
+      flex: 1,
+      minHeight: CONTROL_HEIGHT,
+      justifyContent: "center",
+      paddingHorizontal: SPACE.medium,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.muted,
+    },
+    open: { borderColor: colors.primary },
+    pressed: { opacity: 0.6 },
+  })
+);

@@ -11,7 +11,8 @@ import { remindersText } from "@/settings/default-reminders";
 import { PageBar } from "@/settings/PageBar";
 import { PageRow } from "@/settings/PageRow";
 import { Rows } from "@/settings/Rows";
-import { COLORS, SPACE } from "@/theme/constants";
+import { SPACE } from "@/theme/constants";
+import { themedStyles } from "@/theme/themed-styles";
 import { BucketName } from "./BucketName";
 import { BUCKET_PAGES, PAGE_ICONS, SAME_AS_TWEAKS, SORT_NAMES, type BucketPage } from "./constants";
 import { ItemsPage } from "./ItemsPage";
@@ -45,6 +46,7 @@ export function BucketDrawer({
   onRemove,
   onClose,
 }: BucketDrawerProps) {
+  const styles = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { heading } = useLookParts();
   const [page, setPage] = useState<BucketPage>();
@@ -124,8 +126,10 @@ export function BucketDrawer({
   );
 }
 
-const styles = StyleSheet.create({
-  drawer: { paddingTop: SPACE.medium },
-  remove: { borderTopWidth: 1, borderTopColor: COLORS.muted },
-  content: { gap: SPACE.small, paddingHorizontal: SPACE.medium, paddingTop: SPACE.small },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    drawer: { paddingTop: SPACE.medium },
+    remove: { borderTopWidth: 1, borderTopColor: colors.muted },
+    content: { gap: SPACE.small, paddingHorizontal: SPACE.medium, paddingTop: SPACE.small },
+  })
+);
