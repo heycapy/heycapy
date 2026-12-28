@@ -6,7 +6,14 @@ import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
-import { FIRST_SYNC_NOTICES, GETTING_BUCKETS, NO_BUCKETS, OLD_BUCKETS, TODAY } from "./constants";
+import {
+  FIRST_SYNC_NOTICES,
+  GETTING_BUCKETS,
+  JOIN_BUCKET,
+  NO_BUCKETS,
+  OLD_BUCKETS,
+  TODAY,
+} from "./constants";
 import { UndoBar } from "./UndoBar";
 
 // Either there are none, or they have not reached this phone yet
@@ -16,6 +23,8 @@ export function NoBuckets() {
   const known = snapshot?.downloaded || status === "ok";
   const problem = status && FIRST_SYNC_NOTICES[status];
   const old = snapshot ? listOldBuckets(snapshot.records, userId) : [];
+  const openPage = (page: "old" | "join") =>
+    router.push({ pathname: "/lists", params: { bucket: TODAY, page } });
   return (
     <View style={styles.screen}>
       <Capy size={96} />
@@ -23,14 +32,9 @@ export function NoBuckets() {
         {problem ?? (known ? NO_BUCKETS : GETTING_BUCKETS)}
       </Text>
       {(known || problem) && <TextButton label="check again" onPress={() => void refresh()} />}
+      {snapshot && <TextButton label={JOIN_BUCKET} tone="quiet" onPress={() => openPage("join")} />}
       {old.length > 0 && (
-        <TextButton
-          label={OLD_BUCKETS}
-          tone="quiet"
-          onPress={() =>
-            router.push({ pathname: "/lists", params: { bucket: TODAY, page: "old" } })
-          }
-        />
+        <TextButton label={OLD_BUCKETS} tone="quiet" onPress={() => openPage("old")} />
       )}
       <UndoBar />
     </View>

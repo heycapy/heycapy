@@ -1,14 +1,10 @@
 "use server";
 
-import { db } from "@/lib/db";
 import type { ActionResult } from "@/types/result";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireSession } from "./action-helpers";
 import { publicAppUrl } from "@/lib/app-url";
-import { dataEvents } from "@/lib/events";
-import { refreshBucketReminders } from "@/lib/reminders/refresh";
-import { defaultChannels, getNotificationDefaults } from "@/lib/notifications/defaults";
 import {
   deadlineHints,
   type DeadlineDraft,
@@ -18,45 +14,21 @@ import { isKnownTimezone } from "@/lib/timezones/valid";
 import {
   createInvite,
   listOpenInvites,
-  redeemInvite,
   revokeInvite,
   type PendingInvite,
 } from "@/lib/buckets/invites";
 import { INVITE_GONE } from "@/lib/buckets/constants";
+import { joinBucket } from "@/lib/buckets/join";
 import { leaveBucketNow, removeMemberNow, transferOwnershipNow } from "@/lib/buckets/membership";
 import { listMembers, type BucketMember } from "@/lib/buckets/members";
-
-const InviteCode = z.string().max(64);
-
-const JOIN_ERRORS = {
-  locked: "Too many wrong codes. Try again in 15 minutes.",
-  invalid: "That code isn't valid or has expired.",
-  full: "That bucket is full.",
-} as const;
 
 export async function joinBucketAction(
   code: string
 ): Promise<ActionResult<{ bucketId: number; bucketName: string; alreadyMember: boolean }>> {
   const session = await requireSession();
-  const parsed = InviteCode.safeParse(code);
-  if (!parsed.success) return { ok: false, error: JOIN_ERRORS.invalid };
-
-  const channels = await defaultChannels(
-    session.userId,
-    await getNotificationDefaults(session.userId)
-  );
-  const result = redeemInvite(session.userId, parsed.data, channels);
-  if (!result.ok) return { ok: false, error: JOIN_ERRORS[result.reason] };
-
-  if (!result.alreadyMember) refreshBucketReminders(db, result.bucketId);
-  dataEvents.emit("refresh", session.userId);
-  revalidatePath("/");
-  return {
-    ok: true,
-    bucketId: result.bucketId,
-    bucketName: result.bucketName,
-    alreadyMember: result.alreadyMember,
-  };
+  const result = await joinBucket(session.userId, code);
+  if (result.ok) revalidatePath("/");
+  return result;
 }
 
 export async function createInviteAction(

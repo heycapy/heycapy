@@ -5,8 +5,7 @@ import { Modal, ModalHeader } from "@/components/ui/Modal";
 import { ACCENT_BUTTONS } from "@/components/layout/settings-constants";
 import { cn } from "@/lib/utils";
 import { joinBucketAction } from "@/app/(app)/actions";
-import { INVITE_CODE_LENGTH } from "@/lib/buckets/constants";
-import { formatInviteCode, normalizeInviteCode } from "@/lib/buckets/invite-code";
+import { formatInviteCode, isInviteCode } from "@heycapy/core/buckets/invite-code";
 
 type JoinBucketDialogProps = {
   open: boolean;
@@ -18,7 +17,7 @@ export function JoinBucketDialog({ open, onClose }: JoinBucketDialogProps) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-  const ready = normalizeInviteCode(code).length === INVITE_CODE_LENGTH;
+  const ready = isInviteCode(code);
 
   function close() {
     setCode("");
@@ -55,7 +54,7 @@ export function JoinBucketDialog({ open, onClose }: JoinBucketDialogProps) {
         <ModalHeader title="join a bucket" onClose={close} />
         <div className="flex flex-col gap-3 px-4 py-4">
           <p className="text-muted-foreground font-ui text-2xs leading-tight">
-            type the code someone sent you, or just open their link.
+            type the code someone sent you, or paste their link.
           </p>
           <input
             value={code}

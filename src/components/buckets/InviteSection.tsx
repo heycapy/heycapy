@@ -4,7 +4,7 @@ import { TextButton } from "@/components/ui/TextButton";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { createInviteAction, listInvitesAction, revokeInviteAction } from "@/app/(app)/actions";
 import { INVITE_TTL_MS } from "@/lib/buckets/constants";
-import { formatInviteCode } from "@/lib/buckets/invite-code";
+import { formatInviteCode } from "@heycapy/core/buckets/invite-code";
 import type { PendingInvite } from "@/lib/buckets/invites";
 import { HINT } from "@/components/layout/settings-constants";
 

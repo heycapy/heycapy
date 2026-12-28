@@ -17,7 +17,6 @@ export const SETTING_LABELS: Record<string, string> = {
 };
 
 export const INVITE_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-export const INVITE_CODE_LENGTH = 8;
 export const INVITE_TTL_MS = 48 * 60 * 60 * 1000;
 export const INVITE_ACTIVE_MAX = 10;
 export const BUCKET_MEMBERS_MAX = 5;
@@ -29,6 +28,12 @@ export const MEMBER_ERRORS = {
   not_owner: "Only the owner can do that.",
   is_owner: "The owner can't be removed or leave. Make someone else the owner first.",
   name_taken: "They already have a bucket with this name. Rename this one first.",
+} as const;
+
+export const JOIN_ERRORS = {
+  locked: "Too many wrong codes. Try again in 15 minutes.",
+  invalid: "That code isn't valid or has expired.",
+  full: "That bucket is full.",
 } as const;
 
 export const INVITE_GONE = "That invite is already used or gone.";

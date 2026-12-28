@@ -5,9 +5,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listBuckets } from "@heycapy/core/buckets/list";
 import { listOldBuckets } from "@heycapy/core/buckets/old";
 import { bucketColor } from "@/buckets/color";
-import { OLD_BUCKETS, TODAY, TODAY_LIST } from "@/buckets/constants";
+import { JOIN_BUCKET, OLD_BUCKETS, TODAY, TODAY_LIST } from "@/buckets/constants";
 import { countItems, itemsOf, todayItems } from "@/buckets/items";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
+import { JoinBucket } from "@/buckets/JoinBucket";
 import { ListDot } from "@/buckets/ListDot";
 import { ListRow } from "@/buckets/ListRow";
 import { OldBuckets } from "@/buckets/OldBuckets";
@@ -16,13 +17,15 @@ import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { useSync } from "@/sync/SyncProvider";
 import { COLORS, SPACE } from "@/theme/constants";
 
+type Page = "old" | "join";
+
 export default function Lists() {
   const router = useRouter();
   const settings = useSettingsPanel();
   const { bottom } = useSafeAreaInsets();
-  const { bucket: current, page } = useLocalSearchParams<{ bucket: string; page?: "old" }>();
-  const [showsOld, setShowsOld] = useState(page === "old");
-  const hideOld = useCallback(() => setShowsOld(false), []);
+  const { bucket: current, page: first } = useLocalSearchParams<{ bucket: string; page?: Page }>();
+  const [page, setPage] = useState(first);
+  const back = useCallback(() => setPage(undefined), []);
   const { userId } = useSync();
   const { snapshot } = useItemActions();
   const { today, buckets } = useMemo(() => {
@@ -44,14 +47,21 @@ export default function Lists() {
 
   const show = (list: string) => router.dismissTo({ pathname: "/", params: { bucket: list } });
 
-  if (showsOld) {
+  if (page) {
+    const pageProps = { onBack: back, onClose: () => router.back() };
     return (
       <ScrollView
-        key="old"
+        key={page}
         nestedScrollEnabled
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: SPACE.medium, paddingBottom: bottom + SPACE.large }}
       >
-        <OldBuckets buckets={old} onBack={hideOld} onClose={() => router.back()} />
+        {page === "old" ? (
+          <OldBuckets buckets={old} {...pageProps} />
+        ) : (
+          <JoinBucket onJoined={(id) => show(String(id))} {...pageProps} />
+        )}
       </ScrollView>
     );
   }
@@ -85,8 +95,9 @@ export default function Lists() {
         </Group>
       )}
       <Group>
+        <ListRow label={JOIN_BUCKET} page onPress={() => setPage("join")} />
         {old.length > 0 && (
-          <ListRow label={OLD_BUCKETS} count={old.length} page onPress={() => setShowsOld(true)} />
+          <ListRow label={OLD_BUCKETS} count={old.length} page onPress={() => setPage("old")} />
         )}
         <ListRow
           label="tweaks"

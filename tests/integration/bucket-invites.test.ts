@@ -3,12 +3,11 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bucketInvites, bucketMembers, buckets } from "@/lib/db/schema";
 import { createInvite, listOpenInvites, redeemInvite, revokeInvite } from "@/lib/buckets/invites";
-import { normalizeInviteCode } from "@/lib/buckets/invite-code";
+import { INVITE_CODE_LENGTH, normalizeInviteCode } from "@heycapy/core/buckets/invite-code";
 import {
   BUCKET_MEMBERS_MAX,
   INVITE_ACTIVE_MAX,
   INVITE_CODE_ALPHABET,
-  INVITE_CODE_LENGTH,
   INVITE_FAIL_MAX,
   INVITE_LOCKOUT_MS,
   INVITE_TTL_MS,

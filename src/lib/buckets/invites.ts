@@ -4,13 +4,12 @@ import { db } from "@/lib/db";
 import { bucketInvites, bucketMembers, buckets, inviteAttempts } from "@/lib/db/schema";
 import { ownedBucketIds } from "@/lib/buckets/access";
 import { inLiveBucket } from "@/lib/buckets/live";
-import { normalizeInviteCode } from "./invite-code";
+import { INVITE_CODE_LENGTH, normalizeInviteCode } from "@heycapy/core/buckets/invite-code";
 import type { MemberChannels } from "@heycapy/core/rules/schemas";
 import {
   BUCKET_MEMBERS_MAX,
   INVITE_ACTIVE_MAX,
   INVITE_CODE_ALPHABET,
-  INVITE_CODE_LENGTH,
   INVITE_FAIL_MAX,
   INVITE_LOCKOUT_MS,
   INVITE_TTL_MS,
