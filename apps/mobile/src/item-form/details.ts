@@ -27,8 +27,9 @@ export const remindersOf = (bucket: SyncedBucket, draft: Draft): number[] =>
 export function detailIds(bucket: SyncedBucket, draft: Draft, people: Person[]): DetailId[] {
   return [
     "due",
+    ...(draft.due ? (["urgent"] as const) : []),
     "repeat",
-    ...(draft.due ? (["reminders", "urgent"] as const) : []),
+    ...(draft.due ? (["reminders"] as const) : []),
     ...(people.length > 1 ? (["for"] as const) : []),
     ...(parseFields(bucket.fieldSchema).length > 0 ? (["more"] as const) : []),
   ];

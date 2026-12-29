@@ -43,9 +43,9 @@ describe("the buttons under the title", () => {
     expect(ids({ due: "" }, [you])).toEqual(["due", "repeat", "more"]);
     expect(ids({ due: "2026-12-28" }, people)).toEqual([
       "due",
+      "urgent",
       "repeat",
       "reminders",
-      "urgent",
       "for",
       "more",
     ]);
@@ -68,9 +68,9 @@ describe("the buttons under the title", () => {
     });
     expect(shown.map(({ name, value, set }) => [name, value, set])).toEqual([
       ["due", "tomorrow", true],
+      ["urgent", "on", true],
       ["repeat", "every day", true],
       ["remind them", "never", true],
-      ["urgent", "on", true],
       ["for", "sam", true],
       ["more details", "", true],
     ]);
@@ -85,11 +85,11 @@ describe("the buttons under the title", () => {
       false,
       false,
     ]);
-    expect(details({ due: "2026-12-28" })[2]).toMatchObject({
+    expect(details({ due: "2026-12-28" })[3]).toMatchObject({
       name: "remind me",
       value: "2 times",
     });
-    expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[2]?.value).toBe(
+    expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[3]?.value).toBe(
       "45 min before"
     );
   });
