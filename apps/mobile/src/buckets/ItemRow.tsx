@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { interpolateColor, useAnimatedStyle } from "react-native-reanimated";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import { dueLabel, type DueTone } from "@heycapy/core/items/due-label";
@@ -29,6 +29,9 @@ const TONE_COLOR: Record<DueTone, ColorName> = {
 };
 
 const TICK_WIDTH = 56;
+const ALARM_SIZE = 14;
+// Takes no room, but makes what it is in as tall as a line of text
+const EMPTY_LINE = "\u200B";
 
 type ItemRowProps = {
   item: SyncedItem;
@@ -67,6 +70,7 @@ export function ItemRow({
 }: ItemRowProps) {
   const styles = useStyles();
   const { background, muted } = useColors();
+  const { fontScale } = useWindowDimensions();
   const held = useHeld();
   const fill = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(held.get(), [0, 1], [background, muted]),
@@ -129,7 +133,8 @@ export function ItemRow({
               <View style={styles.due}>
                 {rings && (
                   <View accessibilityLabel="urgent" style={styles.alarm}>
-                    <Icon name="alarm" color={tone} size={14} />
+                    <Text size="small">{EMPTY_LINE}</Text>
+                    <Icon name="alarm" color={tone} size={ALARM_SIZE * fontScale} />
                   </View>
                 )}
                 <Text size="small" color={tone} style={styles.dueText}>
@@ -161,7 +166,7 @@ const useStyles = themedStyles((colors) =>
   StyleSheet.create({
     due: { flexDirection: "row", gap: 4 },
     dueText: { flexShrink: 1 },
-    alarm: { marginTop: 3 },
+    alarm: { flexDirection: "row", alignItems: "center" },
     row: {
       flexDirection: "row",
       paddingRight: SPACE.medium,
