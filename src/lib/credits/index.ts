@@ -88,6 +88,27 @@ export function holdMessageCredit(userId: number): number | null {
   });
 }
 
+// whether this message took the last credit. Of messages answered at once only the newest says so
+export function tookLastCredit(holdId: number): boolean {
+  return db.transaction((tx) => {
+    const hold = tx.select().from(creditLedger).where(eq(creditLedger.id, holdId)).get();
+    if (!hold || balanceIn(tx, hold.userId) >= CREDITS_PER_MESSAGE) return false;
+    const newer = tx
+      .select({ id: creditLedger.id })
+      .from(creditLedger)
+      .where(
+        and(
+          eq(creditLedger.userId, hold.userId),
+          eq(creditLedger.kind, "message"),
+          gt(creditLedger.id, holdId)
+        )
+      )
+      .limit(1)
+      .get();
+    return !newer;
+  });
+}
+
 export function refundMessageCredit(holdId: number): void {
   const hold = db.select().from(creditLedger).where(eq(creditLedger.id, holdId)).get();
   if (!hold || hold.kind !== "message") return;

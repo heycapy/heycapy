@@ -3,6 +3,7 @@ import type { ChatEvent } from "@heycapy/core/capy/chat";
 import { AI_REQUEST_TIMEOUT_MS, OLLAMA_REQUEST_TIMEOUT_MS } from "@/constants";
 import { listLiveBuckets } from "@/lib/buckets/access";
 import { chargesCredits, holdMessageCredit, refundMessageCredit } from "@/lib/credits";
+import { emailIfCreditsRanOut } from "@/lib/credits/ran-out";
 import { decryptValue } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { userSettings, users } from "@/lib/db/schema";
@@ -134,6 +135,7 @@ export async function answerChat({
     ...(reply.replies.length > 0 && { replies: reply.replies }),
   });
   send({ type: "done", sessionId: savedId });
+  if (hold && answered) void emailIfCreditsRanOut(userId, hold);
 
   if (savedId) {
     void compactSessionIfNeeded(userId, savedId, provider, settings?.aiCompactThreshold ?? 40);

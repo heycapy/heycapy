@@ -20,6 +20,9 @@ import {
   useSchedulerEnvironment,
 } from "./helpers";
 
+const ranOut = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@/lib/credits/ran-out", () => ({ emailIfCreditsRanOut: ranOut }));
+
 type Reply = { content: string; toolCalls?: ToolCall[] } | Error;
 const ai = vi.hoisted(() => ({
   replies: [] as unknown[],
@@ -50,6 +53,7 @@ beforeEach(() => {
   vi.spyOn(process.stderr, "write").mockImplementation(() => true);
   ai.replies = [];
   ai.asked = [];
+  ranOut.mockClear();
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -244,6 +248,18 @@ describe("credits", () => {
     answers({ content: "never asked" });
     expect(await me.say("hi")).toEqual([{ type: "error", error: OUT_OF_CREDITS_APP_ERROR }]);
     expect(OUT_OF_CREDITS_APP_ERROR).not.toMatch(/buy|web|tweaks/i);
+  });
+
+  it("email the person after the answer that used the last one, not after a failed one", async () => {
+    const me = await phone();
+    creditBalance(me.userId);
+    await spend(me.userId, CREDITS_FREE_GRANT - 1);
+    answers(new Error("model is down"));
+    await me.say("hi");
+    expect(ranOut).not.toHaveBeenCalled();
+    answers({ content: "Hi!" });
+    await me.say("hi");
+    expect(ranOut).toHaveBeenCalledExactlyOnceWith(me.userId, expect.any(Number));
   });
 
   it("aren't counted on a server of one's own", async () => {

@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { BackHandler, Keyboard, StyleSheet, View } from "react-native";
+import { BackHandler, Keyboard, Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SheetCommands } from "react-native-screens";
 import { agree, hasAgreed } from "@/capy/agreed";
 import { Agree } from "@/capy/Agree";
 import { ChatInput } from "@/capy/ChatInput";
 import { useChat } from "@/capy/ChatProvider";
-import { OUT_OF_CREDITS } from "@/capy/constants";
-import { creditsLeftText } from "@/capy/credits-left";
+import { creditsText } from "@/capy/credits-text";
 import { Messages } from "@/capy/Messages";
 import { PastChats } from "@/capy/PastChats";
 import { Text } from "@/components/Text";
@@ -91,7 +90,7 @@ export default function CapyChat() {
                 color={out ? "destructive" : "mutedForeground"}
                 style={styles.credits}
               >
-                {out ? OUT_OF_CREDITS : creditsLeftText(credits.left)}
+                {creditsText(credits.left, Platform.OS)}
               </Text>
             )}
             <ChatInput

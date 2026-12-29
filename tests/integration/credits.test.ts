@@ -26,6 +26,9 @@ import {
 import { connectOwnChat, say } from "./telegram-helpers";
 import { seedUser } from "./helpers";
 
+const ranOut = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@/lib/credits/ran-out", () => ({ emailIfCreditsRanOut: ranOut }));
+
 let session: { userId: number; email: string } | null = null;
 vi.mock("@/lib/auth/session", () => ({
   getSession: async () => session,
@@ -60,6 +63,7 @@ const wantsTools = {
 };
 
 beforeEach(() => {
+  ranOut.mockClear();
   process.env.TELEGRAM_BOT_TOKEN = "test-token";
   vi.stubEnv("HOSTED", "true");
   vi.stubEnv("AI_PROVIDER", "ollama");
@@ -163,6 +167,7 @@ it("a hosted user without a key gets free credits and pays one per answer", asyn
     { amount: -1, kind: "message" },
   ]);
   expect(creditBalance(userId)).toBe(CREDITS_FREE_GRANT - 1);
+  expect(ranOut).toHaveBeenCalledExactlyOnceWith(userId, expect.any(Number));
 });
 
 it("a failed answer gives the credit back", async () => {

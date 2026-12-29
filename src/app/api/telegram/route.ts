@@ -32,6 +32,7 @@ import {
 import { recordUsage } from "@/lib/ai/usage";
 import { recordKeyResult } from "@/lib/ai/status";
 import { chargesCredits, holdMessageCredit, refundMessageCredit } from "@/lib/credits";
+import { emailIfCreditsRanOut } from "@/lib/credits/ran-out";
 import { outOfCreditsMessage } from "@/lib/billing/dodo";
 import type { AgentMessage, TokenUsage } from "@/lib/ai/types";
 import type {
@@ -912,6 +913,7 @@ async function handleUpdate(botToken: string, body: TelegramUpdate): Promise<Res
 
   try {
     await sendTelegramWithQuickActions(botToken, chatIdStr, finalText);
+    if (hold) void emailIfCreditsRanOut(userId, hold);
   } catch (err) {
     if (hold) refundMessageCredit(hold);
     process.stderr.write(`[telegram] send error: ${errorMessage(err)}\n`);
