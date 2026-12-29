@@ -70,7 +70,7 @@ describe("the buttons under the title", () => {
       ["due", "tomorrow", true],
       ["urgent", "on", true],
       ["repeat", "every day", true],
-      ["remind them", "never", true],
+      ["their early reminder", "no reminder", true],
       ["for", "sam", true],
       ["more details", "", true],
     ]);
@@ -86,7 +86,7 @@ describe("the buttons under the title", () => {
       false,
     ]);
     expect(details({ due: "2026-12-28" })[3]).toMatchObject({
-      name: "remind me",
+      name: "early reminder",
       value: "2 times",
     });
     expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[3]?.value).toBe(

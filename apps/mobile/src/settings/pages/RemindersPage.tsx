@@ -7,7 +7,7 @@ import { useReminders } from "@/reminders/RemindersProvider";
 import { UrgentNote } from "@/reminders/UrgentNote";
 import { SPACE } from "@/theme/constants";
 import { REPEAT_NAMES, USUAL_REMINDERS } from "../constants";
-import { remindersText } from "../default-reminders";
+import { remindersText } from "@/item-form/reminder-times";
 import { MenuRow } from "../MenuRow";
 import { namedChoices } from "../named-choices";
 import { QuietHoursRows } from "../QuietHoursRows";
@@ -56,8 +56,8 @@ export function RemindersPage() {
         <View style={styles.usual}>
           <Rows>
             <MenuRow
-              label="remind me"
-              value={remindersText(reminders)}
+              label="early reminder"
+              value={remindersText(reminders, false)}
               choices={reminderChoices({
                 reminders,
                 allDay: false,

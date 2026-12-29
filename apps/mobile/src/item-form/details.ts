@@ -5,7 +5,7 @@ import { deadlineDate } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
 import { filledIn, type Draft } from "./draft";
 import { assignedIds, type Person } from "./people";
-import { reminderName, remindsYou } from "./reminder-times";
+import { remindersText, remindsYou } from "./reminder-times";
 import { repeatName } from "./repeat-choices";
 import { dayText, timeText, type When } from "./when";
 
@@ -55,7 +55,6 @@ export function detailsOf(
     (id) => people.find((p) => p.userId === id)?.name ?? []
   );
   const reminders = remindersOf(bucket, draft);
-  const [only] = reminders;
   const details: Record<DetailId, Omit<Detail, "id">> = {
     due: { icon: "calendar", name: "due", value: due ?? "no date", set: due !== undefined },
     repeat: {
@@ -66,13 +65,8 @@ export function detailsOf(
     },
     reminders: {
       icon: "bell",
-      name: remindsYou(people, draft.assigned) ? "remind me" : "remind them",
-      value:
-        reminders.length > 1
-          ? `${reminders.length} times`
-          : only === undefined
-            ? "never"
-            : reminderName(only, !draft.due.includes("T")),
+      name: remindsYou(people, draft.assigned) ? "early reminder" : "their early reminder",
+      value: remindersText(reminders, !draft.due.includes("T")),
       set: draft.reminders !== null,
     },
     urgent: {

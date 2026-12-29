@@ -3,7 +3,7 @@ import type { ReminderSettingsPatch } from "@heycapy/core/reminders/settings";
 import { reminderChoices } from "@/item-form/reminder-choices";
 import type { Result } from "@/server/request";
 import { clockName, clockOf, dateOf } from "@/settings/clock";
-import { remindersText } from "@/settings/default-reminders";
+import { remindersText } from "@/item-form/reminder-times";
 import { createSaver } from "@/settings/saver";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -101,9 +101,9 @@ describe("the usual reminders", () => {
   };
 
   it("are said in a few words", () => {
-    expect([[], [0], [60], [60, 0]].map(remindersText)).toEqual([
-      "never",
-      "when it's due",
+    expect([[], [0], [60], [60, 0]].map((mins) => remindersText(mins, false))).toEqual([
+      "no reminder",
+      "only when it's due",
       "1 hour before",
       "2 times",
     ]);

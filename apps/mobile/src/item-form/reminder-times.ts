@@ -63,3 +63,11 @@ export const remindsYou = (people: Person[], assigned: Assigned): boolean => {
 
 export const reminderName = (mins: number, allDay: boolean): string =>
   mins === 0 && !allDay ? "when it's due" : describeReminder(mins, allDay);
+
+// Next to the name "early reminder", which "when it's due" alone would contradict
+export function remindersText(reminders: number[], allDay: boolean): string {
+  const [first] = reminders;
+  if (first === undefined) return "no reminder";
+  if (reminders.length > 1) return `${reminders.length} times`;
+  return first === 0 && !allDay ? "only when it's due" : reminderName(first, allDay);
+}
