@@ -11,7 +11,7 @@ import {
   setNotificationHandler,
   type NotificationPermissionsStatus,
 } from "expo-notifications";
-import { REMINDER_CHANNEL } from "./constants";
+import { FOLLOW_UP, REMINDER_CHANNEL } from "./constants";
 import { createScheduler, sameText } from "./scheduler";
 
 // Without this a reminder that comes while the app is open isn't shown
@@ -41,11 +41,13 @@ export async function askForNotifications(): Promise<boolean> {
 // One for the whole app: signing out and in again must not have two at work
 export const phoneReminders = createScheduler({
   scheduled: async () =>
-    (await getAllScheduledNotificationsAsync()).map(({ identifier, content }) => ({
-      id: identifier,
-      title: content.title,
-      body: content.body,
-    })),
+    (await getAllScheduledNotificationsAsync())
+      .filter(({ identifier }) => !identifier.startsWith(FOLLOW_UP))
+      .map(({ identifier, content }) => ({
+        id: identifier,
+        title: content.title,
+        body: content.body,
+      })),
   isCurrent: sameText,
   schedule: async ({ id, bucketId, at, title, body }) => {
     await scheduleNotificationAsync({
@@ -60,3 +62,12 @@ export const phoneReminders = createScheduler({
   },
   cancel: cancelScheduledNotificationAsync,
 });
+
+// Those about an item that is done, moved or gone since its alarm was stopped
+export async function endFollowUps(stillOpen: Set<string>): Promise<void> {
+  for (const { identifier } of await getAllScheduledNotificationsAsync()) {
+    if (!identifier.startsWith(FOLLOW_UP)) continue;
+    if (stillOpen.has(identifier.slice(FOLLOW_UP.length))) continue;
+    await cancelScheduledNotificationAsync(identifier);
+  }
+}

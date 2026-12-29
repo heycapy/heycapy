@@ -7,7 +7,14 @@ import { createScheduler } from "./scheduler";
 // What a snoozed alarm's card on the lock screen is drawn in
 export type CardColors = { background: string; text: string; soft: string };
 
+type AlarmOptions = {
+  colors: CardColors;
+  // Whether a notification comes later when it is stopped and its item stays open
+  followUp: boolean;
+};
+
 type NewAlarm = CardColors & {
+  followUp: boolean;
   id: string;
   itemId: string;
   bucketId: number;
@@ -33,17 +40,17 @@ const alarms = requireOptionalNativeModule<AlarmsModule>("Alarms");
 export const alarmPermission = async () => alarms?.permission() ?? "unsupported";
 export const askForAlarms = async () => alarms?.ask() ?? "unsupported";
 
-type PlannedAlarm = PlannedReminder & { colors: CardColors };
+type PlannedAlarm = PlannedReminder & AlarmOptions;
 
 // The phone only gives back an alarm's id, so whatever else changes makes a new one
-const alarmId = ({ id, title, bucketId, colors }: PlannedAlarm) =>
-  v5(JSON.stringify([id, title, bucketId, colors]), ALARM_IDS);
+const alarmId = ({ id, title, bucketId, colors, followUp }: PlannedAlarm) =>
+  v5(JSON.stringify([id, title, bucketId, colors, followUp]), ALARM_IDS);
 
 const phoneAlarms = createScheduler<{ id: string }, PlannedAlarm>({
   scheduled: async () => ((await alarms?.scheduled()) ?? []).map((id) => ({ id })),
   isCurrent: () => true,
-  schedule: async ({ id, itemId, bucketId, title, at, colors }) => {
-    await alarms?.schedule({ id, itemId, bucketId, title, at: at.getTime(), ...colors });
+  schedule: async ({ id, itemId, bucketId, title, at, colors, followUp }) => {
+    await alarms?.schedule({ id, itemId, bucketId, title, at: at.getTime(), followUp, ...colors });
   },
   cancel: async (id) => {
     await alarms?.cancel(id);
@@ -51,9 +58,12 @@ const phoneAlarms = createScheduler<{ id: string }, PlannedAlarm>({
 });
 
 // Answers with the ids of the reminders in the plan that will ring
-export async function setAlarms(plan: PlannedReminder[], colors: CardColors): Promise<Set<string>> {
+export async function setAlarms(
+  plan: PlannedReminder[],
+  options: AlarmOptions
+): Promise<Set<string>> {
   const wanted = plan.map((reminder) => {
-    const alarm = { ...reminder, colors };
+    const alarm = { ...reminder, ...options };
     return { reminder: reminder.id, alarm: { ...alarm, id: alarmId(alarm) } };
   });
   await phoneAlarms.show(wanted.map(({ alarm }) => alarm));

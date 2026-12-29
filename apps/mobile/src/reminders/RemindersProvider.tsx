@@ -20,7 +20,12 @@ import {
   type ReminderChoice,
 } from "./constants";
 import { notificationsFor } from "./notifications";
-import { askForNotifications, notificationsAllowed, phoneReminders } from "./notifier";
+import {
+  askForNotifications,
+  endFollowUps,
+  notificationsAllowed,
+  phoneReminders,
+} from "./notifier";
 import { useCardColors } from "./useCardColors";
 import { useAlarmTicks } from "./use-alarm-ticks";
 
@@ -80,23 +85,28 @@ export function RemindersProvider({ children }: PropsWithChildren) {
       now: new Date(),
     };
     const urgent = planAlarms({ ...input, limit: MAX_ALARMS });
-    const reminders =
-      choice === "on" && allowed ? planReminders({ ...input, limit: MAX_SCHEDULED }) : null;
+    const notifies = choice === "on" && allowed;
+    const reminders = notifies ? planReminders({ ...input, limit: MAX_SCHEDULED }) : null;
     let replaced = false;
 
     async function match() {
       let ok = true;
-      const ringing = await setAlarms(alarms === "allowed" ? urgent : [], cardColors).catch(() => {
+      const ringing = await setAlarms(alarms === "allowed" ? urgent : [], {
+        colors: cardColors,
+        followUp: notifies,
+      }).catch(() => {
         ok = false;
         return new Set<string>();
       });
       if (replaced) return;
-      const soon = new Date(Date.now() + JUST_RUNG_MS);
-      await endAlarms(rungItems({ ...input, now: soon })).catch(() => {
+      const rung = rungItems({ ...input, now: new Date(Date.now() + JUST_RUNG_MS) });
+      await endAlarms(rung).catch(() => {
         ok = false;
       });
       if (replaced) return;
       await phoneReminders.show(reminders ? notificationsFor(reminders, urgent, ringing) : []);
+      if (replaced) return;
+      await endFollowUps(notifies ? rung : new Set());
       if (!replaced) setFailed(!ok);
     }
     match().catch(() => setFailed(true));
@@ -109,6 +119,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   useEffect(
     () => () => {
       void phoneReminders.show([]).catch(() => undefined);
+      void endFollowUps(new Set()).catch(() => undefined);
       void clearAlarms().catch(() => undefined);
     },
     []

@@ -14,6 +14,7 @@ struct NewAlarm: Record {
   @Field var background = ""
   @Field var text = ""
   @Field var soft = ""
+  @Field var followUp = false
 }
 
 public final class AlarmsModule: Module {
@@ -82,7 +83,9 @@ public final class AlarmsModule: Module {
             colors: CardColors(background: new.background, text: new.text, soft: new.soft)
           ),
           tintColor: Color(red: 0.88, green: 0.65, blue: 0.18)
-        )
+        ),
+        stopIntent: new.followUp
+          ? StopIntent(item: new.itemId, bucket: new.bucketId, name: new.title) : nil
       )
       do {
         let alarm = try await AlarmManager.shared.schedule(

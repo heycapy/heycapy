@@ -65,6 +65,7 @@ const planned = (id: string, inMins: number, title = id): PlannedReminder => ({
   at: new Date(Date.now() + inMins * 60_000),
 });
 const DARK = { background: "#26211d", text: "#d6c7a9", soft: "#bda675" };
+const SET = { colors: DARK, followUp: true };
 const titles = () => [...phone.set.values()].map(({ title }) => title);
 
 describe("alarms on the phone", () => {
@@ -75,7 +76,7 @@ describe("alarms on the phone", () => {
 
   it("are set at the item's time, under an id the phone accepts", async () => {
     const alarm = planned("a", 5);
-    expect([...(await setAlarms([alarm], DARK))]).toEqual(["a"]);
+    expect([...(await setAlarms([alarm], SET))]).toEqual(["a"]);
     expect([...phone.set.values()]).toEqual([
       {
         id: expect.stringMatching(UUID),
@@ -83,6 +84,7 @@ describe("alarms on the phone", () => {
         bucketId: 1,
         title: "a",
         at: alarm.at.getTime(),
+        followUp: true,
         ...DARK,
       },
     ]);
@@ -90,30 +92,31 @@ describe("alarms on the phone", () => {
 
   it("follow a new title and an item that is gone", async () => {
     const [a, b] = [planned("a", 5), planned("b", 6)];
-    await setAlarms([a, b], DARK);
-    await setAlarms([{ ...a, title: "renamed" }], DARK);
+    await setAlarms([a, b], SET);
+    await setAlarms([{ ...a, title: "renamed" }], SET);
     expect(titles()).toEqual(["renamed"]);
-    expect((await setAlarms([], DARK)).size).toBe(0);
+    expect((await setAlarms([], SET)).size).toBe(0);
   });
 
-  it("are set again for another theme or bucket, and left alone otherwise", async () => {
+  it("are set again for another theme, bucket or follow-up, and left alone otherwise", async () => {
     const alarm = planned("a", 5);
     const ids = async (...set: Parameters<typeof setAlarms>) => {
       await setAlarms(...set);
       return [...phone.set.keys()];
     };
-    const first = await ids([alarm], DARK);
-    expect(await ids([{ ...alarm }], { ...DARK })).toEqual(first);
-    const light = await ids([alarm], { ...DARK, background: "#fbf1c7" });
+    const first = await ids([alarm], SET);
+    expect(await ids([{ ...alarm }], { ...SET })).toEqual(first);
+    const light = await ids([alarm], { ...SET, colors: { ...DARK, background: "#fbf1c7" } });
     expect(light).toHaveLength(1);
     expect(light).not.toEqual(first);
-    expect(await ids([{ ...alarm, bucketId: 2 }], DARK)).not.toEqual(first);
+    expect(await ids([alarm], { ...SET, followUp: false })).not.toEqual(first);
+    expect(await ids([{ ...alarm, bucketId: 2 }], SET)).not.toEqual(first);
   });
 
   it("are only those the phone had room for", async () => {
     phone.state.room = 1;
     const alarms = [planned("a", 5), planned("b", 6)];
-    const ringing = await setAlarms(alarms, DARK);
+    const ringing = await setAlarms(alarms, SET);
     expect(titles()).toEqual(["a"]);
     expect(notificationsFor([], alarms, ringing).map(({ id }) => id)).toEqual(["b"]);
   });
@@ -131,12 +134,12 @@ describe("alarms that have rung", () => {
   });
 
   it("are left alone when the next alarms are set", async () => {
-    await setAlarms([planned("a", 5)], DARK);
+    await setAlarms([planned("a", 5)], SET);
     expect(phone.rungAlarms.size).toBe(2);
   });
 
   it("all end when nobody is signed in", async () => {
-    await setAlarms([planned("a", 5)], DARK);
+    await setAlarms([planned("a", 5)], SET);
     await clearAlarms();
     expect(phone.rungAlarms.size + phone.set.size).toBe(0);
   });
