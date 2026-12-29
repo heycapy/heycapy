@@ -2,6 +2,7 @@ import { createContext, use, useEffect, useRef, useState, type ReactElement } fr
 import { FlatList, type FlatListProps, type ViewProps } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
+  Easing,
   measure,
   scrollTo,
   useAnimatedReaction,
@@ -14,11 +15,14 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { landing } from "./drag";
+import { landing, shifted } from "./drag";
 import { tapFeedback } from "./haptics";
 
 const HOLD_MS = 300;
 const SLIDE = { duration: 150 };
+// Starts right away and slows down into place
+const DROP = { duration: 200, easing: Easing.out(Easing.cubic) };
+const LIFTED = 0.03;
 // A finger this close to an end of the list scrolls it, by this much every frame
 const EDGE = 72;
 const SCROLL_STEP = 7;
@@ -30,9 +34,13 @@ type Drag = { round: number; from: number; to: number; height: number; released:
 
 type Dragging = {
   round: number;
+  // How often the row there was given another place by a drop
+  turnOf: (index: number) => number;
   enabled: boolean;
   drag: SharedValue<Drag | null>;
   y: SharedValue<number>;
+  // From 0 for in the list to 1 for picked up
+  lift: SharedValue<number>;
   measured: (index: number, height: number) => void;
   onStart: (index: number) => void;
   onMove: (index: number, translationY: number, absoluteY: number) => void;
@@ -67,6 +75,7 @@ export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragLis
   // What was there when a row was picked up: a sync must not move the rows under a finger
   const [held, setHeld] = useState<T[]>();
   const [round, setRound] = useState(0);
+  const [turns, setTurns] = useState<Record<string, number>>({});
   const latestRound = useRef(0);
   const shown = held ?? data;
   const ids = shown.map(keyOf);
@@ -74,6 +83,7 @@ export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragLis
   const heights = useSharedValue<Record<string, number>>({});
   const drag = useSharedValue<Drag | null>(null);
   const y = useSharedValue(0);
+  const lift = useSharedValue(0);
   const finger = useSharedValue(0);
   const startOffset = useSharedValue(0);
   const top = useSharedValue(0);
@@ -128,14 +138,22 @@ export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragLis
     latestRound.current = round + 1;
     setRound(round + 1);
     setHeld(undefined);
-    if (from !== to) onDrop?.(ids[from], to);
+    if (from === to) return;
+    const moved = shifted(ids, from, to);
+    setTurns((now) => ({
+      ...now,
+      ...Object.fromEntries(moved.map((id) => [id, (now[id] ?? 0) + 1])),
+    }));
+    onDrop?.(ids[from], to);
   }
 
   const dragging: Dragging = {
     round,
+    turnOf: (index) => turns[ids[index]] ?? 0,
     enabled: !!onDrop,
     drag,
     y,
+    lift,
     measured: (index, tall) => {
       const id = ids[index];
       heights.modify((known) => {
@@ -154,6 +172,8 @@ export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragLis
       startOffset.set(offset.get());
       finger.set(0);
       y.set(0);
+      lift.set(0);
+      lift.set(withTiming(1, SLIDE));
       drag.set({ round, from: index, to: index, height: tall, released: false });
       scheduleOnRN(picked);
     },
@@ -173,7 +193,8 @@ export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragLis
       step.set(0);
       const { to, shift } = land();
       drag.set({ ...now, to, released: true });
-      y.set(withTiming(shift, SLIDE, () => scheduleOnRN(dropped, index, to)));
+      lift.set(withTiming(0, DROP));
+      y.set(withTiming(shift, DROP, () => scheduleOnRN(dropped, index, to)));
     },
     // Scrolled so far away that its row is no longer drawn: it stays where it was
     onGone: (index, from) => {
@@ -205,8 +226,9 @@ export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragLis
 function Cell(props: CellProps) {
   const dragging = use(DraggingContext);
   if (!dragging) throw new Error("a dragged row needs a DragList around it");
-  // New after every drop: its place comes with the new order in one go, without a flicker
-  return <MovingCell key={dragging.round} {...props} dragging={dragging} />;
+  // New once a drop moved it: its place comes with the new order in one go, without a flicker.
+  // The others stay, as making every row again shows as a hitch
+  return <MovingCell key={dragging.turnOf(props.index)} {...props} dragging={dragging} />;
 }
 
 function MovingCell({
@@ -217,7 +239,7 @@ function MovingCell({
   onFocusCapture,
   dragging,
 }: CellProps & { dragging: Dragging }) {
-  const { round, enabled, drag, y, measured, onStart, onMove, onEnd, onGone } = dragging;
+  const { round, enabled, drag, y, lift, measured, onStart, onMove, onEnd, onGone } = dragging;
 
   const gone = useRef(() => onGone(index, round));
   useEffect(() => {
@@ -247,7 +269,10 @@ function MovingCell({
     if (now?.round !== round) return { transform: [{ translateY: 0 }, { scale: 1 }], zIndex: 0 };
     const { from, to, height } = now;
     if (index === from) {
-      return { transform: [{ translateY: y.get() }, { scale: 1.03 }], zIndex: 1 };
+      return {
+        transform: [{ translateY: y.get() }, { scale: 1 + LIFTED * lift.get() }],
+        zIndex: 1,
+      };
     }
     const shift = index > from && index <= to ? -height : index < from && index >= to ? height : 0;
     return { transform: [{ translateY: withTiming(shift, SLIDE) }, { scale: 1 }], zIndex: 0 };

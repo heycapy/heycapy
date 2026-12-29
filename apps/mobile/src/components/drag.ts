@@ -18,3 +18,7 @@ export function landing(
   }
   return { to, shift: passed * step };
 }
+
+// The rows that have another place after a drop
+export const shifted = <Id>(ids: readonly Id[], from: number, to: number): Id[] =>
+  from === to ? [] : ids.slice(Math.min(from, to), Math.max(from, to) + 1);
