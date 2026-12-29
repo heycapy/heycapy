@@ -22,6 +22,7 @@ const DAY_MS = 86_400_000;
 export type PlannedReminder = {
   // The same reminder has the same id in every plan
   id: string;
+  itemId: string;
   bucketId: number;
   at: Date;
   title: string;
@@ -76,17 +77,41 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
 // When this person's urgent items ring, earliest first: at the item's own time, whatever its
 // reminders and quiet hours say. A reminder for that same moment has the same id
 export function planAlarms(input: PlanInput): PlannedReminder[] {
-  const plan: PlannedReminder[] = [];
+  return urgentItems(input)
+    .filter(({ next }) => next > input.now)
+    .map(planned)
+    .sort((a, b) => a.at.getTime() - b.at.getTime())
+    .slice(0, input.limit);
+}
+
+// The urgent items whose alarm has rung and that are still open: those may ring on or be snoozed
+export function rungItems(input: Omit<PlanInput, "limit">): Set<string> {
+  return new Set(
+    urgentItems(input)
+      .filter(({ next }) => next <= input.now)
+      .map(({ item }) => item.id)
+  );
+}
+
+function urgentItems(input: Omit<PlanInput, "limit">): Omit<Source, "times">[] {
+  const urgent: Omit<Source, "times">[] = [];
   for (const { item, bucket, inputs } of openItems(input)) {
     if (!item.urgent || !inputs.deadline) continue;
     const { deadline, rules, timezone, deadlineTimezone } = inputs;
     const next = reminderBase(deadline, rules.notifyAt, timezone, deadlineTimezone);
-    if (next > input.now) plan.push(planned({ next, kind: "reminder", item, bucket }));
+    urgent.push({ next, kind: "reminder", item, bucket });
   }
-  return plan.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, input.limit);
+  return urgent;
 }
 
-function* openItems({ records, queue, userId, settings, deviceZone, now }: PlanInput) {
+function* openItems({
+  records,
+  queue,
+  userId,
+  settings,
+  deviceZone,
+  now,
+}: Omit<PlanInput, "limit">) {
   const queued = { queue, userId, zone: deviceZone, now };
   for (const bucket of listBuckets(records, userId)) {
     for (const item of listBucketItems(records, bucket.id, "deadline", queued)) {
@@ -197,6 +222,7 @@ function* repeats(
 function planned({ next: at, kind, item, bucket }: Omit<Source, "times">): PlannedReminder {
   return {
     id: `${kind}:${item.id}:${at.getTime()}`,
+    itemId: item.id,
     bucketId: bucket.id,
     at,
     title: item.title,

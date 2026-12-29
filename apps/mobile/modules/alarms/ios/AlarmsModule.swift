@@ -2,9 +2,27 @@ import AlarmKit
 import ExpoModulesCore
 import SwiftUI
 
+private let snoozeSeconds: TimeInterval = 10 * 60
+private let itemsKey = "alarmItems"
+
 public final class AlarmsModule: Module {
+  private var ticks: NSObjectProtocol?
+
   public func definition() -> ModuleDefinition {
     Name("Alarms")
+
+    Events("onTick")
+
+    OnStartObserving {
+      ticks = NotificationCenter.default.addObserver(
+        forName: AlarmTicks.added, object: nil, queue: nil
+      ) { [weak self] _ in self?.sendEvent("onTick") }
+    }
+
+    OnStopObserving {
+      if let ticks { NotificationCenter.default.removeObserver(ticks) }
+      ticks = nil
+    }
 
     AsyncFunction("permission") { () -> String in
       guard #available(iOS 26.0, *) else { return "unsupported" }
@@ -16,27 +34,45 @@ public final class AlarmsModule: Module {
       return permissionName(try await AlarmManager.shared.requestAuthorization())
     }
 
-    // Leaves out one that is ringing, or matching the plan would cut it off
+    // Those still to ring for the first time
     AsyncFunction("scheduled") { () throws -> [String] in
       guard #available(iOS 26.0, *) else { return [] }
       return try AlarmManager.shared.alarms
         .filter { $0.state == .scheduled }
-        .map { $0.id.uuidString.lowercased() }
+        .map { name($0.id) }
+    }
+
+    // Ringing or snoozed, with the item each is for
+    AsyncFunction("rung") { () throws -> [[String: String]] in
+      guard #available(iOS 26.0, *) else { return [] }
+      let items = savedItems()
+      return try AlarmManager.shared.alarms
+        .filter { $0.state != .scheduled }
+        .compactMap { alarm in
+          items[name(alarm.id)].map { ["id": name(alarm.id), "itemId": $0] }
+        }
     }
 
     // False once the phone has as many as it takes
-    AsyncFunction("schedule") { (id: String, title: String, at: Double) async throws -> Bool in
+    AsyncFunction("schedule") {
+      (id: String, item: String, title: String, at: Double) async throws -> Bool in
       guard #available(iOS 26.0, *) else { return false }
-      let configuration = AlarmManager.AlarmConfiguration.alarm(
+      let configuration = AlarmManager.AlarmConfiguration(
+        countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeSeconds),
         schedule: .fixed(Date(timeIntervalSince1970: at / 1000)),
-        attributes: AlarmAttributes<ItemMetadata>(
-          presentation: AlarmPresentation(alert: alert(title)),
-          metadata: nil,
-          tintColor: .orange
+        attributes: AlarmAttributes(
+          presentation: AlarmPresentation(
+            alert: alert(title),
+            countdown: AlarmPresentation.Countdown(title: "\(title)")
+          ),
+          metadata: ItemMetadata(item: item, title: title),
+          tintColor: Color(red: 0.88, green: 0.65, blue: 0.18)
         )
       )
       do {
-        _ = try await AlarmManager.shared.schedule(id: try uuid(id), configuration: configuration)
+        let alarm = try await AlarmManager.shared.schedule(
+          id: try uuid(id), configuration: configuration)
+        try saveItem(item, for: alarm.id)
         return true
       } catch AlarmManager.AlarmError.maximumLimitReached {
         return false
@@ -47,11 +83,12 @@ public final class AlarmsModule: Module {
       guard #available(iOS 26.0, *) else { return }
       try AlarmManager.shared.cancel(id: try uuid(id))
     }
+
+    AsyncFunction("ticked") { AlarmTicks.items }
+
+    AsyncFunction("clearTick") { (item: String) in AlarmTicks.remove(item) }
   }
 }
-
-@available(iOS 26.0, *)
-private struct ItemMetadata: AlarmMetadata {}
 
 @available(iOS 26.0, *)
 private func permissionName(_ state: AlarmManager.AuthorizationState) -> String {
@@ -64,13 +101,34 @@ private func permissionName(_ state: AlarmManager.AuthorizationState) -> String 
 
 @available(iOS 26.0, *)
 private func alert(_ title: String) -> AlarmPresentation.Alert {
+  let snooze = AlarmButton(text: "snooze", textColor: .black, systemImageName: "zzz")
   if #available(iOS 26.1, *) {
-    return AlarmPresentation.Alert(title: "\(title)")
+    return AlarmPresentation.Alert(
+      title: "\(title)", secondaryButton: snooze, secondaryButtonBehavior: .countdown)
   }
   return AlarmPresentation.Alert(
     title: "\(title)",
-    stopButton: AlarmButton(text: "stop", textColor: .white, systemImageName: "stop.fill")
+    stopButton: AlarmButton(text: "stop", textColor: .white, systemImageName: "stop.fill"),
+    secondaryButton: snooze,
+    secondaryButtonBehavior: .countdown
   )
+}
+
+// The phone gives back an alarm's id and state, not the item it was set for
+private func savedItems() -> [String: String] {
+  UserDefaults.standard.dictionary(forKey: itemsKey) as? [String: String] ?? [:]
+}
+
+@available(iOS 26.0, *)
+private func saveItem(_ item: String, for alarm: UUID) throws {
+  let known = Set(try AlarmManager.shared.alarms.map { name($0.id) })
+  var items = savedItems().filter { known.contains($0.key) }
+  items[name(alarm)] = item
+  UserDefaults.standard.set(items, forKey: itemsKey)
+}
+
+private func name(_ id: UUID) -> String {
+  id.uuidString.lowercased()
 }
 
 private func uuid(_ id: String) throws -> UUID {

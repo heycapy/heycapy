@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { planAlarms, planReminders } from "@heycapy/core/reminders/plan";
+import { planAlarms, planReminders, rungItems } from "@heycapy/core/reminders/plan";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 import type { WireItem, WireReminderSettings } from "@heycapy/core/sync/wire";
 
@@ -345,5 +345,35 @@ describe("planAlarms", () => {
   it("has the id of the reminder for the same moment", () => {
     const records = [urgent("a", local("2026-03-10T18:00"), { reminderOffsets: [60, 0] })];
     expect(alarms(records)[0]?.id).toBe(plan(records)[1]?.id);
+  });
+});
+
+describe("rungItems", () => {
+  it("are your open urgent items whose alarm time has come", () => {
+    const past = local("2026-03-10T11:00");
+    const urgent = (id: string, deadline: string | null, more: Partial<WireItem> = {}) =>
+      item(id, deadline, { urgent: true, ...more });
+    const records = [
+      urgent("snoozed", past),
+      urgent("right now", NOW.toISOString()),
+      urgent("ahead", local("2026-03-10T18:00")),
+      urgent("done", past, { status: "completed" }),
+      urgent("a friend's", past, { assigneeIds: [FRIEND] }),
+      urgent("no date", null),
+      item("not urgent", past),
+    ];
+    const rung = rungItems(inputOf(records));
+    const titles = records.flatMap((record) =>
+      record.entity === "item" && rung.has(record.data.id) ? [record.data.title] : []
+    );
+    expect(titles).toEqual(["snoozed", "right now"]);
+  });
+
+  it("leave out one that was just ticked or moved on this phone", () => {
+    const records = [item("a", local("2026-03-10T11:00"), { urgent: true })];
+    const id = [...rungItems(inputOf(records))][0] ?? "";
+    expect(id).not.toBe("");
+    const ticked: NewMutation = { type: "item.patch", id, patch: { status: "completed" } };
+    expect(rungItems(inputOf(records, { changes: [ticked] })).size).toBe(0);
   });
 });

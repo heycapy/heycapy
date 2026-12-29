@@ -13,6 +13,7 @@
       "bundleIdentifier": "xyz.heycapy.app",
       "supportsTablet": true,
       "infoPlist": {
+        "NSSupportsLiveActivities": true,
         "NSAlarmKitUsageDescription": "heycapy rings an alarm when an item you marked urgent is due."
       },
       "icon": {
@@ -52,7 +53,8 @@
           "android": { "imageWidth": 144 }
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "./modules/alarms/plugin.mjs"
     ],
     "extra": {
       "eas": {

@@ -1,13 +1,27 @@
-import { createContext, use, useEffect, useState, type PropsWithChildren } from "react";
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useState,
+  type PropsWithChildren,
+} from "react";
 import { AppState } from "react-native";
-import { planAlarms, planReminders } from "@heycapy/core/reminders/plan";
+import { planAlarms, planReminders, rungItems } from "@heycapy/core/reminders/plan";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { useSync } from "@/sync/SyncProvider";
-import { alarmPermission, askForAlarms, setAlarms } from "./alarms";
+import { alarmPermission, askForAlarms, endAlarms, setAlarms } from "./alarms";
 import { saveChoice, savedChoice } from "./choice-store";
-import { MAX_ALARMS, MAX_SCHEDULED, type AlarmPermission, type ReminderChoice } from "./constants";
+import {
+  JUST_RUNG_MS,
+  MAX_ALARMS,
+  MAX_SCHEDULED,
+  type AlarmPermission,
+  type ReminderChoice,
+} from "./constants";
 import { notificationsFor } from "./notifications";
 import { askForNotifications, notificationsAllowed, phoneReminders } from "./notifier";
+import { useAlarmTicks } from "./use-alarm-ticks";
 
 type RemindersContext = {
   // undefined until the person has picked
@@ -36,6 +50,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   const [allowed, setAllowed] = useState<boolean>();
   const [alarms, setAlarmPermission] = useState<AlarmPermission>();
   const [failed, setFailed] = useState(false);
+  useAlarmTicks(useCallback(() => setFailed(true), []));
 
   // It can be changed in the phone's settings while the app waits
   useEffect(() => {
@@ -74,6 +89,11 @@ export function RemindersProvider({ children }: PropsWithChildren) {
         return new Set<string>();
       });
       if (replaced) return;
+      const soon = new Date(Date.now() + JUST_RUNG_MS);
+      await endAlarms(rungItems({ ...input, now: soon })).catch(() => {
+        ok = false;
+      });
+      if (replaced) return;
       await phoneReminders.show(reminders ? notificationsFor(reminders, urgent, ringing) : []);
       if (!replaced) setFailed(!ok);
     }
@@ -88,6 +108,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
     () => () => {
       void phoneReminders.show([]).catch(() => undefined);
       void setAlarms([]).catch(() => undefined);
+      void endAlarms(new Set()).catch(() => undefined);
     },
     []
   );

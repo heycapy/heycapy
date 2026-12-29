@@ -1,28 +1,55 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlannedReminder } from "@heycapy/core/reminders/plan";
-import { alarmId, alarmPermission, askForAlarms, setAlarms } from "@/reminders/alarms";
+import { saveTicks } from "@/reminders/alarm-ticks";
+import {
+  alarmId,
+  alarmPermission,
+  askForAlarms,
+  endAlarms,
+  onTick,
+  setAlarms,
+  tickedItems,
+} from "@/reminders/alarms";
 import { notificationsFor } from "@/reminders/notifications";
 
 const phone = vi.hoisted(() => {
   const set = new Map<string, { title: string; at: number }>();
+  const rung = new Map<string, string>();
+  const ticks = new Set<string>();
+  const listeners = new Set<() => void>();
   const state = { room: Infinity };
   return {
     set,
+    rungAlarms: rung,
+    ticks,
+    listeners,
     state,
     permission: async () => "unasked",
     ask: async () => "allowed",
     scheduled: async () => [...set.keys()],
-    schedule: async (id: string, title: string, at: number) => {
+    rung: async () => [...rung].map(([id, itemId]) => ({ id, itemId })),
+    schedule: async (id: string, _itemId: string, title: string, at: number) => {
       if (set.size >= state.room) return false;
       set.set(id, { title, at });
       return true;
     },
-    cancel: async (id: string) => void set.delete(id),
+    cancel: async (id: string) => {
+      set.delete(id);
+      rung.delete(id);
+    },
+    ticked: async () => [...ticks],
+    clearTick: async (id: string) => void ticks.delete(id),
+    addListener: (_event: string, listener: () => void) => {
+      listeners.add(listener);
+      return { remove: () => void listeners.delete(listener) };
+    },
   };
 });
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => phone }));
 beforeEach(() => {
   phone.set.clear();
+  phone.rungAlarms.clear();
+  phone.ticks.clear();
   phone.state.room = Infinity;
 });
 
@@ -32,6 +59,7 @@ const planned = (id: string, inMins: number, title = id): PlannedReminder => ({
   title,
   body: "home",
   bucketId: 1,
+  itemId: `item ${id}`,
   at: new Date(Date.now() + inMins * 60_000),
 });
 const titles = () => [...phone.set.values()].map(({ title }) => title);
@@ -64,6 +92,63 @@ describe("alarms on the phone", () => {
     const ringing = await setAlarms(alarms);
     expect(titles()).toEqual(["a"]);
     expect(notificationsFor([], alarms, ringing).map(({ id }) => id)).toEqual(["b"]);
+  });
+});
+
+describe("alarms that have rung", () => {
+  beforeEach(() => {
+    phone.rungAlarms.set("one", "open item");
+    phone.rungAlarms.set("two", "done item");
+  });
+
+  it("go on until their item is no longer open", async () => {
+    await endAlarms(new Set(["open item"]));
+    expect([...phone.rungAlarms.keys()]).toEqual(["one"]);
+  });
+
+  it("are left alone when the next alarms are set", async () => {
+    await setAlarms([planned("a", 5)]);
+    expect(phone.rungAlarms.size).toBe(2);
+  });
+
+  it("all end when nobody is signed in", async () => {
+    await endAlarms(new Set());
+    expect(phone.rungAlarms.size).toBe(0);
+  });
+});
+
+describe("items ticked on the lock screen", () => {
+  it("are done, and forgotten once saved", async () => {
+    phone.ticks.add("a");
+    const change = vi.fn(async () => true);
+    await saveTicks(new Set(["a", "b"]), change);
+    expect(change.mock.calls).toEqual([
+      [{ type: "item.patch", id: "a", patch: { status: "completed" } }],
+    ]);
+    expect(await tickedItems()).toEqual([]);
+  });
+
+  it("wait for the next time when one can't be saved", async () => {
+    phone.ticks.add("a").add("b");
+    await saveTicks(new Set(["a", "b"]), async (m) => "id" in m && m.id === "b");
+    expect(await tickedItems()).toEqual(["a"]);
+  });
+
+  it("are left as they are when already done or gone", async () => {
+    phone.ticks.add("a");
+    const change = vi.fn(async () => true);
+    await saveTicks(new Set(), change);
+    expect(change).not.toHaveBeenCalled();
+    expect(await tickedItems()).toEqual([]);
+  });
+
+  it("are heard of while the app is open, until it stops listening", () => {
+    const heard = vi.fn();
+    const stop = onTick(heard);
+    phone.listeners.forEach((listener) => listener());
+    stop();
+    phone.listeners.forEach((listener) => listener());
+    expect(heard).toHaveBeenCalledTimes(1);
   });
 });
 

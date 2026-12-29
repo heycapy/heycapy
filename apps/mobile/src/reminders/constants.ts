@@ -2,6 +2,8 @@
 export const MAX_SCHEDULED = 64;
 // Apple doesn't say how many alarms it takes; one that isn't set comes as a notification
 export const MAX_ALARMS = 32;
+// An alarm that starts while its item is looked up counts as rung, or it would be cut off
+export const JUST_RUNG_MS = 60_000;
 export const ALARM_IDS = "4fb7b9c1-ca90-47c1-80d3-d065ee51cdb2";
 export type AlarmPermission = "unsupported" | "unasked" | "denied" | "allowed";
 export const REMINDERS_STORAGE_KEY = "reminders";

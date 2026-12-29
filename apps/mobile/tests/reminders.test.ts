@@ -18,6 +18,7 @@ const reminder = (id: string, title = id, inMs = 60_000): PlannedReminder => ({
   title,
   body: "home",
   bucketId: 1,
+  itemId: id,
   at: new Date(Date.now() + inMs),
 });
 
