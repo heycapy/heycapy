@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { interpolateColor, useAnimatedStyle } from "react-native-reanimated";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 import { dueLabel, type DueTone } from "@heycapy/core/items/due-label";
 import type { SyncedItem } from "@heycapy/core/items/list";
@@ -6,11 +7,13 @@ import { parseRecurring } from "@heycapy/core/items/occurrence";
 import { repeatLabel } from "@heycapy/core/items/repeat-label";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
+import { useHeld } from "@/components/DragList";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import type { ColorName } from "@/theme/themes";
 import { themedStyles } from "@/theme/themed-styles";
+import { useColors } from "@/theme/ThemeProvider";
 import { FOR_NO_ONE } from "./constants";
 import { Faces } from "./Faces";
 import { remindText } from "./later";
@@ -25,6 +28,8 @@ const TONE_COLOR: Record<DueTone, ColorName> = {
   closed: "mutedForeground",
 };
 
+const TICK_WIDTH = 56;
+
 type ItemRowProps = {
   item: SyncedItem;
   color: string;
@@ -35,6 +40,8 @@ type ItemRowProps = {
   others: Other[] | null;
   // When a reminder that was moved goes out
   remindsAt: Date | null;
+  // Has a line under it, which the last one needs none of
+  line: boolean;
   // Both left out in a bucket that is view only
   onTick?: () => void;
   onEdit?: () => void;
@@ -51,6 +58,7 @@ export function ItemRow({
   bucketName,
   others,
   remindsAt,
+  line,
   onTick,
   onEdit,
   onMove,
@@ -58,6 +66,11 @@ export function ItemRow({
   onDown,
 }: ItemRowProps) {
   const styles = useStyles();
+  const { background, muted } = useColors();
+  const held = useHeld();
+  const fill = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(held.get(), [0, 1], [background, muted]),
+  }));
   const completed = item.status === ITEM_STATUS.completed;
   const due =
     item.deadline && !completed
@@ -81,63 +94,66 @@ export function ItemRow({
   ].filter(({ run }) => run);
 
   return (
-    <View style={[styles.row, isClosedStatus(item.status) && styles.closed]}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={item.title}
-        accessibilityState={{ checked: completed, disabled: !onTick }}
-        disabled={!onTick}
-        onPress={onTick}
-        style={({ pressed }) => [styles.tick, pressed && styles.pressed]}
-      >
-        <TickMark checked={completed} color={color} />
-      </Pressable>
-      <Pressable
-        accessible
-        accessibilityRole={onEdit && "button"}
-        accessibilityHint={onEdit && "opens it to edit"}
-        accessibilityActions={actions.map(({ name, label }) => ({ name, label }))}
-        onAccessibilityAction={({ nativeEvent }) =>
-          actions.find(({ name }) => name === nativeEvent.actionName)?.run?.()
-        }
-        disabled={!onEdit}
-        onPress={onEdit}
-        style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-      >
-        <View style={styles.text}>
-          <Text>{item.title}</Text>
-          {notes && (
-            <Text size="small" color="mutedForeground" numberOfLines={1}>
-              {notes}
-            </Text>
-          )}
-          {(due || about.length > 0) && (
-            <View style={styles.due}>
-              {rings && (
-                <View accessibilityLabel="urgent" style={styles.alarm}>
-                  <Icon name="alarm" color={tone} size={14} />
-                </View>
-              )}
-              <Text size="small" color={tone} style={styles.dueText}>
-                {dueText}
-                {about.length > 0 && (
-                  <Text size="small" color="mutedForeground">
-                    {due && " · "}
-                    {about.join(" · ")}
-                  </Text>
-                )}
+    <Animated.View style={fill}>
+      <View style={[styles.row, isClosedStatus(item.status) && styles.closed]}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={item.title}
+          accessibilityState={{ checked: completed, disabled: !onTick }}
+          disabled={!onTick}
+          onPress={onTick}
+          style={({ pressed }) => [styles.tick, pressed && styles.pressed]}
+        >
+          <TickMark checked={completed} color={color} />
+        </Pressable>
+        <Pressable
+          accessible
+          accessibilityRole={onEdit && "button"}
+          accessibilityHint={onEdit && "opens it to edit"}
+          accessibilityActions={actions.map(({ name, label }) => ({ name, label }))}
+          onAccessibilityAction={({ nativeEvent }) =>
+            actions.find(({ name }) => name === nativeEvent.actionName)?.run?.()
+          }
+          disabled={!onEdit}
+          onPress={onEdit}
+          style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+        >
+          <View style={styles.text}>
+            <Text>{item.title}</Text>
+            {notes && (
+              <Text size="small" color="mutedForeground" numberOfLines={1}>
+                {notes}
               </Text>
-            </View>
-          )}
-          {remindsAt && (
-            <Text size="small" color="mutedForeground">
-              reminds {remindText(remindsAt, now)}
-            </Text>
-          )}
-        </View>
-        {others && others.length > 0 && <Faces people={others} />}
-      </Pressable>
-    </View>
+            )}
+            {(due || about.length > 0) && (
+              <View style={styles.due}>
+                {rings && (
+                  <View accessibilityLabel="urgent" style={styles.alarm}>
+                    <Icon name="alarm" color={tone} size={14} />
+                  </View>
+                )}
+                <Text size="small" color={tone} style={styles.dueText}>
+                  {dueText}
+                  {about.length > 0 && (
+                    <Text size="small" color="mutedForeground">
+                      {due && " · "}
+                      {about.join(" · ")}
+                    </Text>
+                  )}
+                </Text>
+              </View>
+            )}
+            {remindsAt && (
+              <Text size="small" color="mutedForeground">
+                reminds {remindText(remindsAt, now)}
+              </Text>
+            )}
+          </View>
+          {others && others.length > 0 && <Faces people={others} />}
+        </Pressable>
+      </View>
+      <View style={[styles.line, !line && styles.hidden]} />
+    </Animated.View>
   );
 }
 
@@ -149,14 +165,16 @@ const useStyles = themedStyles((colors) =>
     row: {
       flexDirection: "row",
       paddingRight: SPACE.medium,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.card,
     },
+    // Starts where the title does. A held row has the same color, so there it can't be seen
+    line: { height: 1, marginLeft: TICK_WIDTH, backgroundColor: colors.muted },
+    // Keeps its room, so a row is as tall in the last place as in any other
+    hidden: { opacity: 0 },
     closed: { opacity: 0.5 },
     pressed: { opacity: 0.6 },
     // Lines the box up with the first line of the title inside a full-size target
     tick: {
-      width: 56,
+      width: TICK_WIDTH,
       minHeight: CONTROL_HEIGHT,
       paddingTop: 13,
       paddingLeft: SPACE.medium,

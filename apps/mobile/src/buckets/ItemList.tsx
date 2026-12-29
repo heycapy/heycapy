@@ -86,6 +86,7 @@ export function ItemList({
                   browserTimezone(),
                   now
                 )}
+                line={index < ordered.length - 1}
                 onTick={canChange(bucket) ? () => void toggle(item) : undefined}
                 onEdit={canChange(bucket) ? () => void open("/edit", item) : undefined}
                 onMove={swipes ? () => void open("/move", item) : undefined}

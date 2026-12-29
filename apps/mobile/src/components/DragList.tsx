@@ -8,6 +8,7 @@ import Animated, {
   useAnimatedReaction,
   useAnimatedRef,
   useAnimatedStyle,
+  useDerivedValue,
   useFrameCallback,
   useScrollOffset,
   useSharedValue,
@@ -48,6 +49,14 @@ type Dragging = {
   onGone: (index: number, round: number) => void;
 };
 const DraggingContext = createContext<Dragging | null>(null);
+const HeldContext = createContext<SharedValue<number> | null>(null);
+
+// How far the row this is in is picked up, from 0 to 1
+export function useHeld(): SharedValue<number> {
+  const value = use(HeldContext);
+  if (!value) throw new Error("useHeld needs a row of a DragList around it");
+  return value;
+}
 
 const List = Animated.createAnimatedComponent(FlatList);
 
@@ -264,6 +273,11 @@ function MovingCell({
     },
   });
 
+  const isHeld = useDerivedValue(() => {
+    const now = drag.get();
+    return now?.round === round && now.from === index ? lift.get() : 0;
+  });
+
   const moved = useAnimatedStyle(() => {
     const now = drag.get();
     if (now?.round !== round) return { transform: [{ translateY: 0 }, { scale: 1 }], zIndex: 0 };
@@ -288,7 +302,7 @@ function MovingCell({
         }}
         onFocusCapture={onFocusCapture}
       >
-        {children}
+        <HeldContext value={isHeld}>{children}</HeldContext>
       </Animated.View>
     </GestureDetector>
   );
