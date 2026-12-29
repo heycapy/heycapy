@@ -13,6 +13,7 @@ import DrawerLayout, {
   DrawerState,
   type DrawerLayoutMethods,
 } from "react-native-gesture-handler/ReanimatedDrawerLayout";
+import { useAlarmTap } from "@/reminders/useAlarmTap";
 import { useReminderTap } from "@/reminders/useReminderTap";
 import { useColors } from "@/theme/ThemeProvider";
 import {
@@ -50,6 +51,7 @@ export function SettingsPanel({ children }: PropsWithChildren) {
   );
 
   useReminderTap(panel.close);
+  useAlarmTap(panel.close);
 
   useEffect(() => {
     if (!shown) return;

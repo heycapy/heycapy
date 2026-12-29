@@ -5,7 +5,16 @@ import Foundation
 @available(iOS 26.0, *)
 struct ItemMetadata: AlarmMetadata {
   let item: String
+  let bucket: Int
   let title: String
+  let colors: CardColors
+}
+
+// Of the theme picked in the app, as "#rrggbb"
+struct CardColors: Codable, Hashable, Sendable {
+  let background: String
+  let text: String
+  let soft: String
 }
 
 // Items ticked on the lock screen, kept until the app has saved them

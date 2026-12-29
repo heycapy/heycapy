@@ -14,7 +14,9 @@ struct AlarmCards: WidgetBundle {
 struct AlarmCard: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: AlarmAttributes<ItemMetadata>.self) { context in
-      LockScreenCard(metadata: context.attributes.metadata, state: context.state)
+      if let metadata = context.attributes.metadata {
+        LockScreenCard(metadata: metadata, state: context.state)
+      }
     } dynamicIsland: { context in
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
@@ -34,39 +36,59 @@ struct AlarmCard: Widget {
       } minimal: {
         Image(systemName: "alarm").foregroundStyle(.orange)
       }
+      .widgetURL(context.attributes.metadata?.link)
     }
   }
 }
 
+private extension ItemMetadata {
+  // Read by the app's useAlarmTap
+  var link: URL? {
+    var link = URLComponents()
+    link.scheme = "heycapy"
+    link.host = "alarm"
+    link.queryItems = [
+      URLQueryItem(name: "bucket", value: String(bucket)),
+      URLQueryItem(name: "item", value: item),
+    ]
+    return link.url
+  }
+}
+
 private struct LockScreenCard: View {
-  let metadata: ItemMetadata?
+  let metadata: ItemMetadata
   let state: AlarmPresentationState
-  @Environment(\.colorScheme) private var scheme
 
   var body: some View {
-    let colors = scheme == .dark ? CardColors.dark : CardColors.light
+    let text = Color(hex: metadata.colors.text)
+    let soft = Color(hex: metadata.colors.soft)
     HStack(spacing: 0) {
-      Tick(metadata: metadata, alarm: state.alarmID, color: colors.ring)
+      Tick(metadata: metadata, alarm: state.alarmID, color: soft)
       VStack(alignment: .leading, spacing: 2) {
-        Text(metadata?.title ?? "")
+        Text(metadata.title)
           .font(.headline)
-          .foregroundStyle(colors.text)
+          .foregroundStyle(text)
           .lineLimit(2)
         Status(state: state)
           .font(.subheadline)
-          .foregroundStyle(colors.soft)
+          .foregroundStyle(soft)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      Image("capy")
-        .resizable()
-        .frame(width: 30, height: 30)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .accessibilityHidden(true)
+      // Image("capy") only looks in an asset catalog, and this is a file of its own
+      if let capy = UIImage(named: "capy") {
+        Image(uiImage: capy)
+          .resizable()
+          .frame(width: 30, height: 30)
+          .clipShape(RoundedRectangle(cornerRadius: 8))
+          .accessibilityHidden(true)
+      }
     }
     .padding(.vertical, 8)
     .padding(.leading, 4)
     .padding(.trailing, 16)
-    .activityBackgroundTint(colors.background)
+    // As the card's own tint, a light color comes out far brighter
+    .background(Color(hex: metadata.colors.background))
+    .widgetURL(metadata.link)
   }
 }
 
@@ -117,32 +139,13 @@ private struct TimeLeft: View {
   }
 }
 
-private struct CardColors {
-  let background: Color
-  let text: Color
-  let soft: Color
-  let ring: Color
-
-  static let dark = CardColors(
-    background: Color(hex: 0x26211D),
-    text: Color(hex: 0xEBDBB2),
-    soft: Color(hex: 0xBDAE93),
-    ring: Color(hex: 0xBDA675)
-  )
-  static let light = CardColors(
-    background: Color(hex: 0xFBF1C7),
-    text: Color(hex: 0x3C3836),
-    soft: Color(hex: 0x665C54),
-    ring: Color(hex: 0x7C6F64)
-  )
-}
-
 private extension Color {
-  init(hex: Int) {
+  init(hex: String) {
+    let value = Int(hex.dropFirst(), radix: 16) ?? 0
     self.init(
-      red: Double(hex >> 16 & 0xFF) / 255,
-      green: Double(hex >> 8 & 0xFF) / 255,
-      blue: Double(hex & 0xFF) / 255
+      red: Double(value >> 16 & 0xFF) / 255,
+      green: Double(value >> 8 & 0xFF) / 255,
+      blue: Double(value & 0xFF) / 255
     )
   }
 }

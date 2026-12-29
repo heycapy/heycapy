@@ -4,12 +4,23 @@ import { v5 } from "uuid";
 import { ALARM_IDS, type AlarmPermission } from "./constants";
 import { createScheduler } from "./scheduler";
 
+// What a snoozed alarm's card on the lock screen is drawn in
+export type CardColors = { background: string; text: string; soft: string };
+
+type NewAlarm = CardColors & {
+  id: string;
+  itemId: string;
+  bucketId: number;
+  title: string;
+  at: number;
+};
+
 type AlarmsModule = {
   permission(): Promise<AlarmPermission>;
   ask(): Promise<AlarmPermission>;
   scheduled(): Promise<string[]>;
   rung(): Promise<{ id: string; itemId: string }[]>;
-  schedule(id: string, itemId: string, title: string, at: number): Promise<boolean>;
+  schedule(alarm: NewAlarm): Promise<boolean>;
   cancel(id: string): Promise<void>;
   ticked(): Promise<string[]>;
   clearTick(itemId: string): Promise<void>;
@@ -22,24 +33,37 @@ const alarms = requireOptionalNativeModule<AlarmsModule>("Alarms");
 export const alarmPermission = async () => alarms?.permission() ?? "unsupported";
 export const askForAlarms = async () => alarms?.ask() ?? "unsupported";
 
-// The phone only gives back an alarm's id, so a new title makes a new one
-export const alarmId = ({ id, title }: PlannedReminder) => v5(`${id}:${title}`, ALARM_IDS);
+type PlannedAlarm = PlannedReminder & { colors: CardColors };
 
-const phoneAlarms = createScheduler<{ id: string }>({
+// The phone only gives back an alarm's id, so whatever else changes makes a new one
+const alarmId = ({ id, title, bucketId, colors }: PlannedAlarm) =>
+  v5(JSON.stringify([id, title, bucketId, colors]), ALARM_IDS);
+
+const phoneAlarms = createScheduler<{ id: string }, PlannedAlarm>({
   scheduled: async () => ((await alarms?.scheduled()) ?? []).map((id) => ({ id })),
   isCurrent: () => true,
-  schedule: async ({ id, itemId, title, at }) => {
-    await alarms?.schedule(id, itemId, title, at.getTime());
+  schedule: async ({ id, itemId, bucketId, title, at, colors }) => {
+    await alarms?.schedule({ id, itemId, bucketId, title, at: at.getTime(), ...colors });
   },
   cancel: async (id) => {
     await alarms?.cancel(id);
   },
 });
 
-// Answers with the ids of the alarms that will ring
-export async function setAlarms(plan: PlannedReminder[]): Promise<Set<string>> {
-  await phoneAlarms.show(plan.map((alarm) => ({ ...alarm, id: alarmId(alarm) })));
-  return new Set(await alarms?.scheduled());
+// Answers with the ids of the reminders in the plan that will ring
+export async function setAlarms(plan: PlannedReminder[], colors: CardColors): Promise<Set<string>> {
+  const wanted = plan.map((reminder) => {
+    const alarm = { ...reminder, colors };
+    return { reminder: reminder.id, alarm: { ...alarm, id: alarmId(alarm) } };
+  });
+  await phoneAlarms.show(wanted.map(({ alarm }) => alarm));
+  const set = new Set(await alarms?.scheduled());
+  return new Set(wanted.filter(({ alarm }) => set.has(alarm.id)).map(({ reminder }) => reminder));
+}
+
+export async function clearAlarms(): Promise<void> {
+  await phoneAlarms.show([]);
+  await endAlarms(new Set());
 }
 
 // One that is ringing or snoozed goes on until its item is done, moved or gone

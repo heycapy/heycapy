@@ -10,7 +10,7 @@ import { AppState } from "react-native";
 import { planAlarms, planReminders, rungItems } from "@heycapy/core/reminders/plan";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { useSync } from "@/sync/SyncProvider";
-import { alarmPermission, askForAlarms, endAlarms, setAlarms } from "./alarms";
+import { alarmPermission, askForAlarms, clearAlarms, endAlarms, setAlarms } from "./alarms";
 import { saveChoice, savedChoice } from "./choice-store";
 import {
   JUST_RUNG_MS,
@@ -21,6 +21,7 @@ import {
 } from "./constants";
 import { notificationsFor } from "./notifications";
 import { askForNotifications, notificationsAllowed, phoneReminders } from "./notifier";
+import { useCardColors } from "./useCardColors";
 import { useAlarmTicks } from "./use-alarm-ticks";
 
 type RemindersContext = {
@@ -50,6 +51,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
   const [allowed, setAllowed] = useState<boolean>();
   const [alarms, setAlarmPermission] = useState<AlarmPermission>();
   const [failed, setFailed] = useState(false);
+  const cardColors = useCardColors();
   useAlarmTicks(useCallback(() => setFailed(true), []));
 
   // It can be changed in the phone's settings while the app waits
@@ -84,7 +86,7 @@ export function RemindersProvider({ children }: PropsWithChildren) {
 
     async function match() {
       let ok = true;
-      const ringing = await setAlarms(alarms === "allowed" ? urgent : []).catch(() => {
+      const ringing = await setAlarms(alarms === "allowed" ? urgent : [], cardColors).catch(() => {
         ok = false;
         return new Set<string>();
       });
@@ -101,14 +103,13 @@ export function RemindersProvider({ children }: PropsWithChildren) {
     return () => {
       replaced = true;
     };
-  }, [snapshot, userId, choice, allowed, alarms]);
+  }, [snapshot, userId, choice, allowed, alarms, cardColors]);
 
   // Signed out: the next person on this phone must not see them
   useEffect(
     () => () => {
       void phoneReminders.show([]).catch(() => undefined);
-      void setAlarms([]).catch(() => undefined);
-      void endAlarms(new Set()).catch(() => undefined);
+      void clearAlarms().catch(() => undefined);
     },
     []
   );

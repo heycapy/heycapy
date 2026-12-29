@@ -5,20 +5,23 @@ export type Scheduled = { id: string; title: string | null; body: string | null 
 export const sameText = (scheduled: Scheduled, { title, body }: PlannedReminder) =>
   scheduled.title === title && scheduled.body === body;
 
-export type Notifier<S extends { id: string }> = {
+export type Notifier<S extends { id: string }, P extends PlannedReminder> = {
   scheduled(): Promise<S[]>;
-  isCurrent(scheduled: S, reminder: PlannedReminder): boolean;
-  schedule(reminder: PlannedReminder): Promise<void>;
+  isCurrent(scheduled: S, reminder: P): boolean;
+  schedule(reminder: P): Promise<void>;
   cancel(id: string): Promise<void>;
 };
 
 // Makes what the phone has scheduled match the latest plan. One at a time, and a plan that is
 // replaced while it waits is skipped
-export function createScheduler<S extends { id: string }>(notifier: Notifier<S>) {
-  let wanted: PlannedReminder[] | null = null;
+export function createScheduler<
+  S extends { id: string },
+  P extends PlannedReminder = PlannedReminder,
+>(notifier: Notifier<S, P>) {
+  let wanted: P[] | null = null;
   let running: Promise<void> | null = null;
 
-  async function match(plan: PlannedReminder[]) {
+  async function match(plan: P[]) {
     const missing = new Map(plan.map((reminder) => [reminder.id, reminder]));
     // Cancelled first, so there is always room for the new ones
     for (const scheduled of await notifier.scheduled()) {
@@ -41,7 +44,7 @@ export function createScheduler<S extends { id: string }>(notifier: Notifier<S>)
   }
 
   return {
-    show(plan: PlannedReminder[]): Promise<void> {
+    show(plan: P[]): Promise<void> {
       wanted = plan;
       running ??= run().finally(() => {
         running = null;

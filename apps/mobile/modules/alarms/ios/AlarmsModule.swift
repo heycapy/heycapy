@@ -5,6 +5,17 @@ import SwiftUI
 private let snoozeSeconds: TimeInterval = 10 * 60
 private let itemsKey = "alarmItems"
 
+struct NewAlarm: Record {
+  @Field var id = ""
+  @Field var itemId = ""
+  @Field var bucketId = 0
+  @Field var title = ""
+  @Field var at = 0.0
+  @Field var background = ""
+  @Field var text = ""
+  @Field var soft = ""
+}
+
 public final class AlarmsModule: Module {
   private var ticks: NSObjectProtocol?
 
@@ -54,25 +65,29 @@ public final class AlarmsModule: Module {
     }
 
     // False once the phone has as many as it takes
-    AsyncFunction("schedule") {
-      (id: String, item: String, title: String, at: Double) async throws -> Bool in
+    AsyncFunction("schedule") { (new: NewAlarm) async throws -> Bool in
       guard #available(iOS 26.0, *) else { return false }
       let configuration = AlarmManager.AlarmConfiguration(
         countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeSeconds),
-        schedule: .fixed(Date(timeIntervalSince1970: at / 1000)),
+        schedule: .fixed(Date(timeIntervalSince1970: new.at / 1000)),
         attributes: AlarmAttributes(
           presentation: AlarmPresentation(
-            alert: alert(title),
-            countdown: AlarmPresentation.Countdown(title: "\(title)")
+            alert: alert(new.title),
+            countdown: AlarmPresentation.Countdown(title: "\(new.title)")
           ),
-          metadata: ItemMetadata(item: item, title: title),
+          metadata: ItemMetadata(
+            item: new.itemId,
+            bucket: new.bucketId,
+            title: new.title,
+            colors: CardColors(background: new.background, text: new.text, soft: new.soft)
+          ),
           tintColor: Color(red: 0.88, green: 0.65, blue: 0.18)
         )
       )
       do {
         let alarm = try await AlarmManager.shared.schedule(
-          id: try uuid(id), configuration: configuration)
-        try saveItem(item, for: alarm.id)
+          id: try uuid(new.id), configuration: configuration)
+        try saveItem(new.itemId, for: alarm.id)
         return true
       } catch AlarmManager.AlarmError.maximumLimitReached {
         return false
