@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlannedReminder } from "@heycapy/core/reminders/plan";
 import { saveChoice, savedChoice } from "@/reminders/choice-store";
 import { REMINDERS_STORAGE_KEY } from "@/reminders/constants";
-import { createScheduler, type Scheduled } from "@/reminders/scheduler";
+import { createScheduler, sameText, type Scheduled } from "@/reminders/scheduler";
 
 const saved = vi.hoisted(() => new Map<string, string>());
 vi.mock("expo-sqlite/kv-store", () => ({
@@ -30,6 +30,7 @@ function phone() {
       if (failing) throw new Error("no answer");
       return [...scheduled.values()];
     },
+    isCurrent: sameText,
     schedule: async ({ id, title, body }) => {
       calls.push(`+${id}`);
       scheduled.set(id, { id, title, body });

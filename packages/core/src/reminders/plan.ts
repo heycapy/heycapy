@@ -50,23 +50,15 @@ type Source = {
 // The next `limit` reminders this person's device has to show by itself, earliest first. The times
 // come from the rules the server sends by, carried on as if each one goes out when it is due
 export function planReminders(input: PlanInput): PlannedReminder[] {
-  const { records, queue, userId, settings, deviceZone, now, limit } = input;
-  const queued = { queue, userId, zone: deviceZone, now };
-
+  const { now, limit } = input;
   const sources: Source[] = [];
   const add = (source: Omit<Source, "next">) => {
     const { value, done } = source.times.next();
     if (!done) sources.push({ ...source, next: value });
   };
-  for (const bucket of listBuckets(records, userId)) {
-    for (const item of listBucketItems(records, bucket.id, "deadline", queued)) {
-      if (!item.deadline || isClosedStatus(item.status) || !item.assigneeIds.includes(userId)) {
-        continue;
-      }
-      const inputs = inputsFor(item, bucket, settings, deviceZone);
-      add({ times: deadlineReminders(inputs, now), kind: "reminder", item, bucket });
-      add({ times: overdueAlerts(inputs, now), kind: "overdue", item, bucket });
-    }
+  for (const { item, bucket, inputs } of openItems(input)) {
+    add({ times: deadlineReminders(inputs, now), kind: "reminder", item, bucket });
+    add({ times: overdueAlerts(inputs, now), kind: "overdue", item, bucket });
   }
 
   // Only as many times are worked out as are used: a daily repeat never ends
@@ -79,6 +71,31 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
     else first.next = value;
   }
   return plan;
+}
+
+// When this person's urgent items ring, earliest first: at the item's own time, whatever its
+// reminders and quiet hours say. A reminder for that same moment has the same id
+export function planAlarms(input: PlanInput): PlannedReminder[] {
+  const plan: PlannedReminder[] = [];
+  for (const { item, bucket, inputs } of openItems(input)) {
+    if (!item.urgent || !inputs.deadline) continue;
+    const { deadline, rules, timezone, deadlineTimezone } = inputs;
+    const next = reminderBase(deadline, rules.notifyAt, timezone, deadlineTimezone);
+    if (next > input.now) plan.push(planned({ next, kind: "reminder", item, bucket }));
+  }
+  return plan.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, input.limit);
+}
+
+function* openItems({ records, queue, userId, settings, deviceZone, now }: PlanInput) {
+  const queued = { queue, userId, zone: deviceZone, now };
+  for (const bucket of listBuckets(records, userId)) {
+    for (const item of listBucketItems(records, bucket.id, "deadline", queued)) {
+      if (!item.deadline || isClosedStatus(item.status) || !item.assigneeIds.includes(userId)) {
+        continue;
+      }
+      yield { item, bucket, inputs: inputsFor(item, bucket, settings, deviceZone) };
+    }
+  }
 }
 
 export function inputsFor(
@@ -177,7 +194,7 @@ function* repeats(
   }
 }
 
-function planned({ next: at, kind, item, bucket }: Source): PlannedReminder {
+function planned({ next: at, kind, item, bucket }: Omit<Source, "times">): PlannedReminder {
   return {
     id: `${kind}:${item.id}:${at.getTime()}`,
     bucketId: bucket.id,

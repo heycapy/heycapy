@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { planReminders } from "@heycapy/core/reminders/plan";
+import { planAlarms, planReminders } from "@heycapy/core/reminders/plan";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 import type { WireItem, WireReminderSettings } from "@heycapy/core/sync/wire";
 
@@ -92,11 +92,16 @@ type Options = {
   changes?: NewMutation[];
 };
 
-function plan(
+const plan = (records: StoredRecord[], options?: Options) =>
+  planReminders(inputOf(records, options));
+const alarms = (records: StoredRecord[], options?: Options) =>
+  planAlarms(inputOf(records, options));
+
+function inputOf(
   records: StoredRecord[],
   { now = NOW, limit = 64, settings, changes = [] }: Options = {}
 ) {
-  return planReminders({
+  return {
     records: [bucket(1), member(1, ME), ...records].filter(
       (r, i, all) => all.findLastIndex((other) => other.key === r.key) === i
     ),
@@ -106,7 +111,7 @@ function plan(
     deviceZone: ZONE,
     now,
     limit,
-  });
+  };
 }
 const times = (reminders: ReturnType<typeof plan>) => reminders.map((r) => r.at.toISOString());
 
@@ -298,5 +303,47 @@ describe("planReminders", () => {
     const started = performance.now();
     expect(plan([rules, ...records])).toHaveLength(64);
     expect(performance.now() - started).toBeLessThan(2_000);
+  });
+});
+
+describe("planAlarms", () => {
+  const urgent = (id: string, deadline: string | null, more: Partial<WireItem> = {}) =>
+    item(id, deadline, { urgent: true, ...more });
+
+  it("rings for your open urgent items that are still ahead, earliest first", () => {
+    const at = local("2026-03-10T18:00");
+    const records = [
+      urgent("later", local("2026-03-11T15:00")),
+      urgent("sooner", at),
+      item("not urgent", at),
+      urgent("no date", null),
+      urgent("done", at, { status: "completed" }),
+      urgent("a friend's", at, { assigneeIds: [FRIEND] }),
+      urgent("past", local("2026-03-09T18:00")),
+      urgent("right now", NOW.toISOString()),
+    ];
+    expect(alarms(records).map(({ title }) => title)).toEqual(["sooner", "later"]);
+    expect(alarms(records, { limit: 1 }).map(({ title }) => title)).toEqual(["sooner"]);
+  });
+
+  it("rings at the item's own time, also in quiet hours and with only earlier reminders", () => {
+    const at = local("2026-03-10T23:30");
+    const records = [
+      bucket(1, { rules: { quietHours: { from: "22:00", to: "07:00" } } }),
+      urgent("night", at, { reminderOffsets: [60] }),
+    ];
+    expect(times(alarms(records))).toEqual([at]);
+  });
+
+  it("rings for an all-day item when it usually reminds", () => {
+    const day = local("2026-03-11T00:00");
+    expect(times(alarms([urgent("day", day)]))).toEqual([local("2026-03-11T09:00")]);
+    const records = [bucket(1, { rules: { notifyAt: "08:15" } }), urgent("day", day)];
+    expect(times(alarms(records))).toEqual([local("2026-03-11T08:15")]);
+  });
+
+  it("has the id of the reminder for the same moment", () => {
+    const records = [urgent("a", local("2026-03-10T18:00"), { reminderOffsets: [60, 0] })];
+    expect(alarms(records)[0]?.id).toBe(plan(records)[1]?.id);
   });
 });

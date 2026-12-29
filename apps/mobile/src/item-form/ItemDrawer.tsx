@@ -12,6 +12,7 @@ import { Group } from "@/components/Group";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
+import { UrgentNote } from "@/reminders/UrgentNote";
 import { CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -23,9 +24,10 @@ import { FieldRows } from "./FieldRows";
 import { isMenu, menuOf, type CustomId, type MenuId } from "./menus";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
-import { reminderTimes } from "./reminder-times";
+import { remindsYou, reminderTimes } from "./reminder-times";
 import { withPickedDue } from "./title";
 import { cityOf } from "./when";
+import { useUrgentSwitch } from "./use-urgent-switch";
 import { WhenTools } from "./WhenTools";
 
 const TICK_WIDTH = 40;
@@ -72,6 +74,8 @@ export function ItemDrawer({
   const theirs = otherClock(people, draft.assigned);
   const now = new Date();
   const timeOf = reminderTimes({ bucket, people, draft, settings, now });
+  const yours = remindsYou(people, draft.assigned);
+  const setUrgent = useUrgentSwitch(yours, onChange);
   const rows = detailsOf(bucket, draft, people, zone, now);
 
   function toggle(id: InputId) {
@@ -158,9 +162,7 @@ export function ItemDrawer({
         {rows.map((detail) => {
           const { id } = detail;
           if (id === "urgent") {
-            return (
-              <DetailSwitch key={id} detail={detail} onChange={(urgent) => onChange({ urgent })} />
-            );
+            return <DetailSwitch key={id} detail={detail} onChange={setUrgent} />;
           }
           if (!isMenu(id)) return null;
           const custom = CUSTOM[id];
@@ -182,6 +184,7 @@ export function ItemDrawer({
           );
         })}
       </Group>
+      {draft.urgent && draft.due && yours && <UrgentNote />}
       <FieldRows fields={parseFields(bucket.fieldSchema)} draft={draft} onChange={onChange} />
       {onDelete && (
         <Group>

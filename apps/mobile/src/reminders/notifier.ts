@@ -12,7 +12,7 @@ import {
   type NotificationPermissionsStatus,
 } from "expo-notifications";
 import { REMINDER_CHANNEL } from "./constants";
-import { createScheduler } from "./scheduler";
+import { createScheduler, sameText } from "./scheduler";
 
 // Without this a reminder that comes while the app is open isn't shown
 setNotificationHandler({
@@ -46,6 +46,7 @@ export const phoneReminders = createScheduler({
       title: content.title,
       body: content.body,
     })),
+  isCurrent: sameText,
   schedule: async ({ id, bucketId, at, title, body }) => {
     await scheduleNotificationAsync({
       identifier: id,

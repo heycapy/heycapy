@@ -10,6 +10,8 @@ import { detailsOf } from "./details";
 import type { Draft } from "./draft";
 import { isMenu, menuOf } from "./menus";
 import type { Person } from "./people";
+import { remindsYou } from "./reminder-times";
+import { useUrgentSwitch } from "./use-urgent-switch";
 
 type AddToolsProps = {
   buckets: SyncedBucket[];
@@ -46,6 +48,7 @@ export function AddTools({
 }: AddToolsProps) {
   const { theme } = useTheme();
   const now = new Date();
+  const setUrgent = useUrgentSwitch(remindsYou(people, draft.assigned), onChange);
   const onCustom = (custom: InputId | null) => {
     if (custom) onOpen(custom);
     else if (panel) onClose();
@@ -80,7 +83,7 @@ export function AddTools({
               icon={icon}
               text={set ? name : undefined}
               set={set}
-              onPress={() => onChange({ urgent: !set })}
+              onPress={() => setUrgent(!set)}
             />
           );
         }

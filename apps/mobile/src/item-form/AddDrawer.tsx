@@ -18,6 +18,7 @@ import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { useKeyboardShown } from "@/components/use-keyboard-shown";
 import { useLookParts } from "@/looks/LookProvider";
+import { UrgentNote } from "@/reminders/UrgentNote";
 import { CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { useColors } from "@/theme/ThemeProvider";
@@ -28,7 +29,7 @@ import type { Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
-import { reminderTimes } from "./reminder-times";
+import { remindsYou, reminderTimes } from "./reminder-times";
 import { withPickedDue, withTitle } from "./title";
 import { cityOf } from "./when";
 import { WhenTools } from "./WhenTools";
@@ -129,6 +130,7 @@ export function AddDrawer({
           on their clock, {cityOf(theirs)}
         </Text>
       )}
+      {draft.urgent && draft.due && remindsYou(people, draft.assigned) && <UrgentNote />}
       {showFields ? (
         <ScrollView
           nestedScrollEnabled

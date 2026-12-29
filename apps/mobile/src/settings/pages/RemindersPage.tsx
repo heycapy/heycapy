@@ -4,6 +4,7 @@ import { TextButton } from "@/components/TextButton";
 import { reminderChoices } from "@/item-form/reminder-choices";
 import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "@/reminders/constants";
 import { useReminders } from "@/reminders/RemindersProvider";
+import { UrgentNote } from "@/reminders/UrgentNote";
 import { SPACE } from "@/theme/constants";
 import { REPEAT_NAMES, USUAL_REMINDERS } from "../constants";
 import { remindersText } from "../default-reminders";
@@ -44,6 +45,7 @@ export function RemindersPage() {
           {REMINDERS_FAILED}
         </Text>
       )}
+      <UrgentNote />
       {settings && (
         <QuietHoursRows
           value={settings.quietHours}

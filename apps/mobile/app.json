@@ -12,6 +12,9 @@
     "ios": {
       "bundleIdentifier": "xyz.heycapy.app",
       "supportsTablet": true,
+      "infoPlist": {
+        "NSAlarmKitUsageDescription": "heycapy rings an alarm when an item you marked urgent is due."
+      },
       "icon": {
         "light": "./assets/icon.png",
         "dark": "./assets/icon-dark.png",
