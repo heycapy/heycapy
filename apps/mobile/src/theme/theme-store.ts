@@ -1,15 +1,18 @@
 import Storage from "expo-sqlite/kv-store";
-import { DEFAULT_THEME, THEME_STORAGE_KEY } from "./constants";
-import { THEMES, type Theme, type ThemeId } from "./themes";
+import { PHONE_THEMES, THEME_STORAGE_KEY } from "./constants";
+import { THEMES, type Theme } from "./themes";
 
 const find = (id: string | null) => THEMES.find((theme) => theme.id === id);
 
-export function savedTheme(): Theme {
-  const theme = find(Storage.getItemSync(THEME_STORAGE_KEY)) ?? find(DEFAULT_THEME);
-  if (!theme) throw new Error("the default theme is missing");
+export function phoneTheme(scheme: Theme["scheme"]): Theme {
+  const theme = find(PHONE_THEMES[scheme]);
+  if (!theme) throw new Error(`the ${scheme} theme is missing`);
   return theme;
 }
 
-export function saveTheme(id: ThemeId): void {
-  Storage.setItemSync(THEME_STORAGE_KEY, id);
+export const savedTheme = (): Theme | null => find(Storage.getItemSync(THEME_STORAGE_KEY)) ?? null;
+
+export function saveTheme(theme: Theme | null): void {
+  if (theme) Storage.setItemSync(THEME_STORAGE_KEY, theme.id);
+  else Storage.removeItemSync(THEME_STORAGE_KEY);
 }

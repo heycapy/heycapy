@@ -1,6 +1,9 @@
-import type { ThemeId } from "./themes";
+import type { Theme, ThemeId } from "./themes";
 
-export const DEFAULT_THEME: ThemeId = "gruvbox-dark-2";
+export const PHONE_THEMES = {
+  dark: "gruvbox-dark-2",
+  light: "gruvbox-light",
+} as const satisfies Record<Theme["scheme"], ThemeId>;
 export const THEME_STORAGE_KEY = "theme";
 
 // By an avatar's palette code
