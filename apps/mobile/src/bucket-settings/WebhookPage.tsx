@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
 import { z } from "zod";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { FormRow } from "@/item-form/FormRow";
@@ -52,6 +53,7 @@ export function WebhookPage({ bucketId, notifyOnArrival, onNotify }: WebhookPage
   return (
     <>
       <Text color="mutedForeground">{WEBHOOK_NOTE}</Text>
+      {!value && !error && <Loading />}
       {error && <LoadProblem error={error} onRetry={retry} />}
       {value && !key && (
         <View style={styles.buttons}>

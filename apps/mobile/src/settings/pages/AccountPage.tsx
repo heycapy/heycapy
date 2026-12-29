@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
 import { Face } from "@/components/Face";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import { UNSENT_WARNING } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
@@ -91,6 +92,7 @@ export function AccountPage({ onPage }: PageProps) {
       {account && (
         <OpenRow label="delete account" danger onPress={() => onPage("delete account")} />
       )}
+      {!account && !error && <Loading />}
       {error && <LoadProblem error={error} onRetry={retry} />}
     </>
   );

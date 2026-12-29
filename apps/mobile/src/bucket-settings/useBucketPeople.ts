@@ -30,7 +30,10 @@ export function useBucketPeople(bucket: SyncedBucket, owned: boolean) {
     };
   }, [call, calls, owned, round]);
 
-  const reload = () => setRound((count) => count + 1);
+  function reload() {
+    setLoaded((now) => (now?.ok ? now : undefined));
+    setRound((count) => count + 1);
+  }
 
   async function run<T>(what: ServerCall<T>): Promise<T | undefined> {
     setBusy(true);

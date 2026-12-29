@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import type { PastChatInfo } from "@heycapy/core/capy/chat";
 import { UNDO_MS } from "@/buckets/constants";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { ToolButton } from "@/components/ToolButton";
@@ -35,6 +36,11 @@ export function PastChats({ onOpened }: { onOpened: () => void }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+
+  function retry() {
+    setError(undefined);
+    void load();
+  }
 
   const settle = useCallback(async () => {
     const gone = held.current;
@@ -77,7 +83,8 @@ export function PastChats({ onOpened }: { onOpened: () => void }) {
       <Text accessibilityRole="header" style={heading}>
         past chats
       </Text>
-      {error !== undefined && <LoadProblem error={error} onRetry={() => void load()} />}
+      {error !== undefined && <LoadProblem error={error} onRetry={retry} />}
+      {!chats && error === undefined && <Loading />}
       {chats?.length === 0 && <Text color="mutedForeground">{NO_CHATS}</Text>}
       <Rows>
         {chats?.map(({ id, title, updatedAt }) =>

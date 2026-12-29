@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import type { Person } from "@/item-form/people";
@@ -64,6 +65,7 @@ export function PeoplePage({ bucket, people, owned }: PeoplePageProps) {
           {!full && <TextButton label="invite" disabled={busy} onPress={() => void invite()} />}
         </View>
       )}
+      {owned && !invites && !error && <Loading />}
       {error && (
         <View style={styles.invite}>
           <Text size="small" color="mutedForeground" style={ROW.label}>

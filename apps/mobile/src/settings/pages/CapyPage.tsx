@@ -7,6 +7,7 @@ import {
   type PersonalityTone,
 } from "@heycapy/core/capy/settings";
 import { Capy } from "@/components/Capy";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
 import { capyLine } from "../capy";
@@ -25,6 +26,7 @@ export function CapyPage() {
   return (
     <>
       {loaded && <CapyRows {...loaded} />}
+      {!loaded && !error && <Loading />}
       {!loaded && error && <LoadProblem error={error} onRetry={retry} />}
     </>
   );

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import { CHANNEL_PAGES, type Page } from "../constants";
 import { LoadProblem } from "../LoadProblem";
@@ -16,6 +17,7 @@ export function ChannelRows({ onPage }: { onPage: (page: Page) => void }) {
       <Text accessibilityRole="header" size="small" color="mutedForeground">
         send reminders to
       </Text>
+      {!setup && !error && <Loading />}
       {error && <LoadProblem error={error} onRetry={() => void reload()} />}
       {setup && (
         <Rows>

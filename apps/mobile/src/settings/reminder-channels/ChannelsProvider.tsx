@@ -25,6 +25,7 @@ function useChannels() {
 
   // One that fails leaves what is there
   const reload = useCallback(async () => {
+    setLoaded((now) => (now?.ok ? now : undefined));
     const result = await call(channelCalls.load);
     setLoaded((now) => (result.ok || !now?.ok ? result : now));
   }, [call]);

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BucketChannels, type BucketChannelsPatch } from "@heycapy/core/buckets/settings";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import type { ServerCall } from "@/server/useServerCall";
 import { LoadProblem } from "@/settings/LoadProblem";
@@ -25,6 +26,7 @@ export function ChannelsPage({ bucketId }: { bucketId: number }) {
   return (
     <>
       <Text color="mutedForeground">{nothing ? NO_CHANNELS : CHANNELS_NOTE}</Text>
+      {!value && !error && <Loading />}
       {error && <LoadProblem error={error} onRetry={retry} />}
       {now && !nothing && (
         <Rows>

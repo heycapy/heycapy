@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { Alert, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { SearchBox } from "@/buckets/SearchBox";
 import { Icon } from "@/components/Icon";
+import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
 import { useKeyboardHeight } from "@/components/use-keyboard-height";
 import type { Result } from "@/server/request";
@@ -51,7 +52,7 @@ export function TimezonePage({ onPage }: PageProps) {
     };
   }, [api, attempt]);
 
-  if (!loaded) return <ActivityIndicator color={colors.mutedForeground} />;
+  if (!loaded) return <Loading />;
   if (!loaded.ok) {
     return (
       <LoadProblem
