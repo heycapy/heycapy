@@ -277,7 +277,6 @@ export const STACK_LINES_IN_ALERT = 12;
 export const TELEGRAM_MESSAGE_MAX = 4000;
 
 export const FEEDBACK_SUBJECT = "feedback from heycapy";
-export const FEEDBACK_MAX_LENGTH = 1000;
 export const FEEDBACK_PAGE_MAX_LENGTH = 300;
 // The longest address email allows (RFC 5321)
 export const FEEDBACK_EMAIL_MAX_LENGTH = 254;

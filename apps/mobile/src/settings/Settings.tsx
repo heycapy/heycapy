@@ -1,15 +1,13 @@
 import { Fragment, type ComponentType } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { IconName } from "@/components/icons";
 import { Text } from "@/components/Text";
-import { useLook, useLookParts } from "@/looks/LookProvider";
-import { useReminders } from "@/reminders/RemindersProvider";
+import { useLookParts } from "@/looks/LookProvider";
 import { SPACE } from "@/theme/constants";
 import { AccountProvider } from "./AccountProvider";
-import { PAGES, type Page } from "./constants";
+import type { Page } from "./constants";
 import { PageBar } from "./PageBar";
-import { PageRow } from "./PageRow";
+import { PageList } from "./PageList";
 import { isAccountPage, isChannelPage, pageBefore } from "./pages-order";
 import { AccountPage } from "./pages/AccountPage";
 import { AdvancedPage } from "./pages/AdvancedPage";
@@ -19,14 +17,15 @@ import { BarPage } from "./pages/BarPage";
 import { CapyPage } from "./pages/CapyPage";
 import { DeletePage } from "./pages/DeletePage";
 import { EmailPage } from "./pages/EmailPage";
+import { FeedbackPage } from "./pages/FeedbackPage";
 import { GeneralPage } from "./pages/GeneralPage";
 import { LookPage } from "./pages/LookPage";
 import { NtfyPage } from "./pages/NtfyPage";
 import { PicturePage } from "./pages/PicturePage";
 import { TelegramPage } from "./pages/TelegramPage";
 import { TimezonePage } from "./pages/TimezonePage";
+import { WhatsNewPage } from "./pages/WhatsNewPage";
 import { ChannelsProvider } from "./reminder-channels/ChannelsProvider";
-import { Rows } from "./Rows";
 import { RemindersPage } from "./pages/RemindersPage";
 
 export type PageProps = { onPage: (page: Page | undefined) => void; onClose: () => void };
@@ -39,6 +38,8 @@ const CONTENT: Record<Page, ComponentType<PageProps>> = {
   capy: CapyPage,
   account: AccountPage,
   advanced: AdvancedPage,
+  "what's new": WhatsNewPage,
+  feedback: FeedbackPage,
   picture: PicturePage,
   timezone: TimezonePage,
   "delete account": DeletePage,
@@ -47,16 +48,6 @@ const CONTENT: Record<Page, ComponentType<PageProps>> = {
   email: EmailPage,
   "other apps": AppsPage,
   app: AppPage,
-};
-
-const ICONS: Record<(typeof PAGES)[number], IconName> = {
-  general: "sliders",
-  look: "brush",
-  "bottom bar": "bar",
-  reminders: "bell",
-  capy: "chat",
-  account: "user",
-  advanced: "more",
 };
 
 type SettingsProps = {
@@ -69,9 +60,6 @@ type SettingsProps = {
 export function Settings({ page, onPage, onClose }: SettingsProps) {
   const { top, right, bottom } = useSafeAreaInsets();
   const { heading } = useLookParts();
-  const { look } = useLook();
-  const { choice } = useReminders();
-  const values: Partial<Record<Page, string>> = { look, reminders: choice === "on" ? "on" : "off" };
   const Content = page && CONTENT[page];
 
   const before = page && pageBefore(page);
@@ -100,21 +88,7 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
         contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}
       >
         {title}
-        {Content ? (
-          <Content onPage={onPage} onClose={onClose} />
-        ) : (
-          <Rows>
-            {PAGES.map((each) => (
-              <PageRow
-                key={each}
-                icon={ICONS[each]}
-                label={each}
-                value={values[each]}
-                onPress={() => onPage(each)}
-              />
-            ))}
-          </Rows>
-        )}
+        {Content ? <Content onPage={onPage} onClose={onClose} /> : <PageList onPage={onPage} />}
       </ScrollView>
     );
 

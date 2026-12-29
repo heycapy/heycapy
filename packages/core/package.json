@@ -7,6 +7,7 @@
     "./auth/constants": "./src/auth/constants.ts",
     "./capy/chat": "./src/capy/chat.ts",
     "./capy/settings": "./src/capy/settings.ts",
+    "./feedback": "./src/feedback.ts",
     "./timezones": "./src/timezones.ts",
     "./time/constants": "./src/time/constants.ts",
     "./time/zoned": "./src/time/zoned.ts",

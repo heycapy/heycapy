@@ -1,10 +1,10 @@
 import { useState, useTransition } from "react";
+import { FEEDBACK_MAX_LENGTH } from "@heycapy/core/feedback";
 import { TextButton } from "@/components/ui/TextButton";
 import { Modal, ModalHeader } from "@/components/ui/Modal";
 import { ACCENT_BUTTONS } from "@/components/layout/settings-constants";
 import { cn } from "@/lib/utils";
 import { sendFeedbackAction } from "@/app/(app)/actions";
-import { FEEDBACK_MAX_LENGTH } from "@/constants";
 
 type FeedbackDialogProps = {
   open: boolean;

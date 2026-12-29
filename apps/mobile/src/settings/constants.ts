@@ -19,6 +19,8 @@ export const PAGES = [
   "capy",
   "account",
   "advanced",
+  "what's new",
+  "feedback",
 ] as const;
 // Opened from the account page
 export const ACCOUNT_PAGES = ["picture", "timezone", "delete account"] as const;
@@ -63,6 +65,10 @@ export const CUSTOM_LINES = {
   empty: { text: "tell me how to sound", emoji: "👂" },
   saved: { text: "i'll talk the way you wrote", emoji: "👍" },
 } satisfies Record<string, Line>;
+
+export const FEEDBACK_NOTE =
+  "something broke, or something you'd like? the app version and your phone's model go with it, and the reply comes to your email.";
+export const FEEDBACK_SENT = "got it. thanks.";
 
 export const NOT_SIGNED_OUT = "that device wasn't signed out";
 

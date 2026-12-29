@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { FEEDBACK_MAX_LENGTH } from "@heycapy/core/feedback";
 import {
   APP_DOMAIN,
   FEEDBACK_EMAIL_MAX_LENGTH,
   FEEDBACK_LIMIT_PER_IP,
   FEEDBACK_LIMIT_SITE_TOTAL,
-  FEEDBACK_MAX_LENGTH,
 } from "@/constants";
 import { allowFeedback, sendFeedback } from "@/lib/feedback";
 

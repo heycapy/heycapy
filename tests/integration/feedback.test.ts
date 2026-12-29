@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SessionModule from "@/lib/auth/session";
 import { eq } from "drizzle-orm";
+import { FEEDBACK_MAX_LENGTH } from "@heycapy/core/feedback";
 import { db } from "@/lib/db";
 import { systemErrors, users } from "@/lib/db/schema";
 import { sendFeedbackAction } from "@/app/(app)/feedback-actions";
 import { POST } from "@/app/api/feedback/route";
+import { POST as appPOST } from "@/app/api/v1/feedback/route";
+import { issueApiToken } from "@/lib/auth/api-tokens";
 import { resetFeedbackLimits } from "@/lib/feedback";
 import {
   APP_NAME,
@@ -13,7 +16,6 @@ import {
   FEEDBACK_LIMIT_PER_USER,
   FEEDBACK_LIMIT_SITE_TOTAL,
   FEEDBACK_LIMIT_WINDOW_MS,
-  FEEDBACK_MAX_LENGTH,
   FEEDBACK_SUBJECT,
 } from "@/constants";
 import { seedUser } from "./helpers";
@@ -140,6 +142,64 @@ describe("in-app feedback", () => {
     expect(recorded?.source).toBe("feedback");
     expect(recorded?.message).toBe("rate limited");
     expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("feedback from the phone app", () => {
+  const written = { message: "  no loader  ", app: "1.0.0", phone: "iPhone 15, iOS 26.2" };
+
+  const fromPhone = (body: unknown, token = issueApiToken(db, session.userId, "iPhone")) =>
+    appPOST(
+      new Request("http://localhost/api/v1/feedback", {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      })
+    );
+
+  it("arrives like the web's, with the app and the phone, and is thanked for", async () => {
+    expect((await fromPhone(written)).status).toBe(204);
+
+    expect(send).toHaveBeenCalledTimes(2);
+    const [[email], [thanks]] = send.mock.calls;
+    expect(email.to).toBe("feedback@heycapy.test");
+    expect(email.replyTo).toBe(await userEmail());
+    expect(email.text.startsWith("no loader\n")).toBe(true);
+    expect(email.text).toContain(`— plucky_otter_${session.userId} (${await userEmail()})`);
+    expect(email.text).toContain("app: 1.0.0\nphone: iPhone 15, iOS 26.2\nversion: ");
+    expect(thanks.to).toBe(await userEmail());
+  });
+
+  it("refuses a stranger and anything that isn't feedback", async () => {
+    expect((await fromPhone(written, "wrong")).status).toBe(401);
+    for (const body of [
+      null,
+      { ...written, message: "  " },
+      { ...written, message: "a".repeat(FEEDBACK_MAX_LENGTH + 1) },
+      { ...written, phone: undefined },
+      { ...written, userId: 1 },
+    ]) {
+      expect((await fromPhone(body)).status).toBe(400);
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("shares its limit with the web", async () => {
+    for (let i = 0; i < FEEDBACK_LIMIT_PER_USER; i++) await sendFeedbackAction("hi", "/");
+    send.mockClear();
+    const refused = await fromPhone(written);
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({
+      error: "That's a lot of feedback at once. Try again in an hour.",
+    });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("says why when it can't be sent", async () => {
+    delete process.env.FEEDBACK_EMAIL;
+    const refused = await fromPhone(written);
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({ error: "Feedback isn't set up on this server" });
   });
 });
 
