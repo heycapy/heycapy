@@ -78,8 +78,8 @@ private struct LockScreenCard: View {
       if let capy = UIImage(named: "capy") {
         Image(uiImage: capy)
           .resizable()
-          .frame(width: 30, height: 30)
-          .clipShape(RoundedRectangle(cornerRadius: 8))
+          .frame(width: 40, height: 40)
+          .clipShape(RoundedRectangle(cornerRadius: 10))
           .accessibilityHidden(true)
       }
     }
