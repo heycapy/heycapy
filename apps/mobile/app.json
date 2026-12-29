@@ -8,7 +8,22 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#1d1816",
-    "ios": { "supportsTablet": true },
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-android.png",
+        "monochromeImage": "./assets/icon-android-themed.png",
+        "backgroundColor": "#8cc4ba"
+      }
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
@@ -20,6 +35,16 @@
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/opening.png",
+          "backgroundColor": "#fdf6e3",
+          "dark": { "image": "./assets/opening.png", "backgroundColor": "#1d1816" },
+          "ios": { "imageWidth": 240 },
+          "android": { "imageWidth": 144 }
         }
       ]
     ]
