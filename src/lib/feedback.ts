@@ -40,6 +40,7 @@ export function feedbackConfigured(): boolean {
 export async function sendFeedback(feedback: {
   text: string;
   replyTo?: string;
+  subject?: string;
 }): Promise<FeedbackResult> {
   const resendKey = process.env.RESEND_API_KEY;
   const feedbackEmail = process.env.FEEDBACK_EMAIL;
@@ -49,7 +50,7 @@ export async function sendFeedback(feedback: {
   const { error } = await new Resend(resendKey).emails.send({
     from: process.env.EMAIL_FROM ?? APP_EMAIL_FROM,
     to: feedbackEmail,
-    subject: FEEDBACK_SUBJECT,
+    subject: feedback.subject ?? FEEDBACK_SUBJECT,
     text: feedback.text,
     ...(feedback.replyTo ? { replyTo: feedback.replyTo } : {}),
   });

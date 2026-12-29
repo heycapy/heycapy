@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SessionModule from "@/lib/auth/session";
 import { eq } from "drizzle-orm";
-import { FEEDBACK_MAX_LENGTH } from "@heycapy/core/feedback";
+import { FEEDBACK_MAX_LENGTH, REPORT_MAX_LENGTH } from "@heycapy/core/feedback";
 import { db } from "@/lib/db";
 import { systemErrors, users } from "@/lib/db/schema";
 import { sendFeedbackAction } from "@/app/(app)/feedback-actions";
 import { POST } from "@/app/api/feedback/route";
+import { POST as reportPOST } from "@/app/api/v1/chat/report/route";
 import { POST as appPOST } from "@/app/api/v1/feedback/route";
 import { issueApiToken } from "@/lib/auth/api-tokens";
 import { resetFeedbackLimits } from "@/lib/feedback";
@@ -17,6 +18,8 @@ import {
   FEEDBACK_LIMIT_SITE_TOTAL,
   FEEDBACK_LIMIT_WINDOW_MS,
   FEEDBACK_SUBJECT,
+  REPORT_LIMIT_PER_USER,
+  REPORT_SUBJECT,
 } from "@/constants";
 import { seedUser } from "./helpers";
 
@@ -200,6 +203,69 @@ describe("feedback from the phone app", () => {
     const refused = await fromPhone(written);
     expect(refused.status).toBe(400);
     expect(await refused.json()).toEqual({ error: "Feedback isn't set up on this server" });
+  });
+});
+
+describe("reporting an answer of capy's", () => {
+  const written = {
+    question: "plan my day",
+    answer: "do it yourself",
+    app: "1.0.0",
+    phone: "iPhone 15, iOS 26.2",
+  };
+
+  const report = (body: unknown, token = issueApiToken(db, session.userId, "iPhone")) =>
+    reportPOST(
+      new Request("http://localhost/api/v1/chat/report", {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      })
+    );
+
+  it("emails the answer and what was asked, without a thank-you email", async () => {
+    expect((await report(written)).status).toBe(204);
+
+    expect(send).toHaveBeenCalledTimes(1);
+    const email = send.mock.calls[0][0];
+    expect(email.to).toBe("feedback@heycapy.test");
+    expect(email.subject).toBe(REPORT_SUBJECT);
+    expect(email.replyTo).toBe(await userEmail());
+    expect(email.text).toContain("they asked:\nplan my day\n\ncapy answered:\ndo it yourself");
+    expect(email.text).toContain("app: 1.0.0\nphone: iPhone 15, iOS 26.2\nversion: ");
+  });
+
+  it("refuses a stranger and anything that isn't a report", async () => {
+    expect((await report(written, "wrong")).status).toBe(401);
+    for (const body of [
+      null,
+      { ...written, answer: "  " },
+      { ...written, answer: "a".repeat(REPORT_MAX_LENGTH + 1) },
+      { ...written, question: undefined },
+      { ...written, userId: 1 },
+    ]) {
+      expect((await report(body)).status).toBe(400);
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("has its own limit, so reports never use up the feedback", async () => {
+    for (let i = 0; i < REPORT_LIMIT_PER_USER; i++) {
+      expect((await report(written)).status).toBe(204);
+    }
+    const refused = await report(written);
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({
+      error: "That's a lot of reports at once. Try again in an hour.",
+    });
+    expect(await sendFeedbackAction("hello", "/")).toEqual({ ok: true });
+  });
+
+  it("says why when it can't be sent", async () => {
+    send.mockResolvedValueOnce({ data: { id: "1" }, error: { message: "rate limited" } });
+    const refused = await report(written);
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toEqual({ error: "Couldn't send it. Try again in a moment." });
   });
 });
 

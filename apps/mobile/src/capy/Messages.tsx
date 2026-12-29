@@ -12,6 +12,7 @@ import { themedStyles } from "@/theme/themed-styles";
 import { Answer, type Openable } from "./Answer";
 import { useChat } from "./ChatProvider";
 import { FIRST_REPLIES } from "./constants";
+import { ReportAnswer } from "./report/ReportAnswer";
 
 type MessagesProps = {
   // Out of credits, so nothing more can be said
@@ -71,13 +72,16 @@ export function Messages({ quiet, onOpen }: MessagesProps) {
       style={styles.list}
       contentContainerStyle={styles.messages}
     >
-      {messages.map(({ id, role, text }) =>
+      {messages.map(({ id, role, text }, index) =>
         role === "user" ? (
           <View key={id} style={[styles.mine, { borderRadius: bubbleRadius }]}>
             <Text>{text}</Text>
           </View>
         ) : (
-          <Answer key={id} text={text} openable={openable} onOpen={onOpen} />
+          <View key={id} style={styles.answer}>
+            <Answer text={text} openable={openable} onOpen={onOpen} />
+            <ReportAnswer question={messages[index - 1]?.text ?? ""} answer={text} />
+          </View>
         )
       )}
       {offered.length > 0 && <View style={styles.replies}>{replies(offered)}</View>}
@@ -121,6 +125,7 @@ const useStyles = themedStyles((colors) =>
       paddingVertical: 10,
       backgroundColor: colors.muted,
     },
+    answer: { gap: 6 },
     // The pills have room around them that can be tapped, which already keeps the rows apart
     replies: { flexDirection: "row", flexWrap: "wrap", columnGap: SPACE.small, marginTop: -6 },
     centered: { justifyContent: "center" },

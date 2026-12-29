@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
-import { FEEDBACK_LIMIT_PER_USER } from "@/constants";
+import type { AnswerReport } from "@heycapy/core/feedback";
+import { FEEDBACK_LIMIT_PER_USER, REPORT_LIMIT_PER_USER, REPORT_SUBJECT } from "@/constants";
 import { memberName } from "@/lib/buckets/member-name";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
@@ -19,7 +20,28 @@ export async function sendUserFeedback(
   if (!allowFeedback([{ key: `user:${userId}`, max: FEEDBACK_LIMIT_PER_USER }])) {
     return { ok: false, error: "That's a lot of feedback at once. Try again in an hour." };
   }
+  return emailFromUser(userId, message, details, { thanks: true });
+}
 
+export async function sendAnswerReport(
+  userId: number,
+  { question, answer, app, phone }: AnswerReport
+): Promise<ActionResult> {
+  if (!allowFeedback([{ key: `report:${userId}`, max: REPORT_LIMIT_PER_USER }])) {
+    return { ok: false, error: "That's a lot of reports at once. Try again in an hour." };
+  }
+  const message = `they asked:\n${question || "(nothing)"}\n\ncapy answered:\n${answer}`;
+  return emailFromUser(userId, message, [`app: ${app}`, `phone: ${phone}`], {
+    subject: REPORT_SUBJECT,
+  });
+}
+
+async function emailFromUser(
+  userId: number,
+  message: string,
+  details: string[],
+  { subject, thanks = false }: { subject?: string; thanks?: boolean }
+): Promise<ActionResult> {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: { email: true, username: true },
@@ -36,9 +58,9 @@ export async function sendUserFeedback(
   ].join("\n");
 
   try {
-    const result = await sendFeedback({ text, replyTo: user.email });
+    const result = await sendFeedback({ text, replyTo: user.email, subject });
     if (result.ok) {
-      await sendFeedbackThanks(user.email, message, userId);
+      if (thanks) await sendFeedbackThanks(user.email, message, userId);
       return { ok: true };
     }
     if (result.reason === "not_configured") {

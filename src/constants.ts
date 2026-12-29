@@ -277,11 +277,13 @@ export const STACK_LINES_IN_ALERT = 12;
 export const TELEGRAM_MESSAGE_MAX = 4000;
 
 export const FEEDBACK_SUBJECT = "feedback from heycapy";
+export const REPORT_SUBJECT = "a capy answer was reported";
 export const FEEDBACK_PAGE_MAX_LENGTH = 300;
 // The longest address email allows (RFC 5321)
 export const FEEDBACK_EMAIL_MAX_LENGTH = 254;
 export const FEEDBACK_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 export const FEEDBACK_LIMIT_PER_USER = 5;
+export const REPORT_LIMIT_PER_USER = 10;
 export const FEEDBACK_LIMIT_PER_IP = 5;
 // The site form needs no account, so a sender changing IPs is still stopped here
 export const FEEDBACK_LIMIT_SITE_TOTAL = 30;

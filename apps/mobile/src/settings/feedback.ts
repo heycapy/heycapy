@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import { z } from "zod";
-import type { AppFeedback } from "@heycapy/core/feedback";
+import type { AppFeedback, SentFrom } from "@heycapy/core/feedback";
 import type { ServerCall } from "@/server/useServerCall";
 
 // "iPhone 15, iOS 26.2"
@@ -14,13 +14,14 @@ export function phoneText(
   return [model, runs].filter(Boolean).join(", ") || "unknown";
 }
 
+export const sentFrom = (): SentFrom => ({
+  app: Constants.expoConfig?.version ?? "unknown",
+  phone: phoneText(Device.modelName, Device.osName, Device.osVersion),
+});
+
 export const feedbackCall = (message: string): ServerCall<undefined> => ({
   path: "feedback",
   method: "POST",
-  body: {
-    message,
-    app: Constants.expoConfig?.version ?? "unknown",
-    phone: phoneText(Device.modelName, Device.osName, Device.osVersion),
-  } satisfies AppFeedback,
+  body: { message, ...sentFrom() } satisfies AppFeedback,
   answer: z.undefined(),
 });
