@@ -8,6 +8,7 @@ import { Agree } from "@/capy/Agree";
 import { ChatInput } from "@/capy/ChatInput";
 import { useChat } from "@/capy/ChatProvider";
 import { OUT_OF_CREDITS } from "@/capy/constants";
+import { creditsLeftText } from "@/capy/credits-left";
 import { Messages } from "@/capy/Messages";
 import { PastChats } from "@/capy/PastChats";
 import { Text } from "@/components/Text";
@@ -84,13 +85,13 @@ export default function CapyChat() {
         <>
           <Messages quiet={out} onOpen={openItem} />
           <View style={styles.foot}>
-            {credits?.low && (
+            {credits && (
               <Text
                 size="small"
                 color={out ? "destructive" : "mutedForeground"}
                 style={styles.credits}
               >
-                {out ? OUT_OF_CREDITS : `${credits.left} capy credits left`}
+                {out ? OUT_OF_CREDITS : creditsLeftText(credits.left)}
               </Text>
             )}
             <ChatInput
