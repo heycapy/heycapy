@@ -1,14 +1,13 @@
 import { StyleSheet } from "react-native";
 import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
-import { SYNC_NOTICES, waitingNotice } from "./constants";
+import { SYNC_NOTICES } from "./constants";
 import { useSync } from "./SyncProvider";
 
+// What the person has to do something about. Being offline is only an icon in the heading
 export function SyncNotice() {
-  const { snapshot, status } = useSync();
-  const waiting = snapshot?.queue.length ?? 0;
-  const notice =
-    status === "retry" && waiting > 0 ? waitingNotice(waiting) : status && SYNC_NOTICES[status];
+  const { status } = useSync();
+  const notice = status && SYNC_NOTICES[status];
   if (!notice) return null;
   return (
     <Text

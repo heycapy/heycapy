@@ -36,13 +36,18 @@ export const SYNC_EVERY_MS = 30_000;
 export const SYNC_RETRY_MS = 2_000;
 
 export const SYNC_NOTICES: Partial<Record<SyncStatus, string>> = {
-  retry: "can't reach heycapy · showing what's saved on this phone",
   upgrade: "update the app to keep syncing · showing what's saved on this phone",
   failed: "this phone can't read or save its copy of your buckets",
 };
 
-export const waitingNotice = (count: number) =>
-  `can't reach heycapy · ${count === 1 ? "1 change" : `${count} changes`} waiting to be sent`;
+const changes = (count: number) => (count === 1 ? "1 change" : `${count} changes`);
+
+export const offlineLabel = (waiting: number) =>
+  waiting > 0 ? `offline, ${changes(waiting)} waiting` : "offline";
+export const offlineNote = (waiting: number) =>
+  waiting > 0
+    ? `not connected right now. ${changes(waiting)} ${waiting === 1 ? "is" : "are"} saved on this phone and will be sent when you're back.`
+    : "not connected right now. everything still works, and is sent when you're back.";
 
 export const UNSENT_WARNING = {
   title: "Sign out and lose changes?",
