@@ -7,6 +7,7 @@ import {
   recordCodeFailure,
   recordCodeSuccess,
 } from "@/lib/auth/rate-limit";
+import { isReviewEmail } from "@/lib/auth/review-login";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/notifications/email";
 import { refreshBucketReminders } from "@/lib/reminders/refresh";
@@ -26,6 +27,7 @@ export async function sendDeletionCode({
 }: Person): Promise<ActionResult<{ devCode?: string }>> {
   const shared = ownedSharedBuckets(db, userId);
   if (shared.length > 0) return { ok: false, error: sharedBucketsError(shared) };
+  if (isReviewEmail(email)) return { ok: true };
   if (!(await allowCodeSend(email))) {
     return { ok: false, error: "Too many codes sent. Try again in 5 minutes." };
   }

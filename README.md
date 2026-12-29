@@ -208,6 +208,7 @@ users set up their own ai key, ntfy, smtp and notifications inside the app.
 | var | what it's for |
 |-----|---------------|
 | `HOSTED=true` | users without their own key pay for the server ai in credits. chat and voice then use the models and prices in `src/lib/ai/tiers.ts` instead of `AI_PROVIDER` / `AI_MODEL` / `AI_API_KEY`. also refuses ollama, and ntfy or smtp servers on a private network (localhost, 192.168.x.x, docker names), so a local ntfy stops working |
+| `REVIEW_LOGIN_EMAIL`, `REVIEW_LOGIN_CODE` | one account for the app store reviewers, who can't get our emails: it signs in with this 6 digit code. off unless both are set |
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | one key per provider the tiers use. the server won't start while one it needs is missing |
 
 leave these out when self-hosting.

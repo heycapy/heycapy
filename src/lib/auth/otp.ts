@@ -6,6 +6,7 @@ import { OTP_LENGTH } from "@heycapy/core/auth/constants";
 import { OTP_TTL_MINUTES } from "./constants";
 import { isE2ETestMode } from "@/lib/e2e";
 import { isLocalUrl } from "@/lib/app-url";
+import { isReviewCode, isReviewEmail } from "./review-login";
 
 export function generateOtp(): string {
   const min = Math.pow(10, OTP_LENGTH - 1);
@@ -22,6 +23,8 @@ export async function createOtp(email: string): Promise<string> {
 }
 
 export async function verifyOtp(email: string, code: string): Promise<boolean> {
+  if (isReviewEmail(email)) return isReviewCode(code);
+
   const now = new Date();
 
   const otp = await db.query.otps.findFirst({

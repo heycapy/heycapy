@@ -16,6 +16,7 @@ import {
   recordCodeFailure,
   recordCodeSuccess,
 } from "./rate-limit";
+import { isReviewEmail, signInEmail } from "./review-login";
 
 const EmailSchema = z.email();
 
@@ -30,10 +31,12 @@ export type SendCodeResult = { ok: true; devCode?: string } | LoginRefusal;
 export type VerifyCodeResult =
   { ok: true; user: { id: number; email: string }; starterBucketId?: number } | LoginRefusal;
 
-export async function sendLoginCode(email: string): Promise<SendCodeResult> {
+export async function sendLoginCode(typedEmail: string): Promise<SendCodeResult> {
+  const email = signInEmail(typedEmail);
   if (!EmailSchema.safeParse(email).success) {
     return { ok: false, reason: "invalid", error: "Enter a valid email address." };
   }
+  if (isReviewEmail(email)) return { ok: true };
 
   const isDev = codesShownOnScreen();
 
@@ -59,7 +62,8 @@ export async function sendLoginCode(email: string): Promise<SendCodeResult> {
 }
 
 // A right code proves the email: the person is found, or made on first sign in
-export async function verifyLoginCode(email: string, code: string): Promise<VerifyCodeResult> {
+export async function verifyLoginCode(typedEmail: string, code: string): Promise<VerifyCodeResult> {
+  const email = signInEmail(typedEmail);
   if (!EmailSchema.safeParse(email).success) {
     return { ok: false, reason: "invalid", error: "Invalid request." };
   }

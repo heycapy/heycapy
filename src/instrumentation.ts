@@ -21,6 +21,12 @@ export async function register() {
     }
     if (problems.length > 0) refuseToStart(problems);
 
+    const { reviewLoginProblem } = await import("@/lib/auth/review-login");
+    const reviewProblem = reviewLoginProblem();
+    if (reviewProblem) {
+      process.stderr.write(`[heycapy] the store reviewers' login is off: ${reviewProblem}\n`);
+    }
+
     const { findMigrationsFolder } = await import("@/lib/db/migrations-folder");
     const migrationsFolder = findMigrationsFolder();
     if (migrationsFolder) {
