@@ -18,6 +18,7 @@ import { FOR_NO_ONE } from "./constants";
 import { Faces } from "./Faces";
 import { remindText } from "./later";
 import type { Other } from "./others";
+import type { ShownField } from "./shown-fields";
 import { TickMark } from "./TickMark";
 
 const TONE_COLOR: Record<DueTone, ColorName> = {
@@ -41,6 +42,8 @@ type ItemRowProps = {
   bucketName?: string;
   // Who it is for when it is not for this person, null when there is nothing to say
   others: Other[] | null;
+  // What it says in the bucket's own fields
+  fields: ShownField[];
   // When a reminder that was moved goes out
   remindsAt: Date | null;
   // Has a line under it, which the last one needs none of
@@ -60,6 +63,7 @@ export function ItemRow({
   now,
   bucketName,
   others,
+  fields,
   remindsAt,
   line,
   onTick,
@@ -147,6 +151,16 @@ export function ItemRow({
                   )}
                 </Text>
               </View>
+            )}
+            {fields.length > 0 && (
+              <Text size="small" color="mutedForeground" numberOfLines={1}>
+                {fields.map(({ name, value }, index) => (
+                  <Text key={index} size="small" color="mutedForeground">
+                    {index > 0 && " · "}
+                    {name} <Text size="small">{value}</Text>
+                  </Text>
+                ))}
+              </Text>
             )}
             {remindsAt && (
               <Text size="small" color="mutedForeground">

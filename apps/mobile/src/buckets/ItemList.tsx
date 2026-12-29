@@ -4,6 +4,7 @@ import { Keyboard, RefreshControl, StyleSheet, View } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { movedReminderAt } from "@heycapy/core/reminders/later";
+import { parseFields } from "@heycapy/core/rules/parse";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { DragList } from "@/components/DragList";
 import { Text } from "@/components/Text";
@@ -15,6 +16,7 @@ import { useItemActions } from "./ItemActionsProvider";
 import { ItemRow } from "./ItemRow";
 import { canChange, isOpen, type ListedItem } from "./items";
 import { membersByBucket, othersFor } from "./others";
+import { shownFields } from "./shown-fields";
 import { SwipeToMove } from "./SwipeToMove";
 import { UndoBar } from "./UndoBar";
 import { useItemOrder } from "./useItemOrder";
@@ -46,6 +48,10 @@ export function ItemList({
   const { ordered, drop } = useItemOrder(items, only);
   const router = useRouter();
   const members = useMemo(() => membersByBucket(snapshot?.records ?? []), [snapshot?.records]);
+  const fields = useMemo(() => {
+    const buckets = new Map(items.map(({ bucket }) => [bucket.id, bucket]));
+    return new Map([...buckets].map(([id, { fieldSchema }]) => [id, parseFields(fieldSchema)]));
+  }, [items]);
   const [refreshing, setRefreshing] = useState(false);
 
   async function open(pathname: "/edit" | "/move", item: SyncedItem) {
@@ -79,6 +85,11 @@ export function ItemList({
                 now={now}
                 bucketName={showBucket ? bucket.name : undefined}
                 others={othersFor(item, members, userId)}
+                fields={shownFields(
+                  fields.get(bucket.id) ?? [],
+                  item.properties,
+                  browserTimezone()
+                )}
                 remindsAt={movedReminderAt(
                   item,
                   bucket,
