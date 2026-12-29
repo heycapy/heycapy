@@ -1,3 +1,5 @@
+import { sitePage } from "../site";
+
 export const CHANNEL_NOTES = {
   telegram: "get reminders in telegram, tick them there, and add items by sending a message.",
   start: "press start there and come back. it connects by itself.",
@@ -7,7 +9,7 @@ export const CHANNEL_NOTES = {
   secret: "its signing secret is in the web app.",
 } as const;
 export const TEST_SENT = "sent, check that it arrived";
-export const EMAIL_GUIDE_URL = "https://heycapy.xyz/guides/email";
+export const EMAIL_GUIDE_URL = sitePage("guides/email");
 export const GMAIL = { server: "smtp.gmail.com", port: 587 } as const;
 export const TOPIC_LENGTH = 16;
 export const TOPIC_MAX_LENGTH = 100;

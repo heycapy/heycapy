@@ -6,6 +6,7 @@ import { useLookParts } from "@/looks/LookProvider";
 import { SPACE } from "@/theme/constants";
 import { AccountProvider } from "./AccountProvider";
 import type { Page } from "./constants";
+import { LegalLinks } from "./LegalLinks";
 import { PageBar } from "./PageBar";
 import { PageList } from "./PageList";
 import { isAccountPage, isChannelPage, pageBefore } from "./pages-order";
@@ -88,7 +89,14 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
         contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}
       >
         {title}
-        {Content ? <Content onPage={onPage} onClose={onClose} /> : <PageList onPage={onPage} />}
+        {Content ? (
+          <Content onPage={onPage} onClose={onClose} />
+        ) : (
+          <>
+            <PageList onPage={onPage} />
+            <LegalLinks />
+          </>
+        )}
       </ScrollView>
     );
 
