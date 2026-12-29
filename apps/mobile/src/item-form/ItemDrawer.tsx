@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
@@ -7,6 +7,7 @@ import { parseFields } from "@heycapy/core/rules/parse";
 import type { WireReminderSettings } from "@heycapy/core/sync/wire";
 import { bucketColor } from "@/buckets/color";
 import { TickMark } from "@/buckets/TickMark";
+import { FormScroll } from "@/components/FormScroll";
 import { Group } from "@/components/Group";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
@@ -99,10 +100,8 @@ export function ItemDrawer({
     />
   );
   return (
-    <ScrollView
+    <FormScroll
       nestedScrollEnabled
-      automaticallyAdjustKeyboardInsets
-      keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}
     >
       <View style={styles.top}>
@@ -196,7 +195,7 @@ export function ItemDrawer({
           </Pressable>
         </Group>
       )}
-    </ScrollView>
+    </FormScroll>
   );
 }
 

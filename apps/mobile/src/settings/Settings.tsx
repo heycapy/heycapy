@@ -1,6 +1,7 @@
 import { Fragment, type ComponentType } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FormScroll } from "@/components/FormScroll";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
 import { SPACE } from "@/theme/constants";
@@ -82,10 +83,8 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
         <Content onPage={onPage} onClose={onClose} />
       </View>
     ) : (
-      <ScrollView
+      <FormScroll
         key={page}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[styles.content, { paddingBottom: bottom + SPACE.large }]}
       >
         {title}
@@ -97,7 +96,7 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
             <LegalLinks />
           </>
         )}
-      </ScrollView>
+      </FormScroll>
     );
 
   return (

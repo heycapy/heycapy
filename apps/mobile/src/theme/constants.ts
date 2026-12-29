@@ -35,5 +35,7 @@ export const BAR_HEIGHT = 56;
 export const PILL_HEIGHT = 36;
 // Parts of the screen a long drawer rests at
 export const DRAWER_HEIGHTS = [0.6, 1];
+// What Material gives its own
+export const ANDROID_DRAWER_RADIUS = 28;
 export const MAX_FORM_WIDTH = 384;
 export const FONT_SIZE = { small: 14, body: 17, title: 22, heading: 32 } as const;

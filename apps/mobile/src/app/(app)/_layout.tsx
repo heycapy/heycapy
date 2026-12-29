@@ -1,16 +1,19 @@
 import { Stack } from "expo-router";
+import { Platform } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
 import { ChatProvider } from "@/capy/ChatProvider";
 import { ItemActionsProvider } from "@/buckets/ItemActionsProvider";
 import { RemindersProvider } from "@/reminders/RemindersProvider";
 import { SettingsPanel } from "@/settings/SettingsPanel";
 import { SyncProvider } from "@/sync/SyncProvider";
-import { DRAWER_HEIGHTS } from "@/theme/constants";
+import { ANDROID_DRAWER_RADIUS, DRAWER_HEIGHTS } from "@/theme/constants";
 import { useColors } from "@/theme/ThemeProvider";
 
 const DRAWER = {
   presentation: "formSheet",
   sheetGrabberVisible: true,
+  // An iPhone rounds it by itself
+  ...(Platform.OS === "android" && { sheetCornerRadius: ANDROID_DRAWER_RADIUS }),
 } as const;
 
 export default function AppLayout() {
@@ -38,7 +41,8 @@ export default function AppLayout() {
                   name="capy"
                   options={{
                     ...drawer,
-                    sheetAllowedDetents: DRAWER_HEIGHTS,
+                    // At part of the height, Android puts the box to type in below the screen
+                    sheetAllowedDetents: Platform.OS === "android" ? [1] : DRAWER_HEIGHTS,
                     // As high as the drawer, or an iPhone lets the box to type in go off the screen
                     contentStyle: { ...drawer.contentStyle, bottom: 0 },
                   }}

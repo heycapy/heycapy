@@ -20,6 +20,7 @@ import { ListDot } from "@/buckets/ListDot";
 import { ListRow } from "@/buckets/ListRow";
 import { NewBucket } from "@/buckets/NewBucket";
 import { OldBuckets } from "@/buckets/OldBuckets";
+import { FormScroll } from "@/components/FormScroll";
 import { Group } from "@/components/Group";
 import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { useSync } from "@/sync/SyncProvider";
@@ -61,17 +62,15 @@ export default function Lists() {
   if (page) {
     const pageProps = { onBack: back, onClose: () => router.back() };
     return (
-      <ScrollView
+      <FormScroll
         key={page}
         nestedScrollEnabled
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: SPACE.medium, paddingBottom: bottom + SPACE.large }}
       >
         {page === "new" && <NewBucket onMade={(id) => show(String(id))} {...pageProps} />}
         {page === "old" && <OldBuckets buckets={old} {...pageProps} />}
         {page === "join" && <JoinBucket onJoined={(id) => show(String(id))} {...pageProps} />}
-      </ScrollView>
+      </FormScroll>
     );
   }
 
