@@ -5,6 +5,7 @@ import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { parseFields } from "@heycapy/core/rules/parse";
 import type { WireReminderSettings } from "@heycapy/core/sync/wire";
+import { deadlineDate } from "@heycapy/core/time/editor";
 import { bucketColor } from "@/buckets/color";
 import { TickMark } from "@/buckets/TickMark";
 import { FormScroll } from "@/components/FormScroll";
@@ -17,7 +18,7 @@ import { CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { useTheme } from "@/theme/ThemeProvider";
 import { DetailInput, type InputId } from "./DetailInput";
-import { DetailRow } from "./DetailRow";
+import { DetailButton, DetailRow } from "./DetailRow";
 import { detailsOf } from "./details";
 import type { Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
@@ -26,8 +27,9 @@ import { MissedAlarm } from "./MissedAlarm";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
 import { missedAlarm, remindsYou, reminderTimes } from "./reminder-times";
-import { withPickedDue } from "./title";
-import { cityOf } from "./when";
+import { HAS_REPEAT_SHEET, RepeatSheet } from "./RepeatSheet";
+import { withPickedDue, withPickedRepeat } from "./title";
+import { cityOf, todayIn } from "./when";
 import { UrgentSwitch } from "./UrgentSwitch";
 import { useUrgentSwitch } from "./use-urgent-switch";
 import { WhenTools } from "./WhenTools";
@@ -72,6 +74,7 @@ export function ItemDrawer({
   const { font } = useLookParts();
   const { bottom } = useSafeAreaInsets();
   const [open, setOpen] = useState<InputId | null>(null);
+  const [repeating, setRepeating] = useState(false);
   const zone = clockFor(people, draft.assigned);
   const theirs = otherClock(people, draft.assigned);
   const now = new Date();
@@ -167,6 +170,18 @@ export function ItemDrawer({
         {rows.map((detail) => {
           const { id } = detail;
           if (!isMenu(id)) return null;
+          if (id === "repeat" && HAS_REPEAT_SHEET) {
+            return (
+              <DetailButton
+                key={id}
+                detail={detail}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setRepeating(true);
+                }}
+              />
+            );
+          }
           const custom = CUSTOM[id];
           return (
             <DetailRow
@@ -186,6 +201,13 @@ export function ItemDrawer({
           );
         })}
       </Group>
+      <RepeatSheet
+        open={repeating}
+        value={draft.recurring}
+        day={draft.due ? deadlineDate(draft.due, zone) : todayIn(now, zone)}
+        onChange={(recurring) => onChange(withPickedRepeat(draft, recurring, zone, new Date()))}
+        onClose={() => setRepeating(false)}
+      />
       <MissedAlarm clock={missed} />
       {draft.urgent && draft.due && yours && <UrgentNote />}
       <FieldRows fields={parseFields(bucket.fieldSchema)} draft={draft} onChange={onChange} />
