@@ -120,7 +120,7 @@ export function CustomRepeatPage({
           <Picker
             label="on"
             selection={value.anchorDay ?? dayNumber(day)}
-            onSelectionChange={(next) => onChange(onMonthDay(value, day, next))}
+            onSelectionChange={(next) => onChange(onMonthDay(value, next))}
             modifiers={[pickerStyle("inline"), labelsHidden()]}
           >
             {monthDays(day, value).map(({ date, label }) => (

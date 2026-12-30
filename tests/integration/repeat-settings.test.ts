@@ -7,6 +7,7 @@ import { items } from "@/lib/db/schema";
 import { updateItemAction } from "@/app/(app)/item-actions";
 import { executeToolCall } from "@/lib/ai/capyTools";
 import { completeItem } from "@/lib/reminders/quick-actions";
+import { onMonthDay, repeatChoices } from "@heycapy/core/items/repeat-choices";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import {
   resetSchedulerEnvironment,
@@ -64,6 +65,23 @@ it("switching a monthly repeat to the last day sticks, and back to its own day",
 
   expect(await save(itemId, { ...monthly, anchorDay: 15 })).toEqual({ ok: true });
   expect((await savedRepeat(itemId)).anchorDay).toBe(15);
+});
+
+it("leaves the last day for the date's own, where a short month ends on it", async () => {
+  const itemId = await monthlyItemOn15th();
+  const inApril = (recurring: RecurringConfig) =>
+    updateItemAction(itemId, "rent", "2026-04-30T09:00:00.000Z", undefined, recurring);
+  const onLastDay = { ...monthly, anchorDay: 31 };
+  const choice = repeatChoices("2026-04-30", onLastDay).find(
+    ({ label }) => label === "monthly on the 30th"
+  );
+
+  for (const picked of [choice?.config ?? onLastDay, onMonthDay(onLastDay, 30)]) {
+    await inApril(onLastDay);
+    expect((await savedRepeat(itemId)).anchorDay).toBe(31);
+    expect(await inApril(picked)).toEqual({ ok: true });
+    expect((await savedRepeat(itemId)).anchorDay).toBe(30);
+  }
 });
 
 it("keeps the pinned day when an edit doesn't send one", async () => {

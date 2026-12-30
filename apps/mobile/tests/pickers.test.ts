@@ -7,7 +7,6 @@ import {
   isChoice,
   isCustom,
   monthDays,
-  onMonthDay,
   repeatChoices,
 } from "@heycapy/core/items/repeat-choices";
 import { clockText } from "@/item-form/when";
@@ -108,10 +107,5 @@ describe("the days of a custom monthly repeat", () => {
       "the 15th",
       "the last day",
     ]);
-  });
-
-  it("are only named when they aren't the due date's own", () => {
-    expect(onMonthDay(repeat({ anchorDay: 31 }), "2026-12-15", 15).anchorDay).toBeUndefined();
-    expect(onMonthDay(repeat({}), "2026-12-15", 31).anchorDay).toBe(31);
   });
 });

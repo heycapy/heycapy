@@ -64,7 +64,7 @@ export function CustomRepeat({ value, day, onChange, onClose }: CustomRepeatProp
                 options={monthDays(day, value).map(({ date, label }) => ({ value: date, label }))}
                 isSelected={(date) => date === monthDay}
                 onPress={(date) => {
-                  if (date !== monthDay) onChange(onMonthDay(value, day, date));
+                  if (date !== monthDay) onChange(onMonthDay(value, date));
                 }}
               />
             </FormRow>

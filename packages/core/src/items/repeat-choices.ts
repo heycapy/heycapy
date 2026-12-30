@@ -28,10 +28,9 @@ export function monthDays(day: string, { anchorDay }: RecurringConfig): MonthDay
   return [...dates].map((date) => ({ date, label: monthDayName(date) }));
 }
 
-// Named only when it isn't the due date's own
-export const onMonthDay = (value: RecurringConfig, day: string, date: number): RecurringConfig => ({
+export const onMonthDay = (value: RecurringConfig, date: number): RecurringConfig => ({
   ...value,
-  anchorDay: date === dayNumber(day) ? undefined : date,
+  anchorDay: date,
 });
 
 // `day` is the due date, which says when a week, month or year repeats. An item moved off its own
@@ -40,7 +39,14 @@ export function repeatChoices(day: string, value: RecurringConfig | null): Repea
   const date = dayNumber(day);
   const dated = (frequency: "monthly" | "yearly", label: (n: number) => string) => {
     const own = value?.frequency === frequency ? value.anchorDay : undefined;
-    const choices: RepeatChoice[] = [{ label: label(date), config: every(frequency) }];
+    const choices: RepeatChoice[] = [
+      // Without its number, the last day an item repeated on before would stay. The 31st's own would
+      // be taken for the last day, and hold on to a date that is changed afterwards
+      {
+        label: label(date),
+        config: every(frequency, { anchorDay: date === LAST_DAY_OF_MONTH ? undefined : date }),
+      },
+    ];
     if (own !== undefined && own !== date) {
       choices.push({ label: label(own), config: every(frequency, { anchorDay: own }) });
     }
