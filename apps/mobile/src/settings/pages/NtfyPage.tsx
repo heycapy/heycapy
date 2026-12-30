@@ -71,7 +71,7 @@ function NtfyForm({ ntfy }: { ntfy: ChannelSetup["ntfy"] }) {
       >
         {topic.trim() === "" ? (
           <TextButton
-            label="make one up"
+            label="make a topic for me"
             onPress={() => setTopic(topicFrom(getRandomBytes(TOPIC_LENGTH)))}
           />
         ) : (

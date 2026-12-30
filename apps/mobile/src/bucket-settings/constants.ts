@@ -5,7 +5,7 @@ import type { IconName } from "@/components/icons";
 export const BUCKET_PAGES = ["items", "fields", "reminders", "people", "advanced"] as const;
 export type BucketPage = (typeof BUCKET_PAGES)[number];
 // Opened from the advanced page
-export const ADVANCED_PAGES = ["channels", "items from other apps"] as const;
+export const ADVANCED_PAGES = ["where reminders go", "add items from other apps"] as const;
 export type AdvancedPageName = (typeof ADVANCED_PAGES)[number];
 export const PAGE_ICONS: Record<BucketPage, IconName> = {
   items: "list",
@@ -15,7 +15,7 @@ export const PAGE_ICONS: Record<BucketPage, IconName> = {
   advanced: "more",
 };
 
-export const SAME_AS_TWEAKS = "same as tweaks";
+export const SAME_AS_TWEAKS = "as set in tweaks";
 export const BUCKET_NAME_MAX_LENGTH = 100;
 
 type Names<Key extends "sortBy" | "recurrenceMode"> = Record<
@@ -29,12 +29,17 @@ export const SORT_NAMES: Names<"sortBy"> = {
   manual: "my own order",
 };
 export const RECURRENCE_NAMES: Names<"recurrenceMode"> = {
-  wait: "wait for me",
-  moveOn: "move on if missed",
-  afterCompletion: "after i'm done",
+  wait: "wait until done",
+  moveOn: "skip if missed",
+  afterCompletion: "count from done",
+};
+export const RECURRENCE_NOTES: Names<"recurrenceMode"> = {
+  wait: "a repeating item stays until you tick it. then the next one comes.",
+  moveOn: "if you haven't ticked it by the next date, it's marked missed and the next one comes.",
+  afterCompletion: "the next date is counted from the day you tick it.",
 };
 export const NOT_REMOVED = "that didn't work";
-export const INVITE_NOTE = "each invite lets one person in";
+export const INVITE_NOTE = "an invite works for one person";
 // The drawer grows with what is in it, a longer list than this scrolls
 export const LIST_HEIGHT_PART = 0.5;
 
@@ -60,13 +65,13 @@ export const CHANNEL_NAMES: Record<Channel, string> = {
   telegram: "telegram",
   ntfy: "ntfy",
   email: "email",
-  push: "browser push",
+  push: "web browser",
 };
-export const CHANNELS_NOTE = "where your reminders for this bucket go, besides the phone.";
+export const CHANNELS_NOTE = "where reminders for this bucket are sent, besides this phone.";
 export const NO_CHANNELS =
   "nothing is set up yet. telegram, email and more are in tweaks, advanced.";
 export const WEBHOOK_NOTE = "another app can add items here by sending them to its web address.";
-export const ARRIVAL_NOTE = "goes to this bucket's channels.";
+export const ARRIVAL_NOTE = "you're told wherever this bucket's reminders are sent.";
 export const KEY_NOTE = "the other app sends this key along, so only it can add items.";
 export const KEY_MASK = "••••••••••••";
 export const NEW_KEY = {

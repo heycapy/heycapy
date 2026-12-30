@@ -22,8 +22,8 @@ export function AdvancedPages({
   notifyOnArrival,
   onChange,
 }: AdvancedPagesProps) {
-  if (page === "channels") return <ChannelsPage bucketId={bucketId} />;
-  if (page === "items from other apps" && onChange) {
+  if (page === "where reminders go") return <ChannelsPage bucketId={bucketId} />;
+  if (page === "add items from other apps" && onChange) {
     return (
       <WebhookPage
         bucketId={bucketId}
@@ -35,7 +35,7 @@ export function AdvancedPages({
   return (
     <Rows>
       {ADVANCED_PAGES.map((each) =>
-        each === "channels" || onChange ? (
+        each === "where reminders go" || onChange ? (
           <OpenRow key={each} label={each} onPress={() => onPage(each)} />
         ) : null
       )}

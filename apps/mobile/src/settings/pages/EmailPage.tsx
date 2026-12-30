@@ -87,10 +87,10 @@ function EmailForm({ email }: { email: ChannelSetup["email"] }) {
           onChangeText={(password) => set({ password })}
         />
       </FormRow>
-      <FormRow label="deliver to">
+      <FormRow label="send to">
         <TextField
           {...PLAIN}
-          label="deliver to"
+          label="send to"
           value={draft.to}
           placeholder={email.account}
           keyboardType="email-address"

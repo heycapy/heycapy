@@ -32,7 +32,7 @@ export function FieldPage({ draft, editor }: { draft: FieldDraft; editor: FieldE
         />
       </FormRow>
       <MenuRow
-        label="kind"
+        label="type"
         value={FIELD_TYPE_NAMES[draft.type]}
         choices={namedChoices(FIELD_TYPE_NAMES, draft.type, (type) => set({ type }))}
       />
@@ -69,7 +69,7 @@ export function FieldPage({ draft, editor }: { draft: FieldDraft; editor: FieldE
           onChange={(inList) => set({ inList })}
         />
         <SwitchRow
-          label="has to be filled in"
+          label="must be filled in"
           on={draft.required}
           onChange={(required) => set({ required })}
         />

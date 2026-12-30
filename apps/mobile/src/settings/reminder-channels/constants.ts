@@ -2,11 +2,13 @@ import { sitePage } from "../site";
 
 export const CHANNEL_NOTES = {
   telegram: "get reminders in telegram, tick them there, and add items by sending a message.",
-  start: "press start there and come back. it connects by itself.",
-  ntfy: "a free app that shows whatever is sent to its topic. subscribe to the same topic there.",
-  email: "reminder emails go out through your own mail account. gmail needs an app password.",
-  apps: "discord, slack, home assistant or your own server, by its webhook address.",
-  secret: "its signing secret is in the web app.",
+  start: "press start in telegram, then come back here. the rest happens by itself.",
+  ntfy: "ntfy is a free app for notifications. install it, then subscribe in it to the topic below. a topic is like a private channel, so pick a name nobody can guess.",
+  email:
+    "reminders are sent from your own email account. gmail needs an app password: a separate password made only for this.",
+  apps: "send reminders to discord, slack, home assistant or your own server. you need its webhook address, a link you copy from that app.",
+  secret:
+    "running your own server? the secret to check that a reminder really came from heycapy is in the web app, in tweaks.",
 } as const;
 export const TEST_SENT = "sent, check that it arrived";
 export const EMAIL_GUIDE_URL = sitePage("guides/email");

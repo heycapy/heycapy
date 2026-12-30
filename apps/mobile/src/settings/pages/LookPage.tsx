@@ -12,9 +12,9 @@ export function LookPage() {
   return (
     <>
       <Rows>
-        <ChoiceRow label="look" value={look} options={LOOKS} onPick={setLook} />
+        <ChoiceRow label="style" value={look} options={LOOKS} onPick={setLook} />
         <SwitchRow
-          label="match my phone"
+          label="light or dark, like my phone"
           on={matchesPhone}
           onChange={(on) => (on ? matchPhone() : setTheme(theme))}
         />

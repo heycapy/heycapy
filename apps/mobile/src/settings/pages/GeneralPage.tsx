@@ -2,7 +2,9 @@ import { useState } from "react";
 import { TICK_SOUNDS, type TickSound } from "@/buckets/constants";
 import { playTickSound, savedTickSound, saveTickSound } from "@/buckets/tick-sound";
 import { ChoiceRow } from "../ChoiceRow";
-import { START_LISTS, type StartList } from "../constants";
+import { START_LIST_NAMES, type StartList } from "../constants";
+import { MenuRow } from "../MenuRow";
+import { namedChoices } from "../named-choices";
 import { Rows } from "../Rows";
 import { savedStartList, saveStartList } from "../start-list";
 
@@ -23,13 +25,17 @@ export function GeneralPage() {
 
   return (
     <Rows>
-      <ChoiceRow
-        label="open the app on"
-        value={startList}
-        options={START_LISTS}
-        onPick={pickList}
+      <MenuRow
+        label="when the app opens, show"
+        value={START_LIST_NAMES[startList]}
+        choices={namedChoices(START_LIST_NAMES, startList, pickList)}
       />
-      <ChoiceRow label="tick sound" value={tickSound} options={TICK_SOUNDS} onPick={pickSound} />
+      <ChoiceRow
+        label="sound when you tick"
+        value={tickSound}
+        options={TICK_SOUNDS}
+        onPick={pickSound}
+      />
     </Rows>
   );
 }

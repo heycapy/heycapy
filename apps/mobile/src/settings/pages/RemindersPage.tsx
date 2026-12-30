@@ -24,7 +24,7 @@ export function RemindersPage() {
     <>
       <Rows>
         <SwitchRow
-          label="on this phone"
+          label="reminders on this phone"
           on={on}
           onChange={(next) => (next ? void turnOn() : turnOff())}
         />
@@ -66,14 +66,14 @@ export function RemindersPage() {
             />
             {repeat && (
               <MenuRow
-                label="keep reminding"
+                label="repeat until it's done"
                 value={REPEAT_NAMES[repeat]}
                 choices={namedChoices(REPEAT_NAMES, repeat, (next) => change({ repeat: next }))}
               />
             )}
             {notifyWhenOverdue !== undefined && (
               <SwitchRow
-                label="tell when overdue"
+                label="tell me when it's overdue"
                 on={notifyWhenOverdue}
                 onChange={(next) => change({ notifyWhenOverdue: next })}
               />

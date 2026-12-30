@@ -15,7 +15,7 @@ export function ChannelRows({ onPage }: { onPage: (page: Page) => void }) {
   return (
     <View style={styles.channels}>
       <Text accessibilityRole="header" size="small" color="mutedForeground">
-        send reminders to
+        also send my reminders to
       </Text>
       {!setup && !error && <Loading />}
       {error && <LoadProblem error={error} onRetry={() => void reload()} />}
@@ -33,7 +33,7 @@ export function ChannelRows({ onPage }: { onPage: (page: Page) => void }) {
           )}
           {setup.push.available && (
             <SwitchRow
-              label="browser push"
+              label="my web browser"
               on={setup.push.on}
               onChange={(on) => void turn({ push: { on } })}
             />

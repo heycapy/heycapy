@@ -18,8 +18,8 @@ export function RemindersPage({ settings, own, onChange }: BucketPageProps) {
     return (
       <Rows>
         <ValueRow label="early reminder" value={remindersText(own.defaultReminders, false)} />
-        <ValueRow label="keep reminding" value={REPEAT_NAMES[own.repeat]} />
-        <ValueRow label="tell when overdue" value={yesNo(own.overdue)} />
+        <ValueRow label="repeat until it's done" value={REPEAT_NAMES[own.repeat]} />
+        <ValueRow label="tell me when it's overdue" value={yesNo(own.overdue)} />
       </Rows>
     );
   }
@@ -43,7 +43,7 @@ export function RemindersPage({ settings, own, onChange }: BucketPageProps) {
         ]}
       />
       <MenuRow
-        label="keep reminding"
+        label="repeat until it's done"
         value={repeat === FROM_TWEAKS ? SAME_AS_TWEAKS : REPEAT_NAMES[repeat]}
         choices={[
           tweaksChoice(repeat === FROM_TWEAKS, () => onChange({ repeat: FROM_TWEAKS })),
@@ -51,7 +51,7 @@ export function RemindersPage({ settings, own, onChange }: BucketPageProps) {
         ]}
       />
       <MenuRow
-        label="tell when overdue"
+        label="tell me when it's overdue"
         value={overdue === FROM_TWEAKS ? SAME_AS_TWEAKS : yesNo(overdue)}
         choices={[
           tweaksChoice(overdue === FROM_TWEAKS, () => onChange({ overdue: FROM_TWEAKS })),

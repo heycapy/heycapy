@@ -32,6 +32,10 @@ export type Page =
 // The list the app starts on
 export const START_LISTS = ["today", "last used"] as const;
 export type StartList = (typeof START_LISTS)[number];
+export const START_LIST_NAMES: Record<StartList, string> = {
+  today: "today",
+  "last used": "last list",
+};
 export const START_LIST_KEY = "startList";
 export const LAST_LIST_KEY = "lastList";
 
@@ -39,11 +43,14 @@ export const LAST_LIST_KEY = "lastList";
 export const SAVE_WAIT_MS = 700;
 export const NOT_SAVED = "that wasn't saved";
 export const FIRST_QUIET_HOURS = { from: "22:00", to: "07:00" } as const;
+export const QUIET_HOURS_NOTE =
+  "reminders wait until quiet hours are over. alarms for urgent items still ring.";
 export const REPEAT_NAMES: Record<NotificationDefaults["repeat"], string> = {
   once: "no",
   daily: "every day",
 };
-export const USUAL_REMINDERS = "unless an item or its bucket says otherwise";
+export const USUAL_REMINDERS =
+  "used for every item, unless you choose something else on the item or its bucket.";
 
 // The server has the last word on names, this only stops the typing
 export const USERNAME_MAX_LENGTH = 32;

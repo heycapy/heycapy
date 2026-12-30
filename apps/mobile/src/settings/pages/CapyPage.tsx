@@ -74,7 +74,7 @@ function CapyRows({ settings, change }: CapyRowsProps) {
       <Rows>
         <View>
           <MenuRow
-            label="tone"
+            label="how capy talks"
             value={TONE_NAMES[tone]}
             choices={PERSONALITY_TONES.map((each) => ({
               label: TONE_NAMES[each],
