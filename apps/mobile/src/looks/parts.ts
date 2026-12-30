@@ -1,6 +1,6 @@
 import type { TextStyle } from "react-native";
 import type { IconSetId } from "@/components/icons";
-import { BAR_HEIGHT, FONT_SIZE, PILL_HEIGHT } from "@/theme/constants";
+import { BAR_RADIUS, FONT_SIZE, PILL_HEIGHT } from "@/theme/constants";
 import { FONT } from "@/theme/fonts";
 import type { Look } from "./constants";
 
@@ -15,6 +15,7 @@ export type LookParts = {
   sectionCase: "uppercase" | "none";
   radius: number;
   barRadius: number;
+  barButton: "glass" | "bordered";
   pillRadius: number;
   bubbleRadius: number;
 };
@@ -30,6 +31,7 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     sectionCase: "uppercase",
     radius: 0,
     barRadius: 0,
+    barButton: "bordered",
     pillRadius: 0,
     bubbleRadius: 0,
   },
@@ -42,7 +44,8 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     selected: "muted",
     sectionCase: "none",
     radius: 8,
-    barRadius: BAR_HEIGHT / 2,
+    barRadius: BAR_RADIUS,
+    barButton: "glass",
     pillRadius: PILL_HEIGHT / 2,
     bubbleRadius: 18,
   },

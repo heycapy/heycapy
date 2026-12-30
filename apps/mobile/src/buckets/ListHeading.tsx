@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { BarButton } from "@/components/BarButton";
+import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
-import { ToolButton } from "@/components/ToolButton";
 import { useLookParts } from "@/looks/LookProvider";
 import { offlineLabel, offlineNote } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
-import { SPACE } from "@/theme/constants";
+import { SPACE, TOP_BUTTON_SIZE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { HomeTools } from "./HomeTools";
 
@@ -23,16 +24,21 @@ export function ListHeading({ title, open, late, onSettings }: ListHeadingProps)
     <>
       <HomeTools>
         {offline && (
-          <ToolButton
-            icon="cloud-off"
+          <BarButton
             label={offlineLabel(waiting)}
-            text={waiting > 0 ? String(waiting) : undefined}
+            size={TOP_BUTTON_SIZE}
             open={explained}
             onPress={() => setExplained(!explained)}
-          />
+            faceStyle={waiting > 0 && styles.counted}
+          >
+            <Icon name="cloud-off" size={22} color={explained ? "primary" : "foreground"} />
+            {waiting > 0 && <Text size="small">{waiting}</Text>}
+          </BarButton>
         )}
         {onSettings && (
-          <ToolButton icon="more" label={`settings of ${title}`} onPress={onSettings} />
+          <BarButton label={`settings of ${title}`} size={TOP_BUTTON_SIZE} onPress={onSettings}>
+            <Icon name="more" size={22} />
+          </BarButton>
         )}
       </HomeTools>
       <View style={styles.heading}>
@@ -61,6 +67,7 @@ export function ListHeading({ title, open, late, onSettings }: ListHeadingProps)
 
 const useStyles = themedStyles((colors) =>
   StyleSheet.create({
+    counted: { gap: 6, paddingHorizontal: 12 },
     heading: {
       gap: 2,
       paddingHorizontal: SPACE.medium + 4,

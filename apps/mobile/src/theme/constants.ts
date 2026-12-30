@@ -31,7 +31,10 @@ export const SPACE = { small: 8, medium: 16, large: 24 } as const;
 export const CONTROL_HEIGHT = 48;
 // Around a tool's icon, taken off again where the icon has to line up with text above it
 export const TOOL_PADDING = 12;
-export const BAR_HEIGHT = 56;
+export const BAR_HEIGHT = 48;
+export const TOP_BUTTON_SIZE = 44;
+// Round ends on anything up to 56 tall
+export const BAR_RADIUS = 28;
 export const PILL_HEIGHT = 36;
 // Parts of the screen a long drawer rests at
 export const DRAWER_HEIGHTS = [0.6, 1];

@@ -1,13 +1,12 @@
 import { Fragment, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { BarButton } from "@/components/BarButton";
 import { Capy } from "@/components/Capy";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
-import { useLookParts } from "@/looks/LookProvider";
 import { BAR_HEIGHT, SPACE } from "@/theme/constants";
-import { themedStyles } from "@/theme/themed-styles";
 import { useBottomBar } from "./bottom-bar";
-import type { BarButton } from "./constants";
+import type { BarButton as BarButtonName } from "./constants";
 import { ListDot } from "./ListDot";
 
 export type BarButtonsProps = {
@@ -31,77 +30,38 @@ export function BarButtons({
   onAdd,
   canAdd,
 }: BarButtonsProps) {
-  const styles = useStyles();
-  const { barRadius } = useLookParts();
   const { order, hidden } = useBottomBar();
   const shown = order.filter((button) => !hidden.includes(button) && (button !== "add" || canAdd));
-  // Leaves the list's name as much room as there is
-  const full = shown.length === order.length;
 
-  const buttons: Record<BarButton, ReactNode> = {
+  const buttons: Record<BarButtonName, ReactNode> = {
     lists: (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${listName}, switch list`}
+      <BarButton
+        label={`${listName}, switch list`}
+        size={BAR_HEIGHT}
         onPress={onSwitch}
-        style={({ pressed }) => [
-          styles.list,
-          full && styles.tight,
-          { borderRadius: barRadius },
-          pressed && styles.pressed,
-        ]}
+        style={styles.list}
+        faceStyle={styles.listFace}
       >
         <ListDot color={color} />
         <Text numberOfLines={1} style={styles.name}>
           {listName}
         </Text>
-        {!full && <Icon name="choose" color="mutedForeground" />}
-      </Pressable>
+      </BarButton>
     ),
     search: (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="search"
-        onPress={onSearch}
-        style={({ pressed }) => [
-          styles.square,
-          styles.quiet,
-          { borderRadius: barRadius },
-          pressed && styles.pressed,
-        ]}
-      >
-        <Icon name="search" color="mutedForeground" />
-      </Pressable>
+      <BarButton label="search" size={BAR_HEIGHT} onPress={onSearch}>
+        <Icon name="search" size={22} />
+      </BarButton>
     ),
     capy: (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="ask capy"
-        onPress={onCapy}
-        style={({ pressed }) => [
-          styles.square,
-          styles.quiet,
-          { borderRadius: barRadius },
-          pressed && styles.pressed,
-        ]}
-      >
-        <Capy size={36} moves={false} />
-      </Pressable>
+      <BarButton label="ask capy" size={BAR_HEIGHT} onPress={onCapy}>
+        <Capy size={32} moves={false} />
+      </BarButton>
     ),
     add: (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="add item"
-        onPress={onAdd}
-        style={({ pressed }) => [
-          styles.square,
-          styles.add,
-          { borderRadius: barRadius },
-          pressed && styles.pressed,
-        ]}
-      >
+      <BarButton label="add item" size={BAR_HEIGHT} onPress={onAdd} strong>
         <Icon name="plus" color="primaryForeground" />
-      </Pressable>
+      </BarButton>
     ),
   };
 
@@ -114,28 +74,9 @@ export function BarButtons({
   );
 }
 
-const useStyles = themedStyles((colors) =>
-  StyleSheet.create({
-    buttons: { flexDirection: "row", gap: 10 },
-    list: {
-      flex: 1,
-      minHeight: BAR_HEIGHT,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-      paddingHorizontal: SPACE.medium + 2,
-      backgroundColor: colors.muted,
-    },
-    tight: { gap: 6, paddingHorizontal: 12 },
-    name: { flex: 1 },
-    square: {
-      width: BAR_HEIGHT,
-      height: BAR_HEIGHT,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    quiet: { backgroundColor: colors.muted },
-    add: { backgroundColor: colors.primary },
-    pressed: { opacity: 0.75 },
-  })
-);
+const styles = StyleSheet.create({
+  buttons: { flexDirection: "row", gap: 10 },
+  list: { flex: 1 },
+  listFace: { justifyContent: "flex-start", gap: 10, paddingHorizontal: SPACE.medium },
+  name: { flex: 1 },
+});
