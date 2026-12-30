@@ -187,9 +187,9 @@ test("saving the schema keeps notification triggers set in settings", async ({ p
   const settingsDialog = await openSettings(page);
   await switchTab(settingsDialog, "notifications");
   await option(field(settingsDialog, "notify on arrival"), "on").click();
-  await option(field(settingsDialog, "notify when overdue"), "on").click();
+  await option(field(settingsDialog, "tell me when it's overdue"), "on").click();
   await option(
-    optionGroup(field(settingsDialog, "notify when overdue"), "then repeat every"),
+    optionGroup(field(settingsDialog, "tell me when it's overdue"), "then repeat every"),
     "4 hours"
   ).click();
   await saveSettings(settingsDialog);
@@ -202,9 +202,12 @@ test("saving the schema keeps notification triggers set in settings", async ({ p
   const reopened = await openSettings(page);
   await switchTab(reopened, "notifications");
   await expectSelected(option(field(reopened, "notify on arrival"), "on"));
-  await expectSelected(option(field(reopened, "notify when overdue"), "on"));
+  await expectSelected(option(field(reopened, "tell me when it's overdue"), "on"));
   await expectSelected(
-    option(optionGroup(field(reopened, "notify when overdue"), "then repeat every"), "4 hours")
+    option(
+      optionGroup(field(reopened, "tell me when it's overdue"), "then repeat every"),
+      "4 hours"
+    )
   );
 });
 

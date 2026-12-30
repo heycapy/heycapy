@@ -273,12 +273,12 @@ export function NotificationsSection({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <p className={SCHEMA_LABEL}>notify when overdue</p>
+        <p className={SCHEMA_LABEL}>tell me when it&apos;s overdue</p>
         <p className={SCHEMA_HINT}>
           send a notification when an item passes its deadline without being completed
         </p>
         <Toggle
-          label="notify when overdue"
+          label="tell me when it's overdue"
           value={notifyWhenOverdue}
           onChange={onOverdueChange}
           disabled={disabled}

@@ -82,8 +82,8 @@ export const MEDIUM_OPTIONS: { value: NotificationMedium; label: string }[] = [
 ];
 
 export const REPEAT_OPTIONS: { value: RepeatMode; label: string }[] = [
-  { value: "once", label: "once" },
-  { value: "daily", label: "daily" },
+  { value: "once", label: "no" },
+  { value: "daily", label: "every day" },
 ];
 
 export type TelegramDeadlinePreset =

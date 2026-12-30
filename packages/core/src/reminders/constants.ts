@@ -1,5 +1,5 @@
 export const OVERDUE_FIRST_ALERT_DEFAULT_MINS = 60;
-// When an all-day item reminds, unless the bucket sets "remind at"
+// When an all-day item reminds, unless the bucket sets its own time
 export const ALL_DAY_REMINDER_MINS = 9 * 60;
 export const ALL_DAY_REMINDER_CLOCK = "09:00";
 // Moving a time out of one blocked window can land it in another, so it takes a few jumps,

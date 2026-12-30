@@ -163,7 +163,7 @@ test("a member sees the bucket's rules and changes only where their own reminder
   await expect(dialog.getByRole("button", { name: "advanced", exact: true })).toHaveCount(0);
 
   await switchTab(dialog, "notifications");
-  await expect(field(dialog, "remind at").getByRole("textbox")).toBeDisabled();
+  await expect(field(dialog, "all-day items ring at").getByRole("textbox")).toBeDisabled();
   await expect(dialog.getByRole("button", { name: bracket("configure telegram") })).toHaveCount(0);
   const channels = field(dialog, "channels");
   await expect(channels).toContainText("where your reminders from this bucket go");

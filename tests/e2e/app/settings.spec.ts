@@ -388,9 +388,9 @@ test.describe("notifications settings", () => {
     await expectSelected(option(channels, "email"));
     await expectSelected(option(channels, "ntfy"), false);
     await expectSelected(option(channels, "telegram"), false);
-    await expectSelected(option(field(dialog, "keep reminding"), "once"));
+    await expectSelected(option(field(dialog, "repeat until it's done"), "no"));
     await expectSelected(option(field(dialog, "notify on arrival"), "off"));
-    await expectSelected(option(field(dialog, "notify when overdue"), "off"));
+    await expectSelected(option(field(dialog, "tell me when it's overdue"), "off"));
   });
 
   test("channels are multi-select and toggle off on second click", async () => {
@@ -407,15 +407,15 @@ test.describe("notifications settings", () => {
   });
 
   test("deadline repeat is single-select", async () => {
-    const repeat = field(dialog, "keep reminding");
+    const repeat = field(dialog, "repeat until it's done");
 
-    await option(repeat, "daily").click();
-    await expectSelected(option(repeat, "daily"));
-    await expectSelected(option(repeat, "once"), false);
+    await option(repeat, "every day").click();
+    await expectSelected(option(repeat, "every day"));
+    await expectSelected(option(repeat, "no"), false);
 
-    await option(repeat, "once").click();
-    await expectSelected(option(repeat, "once"));
-    await expectSelected(option(repeat, "daily"), false);
+    await option(repeat, "no").click();
+    await expectSelected(option(repeat, "no"));
+    await expectSelected(option(repeat, "every day"), false);
   });
 
   test("default reminders start at the deadline and can be added and removed", async () => {
@@ -432,7 +432,7 @@ test.describe("notifications settings", () => {
   });
 
   test("remind at accepts 12h and 24h formats and rejects invalid times", async () => {
-    const notifyAt = field(dialog, "remind at");
+    const notifyAt = field(dialog, "all-day items ring at");
     const input = notifyAt.getByRole("textbox");
 
     await input.fill("14:30");
@@ -449,7 +449,7 @@ test.describe("notifications settings", () => {
   });
 
   test("notify when overdue reveals repeat frequencies only while on", async () => {
-    const overdue = field(dialog, "notify when overdue");
+    const overdue = field(dialog, "tell me when it's overdue");
     await expect(overdue.getByText(/^then repeat every/)).not.toBeVisible();
 
     await option(overdue, "on").click();
@@ -463,7 +463,7 @@ test.describe("notifications settings", () => {
   });
 
   test("overdue repeat frequency is single-select and deselects on second click", async () => {
-    const overdue = field(dialog, "notify when overdue");
+    const overdue = field(dialog, "tell me when it's overdue");
     await option(overdue, "on").click();
 
     await option(optionGroup(overdue, "then repeat every"), "1 hour").click();
@@ -482,14 +482,14 @@ test.describe("notifications settings", () => {
     await dialog.getByRole("button", { name: "[ + add ]", exact: true }).click();
     await dialog.getByRole("textbox", { name: "custom reminder amount" }).fill("3");
     await dialog.getByRole("button", { name: "add custom reminder" }).click();
-    const notifyAt = field(dialog, "remind at").getByRole("textbox");
+    const notifyAt = field(dialog, "all-day items ring at").getByRole("textbox");
     await notifyAt.fill("8:15 am");
     await notifyAt.blur();
-    await option(field(dialog, "keep reminding"), "daily").click();
+    await option(field(dialog, "repeat until it's done"), "every day").click();
     await option(field(dialog, "notify on arrival"), "on").click();
-    await option(field(dialog, "notify when overdue"), "on").click();
+    await option(field(dialog, "tell me when it's overdue"), "on").click();
     await option(
-      optionGroup(field(dialog, "notify when overdue"), "then repeat every"),
+      optionGroup(field(dialog, "tell me when it's overdue"), "then repeat every"),
       "2 hours"
     ).click();
     await saveSettings(dialog);
@@ -502,18 +502,23 @@ test.describe("notifications settings", () => {
     await expect(reopened.getByRole("button", { name: /^remove reminder / })).toHaveText([
       "3 hours before ×",
     ]);
-    await expect(field(reopened, "remind at").getByRole("textbox")).toHaveValue("8:15 am");
-    await expectSelected(option(field(reopened, "keep reminding"), "daily"));
+    await expect(field(reopened, "all-day items ring at").getByRole("textbox")).toHaveValue(
+      "8:15 am"
+    );
+    await expectSelected(option(field(reopened, "repeat until it's done"), "every day"));
     await expectSelected(option(field(reopened, "notify on arrival"), "on"));
-    await expectSelected(option(field(reopened, "notify when overdue"), "on"));
+    await expectSelected(option(field(reopened, "tell me when it's overdue"), "on"));
     await expectSelected(
-      option(optionGroup(field(reopened, "notify when overdue"), "then repeat every"), "2 hours")
+      option(
+        optionGroup(field(reopened, "tell me when it's overdue"), "then repeat every"),
+        "2 hours"
+      )
     );
   });
 
   test("first overdue alert defaults to 1 hour and the choice persists", async ({ page }) => {
-    await option(field(dialog, "notify when overdue"), "on").click();
-    const firstAlert = optionGroup(field(dialog, "notify when overdue"), "first alert");
+    await option(field(dialog, "tell me when it's overdue"), "on").click();
+    const firstAlert = optionGroup(field(dialog, "tell me when it's overdue"), "first alert");
     await expectSelected(option(firstAlert, "1 hour"));
 
     await option(firstAlert, "30 min").click();
@@ -523,26 +528,29 @@ test.describe("notifications settings", () => {
 
     const reopened = await reopenOnNotifications(page);
     await expectSelected(
-      option(optionGroup(field(reopened, "notify when overdue"), "first alert"), "30 min")
+      option(optionGroup(field(reopened, "tell me when it's overdue"), "first alert"), "30 min")
     );
   });
 
   test("turning overdue off clears the saved repeat frequency", async ({ page }) => {
-    await option(field(dialog, "notify when overdue"), "on").click();
+    await option(field(dialog, "tell me when it's overdue"), "on").click();
     await option(
-      optionGroup(field(dialog, "notify when overdue"), "then repeat every"),
+      optionGroup(field(dialog, "tell me when it's overdue"), "then repeat every"),
       "2 hours"
     ).click();
     await saveSettings(dialog);
 
     let reopened = await reopenOnNotifications(page);
-    await option(field(reopened, "notify when overdue"), "off").click();
+    await option(field(reopened, "tell me when it's overdue"), "off").click();
     await saveSettings(reopened);
 
     reopened = await reopenOnNotifications(page);
-    await option(field(reopened, "notify when overdue"), "on").click();
+    await option(field(reopened, "tell me when it's overdue"), "on").click();
     await expectSelected(
-      option(optionGroup(field(reopened, "notify when overdue"), "then repeat every"), "2 hours"),
+      option(
+        optionGroup(field(reopened, "tell me when it's overdue"), "then repeat every"),
+        "2 hours"
+      ),
       false
     );
   });

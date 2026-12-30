@@ -134,7 +134,7 @@ describe("update_bucket_settings", () => {
 
   it.each([
     ["an unknown channel", { channels: ["sms"] }, "Invalid channels"],
-    ["a time that doesn't exist", { remind_at: "25:00" }, "Invalid remind at"],
+    ["a time that doesn't exist", { remind_at: "25:00" }, "Invalid all-day time"],
     ["an unknown sort", { sort_by: "random" }, "Invalid sort by"],
     [
       "too many reminders",

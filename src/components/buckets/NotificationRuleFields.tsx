@@ -73,19 +73,17 @@ export function WhenToRemindFields({
         onChange={onDefaultRemindersChange}
       />
       <div className="flex flex-col gap-1.5">
-        <LabelRow label="remind at" tag={tagFor?.("notifyAt")} />
+        <LabelRow label="all-day items ring at" tag={tagFor?.("notifyAt")} />
         <span className={HINT}>
-          when items with a date but no time remind you, 9:00 am if you leave it empty. items with a
-          time of their own always go by that
+          for items with a date but no time, 9:00 am if you leave it empty. urgent ones ring on your
+          iphone, the others send a reminder
           {clocksDiffer && " · each person gets this on their own clock"}
         </span>
         <TimePicker value={notifyAt} onChange={onNotifyAtChange} disabled={disabled} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <LabelRow label="keep reminding" tag={tagFor?.("repeat")} />
-        <span className={HINT}>
-          daily sends the reminder again every day until the item is done
-        </span>
+        <LabelRow label="repeat until it's done" tag={tagFor?.("repeat")} />
+        <span className={HINT}>sends the reminder again every day until the item is done</span>
         <OptionGroup
           options={REPEAT_OPTIONS}
           value={repeat}
@@ -120,10 +118,10 @@ export function OverdueFields({
 }: OverdueFieldsProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <LabelRow label="notify when overdue" tag={tagFor?.("overdue")} />
+      <LabelRow label="tell me when it's overdue" tag={tagFor?.("overdue")} />
       <span className={HINT}>alert when an item passes its deadline and isn&apos;t done</span>
       <Toggle
-        label="notify when overdue"
+        label="tell me when it's overdue"
         value={notifyWhenOverdue}
         onChange={onNotifyWhenOverdueChange}
         disabled={disabled}

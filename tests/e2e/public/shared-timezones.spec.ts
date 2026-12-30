@@ -102,7 +102,7 @@ test("a bucket shared across timezones says where everyone is", async ({ page, b
   );
 
   await page.getByRole("button", { name: "notifications", exact: true }).click();
-  await expect(field(settingsDialog(page), "remind at")).toContainText(
+  await expect(field(settingsDialog(page), "all-day items ring at")).toContainText(
     "each person gets this on their own clock"
   );
 });
@@ -112,8 +112,8 @@ test("a bucket on one clock doesn't mention clocks in its rules", async ({ page 
   await createAndSelectBucket(page, uniqueName("solo"));
   const settings = await openSettings(page);
   await switchTab(settings, "notifications");
-  const remindAt = field(settings, "remind at");
-  await expect(remindAt).toContainText("when items with a date but no time remind you");
+  const remindAt = field(settings, "all-day items ring at");
+  await expect(remindAt).toContainText("for items with a date but no time");
   await expect(remindAt).not.toContainText("each person gets this on their own clock");
   await closeDialog(settings);
 
