@@ -5,7 +5,7 @@ import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { Mutation } from "@heycapy/core/sync/protocol";
-import type { Draft } from "@/item-form/draft";
+import { neededFields, type Draft } from "@/item-form/draft";
 import { draftOf, editError, editPatch } from "@/item-form/edit";
 import type { Person } from "@/item-form/people";
 import { withAssigned, withTitle } from "@/item-form/title";
@@ -134,5 +134,24 @@ describe("editError", () => {
     const filled = item({ properties: '{"price":5}' });
     expect(errorFor(filled, { properties: { price: undefined } })).toBe("Price is required");
     expect(errorFor(filled, { properties: { price: 6 } })).toBeNull();
+  });
+});
+
+describe("the bucket's own fields", () => {
+  const field = (key: string, required = false): FieldDef => ({
+    key,
+    label: key,
+    type: "text",
+    validation: { required },
+  });
+  const fields = [field("price"), field("plan"), field("paid"), field("card", true)];
+
+  it("are shown when filled in or required, in the bucket's order", () => {
+    expect(neededFields(fields, {})).toEqual(["card"]);
+    expect(neededFields(fields, { paid: false, price: 0, plan: "  " })).toEqual([
+      "price",
+      "paid",
+      "card",
+    ]);
   });
 });

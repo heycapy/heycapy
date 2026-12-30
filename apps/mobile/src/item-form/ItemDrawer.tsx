@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_TITLE_MAX_LENGTH } from "@heycapy/core/items/constants";
 import { parseFields } from "@heycapy/core/rules/parse";
+import type { FieldDef } from "@heycapy/core/rules/schemas";
 import type { WireReminderSettings } from "@heycapy/core/sync/wire";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import { bucketColor } from "@/buckets/color";
@@ -20,7 +21,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { DetailInput, type InputId } from "./DetailInput";
 import { DetailButton, DetailRow } from "./DetailRow";
 import { detailsOf } from "./details";
-import type { Draft } from "./draft";
+import { neededFields, type Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
 import { isMenu, menuOf, type CustomId, type MenuId } from "./menus";
 import { MissedAlarm } from "./MissedAlarm";
@@ -75,6 +76,12 @@ export function ItemDrawer({
   const { bottom } = useSafeAreaInsets();
   const [open, setOpen] = useState<InputId | null>(null);
   const [repeating, setRepeating] = useState(false);
+  const fields = parseFields(bucket.fieldSchema);
+  // Picked once, so a field that is emptied doesn't go away while it is being changed
+  const [needed] = useState(() => neededFields(fields, draft.properties));
+  const [more, setMore] = useState(false);
+  const isShown = ({ key }: FieldDef) => more || needed.includes(key);
+  const hidden = fields.filter((field) => !isShown(field));
   const zone = clockFor(people, draft.assigned);
   const theirs = otherClock(people, draft.assigned);
   const now = new Date();
@@ -169,6 +176,20 @@ export function ItemDrawer({
       <Group>
         {rows.map((detail) => {
           const { id } = detail;
+          if (id === "more" && hidden.length > 0) {
+            const names = hidden.map(({ label }) => label).join(", ");
+            return (
+              <DetailButton
+                key={id}
+                detail={{ ...detail, value: names }}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  onExpand();
+                  setMore(true);
+                }}
+              />
+            );
+          }
           if (!isMenu(id)) return null;
           if (id === "repeat" && HAS_REPEAT_SHEET) {
             return (
@@ -210,7 +231,7 @@ export function ItemDrawer({
       />
       <MissedAlarm clock={missed} />
       {draft.urgent && draft.due && yours && <UrgentNote />}
-      <FieldRows fields={parseFields(bucket.fieldSchema)} draft={draft} onChange={onChange} />
+      <FieldRows fields={fields.filter(isShown)} draft={draft} onChange={onChange} />
       {onDelete && (
         <Group>
           <Pressable

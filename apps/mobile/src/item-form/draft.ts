@@ -82,6 +82,14 @@ export const filledIn = (properties: Record<string, unknown>): Record<string, un
       .filter(([, value]) => !isBlank(value))
   );
 
+// The keys of what an item can't be shown without, the other fields wait behind "more details"
+export function neededFields(fields: FieldDef[], properties: Record<string, unknown>): string[] {
+  const filled = filledIn(properties);
+  return fields
+    .filter(({ key, validation }) => key in filled || validation?.required)
+    .map(({ key }) => key);
+}
+
 // The title without the words that set the date and the repeat
 export function titleOf({ title, dueBefore, repeatTyped }: Draft): string {
   const repeat = repeatTyped ? findTitleRepeat(title) : null;
