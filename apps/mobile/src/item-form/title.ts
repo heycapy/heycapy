@@ -98,10 +98,20 @@ export const withAssigned = (draft: Draft, people: Person[], assigned: Assigned,
   );
 
 // People and fields belong to a bucket, so those start again in the next one
-export const withBucketChanged = (draft: Draft, people: Person[], next: Person[], now: Date) =>
-  onClock(
+// `due` is the new bucket's usual date, for a draft that has none of its own
+export function withBucketChanged(
+  draft: Draft,
+  people: Person[],
+  next: Person[],
+  due: When,
+  now: Date
+): Draft {
+  const zone = clockFor(next, null);
+  const moved = onClock(
     { ...draft, assigned: null, properties: {} },
     clockFor(people, draft.assigned),
-    clockFor(next, null),
+    zone,
     now
   );
+  return withFreshDay(moved, due, zone, now);
+}

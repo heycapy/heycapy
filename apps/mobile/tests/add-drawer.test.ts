@@ -109,18 +109,32 @@ describe("moving a new item to another bucket", () => {
       assigned: [1],
       properties: { price: 3 },
     });
-    expect(withBucketChanged(before, people, [you], NOON)).toEqual({
+    expect(withBucketChanged(before, people, [you], "2026-12-30", NOON)).toEqual({
       ...before,
       assigned: null,
       properties: {},
     });
   });
 
+  it("takes the new bucket's usual date, unless one was typed", () => {
+    const moved = (title: string) =>
+      withBucketChanged(
+        withTitle(draft({ due: "2026-12-27" }), title, ZONE, NOON),
+        [you],
+        [you],
+        "2026-12-30",
+        NOON
+      );
+    expect(moved("call").due).toBe("2026-12-30");
+    expect(moved("call tomorrow").due).toBe("2026-12-28T03:30:00.000Z");
+    expect(moved("call tomorrow").dueBefore).toBe("2026-12-30");
+  });
+
   it("reads the time on your clock again when it was for someone elsewhere", () => {
     // 5 pm in London
     const theirs = withTitle(draft({ assigned: [2] }), "call friday 5pm", sam.timezone, NOON);
     expect(theirs.due).toBe("2027-01-01T17:00:00.000Z");
-    const moved = withBucketChanged(theirs, people, [you], NOON);
+    const moved = withBucketChanged(theirs, people, [you], "2026-12-30", NOON);
     expect(moved.due).toBe("2027-01-01T11:30:00.000Z");
   });
 });

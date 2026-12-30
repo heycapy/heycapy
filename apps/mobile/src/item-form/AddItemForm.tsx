@@ -70,7 +70,8 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
   function moveTo(next: SyncedBucket) {
     if (next.id !== bucket.id) {
       const nextPeople = peopleIn(records, next.id, userId);
-      keep(withBucketChanged(draft, people, nextPeople, new Date()), next);
+      const { due } = newDraft(next, from === "today");
+      keep(withBucketChanged(draft, people, nextPeople, due, new Date()), next);
       setAdded("");
     }
     setPanel(null);

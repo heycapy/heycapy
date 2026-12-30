@@ -24,7 +24,7 @@ export default function Add() {
     <AddItemForm
       records={snapshot.records}
       from={fromToday ? TODAY : first.id}
-      buckets={fromToday ? writable : [first]}
+      buckets={writable}
       first={first}
       onClose={close}
     />
