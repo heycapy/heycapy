@@ -99,6 +99,29 @@ export function AddDrawer({
     if (more) close();
   }
 
+  const picksWhen = panel === "calendar" || panel === "clock";
+  // No keyboard insets here: the sheet itself moves above the keyboard
+  const input = panel !== null && (
+    <ScrollView
+      key={panel}
+      nestedScrollEnabled
+      keyboardShouldPersistTaps="handled"
+      style={{ maxHeight: height * PANEL_HEIGHT }}
+      contentContainerStyle={styles.panel}
+    >
+      <DetailInput
+        id={panel}
+        bucket={bucket}
+        people={people}
+        draft={draft}
+        zone={zone}
+        timeOf={timeOf}
+        onChange={onChange}
+        onClose={close}
+      />
+    </ScrollView>
+  );
+
   return (
     <View
       // An iPhone's sheet stretches a scroll view over all of itself when no real view is around it
@@ -152,13 +175,14 @@ export function AddDrawer({
         <WhenTools
           value={draft.due}
           zone={zone}
-          open={panel === "calendar" || panel === "clock" ? panel : null}
+          open={picksWhen ? panel : null}
           onOpen={toggle}
           onChange={(due) => onChange(withPickedDue(draft, due, zone))}
         >
           {draft.due !== "" && <UrgentSwitch on={draft.urgent} onChange={setUrgent} />}
         </WhenTools>
       )}
+      {picksWhen && input}
       <View style={styles.tools}>
         <AddTools
           buckets={buckets}
@@ -189,27 +213,7 @@ export function AddDrawer({
           )}
         </Pressable>
       </View>
-      {/* No keyboard insets here: the sheet itself moves above the keyboard */}
-      {panel !== null && (
-        <ScrollView
-          key={panel}
-          nestedScrollEnabled
-          keyboardShouldPersistTaps="handled"
-          style={{ maxHeight: height * PANEL_HEIGHT }}
-          contentContainerStyle={styles.panel}
-        >
-          <DetailInput
-            id={panel}
-            bucket={bucket}
-            people={people}
-            draft={draft}
-            zone={zone}
-            timeOf={timeOf}
-            onChange={onChange}
-            onClose={close}
-          />
-        </ScrollView>
-      )}
+      {!picksWhen && input}
     </View>
   );
 }
