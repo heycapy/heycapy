@@ -1,11 +1,13 @@
+import { z } from "zod";
 import { requireV1Session } from "@/lib/auth/v1-session";
 import { checkSyncRate } from "@/lib/sync/rate-limit";
 import type { ActionResult } from "@/types/result";
 import { getChannelSetup } from "./channel-setup";
 
+export const AppId = z.coerce.number().int().positive();
 export const invalidRequest = () => Response.json({ error: "Invalid request" }, { status: 400 });
 const refused = (error: string) => Response.json({ error }, { status: 400 });
-const NO_STORE = { headers: { "cache-control": "no-store" } };
+export const NO_STORE = { headers: { "cache-control": "no-store" } };
 
 export async function requireSettingsCall(
   request: Request

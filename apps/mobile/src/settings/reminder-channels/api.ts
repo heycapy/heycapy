@@ -42,6 +42,11 @@ export const channelCalls = {
     body: appBody(draft),
     answer: ChannelSetup,
   }),
+  appSecret: (id: number): ServerCall<{ secret: string }> => ({
+    path: `${path}/apps/${id}/secret`,
+    method: "GET",
+    answer: z.object({ secret: z.string() }),
+  }),
   removeApp: (id: number): ServerCall<ChannelSetup> => ({
     path: `${path}/apps/${id}`,
     method: "DELETE",

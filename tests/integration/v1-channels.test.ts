@@ -9,6 +9,7 @@ import {
   DELETE as removeApp,
   PUT as changeApp,
 } from "@/app/api/v1/settings/channels/apps/[id]/route";
+import { GET as appSecret } from "@/app/api/v1/settings/channels/apps/[id]/secret/route";
 import {
   DELETE as disconnect,
   POST as connect,
@@ -18,6 +19,7 @@ import { issueApiToken } from "@/lib/auth/api-tokens";
 import { decryptValue } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { bucketMembers, userSettings } from "@/lib/db/schema";
+import { userWebhooks } from "@/lib/notifications/outgoing-webhooks";
 import { patchReminderSettings } from "@/lib/notifications/reminder-settings";
 import {
   resetSchedulerEnvironment,
@@ -76,7 +78,7 @@ async function phone(settings: Partial<typeof userSettings.$inferInsert> = {}) {
       headers: { authorization: `Bearer ${token}` },
       ...(body !== undefined && { body: JSON.stringify(body) }),
     });
-  const params = (id: number) => ({ params: Promise.resolve({ id: String(id) }) });
+  const params = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) });
   const read = async (response: Response) => {
     const answer = (await response.json()) as ChannelSetup & { error: string };
     expect(response.status, answer.error).toBe(200);
@@ -106,6 +108,7 @@ async function phone(settings: Partial<typeof userSettings.$inferInsert> = {}) {
     },
     add: (body: unknown) => addApp(call("POST", body)),
     change: (id: number, body: unknown) => changeApp(call("PUT", body), params(id)),
+    secret: (id: number | string) => appSecret(call("GET"), params(id)),
     remove: (id: number) => removeApp(call("DELETE"), params(id)),
     connect: () => connect(call("POST")),
     disconnect: async () => read(await disconnect(call("DELETE"))),
@@ -292,6 +295,19 @@ describe("other apps", () => {
     expect((await other.setup()).apps).toEqual([]);
   });
 
+  it("give their secret to their owner only, and never with the rest", async () => {
+    const [me, other] = [await phone(), await phone()];
+    const { apps } = await me.read(await me.add(home()));
+    const [{ id }] = apps;
+    const [{ secret }] = await userWebhooks(me.userId);
+    const answer = await me.secret(id);
+    expect(await answer.json()).toEqual({ secret });
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    expect(JSON.stringify(await me.setup())).not.toContain(secret);
+    expect((await other.secret(id)).status).toBe(404);
+    expect((await me.secret("nope")).status).toBe(400);
+  });
+
   it("say what is wrong with them", async () => {
     const me = await phone();
     const refusal = async (body: unknown) =>
@@ -318,8 +334,9 @@ it("needs a valid sign-in", async () => {
     connect(anonymous()),
     disconnect(anonymous()),
     addApp(anonymous()),
+    appSecret(anonymous(), context),
     changeApp(anonymous(), context),
     removeApp(anonymous(), context),
   ]);
-  expect(answers.map(({ status }) => status)).toEqual(Array(8).fill(401));
+  expect(answers.map(({ status }) => status)).toEqual(Array(9).fill(401));
 });

@@ -5,12 +5,9 @@ import { Text } from "@/components/Text";
 import { TextField } from "@/components/TextField";
 import { FormRow } from "@/item-form/FormRow";
 import { channelCalls, type AppDraft } from "../reminder-channels/api";
+import { AppSecret } from "../reminder-channels/AppSecret";
 import { useLoadedChannels } from "../reminder-channels/ChannelsProvider";
-import {
-  ADDRESS_MAX_LENGTH,
-  APP_NAME_MAX_LENGTH,
-  CHANNEL_NOTES,
-} from "../reminder-channels/constants";
+import { ADDRESS_MAX_LENGTH, APP_NAME_MAX_LENGTH } from "../reminder-channels/constants";
 import { SaveOrTest } from "../reminder-channels/SaveOrTest";
 import { ROW } from "../row";
 import { Rows } from "../Rows";
@@ -72,9 +69,9 @@ function AppForm({ saved, onLeave }: { saved: ChannelApp | undefined; onLeave: (
           onChangeText={(next) => set({ url: next })}
         />
       </FormRow>
-      {saved && !changed && (
+      {saved?.chat && !changed && (
         <Text size="small" color="mutedForeground">
-          {saved.chat ? `sent as a normal ${saved.chat} message.` : CHANNEL_NOTES.secret}
+          sent as a normal {saved.chat} message.
         </Text>
       )}
       <Rows>
@@ -86,6 +83,7 @@ function AppForm({ saved, onLeave }: { saved: ChannelApp | undefined; onLeave: (
         onSave={saveApp}
         target={saved && { app: saved.id }}
       />
+      {saved && !saved.chat && !changed && <AppSecret app={saved.id} />}
       {saved && (
         <Pressable
           accessibilityRole="button"
