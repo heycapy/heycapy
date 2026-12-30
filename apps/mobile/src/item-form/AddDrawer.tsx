@@ -31,8 +31,7 @@ import { MissedAlarm } from "./MissedAlarm";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
 import { missedAlarm, remindsYou, reminderTimes } from "./reminder-times";
-import { sentTitle, withoutSent, type SentTitle } from "./sent-title";
-import { withPickedDue, withTitle } from "./title";
+import { withPickedDue } from "./title";
 import { cityOf } from "./when";
 import { UrgentSwitch } from "./UrgentSwitch";
 import { useUrgentSwitch } from "./use-urgent-switch";
@@ -57,6 +56,7 @@ type AddDrawerProps = {
   onOpen: (panel: InputId | null) => void;
   onMore: (shown: boolean) => void;
   onAdd: () => void;
+  onTitle: (typed: string) => void;
   // Adds it and goes on with another
   onNext: () => void;
 };
@@ -73,6 +73,7 @@ export function AddDrawer({
   busy,
   added,
   onChange,
+  onTitle,
   onMove,
   onOpen,
   onMore,
@@ -96,23 +97,10 @@ export function AddDrawer({
   // They need the room of the day and the time, and give it back to a panel
   const showFields = more && panel === null && fields.length > 0;
   const title = useRef<TextInputInstance>(null);
-  const sent = useRef<SentTitle | null>(null);
 
   // Back to typing once what took the keyboard's place is done
   const close = () => title.current?.focus();
   const toggle = (id: InputId) => (panel === id ? close() : onOpen(id));
-
-  function type(typed: string) {
-    const now = new Date();
-    const left = withoutSent(typed, draft.title, sent.current, now.getTime());
-    sent.current = left.sent;
-    onChange(withTitle(draft, left.text, zone, now));
-  }
-
-  function next() {
-    sent.current = draft.title ? sentTitle(draft.title, Date.now()) : null;
-    onNext();
-  }
 
   function toggleMore() {
     onMore(!more);
@@ -152,7 +140,7 @@ export function AddDrawer({
         ref={title}
         accessibilityLabel="title"
         value={draft.title}
-        onChangeText={type}
+        onChangeText={onTitle}
         onFocus={() => onOpen(null)}
         placeholder={added ? `added “${added}”` : `add to ${bucket.name}`}
         placeholderTextColor={colors.mutedForeground}
@@ -161,7 +149,7 @@ export function AddDrawer({
         autoFocus
         returnKeyType="next"
         submitBehavior="submit"
-        onSubmitEditing={next}
+        onSubmitEditing={onNext}
         style={[styles.title, font.strong]}
       />
       <NotesInput

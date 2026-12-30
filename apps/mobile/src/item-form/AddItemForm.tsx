@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AccessibilityInfo, Keyboard } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { StoredRecord } from "@heycapy/core/sync/types";
@@ -11,7 +11,8 @@ import { dropDraft, keepDraft, readDraft, type AddedFrom } from "./drafts";
 import type { InputId } from "./DetailInput";
 import { newItemId } from "./item-id";
 import { clockFor, peopleIn } from "./people";
-import { withBucketChanged, withFreshDay } from "./title";
+import { sentTitle, withoutSent, type SentTitle } from "./sent-title";
+import { withBucketChanged, withFreshDay, withTitle } from "./title";
 import { withUrgentTime } from "./urgent-time";
 
 type AddItemFormProps = {
@@ -38,6 +39,9 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     const opened = withFreshDay(kept.draft, fresh.due, zone, now);
     return withUrgentTime(kept.draft, opened, { bucket, people, now });
   });
+  // What was typed last. A key can come before the one before it is drawn, when `draft` is behind
+  const latest = useRef(draft);
+  const sent = useRef<SentTitle | null>(null);
   const [panel, setPanel] = useState<InputId | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
@@ -45,15 +49,24 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
   const [added, setAdded] = useState("");
 
   function keep(changed: Draft, nextBucket: SyncedBucket) {
-    const next = withUrgentTime(draft, changed, {
+    const next = withUrgentTime(latest.current, changed, {
       bucket: nextBucket,
       people: peopleIn(records, nextBucket.id, userId),
       now: new Date(),
     });
+    latest.current = next;
     setDraft(next);
     setBucketId(nextBucket.id);
     setError("");
     keepDraft(userId, from, { bucketId: nextBucket.id, draft: next });
+  }
+
+  function type(typed: string) {
+    const now = new Date();
+    const { title, assigned } = latest.current;
+    const left = withoutSent(typed, title, sent.current, now.getTime());
+    sent.current = left.sent;
+    keep(withTitle(latest.current, left.text, clockFor(people, assigned), now), bucket);
   }
 
   function open(next: InputId | null) {
@@ -71,15 +84,17 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     if (next.id !== bucket.id) {
       const nextPeople = peopleIn(records, next.id, userId);
       const { due } = newDraft(next, from === "today");
-      keep(withBucketChanged(draft, people, nextPeople, due, new Date()), next);
+      keep(withBucketChanged(latest.current, people, nextPeople, due, new Date()), next);
       setAdded("");
     }
     setPanel(null);
   }
 
   function startNext() {
-    const title = titleOf(draft);
-    setDraft(newDraft(bucket, from === "today"));
+    const title = titleOf(latest.current);
+    sent.current = sentTitle(latest.current.title, Date.now());
+    latest.current = newDraft(bucket, from === "today");
+    setDraft(latest.current);
     dropDraft(userId, from);
     setAdded(title);
     setError("");
@@ -90,22 +105,23 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
 
   async function add({ another }: { another: boolean }) {
     if (saving) return;
-    if (another && isUnwritten(draft)) return onClose();
-    const built = buildItem(bucket, draft, people, newItemId());
+    const written = latest.current;
+    if (another && isUnwritten(written)) return onClose();
+    const built = buildItem(bucket, written, people, newItemId());
     if (!built.ok) {
       setError(built.error);
       // The bucket's own fields are in there
       if (built.error !== TITLE_MISSING) showMore(true);
       return;
     }
-    setSaving(true);
     // Before it is saved, so what is typed meanwhile goes to the next one
     if (another) startNext();
+    else setSaving(true);
     const saved = await change(built.mutation);
     setSaving(false);
     if (!saved) {
       if (another) {
-        keep(draft, bucket);
+        keep(written, bucket);
         setAdded("");
       }
       return setError(SAVE_FAILED);
@@ -127,7 +143,8 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
       error={error}
       busy={saving}
       added={added}
-      onChange={(changed) => keep({ ...draft, ...changed }, bucket)}
+      onChange={(changed) => keep({ ...latest.current, ...changed }, bucket)}
+      onTitle={type}
       onMove={moveTo}
       onOpen={open}
       onMore={showMore}
