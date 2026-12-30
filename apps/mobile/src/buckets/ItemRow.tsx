@@ -55,8 +55,9 @@ type ItemRowProps = {
   // Both left out in a bucket that is view only
   onTick?: () => void;
   onEdit?: () => void;
-  // What a swipe and dragging do, for a screen reader
+  // What swipes and dragging do, for a screen reader
   onMove?: () => void;
+  onDelete?: () => void;
   onUp?: () => void;
   onDown?: () => void;
 };
@@ -74,6 +75,7 @@ export function ItemRow({
   onTick,
   onEdit,
   onMove,
+  onDelete,
   onUp,
   onDown,
 }: ItemRowProps) {
@@ -125,6 +127,7 @@ export function ItemRow({
     { name: "move", label: "move to another time", run: onMove },
     { name: "up", label: "move up", run: onUp },
     { name: "down", label: "move down", run: onDown },
+    { name: "delete", label: "delete", run: onDelete },
   ].filter(({ run }) => run);
 
   return (

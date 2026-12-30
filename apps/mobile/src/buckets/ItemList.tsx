@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { Keyboard, RefreshControl, StyleSheet, View } from "react-native";
+import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { movedReminderAt } from "@heycapy/core/reminders/later";
@@ -17,7 +18,7 @@ import { ItemRow } from "./ItemRow";
 import { canChange, isOpen, type ListedItem } from "./items";
 import { membersByBucket, othersFor } from "./others";
 import { shownFields } from "./shown-fields";
-import { SwipeToMove } from "./SwipeToMove";
+import { SwipeRow } from "./SwipeRow";
 import { UndoBar } from "./UndoBar";
 import { useItemOrder } from "./useItemOrder";
 
@@ -46,7 +47,7 @@ export function ItemList({
   const { theme } = useTheme();
   const { colors } = theme;
   const { refresh, userId } = useSync();
-  const { snapshot, toggle, settleItem } = useItemActions();
+  const { snapshot, toggle, remove, settleItem } = useItemActions();
   const { ordered, drop } = useItemOrder(items, only);
   const router = useRouter();
   const members = useMemo(() => membersByBucket(snapshot?.records ?? []), [snapshot?.records]);
@@ -54,10 +55,18 @@ export function ItemList({
     const buckets = new Map(items.map(({ bucket }) => [bucket.id, bucket]));
     return new Map([...buckets].map(([id, { fieldSchema }]) => [id, parseFields(fieldSchema)]));
   }, [items]);
+  const swiped = useRef<SwipeableMethods>(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Only one at a time shows its delete
+  function closeSwiped(next: SwipeableMethods | null = null) {
+    if (swiped.current !== next) swiped.current?.close();
+    swiped.current = next;
+  }
 
   async function open(pathname: "/edit" | "/move", item: SyncedItem) {
     Keyboard.dismiss();
+    closeSwiped();
     // The drawer starts from what is kept on the phone
     await settleItem(item.id);
     router.push({ pathname, params: { bucket: item.bucketId, item: item.id } });
@@ -77,10 +86,13 @@ export function ItemList({
         nestedScrollEnabled={inDrawer}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        onScrollBeginDrag={() => closeSwiped()}
         renderRow={({ item, bucket }, index) => {
-          const swipes = canChange(bucket) && isOpen(item);
+          const changes = canChange(bucket);
+          const onMove = changes && isOpen(item) ? () => void open("/move", item) : undefined;
+          const onDelete = changes ? () => void remove(item) : undefined;
           return (
-            <SwipeToMove onSwipe={swipes ? () => void open("/move", item) : undefined}>
+            <SwipeRow onSwipe={closeSwiped} onMove={onMove} onDelete={onDelete}>
               <ItemRow
                 item={item}
                 color={bucketColor(theme, bucket.colorIndex)}
@@ -101,15 +113,16 @@ export function ItemList({
                   now
                 )}
                 line={index < ordered.length - 1}
-                onTick={canChange(bucket) ? () => void toggle(item) : undefined}
-                onEdit={canChange(bucket) ? () => void open("/edit", item) : undefined}
-                onMove={swipes ? () => void open("/move", item) : undefined}
+                onTick={changes ? () => void toggle(item) : undefined}
+                onEdit={changes ? () => void open("/edit", item) : undefined}
+                onMove={onMove}
+                onDelete={onDelete}
                 onUp={drop && index > 0 ? () => drop(item.id, index - 1) : undefined}
                 onDown={
                   drop && index < ordered.length - 1 ? () => drop(item.id, index + 1) : undefined
                 }
               />
-            </SwipeToMove>
+            </SwipeRow>
           );
         }}
         refreshControl={
