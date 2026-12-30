@@ -46,7 +46,7 @@ export function remindItemAt(
       .run();
     refreshItemReminders(tx, [itemId]);
 
-    // Quiet hours or "remind at" can push the ping later than asked
+    // Quiet hours can push the ping later than asked
     const refreshed = tx
       .select({ reminder: itemReminders.nextReminderAt, overdue: itemReminders.nextOverdueAt })
       .from(itemReminders)

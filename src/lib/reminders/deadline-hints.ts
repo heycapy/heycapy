@@ -93,13 +93,8 @@ export async function deadlineHints(
       userQuietHours: own,
     };
     const first = nextDeadlineReminder(inputs);
-    const unheld = nextDeadlineReminder({
-      ...inputs,
-      rules: { ...rules, quietHours: null },
-      userQuietHours: null,
-    });
     const dueBy = timed ? deadline : overdueFrom(deadline, deadlineTimezone, timezone);
-    const heldPastDeadline = !!first && !!unheld && unheld <= dueBy && first > dueBy;
+    const heldPastDeadline = !!first && first > dueBy;
     if (!atNight && !quiet && !heldPastDeadline) return [];
     return [
       {

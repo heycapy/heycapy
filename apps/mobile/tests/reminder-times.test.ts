@@ -27,7 +27,7 @@ describe("when a reminder goes out", () => {
 
   it("counts an all-day item from its reminder time", () => {
     expect(textOf(0, { due: "2026-12-30" })).toBe("at 9 am");
-    expect(textOf(60, { due: "2026-12-30" }, '{"notifyAt":"10:30"}')).toBe("at 10:30 am");
+    expect(textOf(60, { due: "2026-12-30" }, '{"notifyAt":"10:30"}')).toBe("at 9:30 am");
   });
 
   it("waits for the quiet hours to end", () => {

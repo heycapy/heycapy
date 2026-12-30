@@ -90,18 +90,35 @@ describe("nextDeadlineReminder", () => {
     );
   });
 
-  it("holds reminders until the 'remind at' time of that day", () => {
-    const early = inputs({
-      deadline: new Date("2026-06-10T10:00:00Z"),
-      rules: { notifyAt: "09:00" },
-    });
-    expect(iso(nextDeadlineReminder(early))).toBe("2026-06-10T13:00:00.000Z");
+  it("sends a timed item's reminder at its own time, whatever 'remind at' says", () => {
+    const rules = { notifyAt: "18:00" };
+    expect(iso(nextDeadlineReminder(inputs({ rules })))).toBe("2026-06-10T13:00:00.000Z");
+    expect(iso(nextDeadlineReminder(inputs({ rules, reminderOffsets: [60] })))).toBe(
+      "2026-06-10T12:00:00.000Z"
+    );
+  });
 
-    const late = inputs({
-      deadline: new Date("2026-06-10T22:00:00Z"),
-      rules: { notifyAt: "09:00" },
+  it("counts an all-day item's early reminder back from 'remind at'", () => {
+    const allDay = inputs({
+      deadline: new Date("2026-06-10T04:00:00Z"),
+      rules: { notifyAt: "18:00" },
+      reminderOffsets: [60, 0],
     });
-    expect(iso(nextDeadlineReminder(late))).toBe("2026-06-10T22:00:00.000Z");
+    expect(iso(nextDeadlineReminder(allDay))).toBe("2026-06-10T21:00:00.000Z");
+    const hourBefore = new Date("2026-06-10T21:00:00Z");
+    expect(iso(nextDeadlineReminder({ ...allDay, notifiedAt: hourBefore }))).toBe(
+      "2026-06-10T22:00:00.000Z"
+    );
+  });
+
+  it("sends a snoozed reminder when it was asked for, before 'remind at' too", () => {
+    const snoozed = inputs({
+      deadline: new Date("2026-06-10T04:00:00Z"),
+      rules: { notifyAt: "18:00" },
+      notifiedAt: new Date("2026-06-10T22:00:00Z"),
+      remindNotBefore: new Date("2026-06-11T13:00:00Z"),
+    });
+    expect(iso(nextDeadlineReminder(snoozed))).toBe("2026-06-11T13:00:00.000Z");
   });
 
   it("moves reminders out of overnight quiet hours", () => {
@@ -122,9 +139,9 @@ describe("nextDeadlineReminder", () => {
     expect(iso(nextDeadlineReminder(lunch))).toBe("2026-06-10T17:00:00.000Z");
   });
 
-  it("satisfies 'remind at' and quiet hours together", () => {
+  it("holds an all-day item's 'remind at' until quiet hours are over", () => {
     const both = inputs({
-      deadline: new Date("2026-06-10T10:00:00Z"), // 06:00 local
+      deadline: new Date("2026-06-10T04:00:00Z"),
       rules: { notifyAt: "08:00", quietHours: { from: "22:00", to: "09:30" } },
     });
     expect(iso(nextDeadlineReminder(both))).toBe("2026-06-10T13:30:00.000Z");
@@ -270,7 +287,7 @@ describe("your own quiet hours", () => {
     expect(iso(nextDeadlineReminder(early))).toBe("2026-06-10T12:00:00.000Z");
   });
 
-  it("hold overdue alerts too, but 'remind at' stays a reminder-only rule", () => {
+  it("hold overdue alerts too, but 'remind at' changes nothing for a timed item", () => {
     // due 22:00 local, overdue alert straight away → held to 07:00, not to "remind at" 09:00
     const overdue = inputs({
       deadline: new Date("2026-06-11T02:00:00Z"),

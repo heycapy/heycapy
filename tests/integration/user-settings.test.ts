@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as AIModule from "@/lib/ai";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { userSettings } from "@/lib/db/schema";
+import { items, userSettings } from "@/lib/db/schema";
 import {
   getUserSettingsAction,
   saveTimezoneIfDefaultAction,
@@ -433,11 +433,12 @@ describe("a browser on another clock than the saved one", () => {
       notifyAt: "09:00",
     });
     const itemId = await seedItem(userId, bucketId, {
-      deadline: new Date("2026-03-12T05:00:00Z"),
+      deadline: new Date("2026-03-11T18:30:00Z"),
       reminderOffsets: [0],
     });
-    // 10:30 in India, 05:00 in London, where "remind at 09:00" holds it back
-    expect((await reminderOf(itemId)).nextReminderAt).toEqual(new Date("2026-03-12T05:00:00Z"));
+    db.update(items).set({ deadlineTimezone: "Asia/Kolkata" }).where(eq(items.id, itemId)).run();
+    // All day on the 12th, so 09:00 in India and then 09:00 in London
+    expect((await reminderOf(itemId)).nextReminderAt).toEqual(new Date("2026-03-12T03:30:00Z"));
 
     expect(await switchTimezoneAction("Mars/Olympus")).toEqual({
       ok: false,

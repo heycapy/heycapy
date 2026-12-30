@@ -103,8 +103,8 @@ const SETTING_PROPERTIES = {
   remind_at: {
     type: ["string", "null"],
     description:
-      "Time of day ('HH:MM', 24-hour) for items without a time; the bucket also never reminds earlier " +
-      "than it. null for none.",
+      "Time of day ('HH:MM', 24-hour) all-day items are reminded at. Items with a time of their own " +
+      "ignore it. null for the usual 09:00.",
   },
   deadline_repeat: {
     type: "string",

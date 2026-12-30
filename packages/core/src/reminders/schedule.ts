@@ -79,24 +79,8 @@ export function afterQuietHours(
   return result;
 }
 
-function quietWindows(i: ReminderInputs): QuietHours[] {
-  return [i.rules.quietHours, i.userQuietHours].filter((w): w is QuietHours => !!w);
-}
-
-// "Notify at" and every quiet window, until none of them moves the time any more
-function applyDeliveryWindow(date: Date, i: ReminderInputs, useNotifyAt: boolean): Date {
-  const notifyAt = useNotifyAt && i.rules.notifyAt ? parseClock(i.rules.notifyAt) : null;
-  let result = date;
-  for (let jump = 0; jump < MAX_DELIVERY_WINDOW_JUMPS; jump++) {
-    const start = result.getTime();
-    if (notifyAt !== null && minutesOfDay(toLocal(result, i.timezone)) < notifyAt) {
-      result = atLocalClock(result, notifyAt, i.timezone);
-    }
-    result = outsideQuietHours(result, quietWindows(i), i.timezone);
-    if (result.getTime() === start) break;
-  }
-  return result;
-}
+const outOfQuietHours = (date: Date, i: ReminderInputs): Date =>
+  afterQuietHours(date, [i.rules.quietHours, i.userQuietHours], i.timezone);
 
 // The moment a reminder aims at: the deadline, or for an all-day item a time on that date on the recipient's clock
 export function reminderBase(
@@ -147,7 +131,7 @@ export function nextDeadlineReminder(i: ReminderInputs): Date | null {
   const asked = askedReminder(i);
   // Once it is overdue the overdue alert goes out at that time, and this would be a second one
   if (asked && !(i.notifyWhenOverdue && firstOverdueAlert(i) <= asked)) {
-    return applyDeliveryWindow(asked, i, true);
+    return outOfQuietHours(asked, i);
   }
   const notifiedAt = asked ?? i.notifiedAt;
   // Reminders that fell due before the last one went out are dropped: one ping, not a burst
@@ -162,7 +146,7 @@ export function nextDeadlineReminder(i: ReminderInputs): Date | null {
     return null;
   }
 
-  return applyDeliveryWindow(notBefore(due, i.remindNotBefore), i, true);
+  return outOfQuietHours(notBefore(due, i.remindNotBefore), i);
 }
 
 export function nextOverdueAlert(i: ReminderInputs): Date | null {
@@ -177,7 +161,7 @@ export function nextOverdueAlert(i: ReminderInputs): Date | null {
     return null;
   }
 
-  return applyDeliveryWindow(notBefore(due, i.remindNotBefore), i, false);
+  return outOfQuietHours(notBefore(due, i.remindNotBefore), i);
 }
 
 export function remindAgainAt(notifiedAt: Date | null, at: Date, now: Date) {

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SessionModule from "@/lib/auth/session";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { buckets, users, userSettings } from "@/lib/db/schema";
+import { users, userSettings } from "@/lib/db/schema";
 import { deadlineHintsAction } from "@/app/(app)/member-actions";
 import {
   resetSchedulerEnvironment,
@@ -72,26 +72,6 @@ describe("hints for a deadline being edited", () => {
       ok: true,
       hints: [
         { name: `sam_${sam}`, isYou: false, night: false, quiet: true, heldPastDeadline: true },
-      ],
-    });
-  });
-
-  it("doesn't blame quiet hours when remind-at already puts the reminder after it's due", async () => {
-    const { sam, bucketId } = await sharedBucket();
-    await db
-      .update(buckets)
-      .set({
-        notificationsRules: JSON.stringify({
-          medium: ["telegram"],
-          repeat: "once",
-          notifyAt: "10:00",
-        }),
-      })
-      .where(eq(buckets.id, bucketId));
-    expect(await deadlineHintsAction(bucketId, draft(ONE_PM_INDIA))).toEqual({
-      ok: true,
-      hints: [
-        { name: `sam_${sam}`, isYou: false, night: false, quiet: true, heldPastDeadline: false },
       ],
     });
   });

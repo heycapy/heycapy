@@ -76,8 +76,8 @@ export function WhenToRemindFields({
       <div className="flex flex-col gap-1.5">
         <LabelRow label="remind at" tag={tagFor?.("notifyAt")} />
         <span className={HINT}>
-          all-day items are reminded at this time, and nothing from the bucket arrives earlier in
-          the day
+          when items with a date but no time remind you, 9:00 am if you leave it empty. items with a
+          time of their own always go by that
           {clocksDiffer && " · each person gets this on their own clock"}
         </span>
         <TimePicker value={notifyAt} onChange={onNotifyAtChange} disabled={disabled} />
