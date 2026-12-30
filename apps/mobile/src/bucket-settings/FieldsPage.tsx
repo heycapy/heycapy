@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { Reorder, ReorderScroll } from "@/components/Reorder";
 import { Text } from "@/components/Text";
@@ -7,14 +7,13 @@ import { useArranging } from "@/buckets/useArranging";
 import { ROW } from "@/settings/row";
 import { Rows } from "@/settings/Rows";
 import { ValueRow } from "@/settings/ValueRow";
-import { FIELD_TYPE_NAMES, LIST_HEIGHT_PART, NO_FIELDS } from "./constants";
+import { FIELD_TYPE_NAMES, NO_FIELDS } from "./constants";
 import type { FieldEditor } from "./useFieldEditor";
 
 type FieldsPageProps = { editor: FieldEditor; owned: boolean };
 
 export function FieldsPage({ editor, owned }: FieldsPageProps) {
   const { fields, removed } = editor;
-  const { height } = useWindowDimensions();
   const { order, onMove, onDrop } = useArranging(
     fields.map(({ key }) => key),
     async (keys) => editor.move(keys)
@@ -29,14 +28,16 @@ export function FieldsPage({ editor, owned }: FieldsPageProps) {
         </Text>
       )}
       {!owned && (
-        <Rows>
-          {fields.map(({ key, label, type }) => (
-            <ValueRow key={key} label={label} value={FIELD_TYPE_NAMES[type]} />
-          ))}
-        </Rows>
+        <ScrollView style={styles.list}>
+          <Rows>
+            {fields.map(({ key, label, type }) => (
+              <ValueRow key={key} label={label} value={FIELD_TYPE_NAMES[type]} />
+            ))}
+          </Rows>
+        </ScrollView>
       )}
       {owned && fields.length > 0 && (
-        <ReorderScroll bottom={0} style={[styles.list, { maxHeight: height * LIST_HEIGHT_PART }]}>
+        <ReorderScroll bottom={0} style={styles.list}>
           <Reorder
             ids={[...byKey.keys()].sort()}
             order={order}
@@ -85,7 +86,7 @@ export function FieldsPage({ editor, owned }: FieldsPageProps) {
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 0 },
+  list: { flexGrow: 0, flexShrink: 1 },
   foot: { flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 8 },
   removed: {
     flex: 1,

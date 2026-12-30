@@ -1,29 +1,41 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listBuckets, type SyncedBucket } from "@heycapy/core/buckets/list";
-import { BucketDrawer } from "@/bucket-settings/BucketDrawer";
-import { useBucketSettings } from "@/bucket-settings/useBucketSettings";
-import { TODAY } from "@/buckets/constants";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { BUCKET_GONE } from "@/item-form/constants";
 import { GoneNotice } from "@/item-form/GoneNotice";
 import { peopleIn, type Person } from "@/item-form/people";
 import { useSync } from "@/sync/SyncProvider";
+import { BucketSettings } from "./BucketSettings";
+import { useBucketSettings } from "./useBucketSettings";
 
-export default function Bucket() {
-  const router = useRouter();
-  const { bucket: id } = useLocalSearchParams<{ bucket: string }>();
+type BucketOfProps = {
+  id: number;
+  // It may be gone by then, which is no news to who removed it
+  closing: boolean;
+  onClose: () => void;
+  onRemoved: () => void;
+};
+
+export function BucketOf({ id, closing, onClose, onRemoved }: BucketOfProps) {
+  const { top } = useSafeAreaInsets();
   const { snapshot, userId } = useSync();
   if (!snapshot) return null;
 
-  const bucket = listBuckets(snapshot.records, userId).find((b) => String(b.id) === id);
-  const close = () => router.back();
-  if (!bucket) return <GoneNotice text={BUCKET_GONE} onClose={close} />;
+  const bucket = listBuckets(snapshot.records, userId).find((b) => b.id === id);
+  if (!bucket) {
+    return closing ? null : (
+      <View style={{ paddingTop: top }}>
+        <GoneNotice text={BUCKET_GONE} onClose={onClose} />
+      </View>
+    );
+  }
   return (
     <OpenBucket
       bucket={bucket}
       people={peopleIn(snapshot.records, bucket.id, userId)}
-      onClose={close}
-      onRemoved={() => router.dismissTo({ pathname: "/", params: { bucket: TODAY } })}
+      onClose={onClose}
+      onRemoved={onRemoved}
     />
   );
 }
@@ -40,7 +52,7 @@ function OpenBucket({ bucket, people, onClose, onRemoved }: OpenBucketProps) {
   const { values, change, rename, remove } = useBucketSettings(bucket);
   const { bucketGone } = useItemActions();
   return (
-    <BucketDrawer
+    <BucketSettings
       bucket={bucket}
       owner={owner}
       people={people}

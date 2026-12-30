@@ -3,10 +3,6 @@ import type { NotificationDefaults } from "@heycapy/core/rules/schemas";
 
 type Line = { text: string; emoji: string };
 
-// How much of the screen the panel covers, the rest shows what is under it
-export const PANEL_PART = 0.86;
-export const PANEL_MAX_WIDTH = 400;
-
 export const PAGES = [
   "general",
   "look",

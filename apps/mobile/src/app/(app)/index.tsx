@@ -4,6 +4,7 @@ import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { listBuckets } from "@heycapy/core/buckets/list";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
+import { useBucketPanel } from "@/bucket-settings/BucketPanel";
 import { BottomBar } from "@/buckets/BottomBar";
 import { bucketColor } from "@/buckets/color";
 import { ALL_DONE, NO_ITEMS, NOTHING_TODAY, TODAY, TODAY_LIST } from "@/buckets/constants";
@@ -27,6 +28,7 @@ export default function Home() {
   const { theme } = useTheme();
   const { colors } = theme;
   const router = useRouter();
+  const bucketPanel = useBucketPanel();
   const { userId } = useSync();
   const { snapshot } = useItemActions();
   // In the address, so a tapped reminder can open its bucket. Anything else is the today list
@@ -92,9 +94,7 @@ export default function Home() {
         title={bucket?.icon ? `${bucket.icon} ${name}` : name}
         open={open}
         late={late}
-        onSettings={
-          bucket && (() => router.push({ pathname: "/bucket", params: { bucket: bucket.id } }))
-        }
+        onSettings={bucket && (() => bucketPanel.open(bucket.id))}
       />
       <SyncNotice />
       <RefusedNotice />

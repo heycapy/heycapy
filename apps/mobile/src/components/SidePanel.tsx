@@ -1,5 +1,5 @@
 import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedStyle,
@@ -11,7 +11,10 @@ import { scheduleOnRN } from "react-native-worklets";
 import { themedStyles } from "@/theme/themed-styles";
 import { finishesPull } from "./side-panel";
 
-// Where a swipe can start, counted from the left. Further in, the same swipe moves an item
+// How much of the screen it covers, the rest shows what is under it
+const PART = 0.86;
+const MAX_WIDTH = 400;
+// Where a swipe can start, counted from its side. Further in, the same swipe moves an item
 export const PANEL_EDGE = 40;
 // Less would open it while scrolling
 const START = 10;
@@ -19,24 +22,33 @@ const UP_OR_DOWN = 15;
 const SLIDE: WithSpringConfig = { damping: 40, stiffness: 500, mass: 1, overshootClamping: true };
 
 type SidePanelProps = PropsWithChildren<{
+  side: "left" | "right";
+  // Also opens by swiping from its edge
+  swipes?: boolean;
   open: boolean;
-  width: number;
   panel: ReactNode;
   onOpenChange: (open: boolean) => void;
   // Out of sight, once it has slid away
   onClosed: () => void;
 }>;
 
-// Slides in from the left over what is around it, also by swiping from that edge
+// Slides in over what is around it, and is swiped back to its own side
 export function SidePanel({
+  side,
+  swipes = false,
   open,
-  width,
   panel,
   onOpenChange,
   onClosed,
   children,
 }: SidePanelProps) {
   const styles = useStyles();
+  const window = useWindowDimensions();
+  const width = Math.min(window.width * PART, MAX_WIDTH);
+  // Which way it moves in
+  const inwards = side === "left" ? 1 : -1;
+  const edge = side === "left" ? { left: 0, width: PANEL_EDGE } : { right: 0, width: PANEL_EDGE };
+  const pulls = open ? -inwards : inwards;
   // From 0 for closed to 1 for open
   const part = useSharedValue(0);
   const start = useSharedValue(0);
@@ -65,8 +77,9 @@ export function SidePanel({
   }, [open]);
 
   const pull = usePanGesture({
-    hitSlop: open ? undefined : { left: 0, width: PANEL_EDGE },
-    activeOffsetX: open ? -START : START,
+    enabled: open || swipes,
+    hitSlop: open ? undefined : edge,
+    activeOffsetX: pulls * START,
     failOffsetY: [-UP_OR_DOWN, UP_OR_DOWN],
     onActivate: () => {
       "worklet";
@@ -75,19 +88,18 @@ export function SidePanel({
     },
     onUpdate: ({ translationX }) => {
       "worklet";
-      part.set(Math.min(Math.max(start.get() + translationX / width, 0), 1));
+      part.set(Math.min(Math.max(start.get() + (inwards * translationX) / width, 0), 1));
     },
     onDeactivate: ({ translationX, velocityX, canceled }) => {
       "worklet";
-      const way = open ? -1 : 1;
-      const turns = !canceled && finishesPull(translationX * way, velocityX * way);
-      slide(turns !== open ? 1 : 0, velocityX / width);
+      const turns = !canceled && finishesPull(translationX * pulls, velocityX * pulls);
+      slide(turns !== open ? 1 : 0, (inwards * velocityX) / width);
       if (turns) scheduleOnRN(onOpenChange, !open);
     },
   });
 
   const slid = useAnimatedStyle(() => ({
-    transform: [{ translateX: (part.get() - 1) * width }],
+    transform: [{ translateX: (part.get() - 1) * inwards * width }],
   }));
   const dimmed = useAnimatedStyle(() => ({ opacity: part.get() }));
 
@@ -108,7 +120,7 @@ export function SidePanel({
           accessibilityElementsHidden={!shown}
           importantForAccessibility={shown ? "auto" : "no-hide-descendants"}
           accessibilityViewIsModal={open}
-          style={[styles.panel, { width }, slid]}
+          style={[styles.panel, { width, [side]: 0 }, slid]}
         >
           {panel}
         </Animated.View>
@@ -121,6 +133,6 @@ const useStyles = themedStyles((colors) =>
   StyleSheet.create({
     screen: { flex: 1 },
     shade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 0, 0, 0.7)" },
-    panel: { position: "absolute", top: 0, bottom: 0, left: 0, backgroundColor: colors.card },
+    panel: { position: "absolute", top: 0, bottom: 0, backgroundColor: colors.card },
   })
 );

@@ -40,8 +40,6 @@ export const RECURRENCE_NOTES: Names<"recurrenceMode"> = {
 };
 export const NOT_REMOVED = "that didn't work";
 export const INVITE_NOTE = "an invite works for one person";
-// The drawer grows with what is in it, a longer list than this scrolls
-export const LIST_HEIGHT_PART = 0.5;
 
 export const FIELD_NAME_MAX_LENGTH = 100;
 export const FIELD_TYPE_NAMES: Record<FieldType, string> = {

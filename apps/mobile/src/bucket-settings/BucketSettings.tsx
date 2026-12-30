@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { BucketSettingsPatch } from "@heycapy/core/buckets/settings";
 import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
+import { FormScroll } from "@/components/FormScroll";
 import { Text } from "@/components/Text";
 import type { Person } from "@/item-form/people";
 import { remindersText } from "@heycapy/core/reminders/early";
@@ -36,7 +37,7 @@ import type { BucketValues } from "./values";
 
 const CONTENT = { items: ItemsPage, reminders: RemindersPage };
 
-type BucketDrawerProps = {
+type BucketSettingsProps = {
   bucket: SyncedBucket;
   // Whose bucket it is, undefined when it is this person's own
   owner: Person | undefined;
@@ -48,7 +49,7 @@ type BucketDrawerProps = {
   onClose: () => void;
 };
 
-export function BucketDrawer({
+export function BucketSettings({
   bucket,
   owner,
   people,
@@ -57,9 +58,9 @@ export function BucketDrawer({
   onRename,
   onRemove,
   onClose,
-}: BucketDrawerProps) {
+}: BucketSettingsProps) {
   const styles = useStyles();
-  const { bottom } = useSafeAreaInsets();
+  const { top, right, bottom } = useSafeAreaInsets();
   const { heading } = useLookParts();
   const [page, setPage] = useState<BucketPage | AdvancedPageName>();
   const { defaultReminders, sortBy, fields } = values.settings;
@@ -93,9 +94,15 @@ export function BucketDrawer({
     return () => listener.remove();
   });
 
+  const title = page && !draft && (
+    <Text accessibilityRole="header" style={heading}>
+      {page}
+    </Text>
+  );
+  const room = { paddingBottom: bottom + SPACE.large };
+
   return (
-    // The drawer takes its height from this view, so it has to stay a real one
-    <View collapsable={false} style={[styles.drawer, { paddingBottom: bottom + SPACE.medium }]}>
+    <View style={[styles.screen, { paddingTop: top, paddingRight: right }]}>
       <PageBar
         from={draft ? "fields" : advanced ? "advanced" : page && bucket.name}
         onBack={back}
@@ -103,75 +110,75 @@ export function BucketDrawer({
           if (leave()) onClose();
         }}
       />
-      <View style={styles.content}>
-        {page && !draft && (
-          <Text accessibilityRole="header" style={heading}>
-            {page}
-          </Text>
-        )}
-        {page === "people" && <PeoplePage bucket={bucket} people={people} owned={!owner} />}
-        {(page === "advanced" || advanced) && (
-          <AdvancedPages
-            bucketId={bucket.id}
-            page={advanced}
-            onPage={setPage}
-            notifyOnArrival={values.settings.notifyOnArrival}
-            onChange={owner ? undefined : onChange}
-          />
-        )}
-        {page === "fields" &&
-          (draft ? (
-            <FieldPage draft={draft} editor={editor} />
-          ) : (
-            <FieldsPage editor={editor} owned={!owner} />
-          ))}
-        {Content && (
-          <>
-            <Content {...values} onChange={owner ? undefined : onChange} />
-            {owner && (
-              <Text size="small" color="mutedForeground">
-                set by {owner.name}, the owner
-              </Text>
-            )}
-          </>
-        )}
-        {!page && (
-          <>
-            <BucketName
-              name={bucket.name}
-              icon={bucket.icon}
-              onRename={owner ? undefined : onRename}
+      {page === "fields" && !draft ? (
+        // Its rows scroll by themselves, to be dragged further than fits
+        <View style={[styles.content, styles.whole, room]}>
+          {title}
+          <FieldsPage editor={editor} owned={!owner} />
+        </View>
+      ) : (
+        <FormScroll key={draft ? "field" : page} contentContainerStyle={[styles.content, room]}>
+          {title}
+          {page === "people" && <PeoplePage bucket={bucket} people={people} owned={!owner} />}
+          {(page === "advanced" || advanced) && (
+            <AdvancedPages
+              bucketId={bucket.id}
+              page={advanced}
+              onPage={setPage}
+              notifyOnArrival={values.settings.notifyOnArrival}
+              onChange={owner ? undefined : onChange}
             />
-            <Rows>
-              {BUCKET_PAGES.map((each) => (
-                <PageRow
-                  key={each}
-                  icon={PAGE_ICONS[each]}
-                  label={each}
-                  value={summary[each]}
-                  onPress={() => setPage(each)}
-                />
-              ))}
-            </Rows>
-            <View style={styles.remove}>
-              <RemoveRows
+          )}
+          {draft && <FieldPage draft={draft} editor={editor} />}
+          {Content && (
+            <>
+              <Content {...values} onChange={owner ? undefined : onChange} />
+              {owner && (
+                <Text size="small" color="mutedForeground">
+                  set by {owner.name}, the owner
+                </Text>
+              )}
+            </>
+          )}
+          {!page && (
+            <>
+              <BucketName
                 name={bucket.name}
-                owned={!owner}
-                shared={people.length > 1}
-                onRemove={onRemove}
+                icon={bucket.icon}
+                onRename={owner ? undefined : onRename}
               />
-            </View>
-          </>
-        )}
-      </View>
+              <Rows>
+                {BUCKET_PAGES.map((each) => (
+                  <PageRow
+                    key={each}
+                    icon={PAGE_ICONS[each]}
+                    label={each}
+                    value={summary[each]}
+                    onPress={() => setPage(each)}
+                  />
+                ))}
+              </Rows>
+              <View style={styles.remove}>
+                <RemoveRows
+                  name={bucket.name}
+                  owned={!owner}
+                  shared={people.length > 1}
+                  onRemove={onRemove}
+                />
+              </View>
+            </>
+          )}
+        </FormScroll>
+      )}
     </View>
   );
 }
 
 const useStyles = themedStyles((colors) =>
   StyleSheet.create({
-    drawer: { paddingTop: SPACE.medium },
+    screen: { flex: 1 },
+    whole: { flex: 1 },
     remove: { borderTopWidth: 1, borderTopColor: colors.muted },
-    content: { gap: SPACE.small, paddingHorizontal: SPACE.medium, paddingTop: SPACE.small },
+    content: { gap: SPACE.small, padding: SPACE.medium },
   })
 );

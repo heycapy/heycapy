@@ -24,7 +24,7 @@ export function useFieldEditor(fields: FieldDef[], onChange: (fields: FieldDef[]
     onChange(next.fields);
   }
 
-  // The drawer can also be swiped away
+  // The panel can also be swiped away
   const swiped = useRef(save);
   useEffect(() => {
     swiped.current = save;

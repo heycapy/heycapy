@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
 import { OTP_LENGTH } from "@heycapy/core/auth/constants";
+import { useBucketPanel } from "@/bucket-settings/BucketPanel";
 import { useSession } from "@/auth/SessionProvider";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
@@ -16,7 +16,7 @@ import { Rows } from "../Rows";
 import type { PageProps } from "../Settings";
 
 export function DeletePage({ onClose }: PageProps) {
-  const router = useRouter();
+  const bucketPanel = useBucketPanel();
   const { session } = useSession();
   const { signOut } = useSync();
   const { api, account } = useLoadedAccount();
@@ -49,7 +49,7 @@ export function DeletePage({ onClose }: PageProps) {
   function openBucket(id: number) {
     // Closed, so that this page asks again what is still in the way
     onClose();
-    router.push({ pathname: "/bucket", params: { bucket: String(id) } });
+    bucketPanel.open(id);
   }
 
   if (shared.length > 0) {
