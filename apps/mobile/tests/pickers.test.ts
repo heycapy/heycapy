@@ -1,12 +1,29 @@
 import { describe, expect, it } from "vitest";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { weekdayOf } from "@/item-form/month";
-import { isChoice, isCustom, repeatChoices } from "@/item-form/repeat-choices";
+import { endChoices, endText, isChoice, isCustom, repeatChoices } from "@/item-form/repeat-choices";
 import { clockText } from "@/item-form/when";
 
 it("names days", () => {
   expect(weekdayOf("2026-12-27")).toBe(0);
   expect([0, 720, 1080, 465].map(clockText)).toEqual(["12 am", "12 pm", "6 pm", "7:45 am"]);
+});
+
+describe("when a repeat ends", () => {
+  it("counts from the due date, on the last day of a shorter month", () => {
+    expect(endChoices("2026-12-31")).toEqual([
+      { label: "never", end: null },
+      { label: "in 1 month · 31 jan", end: "2027-01-31" },
+      { label: "in 3 months · 31 mar", end: "2027-03-31" },
+      { label: "in 6 months · 30 jun", end: "2027-06-30" },
+      { label: "in 1 year · 31 dec", end: "2027-12-31" },
+    ]);
+    expect(endChoices("2027-11-30")[2]?.end).toBe("2028-02-29");
+  });
+
+  it("is said in full, as it can be years away", () => {
+    expect([null, undefined, "2028-02-29"].map(endText)).toEqual(["never", "never", "29 feb 2028"]);
+  });
 });
 
 describe("repeat choices", () => {

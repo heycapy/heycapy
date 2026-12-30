@@ -14,21 +14,10 @@ type DateFieldProps = {
   label: string;
   value: When;
   time: Exclude<TimeRule, "optional">;
-  // What it says without a date
-  empty?: string;
-  // The day it opens on without a date
-  firstDay?: string;
   onChange: (when: When) => void;
 };
 
-export function DateField({
-  label,
-  value,
-  time,
-  empty = "pick a date",
-  firstDay,
-  onChange,
-}: DateFieldProps) {
+export function DateField({ label, value, time, onChange }: DateFieldProps) {
   const styles = useStyles();
   const { radius } = useLookParts();
   const [open, setOpen] = useState<PickerMode | null>(null);
@@ -57,7 +46,7 @@ export function DateField({
   return (
     <View style={styles.field}>
       <View style={styles.boxes}>
-        {box("date", value ? dayText(value, zone) : empty)}
+        {box("date", value ? dayText(value, zone) : "pick a date")}
         {value.includes("T") && box("time", timeText(value, zone))}
         {value !== "" && (
           <IconButton
@@ -77,7 +66,6 @@ export function DateField({
           value={value}
           zone={zone}
           time={time}
-          firstDay={firstDay}
           onChange={onChange}
           onClose={() => setOpen(null)}
         />

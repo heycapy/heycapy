@@ -2,6 +2,7 @@ import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { WEEKDAY_NAMES, WORK_WEEK } from "@heycapy/core/time/constants";
+import { END_CHOICES, NEVER_ENDS } from "./constants";
 import { dayNumber, shortMonth, weekdayOf } from "./month";
 
 export type RepeatChoice = { label: string; config: RecurringConfig };
@@ -58,10 +59,32 @@ export const isChoice = ({ config }: RepeatChoice, value: RecurringConfig, day: 
 export const isCustom = (value: RecurringConfig, day: string): boolean =>
   !repeatChoices(day, value).some((choice) => isChoice(choice, value, day));
 
+function monthsAfter(day: string, months: number): string {
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  const end = Date.UTC(year, month - 1 + months, Math.min(date, last));
+  return new Date(end).toISOString().slice(0, 10);
+}
+
+const endName = (end: string) => `${dayNumber(end)} ${shortMonth(end)} ${end.slice(0, 4)}`;
+
+export type EndChoice = { label: string; end: string | null };
+
+// Counted from the due date
+export const endChoices = (day: string): EndChoice[] => [
+  { label: NEVER_ENDS, end: null },
+  ...END_CHOICES.map(({ label, months }) => {
+    const end = monthsAfter(day, months);
+    return { label: `${label} · ${dayNumber(end)} ${shortMonth(end)}`, end };
+  }),
+];
+
+export const endText = (end: string | null | undefined): string =>
+  end ? endName(end) : NEVER_ENDS;
+
 // "every 2 weeks on wed", with its end when it has one
 export function repeatName(value: RecurringConfig): string {
   const { endDate } = value;
   if (!endDate) return describeRepeat(value);
-  const end = `${dayNumber(endDate)} ${shortMonth(endDate)} ${endDate.slice(0, 4)}`;
-  return `${describeRepeat(value)} until ${end}`;
+  return `${describeRepeat(value)} until ${endName(endDate)}`;
 }
