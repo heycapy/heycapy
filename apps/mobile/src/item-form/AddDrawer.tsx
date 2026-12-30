@@ -27,9 +27,10 @@ import { AddTools } from "./AddTools";
 import { DetailInput, type InputId } from "./DetailInput";
 import type { Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
+import { MissedAlarm } from "./MissedAlarm";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
-import { remindsYou, reminderTimes } from "./reminder-times";
+import { missedAlarm, remindsYou, reminderTimes } from "./reminder-times";
 import { withPickedDue, withTitle } from "./title";
 import { cityOf } from "./when";
 import { WhenTools } from "./WhenTools";
@@ -75,7 +76,9 @@ export function AddDrawer({
   const { height } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
   const zone = clockFor(people, draft.assigned);
-  const timeOf = reminderTimes({ bucket, people, draft, settings, now: new Date() });
+  const now = new Date();
+  const timeOf = reminderTimes({ bucket, people, draft, settings, now });
+  const missed = missedAlarm({ bucket, people, draft, settings, now });
   const theirs = otherClock(people, draft.assigned);
   const typing = useKeyboardShown(true);
   const fields = parseFields(bucket.fieldSchema);
@@ -130,6 +133,7 @@ export function AddDrawer({
           on their clock, {cityOf(theirs)}
         </Text>
       )}
+      <MissedAlarm clock={missed} />
       {draft.urgent && draft.due && remindsYou(people, draft.assigned) && <UrgentNote />}
       {showFields ? (
         <ScrollView

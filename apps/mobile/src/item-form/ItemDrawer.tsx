@@ -22,9 +22,10 @@ import { detailsOf } from "./details";
 import type { Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
 import { isMenu, menuOf, type CustomId, type MenuId } from "./menus";
+import { MissedAlarm } from "./MissedAlarm";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
-import { remindsYou, reminderTimes } from "./reminder-times";
+import { missedAlarm, remindsYou, reminderTimes } from "./reminder-times";
 import { withPickedDue } from "./title";
 import { cityOf } from "./when";
 import { useUrgentSwitch } from "./use-urgent-switch";
@@ -74,6 +75,7 @@ export function ItemDrawer({
   const theirs = otherClock(people, draft.assigned);
   const now = new Date();
   const timeOf = reminderTimes({ bucket, people, draft, settings, now });
+  const missed = missedAlarm({ bucket, people, draft, settings, now });
   const yours = remindsYou(people, draft.assigned);
   const setUrgent = useUrgentSwitch(yours, onChange);
   const rows = detailsOf(bucket, draft, people, zone, now);
@@ -184,6 +186,7 @@ export function ItemDrawer({
           );
         })}
       </Group>
+      <MissedAlarm clock={missed} />
       {draft.urgent && draft.due && yours && <UrgentNote />}
       <FieldRows fields={parseFields(bucket.fieldSchema)} draft={draft} onChange={onChange} />
       {onDelete && (
