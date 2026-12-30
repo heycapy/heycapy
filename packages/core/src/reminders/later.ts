@@ -5,7 +5,7 @@ import type { WireReminderSettings } from "../sync/wire";
 import { addLocalDays } from "../time/zoned";
 import type { QuickRemindChoice } from "./constants";
 import { inputsFor } from "./plan";
-import { nextDeadlineReminder, nextOverdueAlert } from "./schedule";
+import { askedReminder, nextDeadlineReminder, nextOverdueAlert } from "./schedule";
 
 export const quickRemindAt = (choice: QuickRemindChoice, now: Date, timezone: string): Date =>
   choice === "tomorrow"
@@ -21,10 +21,11 @@ export function movedReminderAt(
   deviceZone: string,
   now: Date
 ): Date | null {
-  if (isClosedStatus(item.status) || !item.remindNotBefore) return null;
+  const asked = askedReminder(item);
+  if (isClosedStatus(item.status) || !asked || asked <= now) return null;
   const inputs = inputsFor(item, bucket, settings, deviceZone);
   const [next] = [nextDeadlineReminder(inputs), nextOverdueAlert(inputs)]
     .filter((at) => at !== null)
     .sort((a, b) => a.getTime() - b.getTime());
-  return next && item.remindNotBefore <= next && item.remindNotBefore > now ? next : null;
+  return next && asked <= next ? next : null;
 }

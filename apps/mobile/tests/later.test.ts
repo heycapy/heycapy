@@ -106,6 +106,14 @@ describe("a reminder that was moved, on the web or from the reminder itself", ()
     expect(moved(item([ask]), QUIET)?.toISOString()).toBe("2026-12-27T08:30:00.000Z");
   });
 
+  it("is not one the server only holds back after the date was changed", () => {
+    const due = "2026-12-28T06:30:00.000Z";
+    const held = { remindNotBefore: due, reminderOffsets: [0] };
+    expect(moved(phone(due, held).item())).toBeNull();
+    const asked = { ...held, notifiedAt: NOW.toISOString() };
+    expect(moved(phone(due, asked).item())?.toISOString()).toBe(due);
+  });
+
   it("reads short", () => {
     const tomorrow = quickRemindAt("tomorrow", NOW, ZONE);
     expect([remindText(HOUR, NOW), remindText(tomorrow, NOW)]).toEqual([

@@ -164,7 +164,7 @@ export function ItemRow({
             )}
             {remindsAt && (
               <Text size="small" color="mutedForeground">
-                reminds {remindText(remindsAt, now)}
+                snoozed until {remindText(remindsAt, now)}
               </Text>
             )}
           </View>

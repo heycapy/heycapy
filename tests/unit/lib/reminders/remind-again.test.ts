@@ -6,6 +6,7 @@ const at = (mins: number) => new Date(NOW.getTime() + mins * 60_000);
 const item = (overrides: Partial<Parameters<typeof pendingRemindAgainAt>[0]>) => ({
   status: "active",
   remindNotBefore: at(15),
+  notifiedAt: NOW,
   nextReminderAt: null,
   nextOverdueAt: null,
   ...overrides,
@@ -18,6 +19,10 @@ describe("pendingRemindAgainAt", () => {
 
   it("is the overdue alert when that's what it re-armed", () => {
     expect(pendingRemindAgainAt(item({ nextOverdueAt: at(20) }), NOW)).toEqual(at(20));
+  });
+
+  it("is nothing when the time only holds reminders back after the date was changed", () => {
+    expect(pendingRemindAgainAt(item({ notifiedAt: null, nextOverdueAt: at(60) }), NOW)).toBeNull();
   });
 
   it("is nothing once it has passed, or when the item is closed", () => {
