@@ -5,7 +5,7 @@ import { planReminders } from "@heycapy/core/reminders/plan";
 import { movedReminderAt, quickRemindAt } from "@heycapy/core/reminders/later";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 import { remindText } from "@/buckets/later";
-import { dueOf, momentName, moveChoices } from "@/buckets/move";
+import { dayToKeep, dueOf, isOver, momentName, moveChoices } from "@/buckets/move";
 
 const ZONE = "Asia/Kolkata";
 const ME = 1;
@@ -158,6 +158,21 @@ describe("the moments an item can be moved to", () => {
     expect(choices("", on("2026-12-29", "18:00"))[0]).toBe("tomorrow: all day");
     expect(choices("")).toEqual(["this evening: 6 pm", "tomorrow: all day"]);
     expect(choices("", on("2026-12-28"))[2]).toBe("next monday: 4 jan, all day");
+  });
+
+  it("keeps the day for another time, and takes today when that day is over", () => {
+    const at = (due: string) => dayToKeep(due, ZONE, TUESDAY);
+    expect(at(iso("2027-01-05", "15:00"))).toBe(iso("2027-01-05", "15:00"));
+    expect(at("2027-01-05")).toBe("2027-01-05");
+    expect(at(iso("2026-12-20", "15:00"))).toBe(iso("2026-12-29", "15:00"));
+    expect(at("2026-12-20")).toBe("2026-12-29");
+    expect(at("")).toBe("");
+  });
+
+  it("takes no time that is over, but always a whole day", () => {
+    expect(isOver(iso("2026-12-29", "11:59"), ZONE, TUESDAY)).toBe(true);
+    expect(isOver(iso("2026-12-29", "12:01"), ZONE, TUESDAY)).toBe(false);
+    expect(isOver("2026-12-29", ZONE, TUESDAY)).toBe(false);
   });
 
   it("names where it went", () => {

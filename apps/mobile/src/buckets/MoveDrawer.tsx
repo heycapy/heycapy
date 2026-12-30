@@ -6,22 +6,32 @@ import { browserTimezone } from "@heycapy/core/time/editor";
 import { Button } from "@/components/Button";
 import { Group } from "@/components/Group";
 import { Text } from "@/components/Text";
+import { TextButton } from "@/components/TextButton";
+import type { PickerMode } from "@/item-form/Picker";
 import { dayAfter, todayIn, type When } from "@/item-form/when";
 import { WhenPicker } from "@/item-form/WhenPicker";
 import { SPACE } from "@/theme/constants";
-import { dueOf, momentName, moveChoices } from "./move";
+import { dayToKeep, dueOf, isOver, momentName, moveChoices } from "./move";
 
 type MoveDrawerProps = { item: SyncedItem; onMove: (when: When) => void };
+
+const MISSING: Record<PickerMode, string> = { date: "pick a day", time: "pick a time" };
 
 export function MoveDrawer({ item, onMove }: MoveDrawerProps) {
   const { bottom } = useSafeAreaInsets();
   const [now] = useState(() => new Date());
-  const [calendar, setCalendar] = useState(false);
+  const [mode, setMode] = useState<PickerMode | null>(null);
   const [picked, setPicked] = useState<When | null>(null);
   const zone = browserTimezone();
   const due = dueOf(item);
-  // Android's calendar is a dialog with its own ok, the iPhone's sits in the drawer
-  const inDrawer = calendar && Platform.OS === "ios";
+  // Android's calendar and clock are dialogs with their own ok, the iPhone's sit in the drawer
+  const inDrawer = mode !== null && Platform.OS === "ios";
+  const start = mode === "time" ? dayToKeep(due, zone, now) : due;
+
+  function open(next: PickerMode | null) {
+    setPicked(null);
+    setMode(next);
+  }
 
   return (
     // The drawer takes its height from this view, so it has to stay a real one
@@ -34,28 +44,50 @@ export function MoveDrawer({ item, onMove }: MoveDrawerProps) {
           {moveChoices(due, zone, now).map(({ label, detail, when }) => (
             <MoveRow key={label} label={label} detail={detail} onPress={() => onMove(when)} />
           ))}
-          <MoveRow label="another day…" onPress={() => setCalendar(true)} />
+          <MoveRow label="another day…" onPress={() => open("date")} />
+          <MoveRow label="another time…" onPress={() => open("time")} />
         </Group>
       )}
-      {calendar && (
+      {mode && (
         <WhenPicker
-          mode="date"
-          value={picked ?? due}
+          key={mode}
+          mode={mode}
+          value={picked ?? start}
           zone={zone}
           time="optional"
           firstDay={dayAfter(todayIn(now, zone), 1)}
           onChange={inDrawer ? setPicked : onMove}
-          onClose={() => setCalendar(false)}
+          onClose={() => open(null)}
         />
       )}
+      {inDrawer && <MoveButton mode={mode} picked={picked} zone={zone} now={now} onMove={onMove} />}
       {inDrawer && (
-        <Button
-          label={picked ? `move to ${momentName(picked, zone, now)}` : "pick a day"}
-          disabled={!picked}
-          onPress={() => picked && onMove(picked)}
-        />
+        <View style={styles.back}>
+          <TextButton label="back" tone="quiet" onPress={() => open(null)} />
+        </View>
       )}
     </View>
+  );
+}
+
+type MoveButtonProps = {
+  mode: PickerMode;
+  picked: When | null;
+  zone: string;
+  now: Date;
+  onMove: (when: When) => void;
+};
+
+function MoveButton({ mode, picked, zone, now, onMove }: MoveButtonProps) {
+  if (picked === null) return <Button label={MISSING[mode]} disabled onPress={() => {}} />;
+  const name = momentName(picked, zone, now);
+  const over = isOver(picked, zone, now);
+  return (
+    <Button
+      label={over ? `${name} has already passed` : `move to ${name}`}
+      disabled={over}
+      onPress={() => onMove(picked)}
+    />
   );
 }
 
@@ -75,6 +107,7 @@ const MoveRow = ({ label, detail, onPress }: MoveRowProps) => (
 
 const styles = StyleSheet.create({
   drawer: { gap: SPACE.medium, paddingHorizontal: SPACE.medium, paddingTop: SPACE.large + 4 },
+  back: { alignItems: "flex-start" },
   title: { paddingHorizontal: SPACE.medium },
   row: {
     minHeight: 52,
