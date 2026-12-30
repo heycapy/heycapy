@@ -3,7 +3,6 @@ import { OptionButton } from "@/components/ui/OptionButton";
 import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
 import { isChoice, repeatChoices } from "@heycapy/core/items/repeat-choices";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { dayNumber } from "@heycapy/core/time/day";
 import { EVERY_WEEKEND } from "./constants";
 import { RecurringPicker } from "./RecurringPicker";
 import { RepeatEnd } from "./RepeatEnd";
@@ -63,9 +62,7 @@ export function RepeatChoice({ recurring, day, onChange, onDone }: RepeatChoiceP
           </OptionButton>
         )}
       </div>
-      {custom && (
-        <RecurringPicker recurring={recurring} deadlineDay={dayNumber(day)} onChange={onChange} />
-      )}
+      {custom && <RecurringPicker recurring={recurring} day={day} onChange={onChange} />}
       {value && (
         <RepeatEnd
           value={value.endDate}

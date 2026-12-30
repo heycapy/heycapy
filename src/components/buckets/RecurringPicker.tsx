@@ -3,29 +3,23 @@ import { OptionButton } from "@/components/ui/OptionButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { MONDAY_FIRST, WEEKDAY_NAMES, WORK_WEEK } from "@heycapy/core/time/constants";
 import { toggleRepeatDay } from "@heycapy/core/items/repeat";
+import { monthDays, onMonthDay } from "@heycapy/core/items/repeat-choices";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
+import { dayNumber } from "@heycapy/core/time/day";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { LABEL, MUTED } from "@/components/layout/settings-constants";
 import { smoothScroll } from "@/lib/motion";
-import {
-  CUSTOM_REPEAT,
-  LAST_DAY_OF_MONTH,
-  RECURRING_FREQUENCIES,
-} from "@heycapy/core/items/constants";
+import { CUSTOM_REPEAT, RECURRING_FREQUENCIES } from "@heycapy/core/items/constants";
 
 type RecurringPickerProps = {
   recurring: RecurringConfig | null | undefined;
-  deadlineDay?: number;
+  // The due date, "YYYY-MM-DD"
+  day: string;
   disabled?: boolean;
   onChange: (v: RecurringConfig | null) => void;
 };
 
-export function RecurringPicker({
-  recurring,
-  deadlineDay,
-  disabled,
-  onChange,
-}: RecurringPickerProps) {
+export function RecurringPicker({ recurring, day, disabled, onChange }: RecurringPickerProps) {
   const [intervalStr, setIntervalStr] = useState(String(recurring?.interval ?? 1));
   const rootRef = useRef<HTMLDivElement>(null);
   const turnedOn = useRef(false);
@@ -103,15 +97,15 @@ export function RecurringPicker({
           {recurring.frequency === "weekly" && (
             <div className="flex flex-wrap items-center gap-1">
               <span className={`${MUTED} pr-1`}>on</span>
-              {MONDAY_FIRST.map((day) => (
+              {MONDAY_FIRST.map((weekday) => (
                 <OptionButton
                   soft
-                  key={day}
-                  active={recurring.weekdays?.includes(day) ?? false}
-                  onClick={() => onChange(toggleRepeatDay(recurring, day))}
+                  key={weekday}
+                  active={recurring.weekdays?.includes(weekday) ?? false}
+                  onClick={() => onChange(toggleRepeatDay(recurring, weekday))}
                   disabled={disabled}
                 >
-                  {WEEKDAY_NAMES[day]}
+                  {WEEKDAY_NAMES[weekday]}
                 </OptionButton>
               ))}
               <OptionButton
@@ -126,29 +120,17 @@ export function RecurringPicker({
           {recurring.frequency === "monthly" && (
             <div className="flex flex-wrap items-center gap-1">
               <span className={`${MUTED} pr-1`}>on</span>
-              <OptionButton
-                soft
-                active={recurring.anchorDay !== LAST_DAY_OF_MONTH}
-                onClick={() =>
-                  onChange({
-                    ...recurring,
-                    // On the 31st its number would mean the last day
-                    anchorDay:
-                      deadlineDay === LAST_DAY_OF_MONTH ? undefined : deadlineDay || undefined,
-                  })
-                }
-                disabled={disabled}
-              >
-                same day
-              </OptionButton>
-              <OptionButton
-                soft
-                active={recurring.anchorDay === LAST_DAY_OF_MONTH}
-                onClick={() => onChange({ ...recurring, anchorDay: LAST_DAY_OF_MONTH })}
-                disabled={disabled}
-              >
-                last day
-              </OptionButton>
+              {monthDays(day, recurring).map(({ date, label }) => (
+                <OptionButton
+                  soft
+                  key={date}
+                  active={date === (recurring.anchorDay ?? dayNumber(day))}
+                  onClick={() => onChange(onMonthDay(recurring, date))}
+                  disabled={disabled}
+                >
+                  {label}
+                </OptionButton>
+              ))}
             </div>
           )}
           <p className={MUTED}>
