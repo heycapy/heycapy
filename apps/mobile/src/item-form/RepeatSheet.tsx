@@ -7,23 +7,27 @@ import {
   Form,
   Group,
   Host,
-  LabeledContent,
-  NavigationDestination,
-  NavigationLink,
+  HStack,
+  Image as Symbol,
   NavigationStack,
   Picker,
   Section,
+  Spacer,
   Text,
-  Toolbar,
-  ToolbarItem,
+  VStack,
 } from "@expo/ui/swift-ui";
 import {
   background,
+  buttonBorderShape,
+  buttonStyle,
+  controlSize,
   datePickerStyle,
+  foregroundStyle,
   labelsHidden,
   listRowBackground,
   navigationBarTitleDisplayMode,
   navigationTitle,
+  padding,
   pickerStyle,
   presentationDragIndicator,
   scrollContentBackground,
@@ -35,6 +39,7 @@ import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { localDateString } from "@heycapy/core/time/zoned";
+import { SPACE } from "@/theme/constants";
 import { useTheme } from "@/theme/ThemeProvider";
 import { FIRST_END_DAYS } from "./constants";
 import { CustomRepeatPage } from "./CustomRepeatPage";
@@ -54,8 +59,8 @@ export type RepeatSheetProps = {
 
 const NEVER = -1;
 const CUSTOM = -2;
-const CUSTOM_PAGE = "custom";
 const ON_A_DAY = "on a day";
+const PILL = [buttonBorderShape("capsule"), controlSize("large")];
 
 export function RepeatSheet({ open, ...sheet }: RepeatSheetProps) {
   const { theme } = useTheme();
@@ -78,9 +83,13 @@ export function RepeatSheet({ open, ...sheet }: RepeatSheetProps) {
 function RepeatPages({ value, day, onChange, onClose }: Omit<RepeatSheetProps, "open">) {
   const { theme } = useTheme();
   const { colors } = theme;
-  const choices = repeatChoices(day, value);
+  // Kept here until "done", so going back or pulling the drawer down changes nothing
+  const [draft, setDraft] = useState(value);
+  // While its page is open: what "back" returns to
+  const [beforeCustom, setBeforeCustom] = useState<{ value: RecurringConfig | null } | null>(null);
+  const choices = repeatChoices(day, draft);
   // An end is set on its own here, so it doesn't make a repeat custom
-  const endless = value && { ...value, endDate: null };
+  const endless = draft && { ...draft, endDate: null };
   const chosen = endless && choices.findIndex((choice) => isChoice(choice, endless, day));
   const selected = chosen === null ? NEVER : chosen < 0 ? CUSTOM : chosen;
   const row = [listRowBackground(colors.muted)];
@@ -89,65 +98,89 @@ function RepeatPages({ value, day, onChange, onClose }: Omit<RepeatSheetProps, "
     background(colors.card),
     navigationBarTitleDisplayMode("inline"),
   ];
+  const end = draft && (
+    <EndSection
+      end={draft.endDate}
+      day={day}
+      background={colors.muted}
+      onChange={(endDate) => setDraft({ ...draft, endDate })}
+    />
+  );
 
   function pick(index: number) {
     const config = choices[index]?.config;
-    onChange(config ? { ...config, endDate: value?.endDate ?? null } : null);
+    setDraft(config ? { ...config, endDate: draft?.endDate ?? null } : null);
+  }
+
+  function openCustom() {
+    setBeforeCustom({ value: draft });
+    if (!draft) setDraft(CUSTOM_REPEAT);
+  }
+
+  function back() {
+    if (!beforeCustom) return onClose();
+    setDraft(beforeCustom.value);
+    setBeforeCustom(null);
+  }
+
+  function done() {
+    if (draft !== value) onChange(draft);
+    onClose();
   }
 
   return (
-    <NavigationStack
-      modifiers={[tint(colors.primary)]}
-      onPathChange={(path) => {
-        if (path.includes(CUSTOM_PAGE) && !value) onChange(CUSTOM_REPEAT);
-      }}
-    >
-      <Toolbar>
-        <Form modifiers={[...page, navigationTitle("repeat")]}>
-          <Section modifiers={row}>
-            <Picker
-              label="repeat"
-              selection={selected}
-              onSelectionChange={pick}
-              modifiers={[pickerStyle("inline"), labelsHidden()]}
-            >
-              <Text modifiers={[tag(NEVER)]}>never</Text>
-              {choices.map(({ label }, index) => (
-                <Text key={label} modifiers={[tag(index)]}>
-                  {label}
-                </Text>
-              ))}
-            </Picker>
-            <NavigationLink value={CUSTOM_PAGE}>
-              <LabeledContent label="custom">
-                <Text>{endless && selected === CUSTOM ? describeRepeat(endless) : ""}</Text>
-              </LabeledContent>
-            </NavigationLink>
-          </Section>
-          {value && (
-            <EndSection
-              end={value.endDate}
-              day={day}
-              background={colors.muted}
-              onChange={(endDate) => onChange({ ...value, endDate })}
-            />
-          )}
-        </Form>
-        <Toolbar.Content>
-          <ToolbarItem placement="confirmationAction">
-            <Button label="done" systemImage="checkmark" onPress={onClose} />
-          </ToolbarItem>
-        </Toolbar.Content>
-      </Toolbar>
-      <NavigationDestination value={CUSTOM_PAGE}>
-        <CustomRepeatPage
-          value={value ?? CUSTOM_REPEAT}
-          rowModifiers={row}
-          modifiers={[...page, navigationTitle("custom")]}
-          onChange={onChange}
-        />
-      </NavigationDestination>
-    </NavigationStack>
+    <VStack spacing={0} modifiers={[tint(colors.primary), background(colors.card)]}>
+      <NavigationStack>
+        {beforeCustom ? (
+          <CustomRepeatPage
+            value={draft ?? CUSTOM_REPEAT}
+            rowModifiers={row}
+            modifiers={[...page, navigationTitle("custom")]}
+            onChange={setDraft}
+          >
+            {end}
+          </CustomRepeatPage>
+        ) : (
+          <Form modifiers={[...page, navigationTitle("repeat")]}>
+            <Section modifiers={row}>
+              <Picker
+                label="repeat"
+                selection={selected}
+                onSelectionChange={pick}
+                modifiers={[pickerStyle("inline"), labelsHidden()]}
+              >
+                <Text modifiers={[tag(NEVER)]}>never</Text>
+                {choices.map(({ label }, index) => (
+                  <Text key={label} modifiers={[tag(index)]}>
+                    {label}
+                  </Text>
+                ))}
+              </Picker>
+              <Button onPress={openCustom}>
+                <HStack>
+                  <Text modifiers={[foregroundStyle(colors.foreground)]}>custom</Text>
+                  <Spacer />
+                  <Text modifiers={[foregroundStyle(colors.mutedForeground)]}>
+                    {endless && selected === CUSTOM ? describeRepeat(endless) : ""}
+                  </Text>
+                  <Symbol systemName="chevron.right" size={13} color={colors.mutedForeground} />
+                </HStack>
+              </Button>
+            </Section>
+            {end}
+          </Form>
+        )}
+      </NavigationStack>
+      <HStack modifiers={[padding({ horizontal: SPACE.medium, vertical: SPACE.small })]}>
+        <Button onPress={back} modifiers={[buttonStyle("bordered"), ...PILL]}>
+          <Text modifiers={[foregroundStyle(colors.foreground)]}>back</Text>
+        </Button>
+        <Spacer />
+        <Button onPress={done} modifiers={[buttonStyle("borderedProminent"), ...PILL]}>
+          <Text modifiers={[foregroundStyle(colors.primaryForeground)]}>done</Text>
+        </Button>
+      </HStack>
+    </VStack>
   );
 }
 

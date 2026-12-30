@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, PropsWithChildren } from "react";
 import {
   Button,
   Form,
@@ -27,12 +27,12 @@ import { REPEAT_WHEEL_MAX } from "./constants";
 
 type Modifiers = ComponentProps<typeof Form>["modifiers"];
 
-type CustomRepeatPageProps = {
+type CustomRepeatPageProps = PropsWithChildren<{
   value: RecurringConfig;
   modifiers: Modifiers;
   rowModifiers: Modifiers;
   onChange: (value: RecurringConfig) => void;
-};
+}>;
 
 const WHEEL = [pickerStyle("wheel"), labelsHidden()];
 const WHEELS_HEIGHT = 150;
@@ -44,6 +44,7 @@ export function CustomRepeatPage({
   modifiers,
   rowModifiers,
   onChange,
+  children,
 }: CustomRepeatPageProps) {
   const colors = useColors();
   const { interval, frequency } = value;
@@ -129,6 +130,7 @@ export function CustomRepeatPage({
           </Picker>
         </Section>
       )}
+      {children}
     </Form>
   );
 }
