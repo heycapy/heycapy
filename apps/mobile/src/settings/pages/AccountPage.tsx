@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
 import { Face } from "@/components/Face";
 import { Loading } from "@/components/Loading";
@@ -8,6 +8,7 @@ import { UNSENT_WARNING } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
 import { useLoadedAccount } from "../AccountProvider";
 import { NO_TIMEZONE, PICTURE_SIZE } from "../constants";
+import { DownloadData } from "../DownloadData";
 import { DeviceRow } from "../DeviceRow";
 import { LoadProblem } from "../LoadProblem";
 import { OpenRow } from "../OpenRow";
@@ -89,6 +90,7 @@ export function AccountPage({ onPage }: PageProps) {
           </Rows>
         </View>
       )}
+      {account && Platform.OS === "ios" && <DownloadData />}
       {account && (
         <OpenRow label="delete account" danger onPress={() => onPage("delete account")} />
       )}

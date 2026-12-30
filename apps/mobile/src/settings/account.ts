@@ -29,6 +29,7 @@ const Timezone = z.object({
   country: z.string(),
   also: z.array(z.string()),
 });
+const AllData = z.record(z.string(), z.unknown());
 const Timezones = z.object({ timezones: z.array(Timezone), here: z.string().nullable() });
 
 export type Account = z.infer<typeof Account>;
@@ -52,6 +53,8 @@ export function accountApi(server: string, token: string | undefined) {
       }),
     moveTo: (timezone: string): Promise<Result<z.infer<typeof Moved>>> =>
       request({ url, method: "PATCH", token, body: { timezone }, answer: Moved }),
+    download: (): Promise<Result<z.infer<typeof AllData>>> =>
+      request({ url: `${url}/export`, method: "GET", token, answer: AllData }),
     sendDeletionCode: (): Promise<Result<{ devCode?: string }>> =>
       request({ url: `${url}/deletion`, method: "POST", token, body: {}, answer: CodeSent }),
     deleteForever: (code: string): Promise<Result<undefined>> =>

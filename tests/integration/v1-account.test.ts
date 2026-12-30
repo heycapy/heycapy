@@ -2,9 +2,11 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DELETE } from "@/app/api/v1/account/devices/[id]/route";
 import { POST as DELETION } from "@/app/api/v1/account/deletion/route";
+import { GET as EXPORT } from "@/app/api/v1/account/export/route";
 import { GET, PATCH } from "@/app/api/v1/account/route";
 import { GET as TIMEZONES } from "@/app/api/v1/timezones/route";
 import { USERNAME_CHANGES_PER_WINDOW } from "@/lib/account/constants";
+import { buildAccountExport } from "@/lib/account/export";
 import { assignUsername } from "@/lib/account/username";
 import { issueApiToken } from "@/lib/auth/api-tokens";
 import { db } from "@/lib/db";
@@ -46,6 +48,7 @@ function device(userId: number, name: string) {
       DELETION(
         new Request(`${url}/deletion`, { method: "POST", headers, body: JSON.stringify(body) })
       ),
+    export: () => EXPORT(new Request(`${url}/export`, { headers })),
     signOut: (id: number | string) =>
       DELETE(new Request(`${url}/devices/${id}`, { method: "DELETE", headers }), {
         params: Promise.resolve({ id: String(id) }),
@@ -84,6 +87,31 @@ describe("the account in the app", () => {
     const refused = await phone.rename({ username: freeName() });
     expect(refused.status).toBe(400);
     expect(await refused.json()).toEqual({ error: "no username changes left for now" });
+  });
+
+  it("gives the same data as the web's download, only to the person it is about", async () => {
+    const userId = await seedUser();
+    await seedItem(userId, await seedBucket(userId), {
+      title: "water plants",
+      deadline: T0,
+    });
+    const answer = await device(userId, "iPhone").export();
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+    const text = await answer.text();
+    expect(text).toContain("water plants");
+    expect(JSON.parse(text)).toEqual(JSON.parse(JSON.stringify(await buildAccountExport(userId))));
+    expect(await (await device(await seedUser(), "iPad").export()).text()).not.toContain(
+      "water plants"
+    );
+    expect(
+      (
+        await EXPORT(
+          new Request("http://localhost/api/v1/account/export", {
+            headers: { authorization: "Bearer wrong" },
+          })
+        )
+      ).status
+    ).toBe(401);
   });
 
   it("says why a name can't be used", async () => {

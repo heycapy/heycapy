@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { OTP_LENGTH } from "@heycapy/core/auth/constants";
 import { useSession } from "@/auth/SessionProvider";
@@ -10,6 +10,7 @@ import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
 import { useLoadedAccount } from "../AccountProvider";
 import { BEFORE_DELETING, COPY_FIRST, DELETE_WARNING } from "../constants";
+import { DownloadData } from "../DownloadData";
 import { OpenRow } from "../OpenRow";
 import { Rows } from "../Rows";
 import type { PageProps } from "../Settings";
@@ -96,7 +97,11 @@ export function DeletePage({ onClose }: PageProps) {
       ) : (
         <>
           <Text>{DELETE_WARNING}</Text>
-          <Text color="mutedForeground">{COPY_FIRST}</Text>
+          {Platform.OS === "ios" ? (
+            <DownloadData />
+          ) : (
+            <Text color="mutedForeground">{COPY_FIRST}</Text>
+          )}
         </>
       )}
       {error && (

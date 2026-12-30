@@ -54,6 +54,16 @@ describe("the account page", () => {
     expect(await api.rename("new_name")).toEqual({ ok: false, error: "that username is taken" });
   });
 
+  it("gets everything there is about the account, to save as a file", async () => {
+    const data = { exportedAt: "2026-03-10", buckets: [{ name: "home" }] };
+    const fetched = answering(200, data);
+    expect(await api.download()).toEqual({ ok: true, value: data });
+    expect(fetched.mock.calls[0]).toMatchObject([
+      "https://capy.test/api/v1/account/export",
+      { method: "GET", headers: { authorization: "Bearer secret" } },
+    ]);
+  });
+
   it("saves the picture and the timezone", async () => {
     let fetched = answering(200, { avatar: null });
     expect(await api.draw(null)).toEqual({ ok: true, value: { avatar: null } });
