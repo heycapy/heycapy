@@ -13,7 +13,6 @@ afterEach(cleanup);
 
 const base = {
   dateSlot: <span>date</span>,
-  allDay: false,
   withStatus: false,
   status: "active",
   statuses: [{ name: "active", color: "#22c55e" }],
@@ -30,16 +29,16 @@ function chip(name: RegExp) {
 it("names each chip by what it holds, and only the empty ones by their kind", () => {
   render(<ItemDetails {...base} datePart="2031-03-09" />);
   expect(chip(/^repeat/).getAttribute("aria-label")).toBe("repeat");
-  expect(chip(/^reminders/).getAttribute("aria-label")).toBe("reminders: at time");
+  expect(chip(/^early reminder/).getAttribute("aria-label")).toBe("early reminder");
 });
 
 it("opens one editor at a time", () => {
   render(<ItemDetails {...base} datePart="2031-03-09" />);
   fireEvent.click(chip(/^repeat/));
   expect(chip(/^repeat/).getAttribute("aria-expanded")).toBe("true");
-  fireEvent.click(chip(/^reminders/));
+  fireEvent.click(chip(/^early reminder/));
   expect(chip(/^repeat/).getAttribute("aria-expanded")).toBe("false");
-  expect(chip(/^reminders/).getAttribute("aria-expanded")).toBe("true");
+  expect(chip(/^early reminder/).getAttribute("aria-expanded")).toBe("true");
 });
 
 it("keeps repeat and reminders shut until there is a date", () => {

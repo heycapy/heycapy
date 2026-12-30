@@ -103,7 +103,6 @@ export function InlineEditorLayout({
       </>
     ),
     datePart,
-    allDay: !draft.deadline.includes("T"),
     clock: shared && (
       <ItemTimeHints
         choice={choice}

@@ -1,11 +1,18 @@
 import { useState, type ReactNode } from "react";
 import { TextButton } from "@/components/ui/TextButton";
 import { OptionButton } from "@/components/ui/OptionButton";
-import { customReminder, describeReminder, withReminder } from "@heycapy/core/reminders/custom";
+import { customReminder, describeReminder } from "@heycapy/core/reminders/custom";
+import {
+  earlyOf,
+  isFull,
+  withEarly,
+  withNoneToggled,
+  withoutEarly,
+} from "@heycapy/core/reminders/early";
 import { HINT, LABEL, MUTED } from "@/components/layout/settings-constants";
 import {
   CUSTOM_REMINDER_UNITS,
-  MAX_REMINDERS_PER_ITEM,
+  NO_REMINDERS,
   REMINDER_PRESETS,
 } from "@heycapy/core/reminders/constants";
 
@@ -13,7 +20,6 @@ type ReminderPickerProps = {
   reminders: number[];
   followsBucket?: boolean;
   hint?: string;
-  allDay: boolean;
   disabled?: boolean;
   labelTag?: ReactNode;
   onChange: (v: number[]) => void;
@@ -23,7 +29,6 @@ export function ReminderPicker({
   reminders,
   followsBucket = false,
   hint,
-  allDay,
   disabled,
   labelTag,
   onChange,
@@ -33,11 +38,13 @@ export function ReminderPicker({
   const [unitMins, setUnitMins] = useState<number>(60);
   const [customError, setCustomError] = useState("");
 
-  const full = reminders.length >= MAX_REMINDERS_PER_ITEM;
+  const none = reminders.length === 0;
+  const early = earlyOf(reminders);
+  const full = isFull(reminders);
   const presets = REMINDER_PRESETS.filter((m) => !reminders.includes(m));
 
   function add(mins: number) {
-    onChange(withReminder(reminders, mins));
+    onChange(withEarly(reminders, mins));
     closeAdding();
   }
 
@@ -56,7 +63,7 @@ export function ReminderPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <label className={LABEL}>reminders</label>
+        <label className={LABEL}>early reminder</label>
         <span className="flex shrink-0 items-center gap-2">
           {labelTag}
           {followsBucket && <span className={MUTED}>bucket default</span>}
@@ -65,13 +72,13 @@ export function ReminderPicker({
       {hint && <span className={HINT}>{hint}</span>}
 
       <div className="flex flex-wrap items-center gap-1.5">
-        {reminders.map((mins) => {
-          const label = describeReminder(mins, allDay);
+        {early.map((mins) => {
+          const label = describeReminder(mins);
           return (
             <OptionButton
               soft
               key={mins}
-              onClick={() => onChange(reminders.filter((m) => m !== mins))}
+              onClick={() => onChange(withoutEarly(reminders, mins))}
               disabled={disabled}
               aria-label={`remove reminder ${label}`}
             >
@@ -80,7 +87,15 @@ export function ReminderPicker({
             </OptionButton>
           );
         })}
-        {reminders.length === 0 && <span className={MUTED}>none</span>}
+        {!none && early.length === 0 && <span className={MUTED}>only when it&apos;s due</span>}
+        <OptionButton
+          soft
+          active={none}
+          onClick={() => onChange(withNoneToggled(reminders))}
+          disabled={disabled}
+        >
+          {NO_REMINDERS}
+        </OptionButton>
         {!full && !adding && (
           <TextButton
             icon="plus"
@@ -101,7 +116,7 @@ export function ReminderPicker({
             <div className="flex flex-wrap gap-1.5">
               {presets.map((mins) => (
                 <OptionButton soft key={mins} onClick={() => add(mins)} disabled={disabled}>
-                  {describeReminder(mins, allDay)}
+                  {describeReminder(mins)}
                 </OptionButton>
               ))}
             </div>

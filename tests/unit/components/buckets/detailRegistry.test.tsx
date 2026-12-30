@@ -6,7 +6,6 @@ import type { FieldDef } from "@heycapy/core/rules/schemas";
 const base: DetailsInput = {
   dateSlot: null,
   datePart: "2031-03-09",
-  allDay: false,
   withStatus: true,
   status: "active",
   statuses: [{ name: "active", color: "#22c55e" }],
@@ -84,6 +83,7 @@ it("offers a clear action only on a detail that holds a value", () => {
   const fields = fieldChips([price], { price: "12" }, false);
   const input: DetailsInput = {
     ...base,
+    reminders: [60, 0],
     recurring: { enabled: true, frequency: "daily", interval: 1, endDate: null },
     assignee: { label: "sam", set: true, field: null, clear: clearAssignee },
     fieldChips: fields,
@@ -98,16 +98,25 @@ it("offers a clear action only on a detail that holds a value", () => {
   byId.assignee?.clear?.();
   byId["field:price"]?.clear?.();
   expect(onRecurringChange).toHaveBeenCalledWith(null);
-  expect(onRemindersChange).toHaveBeenCalledWith([]);
+  expect(onRemindersChange).toHaveBeenCalledWith([0]);
   expect(clearAssignee).toHaveBeenCalled();
   expect(onFieldClear).toHaveBeenCalledWith("price");
   expect(byId.status?.clear).toBeUndefined();
 
   const empty = Object.fromEntries(buildDetails(base).map((e) => [e.id, e]));
   expect(empty.repeat?.clear).toBeUndefined();
+  expect(empty.reminders?.clear).toBeUndefined();
   expect(empty.assignee?.clear).toBeUndefined();
 });
 
 it("offers urgent only with a date", () => {
   expect(ids({ ...base, datePart: "" })).not.toContain("urgent");
+});
+
+it("counts the early reminders, and says when there are none at all", () => {
+  const chip = (reminders: number[]) =>
+    buildDetails({ ...base, reminders }).find((e) => e.id === "reminders");
+  expect(chip([0])).toMatchObject({ label: "early reminder", set: false });
+  expect(chip([60, 15, 0])).toMatchObject({ prefix: "early reminder", label: "2 set", set: true });
+  expect(chip([])).toMatchObject({ prefix: undefined, label: "no reminders", set: true });
 });

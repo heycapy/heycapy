@@ -78,7 +78,9 @@ export function DetailChip({
         ) : (
           icon && <Icon name={icon} className="shrink-0" />
         )}
-        {prefix && <span className="text-muted-foreground shrink-0">{prefix}</span>}
+        {prefix && (
+          <span className={cn("shrink-0", !open && "text-muted-foreground")}>{prefix}</span>
+        )}
         <span className="truncate">{label}</span>
         {required && (
           <span aria-hidden className="text-destructive -ml-0.5 shrink-0 after:content-['*']" />

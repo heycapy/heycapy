@@ -1,18 +1,18 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { dateShortcuts } from "@heycapy/core/items/edit-draft";
+import { earlyOf, remindersText } from "@heycapy/core/reminders/early";
 import { parseFields, parseNotificationRules } from "@heycapy/core/rules/parse";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
 import { filledIn, type Draft } from "./draft";
 import { assignedIds, type Person } from "./people";
-import { remindersText } from "./reminder-choices";
 import { remindsYou } from "./reminder-times";
 import { repeatName } from "./repeat-choices";
 import { dayText, timeText, type When } from "./when";
 
 export type DetailId = "due" | "repeat" | "reminders" | "for" | "more";
 
-// `set`: differs from what a new item in this bucket has
+// `set`: differs from what a new item in this bucket has, or is an early reminder
 export type Detail = {
   id: DetailId;
   icon: IconName;
@@ -67,7 +67,7 @@ export function detailsOf(
       icon: "bell",
       name: remindsYou(people, draft.assigned) ? "early reminder" : "their early reminder",
       value: remindersText(reminders),
-      set: draft.reminders !== null,
+      set: draft.reminders !== null || earlyOf(reminders).length > 0,
     },
     for: {
       icon: "user-plus",

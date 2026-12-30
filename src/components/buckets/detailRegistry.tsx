@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { IconName } from "@/components/ui/icons";
-import { describeReminder } from "@heycapy/core/reminders/custom";
+import { WHEN_DUE } from "@heycapy/core/reminders/constants";
+import { earlyOf, remindersText } from "@heycapy/core/reminders/early";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import type { FieldDef, RecurringConfig, StatusDef } from "@heycapy/core/rules/schemas";
 import { ItemFieldChipPanel } from "./ItemFieldChipPanel";
@@ -24,7 +25,6 @@ export type FieldChip = {
 export type DetailsInput = {
   dateSlot: ReactNode;
   datePart: string;
-  allDay: boolean;
   clock?: ReactNode;
   withStatus: boolean;
   status: string;
@@ -62,16 +62,9 @@ export type DetailEntry = {
   toggle?: () => void;
 };
 
-function remindersLabel(list: number[], allDay: boolean): string {
-  if (list.length === 0) return "no reminders";
-  if (list.length === 1) return describeReminder(list[0] ?? 0, allDay);
-  return `${list.length} reminders`;
-}
-
 export function buildDetails(input: DetailsInput): DetailEntry[] {
   const {
     datePart,
-    allDay,
     status,
     statuses,
     recurring,
@@ -82,6 +75,7 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
   } = input;
   const hasDate = datePart.length > 0;
   const reminderList = reminders ?? bucketReminders ?? [];
+  const early = earlyOf(reminderList).length > 0;
   const entries: DetailEntry[] = [];
 
   const { onRecurringChange, onRemindersChange } = input;
@@ -111,22 +105,23 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
   }
 
   if (onRemindersChange && bucketReminders) {
+    const set = hasDate && (early || reminderList.length === 0);
     entries.push({
       id: "reminders",
       group: "main",
-      name: "reminders",
-      label: hasDate ? remindersLabel(reminderList, allDay) : "reminders",
+      name: "early reminder",
+      label: set ? remindersText(reminderList) : "early reminder",
+      prefix: set && early ? "early reminder" : undefined,
       icon: "bell",
       required: false,
-      set: hasDate && reminderList.length > 0,
+      set,
       invalid: false,
       needsDate: true,
-      clear: hasDate && reminderList.length > 0 ? () => onRemindersChange([]) : undefined,
+      clear: set ? () => onRemindersChange([WHEN_DUE]) : undefined,
       editor: () => (
         <ReminderPicker
           reminders={reminderList}
           followsBucket={!reminders}
-          allDay={allDay}
           onChange={onRemindersChange}
         />
       ),

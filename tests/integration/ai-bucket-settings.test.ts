@@ -136,7 +136,11 @@ describe("update_bucket_settings", () => {
     ["an unknown channel", { channels: ["sms"] }, "Invalid channels"],
     ["a time that doesn't exist", { remind_at: "25:00" }, "Invalid remind at"],
     ["an unknown sort", { sort_by: "random" }, "Invalid sort by"],
-    ["too many reminders", { default_reminders_mins: [0, 5, 10, 15, 30] }, "Invalid reminders"],
+    [
+      "too many reminders",
+      { default_reminders_mins: [0, 5, 10, 15, 30] },
+      "Invalid early reminders",
+    ],
   ])("refuses %s and saves nothing", async (_, args, error) => {
     const { userId, bucketId } = await seedSubscriptions();
     const before = await db.query.buckets.findFirst({ where: eq(buckets.id, bucketId) });

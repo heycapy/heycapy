@@ -10,7 +10,7 @@ export const SETTING_LABELS: Record<string, string> = {
   medium: "channels",
   reminderButtons: "reminder buttons",
   notifyAt: "remind at",
-  defaultReminders: "reminders",
+  defaultReminders: "early reminders",
   repeat: "deadline repeat",
   notifyOnArrival: "notify on arrival",
   notifyWhenOverdue: "notify when overdue",

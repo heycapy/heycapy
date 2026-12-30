@@ -420,14 +420,15 @@ test.describe("notifications settings", () => {
 
   test("default reminders start at the deadline and can be added and removed", async () => {
     const chips = dialog.getByRole("button", { name: /^remove reminder / });
-    await expect(chips).toHaveText(["at time ×"]);
+    await expect(chips).toHaveCount(0);
+    await expect(dialog.getByText("only when it's due", { exact: true })).toBeVisible();
 
     await dialog.getByRole("button", { name: "[ + add ]", exact: true }).click();
     await dialog.getByRole("button", { name: "1 day before", exact: true }).click();
-    await expect(chips).toHaveText(["1 day before ×", "at time ×"]);
-
-    await dialog.getByRole("button", { name: "remove reminder at time" }).click();
     await expect(chips).toHaveText(["1 day before ×"]);
+
+    await dialog.getByRole("button", { name: "remove reminder 1 day before" }).click();
+    await expect(chips).toHaveCount(0);
   });
 
   test("remind at accepts 12h and 24h formats and rejects invalid times", async () => {
@@ -500,7 +501,6 @@ test.describe("notifications settings", () => {
     await expectSelected(option(field(reopened, "channels"), "ntfy"), false);
     await expect(reopened.getByRole("button", { name: /^remove reminder / })).toHaveText([
       "3 hours before ×",
-      "at time ×",
     ]);
     await expect(field(reopened, "remind at").getByRole("textbox")).toHaveValue("8:15 am");
     await expectSelected(option(field(reopened, "keep reminding"), "daily"));

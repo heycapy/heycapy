@@ -6,7 +6,7 @@ import type { BucketSettingsPatch } from "@heycapy/core/buckets/settings";
 import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
 import { Text } from "@/components/Text";
 import type { Person } from "@/item-form/people";
-import { remindersText } from "@/item-form/reminder-choices";
+import { remindersText } from "@heycapy/core/reminders/early";
 import { useLookParts } from "@/looks/LookProvider";
 import { PageBar } from "@/settings/PageBar";
 import { PageRow } from "@/settings/PageRow";

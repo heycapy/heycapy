@@ -46,8 +46,6 @@ export const REMINDER_UNITS = [
 export const FIRST_REMINDER = { amount: 30, unit: 1 };
 // The early reminders offered before any others, in minutes before
 export const REMINDER_CHOICES = [15, 60, 1440, 10080];
-export const WHEN_DUE = 0;
-export const NO_REMINDERS = "no reminders";
 
 // What the day and time menus offer before "custom…", the times in minutes since midnight
 export const DAY_CHOICES = [

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
-import { WHEN_DUE } from "@/item-form/constants";
-import { reminderChoices, remindersText } from "@/item-form/reminder-choices";
+import { WHEN_DUE } from "@heycapy/core/reminders/constants";
+import { remindersText } from "@heycapy/core/reminders/early";
+import { reminderChoices } from "@/item-form/reminder-choices";
 import { clockName } from "@/settings/clock";
 import { ClockPicker } from "@/settings/ClockPicker";
 import { MenuRow } from "@/settings/MenuRow";

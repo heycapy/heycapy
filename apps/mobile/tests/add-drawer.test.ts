@@ -73,11 +73,11 @@ describe("the buttons under the title", () => {
     ]);
   });
 
-  it("light up only for what differs from the bucket's own", () => {
+  it("light up for what differs from the bucket's own, and for early reminders", () => {
     expect(details({ due: "2026-12-28", properties: { site: " " } }).map((d) => d.set)).toEqual([
       true,
       false,
-      false,
+      true,
       false,
       false,
     ]);
@@ -85,6 +85,9 @@ describe("the buttons under the title", () => {
       name: "early reminder",
       value: "1 set",
     });
+    const onlyDue = { ...withFields, notificationsRules: "{}" };
+    const [, , reminders] = detailsOf(onlyDue, draft({ due: "2026-12-28" }), people, ZONE, NOON);
+    expect(reminders).toMatchObject({ value: "only when it's due", set: false });
     expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[2]?.value).toBe("1 set");
   });
 });

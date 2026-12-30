@@ -1,4 +1,5 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
+import { withEarly } from "@heycapy/core/reminders/early";
 import { deadlineDate } from "@heycapy/core/time/editor";
 import { CustomReminder } from "./CustomReminder";
 import { CustomRepeat } from "./CustomRepeat";
@@ -6,7 +7,6 @@ import { remindersOf } from "./details";
 import type { Draft } from "./draft";
 import type { CustomId } from "./menus";
 import type { Person } from "./people";
-import { withEarly } from "./reminder-choices";
 import { reminderMoment, remindsYou, type ReminderTimes } from "./reminder-times";
 import { withPickedDue, withPickedRepeat } from "./title";
 import { allDay, type When } from "./when";

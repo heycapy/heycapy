@@ -23,6 +23,7 @@
     "./items/status": "./src/items/status.ts",
     "./reminders/constants": "./src/reminders/constants.ts",
     "./reminders/custom": "./src/reminders/custom.ts",
+    "./reminders/early": "./src/reminders/early.ts",
     "./reminders/later": "./src/reminders/later.ts",
     "./reminders/plan": "./src/reminders/plan.ts",
     "./reminders/settings": "./src/reminders/settings.ts",

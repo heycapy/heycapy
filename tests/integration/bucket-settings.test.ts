@@ -158,7 +158,10 @@ describe("default reminders", () => {
     session.userId = userId;
     const bucketId = await seedBucket(userId, { medium: ["telegram"], defaultReminders: [60] });
 
-    expect(await saveReminders(bucketId, [-5])).toEqual({ ok: false, error: "Invalid reminders" });
+    expect(await saveReminders(bucketId, [-5])).toEqual({
+      ok: false,
+      error: "Invalid early reminders",
+    });
     expect(await saveReminders(bucketId, [0, 5, 10, 15, 30])).toMatchObject({ ok: false });
     expect((await storedRules(bucketId)).defaultReminders).toEqual([60]);
   });

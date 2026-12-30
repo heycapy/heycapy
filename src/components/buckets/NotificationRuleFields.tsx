@@ -67,8 +67,7 @@ export function WhenToRemindFields({
     <>
       <ReminderPicker
         reminders={defaultReminders}
-        hint="how long before the deadline you get reminded. you can pick different ones on a single item"
-        allDay={false}
+        hint="extra reminders before the deadline, you always get one when it's due. you can pick different ones on a single item"
         disabled={disabled}
         labelTag={tagFor?.("defaultReminders")}
         onChange={onDefaultRemindersChange}

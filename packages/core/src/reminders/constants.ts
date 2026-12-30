@@ -6,6 +6,9 @@ export const ALL_DAY_REMINDER_CLOCK = "09:00";
 // real settings need 1–2, and the limit stops a day with no allowed time from looping forever
 export const MAX_DELIVERY_WINDOW_JUMPS = 4;
 export const MAX_REMINDERS_PER_ITEM = 4;
+// The reminder at the deadline itself
+export const WHEN_DUE = 0;
+export const NO_REMINDERS = "no reminders";
 export const MAX_REMINDER_OFFSET_MINS = 90 * 24 * 60;
 
 export const QUICK_REMIND_OPTIONS = [
@@ -32,5 +35,5 @@ export const REMINDER_UNITS = [
   { mins: 1, name: "min" },
 ] as const;
 export const CUSTOM_REMINDER_UNITS = [...REMINDER_UNITS].reverse();
-// Minutes before the deadline offered when picking an item's reminders
-export const REMINDER_PRESETS = [0, 15, 30, 60, 120, 1440, 2880, 10080];
+// The early reminders offered, in minutes before the deadline
+export const REMINDER_PRESETS = [15, 30, 60, 120, 1440, 2880, 10080];
