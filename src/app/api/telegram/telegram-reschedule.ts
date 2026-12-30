@@ -193,17 +193,6 @@ async function applyTime(
 ): Promise<void> {
   if (!state.date) return;
   const deadline = localDateTimeToDate(state.date, hour, minute, ctx.timezone);
-  if (deadline <= now) {
-    await editTelegramHtml(
-      ctx.botToken,
-      ctx.chatId,
-      messageId,
-      `${heading(item, now, ctx.timezone)}\n\nThat time has already passed. Type a later time, e.g. 7:30pm:`,
-      [[BACK, CANCEL]]
-    );
-    await setFlowState(ctx.userId, { ...state, typing: true, pending: undefined }, messageId);
-    return;
-  }
   await finish(ctx, item, deadline, messageId, now);
 }
 

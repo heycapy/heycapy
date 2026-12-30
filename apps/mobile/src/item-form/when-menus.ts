@@ -1,6 +1,6 @@
 import { deadlineDate } from "@heycapy/core/time/editor";
 import type { MenuChoice } from "@/components/Menu";
-import { DAY_CHOICES } from "./constants";
+import { DAY_CHOICES, TIME_CHOICES } from "./constants";
 import {
   allDay,
   clockText,
@@ -8,7 +8,6 @@ import {
   dayName,
   minutesOf,
   todayIn,
-  timesFor,
   withDay,
   withMinutes,
   type When,
@@ -42,7 +41,7 @@ export function dayMenu({ value, zone, now, onPick, onCustom }: WhenMenuContext)
 
 export function timeMenu({ value, zone, now, onPick, onCustom }: WhenMenuContext): MenuChoice[] {
   const time = minutesOf(value, zone);
-  const choices = timesFor(value, zone, now).map((minutes) => ({
+  const choices = TIME_CHOICES.map((minutes) => ({
     label: clockText(minutes),
     picked: minutes === time,
     onPick: () => onPick(withMinutes(value, minutes, zone, now)),

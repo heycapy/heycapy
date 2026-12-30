@@ -54,15 +54,13 @@ export const todayIn = (now: Date, zone: string): string => localDateString(now,
 export const dayAfter = (day: string, days: number): string =>
   localDateString(addLocalDays(localDateToDate(day, "UTC"), days, "UTC"), "UTC");
 
-// On today's date, a time that is over is no choice
-export function timesFor(when: When, zone: string, now: Date): Minutes[] {
+// Where the clock starts from without a time, today at one still to come
+export function firstTime(when: When, zone: string, now: Date): Minutes {
   const isToday = when !== "" && deadlineDate(when, zone) === todayIn(now, zone);
-  return TIME_CHOICES.filter((time) => !isToday || time > minutesNow(now, zone));
+  const current = minutesNow(now, zone);
+  const next = TIME_CHOICES.find((time) => !isToday || time > current);
+  return next ?? Math.min(current + 60, LAST_MINUTE);
 }
-
-// Where the clock starts from without a time, never one that is already over
-export const firstTime = (when: When, zone: string, now: Date): Minutes =>
-  timesFor(when, zone, now)[0] ?? Math.min(minutesNow(now, zone) + 60, LAST_MINUTE);
 
 export const allDay = (when: When, zone: string): When => deadlineDate(when, zone);
 

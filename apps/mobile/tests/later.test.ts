@@ -5,7 +5,7 @@ import { planReminders } from "@heycapy/core/reminders/plan";
 import { movedReminderAt, quickRemindAt } from "@heycapy/core/reminders/later";
 import type { NewMutation, StoredRecord } from "@heycapy/core/sync/types";
 import { remindText } from "@/buckets/later";
-import { dayToKeep, dueOf, isOver, momentName, moveChoices } from "@/buckets/move";
+import { dayToKeep, dueOf, momentName, moveChoices } from "@/buckets/move";
 
 const ZONE = "Asia/Kolkata";
 const ME = 1;
@@ -169,12 +169,6 @@ describe("the moments an item can be moved to", () => {
     expect(at("")).toBe("");
   });
 
-  it("takes no time that is over, but always a whole day", () => {
-    expect(isOver(iso("2026-12-29", "11:59"), ZONE, TUESDAY)).toBe(true);
-    expect(isOver(iso("2026-12-29", "12:01"), ZONE, TUESDAY)).toBe(false);
-    expect(isOver("2026-12-29", ZONE, TUESDAY)).toBe(false);
-  });
-
   it("names where it went", () => {
     expect(momentName(iso("2026-12-30", "15:00"), ZONE, TUESDAY)).toBe("tomorrow, 3 pm");
     expect(momentName("2026-12-29", ZONE, TUESDAY)).toBe("today");
@@ -199,6 +193,13 @@ describe("moving an item", () => {
     expect(item.deadline?.toISOString()).toBe(THREE_PM);
     expect(moved(item)).toBeNull();
     expect(pings[0]).toBe(THREE_PM);
+  });
+
+  it("goes to a day and time that are over", () => {
+    const { item } = phone(THREE_PM);
+    const past = "2026-12-20T09:30:00.000Z";
+    const back: NewMutation = { type: "item.move", id: "a", deadline: past, clock: ZONE };
+    expect(item([back]).deadline?.toISOString()).toBe(past);
   });
 
   it("moves only this one of a repeat", () => {

@@ -41,9 +41,6 @@ export const dayToKeep = (due: When, zone: string, now: Date): When => {
   return due && deadlineDate(due, zone) < today ? withDay(due, today, "optional", zone, now) : due;
 };
 
-export const isOver = (when: When, zone: string, now: Date): boolean =>
-  minutesOf(when, zone) !== null && new Date(when) <= now;
-
 // Moments, never an amount like "1 hour": that could count from now or from the item's own time.
 // A day keeps the time the item has. What is over or changes nothing is left out
 export function moveChoices(due: When, zone: string, now: Date): MoveChoice[] {

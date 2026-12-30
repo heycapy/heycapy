@@ -13,7 +13,7 @@ import type { PickerMode } from "@/item-form/Picker";
 import { dayAfter, todayIn, type When } from "@/item-form/when";
 import { WhenPicker } from "@/item-form/WhenPicker";
 import { SPACE } from "@/theme/constants";
-import { dayToKeep, dueOf, isOver, momentName, moveChoices } from "./move";
+import { dayToKeep, dueOf, momentName, moveChoices } from "./move";
 
 type MoveDrawerProps = { item: SyncedItem; onMove: (when: When) => void };
 
@@ -88,14 +88,8 @@ type MoveButtonProps = {
 
 function MoveButton({ mode, picked, zone, now, onMove }: MoveButtonProps) {
   if (picked === null) return <Button label={MISSING[mode]} disabled onPress={() => {}} />;
-  const name = momentName(picked, zone, now);
-  const over = isOver(picked, zone, now);
   return (
-    <Button
-      label={over ? `${name} has already passed` : `move to ${name}`}
-      disabled={over}
-      onPress={() => onMove(picked)}
-    />
+    <Button label={`move to ${momentName(picked, zone, now)}`} onPress={() => onMove(picked)} />
   );
 }
 

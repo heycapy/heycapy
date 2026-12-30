@@ -239,7 +239,7 @@ describe("reschedule", () => {
     expect(await deadlineOf(itemId)).toEqual(new Date("2026-03-10T20:00:00Z"));
   });
 
-  it("refuses a typed time that has already passed", async () => {
+  it("takes a typed time that has already passed", async () => {
     const { api, userId, bucketId, chat } = await setup();
     const itemId = await seedItem(userId, bucketId, { deadline: T0 });
 
@@ -248,8 +248,8 @@ describe("reschedule", () => {
     await tap("rt:type", chat);
     await say("9am", chat);
 
-    expect(lastEdit(api).text).toContain("That time has already passed");
-    expect(await deadlineOf(itemId)).toEqual(T0);
+    expect(lastEdit(api).keyboard).toEqual([]);
+    expect(await deadlineOf(itemId)).toEqual(new Date("2026-03-10T09:00:00Z"));
   });
 
   it("picks any date from the calendar", async () => {

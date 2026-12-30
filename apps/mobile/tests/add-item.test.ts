@@ -26,7 +26,6 @@ import {
   firstTime,
   minutesOf,
   timeText,
-  timesFor,
   todayIn,
   withDay,
   withMinutes,
@@ -232,10 +231,8 @@ describe("when", () => {
     expect(withMinutes("", 9 * 60, ZONE, NOON)).toBe("2026-12-28T03:30:00.000Z");
   });
 
-  it("offers only times still to come", () => {
+  it("knows which day it is on that clock", () => {
     expect(todayIn(new Date("2026-12-26T20:00:00.000Z"), ZONE)).toBe("2026-12-27");
-    expect(timesFor("2026-12-28", ZONE, NOON)).toEqual([480, 540, 720, 900, 1020, 1080, 1260]);
-    expect(timesFor("2026-12-27", ZONE, NOON)).toEqual([900, 1020, 1080, 1260]);
   });
 
   it("names a day the short way, with the year only when it is needed", () => {

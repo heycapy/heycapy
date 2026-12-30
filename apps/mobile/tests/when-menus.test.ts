@@ -57,10 +57,11 @@ describe("the calendar's menu", () => {
 });
 
 describe("the clock's menu", () => {
-  it("offers only what is still to come today", () => {
-    const today = ["no time", "3 pm", "5 pm", "6 pm", "9 pm", "custom…"];
-    expect(open(timeMenu, "2026-12-27").labels()).toEqual(today);
-    expect(open(timeMenu, "2026-12-28").labels()).toContain("8 am");
+  it("offers every time, also one that is over today", () => {
+    const times = open(timeMenu, "2026-12-27");
+    expect(times.labels()).toEqual(open(timeMenu, "2026-12-28").labels());
+    times.pick("8 am");
+    expect(times.value()).toBe("2026-12-27T02:30:00.000Z");
   });
 
   it("sets a time and takes it off, the day stays", () => {
