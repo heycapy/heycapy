@@ -8,7 +8,7 @@ import { repeatLabel } from "@heycapy/core/items/repeat-label";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { itemDeadline } from "@heycapy/core/time/editor";
 import { useHeld } from "@/components/DragList";
-import { Icon } from "@/components/Icon";
+import { RingingAlarm } from "@/components/RingingAlarm";
 import { Text } from "@/components/Text";
 import { CONTROL_HEIGHT, SPACE } from "@/theme/constants";
 import type { ColorName } from "@/theme/themes";
@@ -30,7 +30,7 @@ const TONE_COLOR: Record<DueTone, ColorName> = {
 };
 
 const TICK_WIDTH = 56;
-const ALARM_SIZE = 14;
+const ALARM_HEIGHT = 18;
 // Takes no room, but makes what it is in as tall as a line of text
 const EMPTY_LINE = "\u200B";
 
@@ -138,7 +138,7 @@ export function ItemRow({
                 {rings && (
                   <View accessibilityLabel="urgent" style={styles.alarm}>
                     <Text size="small">{EMPTY_LINE}</Text>
-                    <Icon name="alarm" color={tone} size={ALARM_SIZE * fontScale} />
+                    <RingingAlarm color={tone} height={ALARM_HEIGHT * fontScale} />
                   </View>
                 )}
                 <Text size="small" color={tone} style={styles.dueText}>
