@@ -134,6 +134,7 @@ function RepeatPages({ value, day, onChange, onClose }: Omit<RepeatSheetProps, "
         {beforeCustom ? (
           <CustomRepeatPage
             value={draft ?? CUSTOM_REPEAT}
+            day={day}
             rowModifiers={row}
             modifiers={[...page, navigationTitle("custom")]}
             onChange={setDraft}

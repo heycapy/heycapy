@@ -16,8 +16,23 @@ function ordinal(n: number): string {
   return `${n}${(!teen && ["th", "st", "nd", "rd"][n % 10]) || "th"}`;
 }
 
-const inMonth = (date: number) =>
-  date === LAST_DAY_OF_MONTH ? "on the last day" : `on the ${ordinal(date)}`;
+const monthDayName = (date: number) =>
+  date === LAST_DAY_OF_MONTH ? "the last day" : `the ${ordinal(date)}`;
+
+export type MonthDay = { date: number; label: string };
+
+// The days a monthly repeat can fall on, the due date's own first
+export function monthDays(day: string, { anchorDay }: RecurringConfig): MonthDay[] {
+  const due = dayNumber(day);
+  const dates = new Set([due, anchorDay ?? due, LAST_DAY_OF_MONTH]);
+  return [...dates].map((date) => ({ date, label: monthDayName(date) }));
+}
+
+// Named only when it isn't the due date's own
+export const onMonthDay = (value: RecurringConfig, day: string, date: number): RecurringConfig => ({
+  ...value,
+  anchorDay: date === dayNumber(day) ? undefined : date,
+});
 
 // `day` is the due date, which says when a week, month or year repeats. An item moved off its own
 // day, like the 31st in February, is offered both
@@ -35,7 +50,7 @@ export function repeatChoices(day: string, value: RecurringConfig | null): Repea
     { label: "every day", config: every("daily") },
     { label: "every weekday", config: every("weekly", { weekdays: WORK_WEEK }) },
     { label: `every ${WEEKDAY_NAMES[weekdayOf(day)]}`, config: every("weekly") },
-    ...dated("monthly", (n) => `monthly ${inMonth(n)}`),
+    ...dated("monthly", (n) => `monthly on ${monthDayName(n)}`),
     ...dated("yearly", (n) => `every ${n} ${shortMonth(day)}`),
   ];
 }

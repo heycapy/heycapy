@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { LAST_DAY_OF_MONTH, RECURRING_FREQUENCIES } from "@heycapy/core/items/constants";
+import { RECURRING_FREQUENCIES } from "@heycapy/core/items/constants";
 import { toggleRepeatDay } from "@heycapy/core/items/repeat";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { MONDAY_FIRST, WEEKDAY_NAMES } from "@heycapy/core/time/constants";
+import { dayNumber } from "@heycapy/core/time/day";
 import { Segments } from "@/components/Segments";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
@@ -13,7 +14,7 @@ import { AmountWheels } from "./AmountWheels";
 import { REPEAT_WHEEL_MAX } from "./constants";
 import { FormRow } from "./FormRow";
 import { RepeatEnd } from "./RepeatEnd";
-import { repeatName } from "@heycapy/core/items/repeat-choices";
+import { monthDays, onMonthDay, repeatName } from "@heycapy/core/items/repeat-choices";
 
 type CustomRepeatProps = {
   value: RecurringConfig;
@@ -24,15 +25,11 @@ type CustomRepeatProps = {
 };
 
 const DAYS = MONDAY_FIRST.map((day) => ({ value: day, label: WEEKDAY_NAMES[day] ?? "" }));
-const MONTH_DAYS = [
-  { value: false, label: "same day" },
-  { value: true, label: "last day" },
-];
 
 export function CustomRepeat({ value, day, onChange, onClose }: CustomRepeatProps) {
   // Alone with the row it belongs to, as it doesn't fit under the wheels
   const [calendar, setCalendar] = useState(false);
-  const lastDay = value.anchorDay === LAST_DAY_OF_MONTH;
+  const monthDay = value.anchorDay ?? dayNumber(day);
 
   return (
     <View style={styles.custom}>
@@ -64,11 +61,10 @@ export function CustomRepeat({ value, day, onChange, onClose }: CustomRepeatProp
             <FormRow label="on">
               <Segments
                 label="on"
-                options={MONTH_DAYS}
-                isSelected={(last) => last === lastDay}
-                onPress={(last) => {
-                  if (last === lastDay) return;
-                  onChange({ ...value, anchorDay: last ? LAST_DAY_OF_MONTH : undefined });
+                options={monthDays(day, value).map(({ date, label }) => ({ value: date, label }))}
+                isSelected={(date) => date === monthDay}
+                onPress={(date) => {
+                  if (date !== monthDay) onChange(onMonthDay(value, day, date));
                 }}
               />
             </FormRow>

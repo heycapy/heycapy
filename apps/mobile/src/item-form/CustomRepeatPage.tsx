@@ -17,11 +17,13 @@ import {
   pickerStyle,
   tag,
 } from "@expo/ui/swift-ui/modifiers";
-import { LAST_DAY_OF_MONTH, RECURRING_FREQUENCIES } from "@heycapy/core/items/constants";
+import { RECURRING_FREQUENCIES } from "@heycapy/core/items/constants";
+import { monthDays, onMonthDay } from "@heycapy/core/items/repeat-choices";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
 import { toggleRepeatDay } from "@heycapy/core/items/repeat";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { MONDAY_FIRST, WEEKDAY_NAMES } from "@heycapy/core/time/constants";
+import { dayNumber } from "@heycapy/core/time/day";
 import { useColors } from "@/theme/ThemeProvider";
 import { REPEAT_WHEEL_MAX } from "./constants";
 
@@ -29,6 +31,8 @@ type Modifiers = ComponentProps<typeof Form>["modifiers"];
 
 type CustomRepeatPageProps = PropsWithChildren<{
   value: RecurringConfig;
+  // The due date, "YYYY-MM-DD"
+  day: string;
   modifiers: Modifiers;
   rowModifiers: Modifiers;
   onChange: (value: RecurringConfig) => void;
@@ -36,11 +40,10 @@ type CustomRepeatPageProps = PropsWithChildren<{
 
 const WHEEL = [pickerStyle("wheel"), labelsHidden()];
 const WHEELS_HEIGHT = 150;
-const SAME_DAY = "same day";
-const LAST_DAY = "last day";
 
 export function CustomRepeatPage({
   value,
+  day,
   modifiers,
   rowModifiers,
   onChange,
@@ -92,17 +95,17 @@ export function CustomRepeatPage({
           title={value.weekdays?.length ? "on" : "on the due date's day"}
           modifiers={rowModifiers}
         >
-          {MONDAY_FIRST.map((day) => {
-            const on = value.weekdays?.includes(day) ?? false;
+          {MONDAY_FIRST.map((weekday) => {
+            const on = value.weekdays?.includes(weekday) ?? false;
             return (
               <Button
-                key={day}
-                onPress={() => onChange(toggleRepeatDay(value, day))}
+                key={weekday}
+                onPress={() => onChange(toggleRepeatDay(value, weekday))}
                 modifiers={on ? [accessibilityAddTraits(["isSelected"])] : undefined}
               >
                 <HStack>
                   <Text modifiers={[foregroundStyle(colors.foreground)]}>
-                    {WEEKDAY_NAMES[day] ?? ""}
+                    {WEEKDAY_NAMES[weekday] ?? ""}
                   </Text>
                   <Spacer />
                   {on && <Symbol systemName="checkmark" size={16} color={colors.primary} />}
@@ -116,15 +119,13 @@ export function CustomRepeatPage({
         <Section title="on" modifiers={rowModifiers}>
           <Picker
             label="on"
-            selection={value.anchorDay === LAST_DAY_OF_MONTH ? LAST_DAY : SAME_DAY}
-            onSelectionChange={(next) =>
-              onChange({ ...value, anchorDay: next === LAST_DAY ? LAST_DAY_OF_MONTH : undefined })
-            }
+            selection={value.anchorDay ?? dayNumber(day)}
+            onSelectionChange={(next) => onChange(onMonthDay(value, day, next))}
             modifiers={[pickerStyle("inline"), labelsHidden()]}
           >
-            {[SAME_DAY, LAST_DAY].map((choice) => (
-              <Text key={choice} modifiers={[tag(choice)]}>
-                {choice}
+            {monthDays(day, value).map(({ date, label }) => (
+              <Text key={date} modifiers={[tag(date)]}>
+                {label}
               </Text>
             ))}
           </Picker>

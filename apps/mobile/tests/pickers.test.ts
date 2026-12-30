@@ -6,9 +6,19 @@ import {
   endText,
   isChoice,
   isCustom,
+  monthDays,
+  onMonthDay,
   repeatChoices,
 } from "@heycapy/core/items/repeat-choices";
 import { clockText } from "@/item-form/when";
+
+const repeat = (changed: Partial<RecurringConfig>): RecurringConfig => ({
+  enabled: true,
+  frequency: "monthly",
+  interval: 1,
+  endDate: null,
+  ...changed,
+});
 
 it("names days", () => {
   expect(weekdayOf("2026-12-27")).toBe(0);
@@ -33,13 +43,6 @@ describe("when a repeat ends", () => {
 });
 
 describe("repeat choices", () => {
-  const repeat = (changed: Partial<RecurringConfig>): RecurringConfig => ({
-    enabled: true,
-    frequency: "monthly",
-    interval: 1,
-    endDate: null,
-    ...changed,
-  });
   const chosen = (day: string, value: RecurringConfig) =>
     repeatChoices(day, value)
       .filter((choice) => isChoice(choice, value, day))
@@ -90,5 +93,25 @@ describe("repeat choices", () => {
     expect(chosen("2027-02-28", value)).toEqual(["monthly on the last day"]);
     expect(isCustom(value, "2027-02-28")).toBe(false);
     expect(isCustom(repeat({ interval: 2 }), "2027-02-28")).toBe(true);
+  });
+});
+
+describe("the days of a custom monthly repeat", () => {
+  const labels = (day: string, value: RecurringConfig) =>
+    monthDays(day, value).map(({ label }) => label);
+
+  it("start with the due date's own", () => {
+    expect(labels("2026-12-15", repeat({}))).toEqual(["the 15th", "the last day"]);
+    expect(labels("2026-12-31", repeat({}))).toEqual(["the last day"]);
+    expect(labels("2026-12-20", repeat({ anchorDay: 15 }))).toEqual([
+      "the 20th",
+      "the 15th",
+      "the last day",
+    ]);
+  });
+
+  it("are only named when they aren't the due date's own", () => {
+    expect(onMonthDay(repeat({ anchorDay: 31 }), "2026-12-15", 15).anchorDay).toBeUndefined();
+    expect(onMonthDay(repeat({}), "2026-12-15", 31).anchorDay).toBe(31);
   });
 });
