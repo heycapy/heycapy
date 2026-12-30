@@ -32,7 +32,7 @@ test("an item can have several reminders, added from presets or typed, and remov
   await openDetail(dialog, "early reminder");
 
   await expect(dialog.getByText("bucket default", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("only when it's due", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("only when due", { exact: true })).toBeVisible();
 
   await dialog.getByRole("button", { name: "[ + add ]", exact: true }).click();
   await dialog.getByRole("button", { name: "1 hour before", exact: true }).click();
@@ -57,7 +57,7 @@ test("an item can have several reminders, added from presets or typed, and remov
   await expect(detailChip(dialog, "early reminder")).toHaveAccessibleName("early reminder: 2 set");
   await dialog.getByRole("button", { name: "remove reminder 3 days before" }).click();
   await dialog.getByRole("button", { name: "remove reminder 1 hour before" }).click();
-  await expect(dialog.getByText("only when it's due", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("only when due", { exact: true })).toBeVisible();
 
   const none = dialog
     .locator("[data-detail-editor]")

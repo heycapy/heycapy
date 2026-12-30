@@ -1,7 +1,8 @@
 import type { PropsWithChildren } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/Icon";
-import { Menu, type MenuChoice } from "@/components/Menu";
+import type { MenuChoice } from "@/components/Menu";
+import { RowMenu } from "@/components/RowMenu";
 import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
@@ -15,11 +16,9 @@ export function DetailRow({ detail, choices, children }: DetailRowProps) {
   const styles = useStyles();
   return (
     <>
-      <Menu choices={choices}>
-        <View accessible accessibilityRole="button" accessibilityLabel={spoken(detail)}>
-          <RowFace detail={detail} />
-        </View>
-      </Menu>
+      <RowMenu spoken={spoken(detail)} choices={choices}>
+        <RowFace detail={detail} />
+      </RowMenu>
       {children && <View style={styles.input}>{children}</View>}
     </>
   );

@@ -421,7 +421,7 @@ test.describe("notifications settings", () => {
   test("default reminders start at the deadline and can be added and removed", async () => {
     const chips = dialog.getByRole("button", { name: /^remove reminder / });
     await expect(chips).toHaveCount(0);
-    await expect(dialog.getByText("only when it's due", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("only when due", { exact: true })).toBeVisible();
 
     await dialog.getByRole("button", { name: "[ + add ]", exact: true }).click();
     await dialog.getByRole("button", { name: "1 day before", exact: true }).click();

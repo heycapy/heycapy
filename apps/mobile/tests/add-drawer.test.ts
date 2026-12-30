@@ -87,7 +87,7 @@ describe("the buttons under the title", () => {
     });
     const onlyDue = { ...withFields, notificationsRules: "{}" };
     const [, , reminders] = detailsOf(onlyDue, draft({ due: "2026-12-28" }), people, ZONE, NOON);
-    expect(reminders).toMatchObject({ value: "only when it's due", set: false });
+    expect(reminders).toMatchObject({ value: "only when due", set: false });
     expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[2]?.value).toBe("1 set");
   });
 });

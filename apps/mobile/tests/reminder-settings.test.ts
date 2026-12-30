@@ -108,7 +108,7 @@ describe("the usual reminders", () => {
   it("say how many early ones there are, or that there are none at all", () => {
     expect([[], [0], [60], [60, 0], [1440, 60, 15, 0]].map(remindersText)).toEqual([
       "no reminders",
-      "only when it's due",
+      "only when due",
       "1 set",
       "1 set",
       "3 set",

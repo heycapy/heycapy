@@ -24,5 +24,5 @@ export const withNoneToggled = (reminders: number[]): number[] =>
 export function remindersText(reminders: number[]): string {
   if (reminders.length === 0) return NO_REMINDERS;
   const early = earlyOf(reminders).length;
-  return early === 0 ? "only when it's due" : `${early} set`;
+  return early === 0 ? "only when due" : `${early} set`;
 }

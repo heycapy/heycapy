@@ -87,7 +87,7 @@ export function ReminderPicker({
             </OptionButton>
           );
         })}
-        {!none && early.length === 0 && <span className={MUTED}>only when it&apos;s due</span>}
+        {!none && early.length === 0 && <span className={MUTED}>only when due</span>}
         <OptionButton
           soft
           active={none}
