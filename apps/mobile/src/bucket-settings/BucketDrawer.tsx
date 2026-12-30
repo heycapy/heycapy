@@ -6,8 +6,8 @@ import type { BucketSettingsPatch } from "@heycapy/core/buckets/settings";
 import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
 import { Text } from "@/components/Text";
 import type { Person } from "@/item-form/people";
+import { remindersText } from "@/item-form/reminder-choices";
 import { useLookParts } from "@/looks/LookProvider";
-import { remindersText } from "@/item-form/reminder-times";
 import { PageBar } from "@/settings/PageBar";
 import { PageRow } from "@/settings/PageRow";
 import { Rows } from "@/settings/Rows";
@@ -72,8 +72,7 @@ export function BucketDrawer({
       defaultReminders === FROM_TWEAKS && !owner
         ? SAME_AS_TWEAKS
         : remindersText(
-            defaultReminders === FROM_TWEAKS ? values.own.defaultReminders : defaultReminders,
-            false
+            defaultReminders === FROM_TWEAKS ? values.own.defaultReminders : defaultReminders
           ),
     people: String(people.length),
   };

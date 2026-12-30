@@ -2,10 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ALL_DAY_REMINDER_CLOCK, ALL_DAY_REMINDER_MINS } from "@heycapy/core/reminders/constants";
 import { parseClock } from "@heycapy/core/time/zoned";
 import type { ReminderSettingsPatch } from "@heycapy/core/reminders/settings";
-import { reminderChoices } from "@/item-form/reminder-choices";
+import { reminderChoices, remindersText } from "@/item-form/reminder-choices";
 import type { Result } from "@/server/request";
 import { clockName, clockOf, dateOf } from "@/settings/clock";
-import { remindersText } from "@/item-form/reminder-times";
 import { createSaver } from "@/settings/saver";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -99,35 +98,38 @@ describe("the usual reminders", () => {
     let next = reminders;
     const choice = reminderChoices({
       reminders,
-      allDay: false,
       onChange: (changed) => (next = changed),
     }).find((each) => each.label === label);
     choice?.onPick();
     return next;
   };
 
-  it("are said in a few words", () => {
-    expect([[], [0], [60], [60, 0]].map((mins) => remindersText(mins, false))).toEqual([
-      "no reminder",
+  it("say how many early ones there are, or that there are none at all", () => {
+    expect([[], [0], [60], [60, 0], [1440, 60, 15, 0]].map(remindersText)).toEqual([
+      "no reminders",
       "only when it's due",
-      "1 hour before",
-      "2 times",
+      "1 set",
+      "1 set",
+      "3 set",
     ]);
   });
 
-  it("are switched on and off one by one, down to none", () => {
-    expect([...pick([0], "1 hour before")].sort()).toEqual([0, 60]);
-    expect(pick([60, 0], "when it's due")).toEqual([60]);
-    expect(pick([0], "when it's due")).toEqual([]);
+  it("always come with the one when it is due", () => {
+    expect(pick([0], "1 hour before")).toEqual([60, 0]);
+    expect(pick([60, 0], "1 hour before")).toEqual([0]);
+    expect(pick([60], "15 min before")).toEqual([60, 15, 0]);
+    expect(pick([], "1 day before")).toEqual([1440, 0]);
+  });
+
+  it("are all off with one choice, which brings the usual one back", () => {
+    expect(pick([60, 0], "no reminders")).toEqual([]);
+    expect(pick([], "no reminders")).toEqual([0]);
   });
 
   it("include one set elsewhere, and stop at the most an item can have", () => {
-    const choices = reminderChoices({
-      reminders: [45, 30, 15, 0],
-      allDay: false,
-      onChange: () => {},
-    });
-    expect(choices.filter(({ picked }) => picked)).toHaveLength(4);
-    expect(choices.filter(({ picked }) => !picked).every(({ disabled }) => disabled)).toBe(true);
+    const choices = reminderChoices({ reminders: [45, 30, 15, 0], onChange: () => {} });
+    const early = choices.filter(({ label }) => label !== "no reminders");
+    expect(early.filter(({ picked }) => picked)).toHaveLength(3);
+    expect(early.every(({ picked, disabled }) => picked !== disabled)).toBe(true);
   });
 });

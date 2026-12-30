@@ -85,14 +85,13 @@ it("a repeat of your own is a line in the menu, opened by tapping it", () => {
 });
 
 describe("the reminder menu", () => {
-  it("starts from the bucket's own and takes them on and off", () => {
+  it("starts from the bucket's own and takes the early ones on and off", () => {
     const reminders = open("reminders", { due: "2026-12-30T03:30:00.000Z" });
-    const [first = "", second = ""] = reminders.ticked();
-    expect(reminders.ticked()).toHaveLength(2);
-    reminders.pick(second);
-    expect(reminders.ticked()).toEqual([first]);
-    reminders.pick(first);
-    expect(reminders.draft().reminders).toEqual([]);
+    expect(reminders.ticked()).toEqual(["1 hour before"]);
+    reminders.pick("1 hour before");
+    expect(reminders.draft().reminders).toEqual([0]);
+    reminders.pick("no reminders");
+    expect(reminders.ticked()).toEqual(["no reminders"]);
   });
 
   it("says only how long before, with one of your own among them", () => {
@@ -100,7 +99,7 @@ describe("the reminder menu", () => {
       .menu()
       .map(({ label }) => label);
     expect(labels).toEqual([
-      "when it's due",
+      "no reminders",
       "15 min before",
       "45 min before",
       "1 hour before",
@@ -111,9 +110,10 @@ describe("the reminder menu", () => {
   });
 
   it("only lets go of one when there is no room for more", () => {
-    const full = Array.from({ length: MAX_REMINDERS_PER_ITEM }, (_, i) => i + 1);
-    const { menu } = open("reminders", { reminders: full });
-    expect(menu().every(({ picked, disabled }) => picked !== disabled)).toBe(true);
+    const early = Array.from({ length: MAX_REMINDERS_PER_ITEM - 1 }, (_, i) => i + 1);
+    const { menu } = open("reminders", { reminders: [...early, 0] });
+    const others = menu().filter(({ label }) => label !== "no reminders");
+    expect(others.every(({ picked, disabled }) => picked !== disabled)).toBe(true);
   });
 });
 

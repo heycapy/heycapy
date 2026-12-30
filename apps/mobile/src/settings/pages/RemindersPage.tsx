@@ -3,13 +3,12 @@ import { ALL_DAY_REMINDER_CLOCK } from "@heycapy/core/reminders/constants";
 import { Linking, StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
-import { reminderChoices } from "@/item-form/reminder-choices";
+import { reminderChoices, remindersText } from "@/item-form/reminder-choices";
 import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "@/reminders/constants";
 import { useReminders } from "@/reminders/RemindersProvider";
 import { UrgentNote } from "@/reminders/UrgentNote";
 import { SPACE } from "@/theme/constants";
 import { ALL_DAY_AT, ALL_DAY_NOTE, REPEAT_NAMES, USUAL_REMINDERS } from "../constants";
-import { remindersText } from "@/item-form/reminder-times";
 import { MenuRow } from "../MenuRow";
 import { namedChoices } from "../named-choices";
 import { QuietHoursRows } from "../QuietHoursRows";
@@ -77,10 +76,9 @@ export function RemindersPage() {
           <Rows>
             <MenuRow
               label="early reminder"
-              value={remindersText(reminders, false)}
+              value={remindersText(reminders)}
               choices={reminderChoices({
                 reminders,
-                allDay: false,
                 onChange: (next) => change({ defaultReminders: next }),
               })}
             />

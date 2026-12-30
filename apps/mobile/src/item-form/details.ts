@@ -5,7 +5,8 @@ import { deadlineDate } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
 import { filledIn, type Draft } from "./draft";
 import { assignedIds, type Person } from "./people";
-import { remindersText, remindsYou } from "./reminder-times";
+import { remindersText } from "./reminder-choices";
+import { remindsYou } from "./reminder-times";
 import { repeatName } from "./repeat-choices";
 import { dayText, timeText, type When } from "./when";
 
@@ -65,7 +66,7 @@ export function detailsOf(
     reminders: {
       icon: "bell",
       name: remindsYou(people, draft.assigned) ? "early reminder" : "their early reminder",
-      value: remindersText(reminders, !draft.due.includes("T")),
+      value: remindersText(reminders),
       set: draft.reminders !== null,
     },
     for: {

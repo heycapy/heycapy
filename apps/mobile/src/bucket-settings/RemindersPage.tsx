@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
-import { reminderChoices } from "@/item-form/reminder-choices";
-import { remindersText } from "@/item-form/reminder-times";
+import { WHEN_DUE } from "@/item-form/constants";
+import { reminderChoices, remindersText } from "@/item-form/reminder-choices";
 import { clockName } from "@/settings/clock";
 import { ClockPicker } from "@/settings/ClockPicker";
 import { MenuRow } from "@/settings/MenuRow";
@@ -21,28 +21,25 @@ export function RemindersPage({ settings, own, onChange }: BucketPageProps) {
   if (!onChange) {
     return (
       <Rows>
-        <ValueRow label="early reminder" value={remindersText(own.defaultReminders, false)} />
+        <ValueRow label="early reminder" value={remindersText(own.defaultReminders)} />
         <ValueRow label={ALL_DAY_AT} value={clockName(own.notifyAt)} />
         <ValueRow label="repeat until it's done" value={REPEAT_NAMES[own.repeat]} />
         <ValueRow label="tell me when it's overdue" value={yesNo(own.overdue)} />
       </Rows>
     );
   }
-  const picked = defaultReminders === FROM_TWEAKS ? [] : defaultReminders;
+  const picked = defaultReminders === FROM_TWEAKS ? [WHEN_DUE] : defaultReminders;
   return (
     <Rows>
       <MenuRow
         label="early reminder"
-        value={
-          defaultReminders === FROM_TWEAKS ? SAME_AS_TWEAKS : remindersText(defaultReminders, false)
-        }
+        value={defaultReminders === FROM_TWEAKS ? SAME_AS_TWEAKS : remindersText(defaultReminders)}
         choices={[
           tweaksChoice(defaultReminders === FROM_TWEAKS, () =>
             onChange({ defaultReminders: FROM_TWEAKS })
           ),
           ...reminderChoices({
             reminders: picked,
-            allDay: false,
             onChange: (next) => onChange({ defaultReminders: next }),
           }),
         ]}

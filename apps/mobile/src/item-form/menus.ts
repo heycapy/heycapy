@@ -57,7 +57,6 @@ function reminderMenu({ bucket, draft, onChange, onCustom }: MenuContext): MenuC
   return [
     ...reminderChoices({
       reminders,
-      allDay: !draft.due.includes("T"),
       onChange: (next) => onChange({ reminders: next }),
     }),
     {

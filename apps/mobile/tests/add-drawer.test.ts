@@ -67,7 +67,7 @@ describe("the buttons under the title", () => {
     expect(shown.map(({ name, value, set }) => [name, value, set])).toEqual([
       ["due", "tomorrow", true],
       ["repeat", "every day", true],
-      ["their early reminder", "no reminder", true],
+      ["their early reminder", "no reminders", true],
       ["for", "sam", true],
       ["more details", "", true],
     ]);
@@ -83,11 +83,9 @@ describe("the buttons under the title", () => {
     ]);
     expect(details({ due: "2026-12-28" })[2]).toMatchObject({
       name: "early reminder",
-      value: "2 times",
+      value: "1 set",
     });
-    expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[2]?.value).toBe(
-      "45 min before"
-    );
+    expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[2]?.value).toBe("1 set");
   });
 });
 

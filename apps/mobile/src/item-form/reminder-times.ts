@@ -1,6 +1,5 @@
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
-import { describeReminder } from "@heycapy/core/reminders/custom";
 import { inputsFor } from "@heycapy/core/reminders/plan";
 import { nextDeadlineReminder, reminderBase } from "@heycapy/core/reminders/schedule";
 import type { WireReminderSettings } from "@heycapy/core/sync/wire";
@@ -81,14 +80,3 @@ export const remindsYou = (people: Person[], assigned: Assigned): boolean => {
   const ids = assignedIds(people, assigned);
   return people.some(({ userId, isYou }) => isYou && ids.includes(userId));
 };
-
-export const reminderName = (mins: number, allDay: boolean): string =>
-  mins === 0 && !allDay ? "when it's due" : describeReminder(mins, allDay);
-
-// Next to the name "early reminder", which "when it's due" alone would contradict
-export function remindersText(reminders: number[], allDay: boolean): string {
-  const [first] = reminders;
-  if (first === undefined) return "no reminder";
-  if (reminders.length > 1) return `${reminders.length} times`;
-  return first === 0 && !allDay ? "only when it's due" : reminderName(first, allDay);
-}
