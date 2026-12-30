@@ -1,9 +1,10 @@
 import { pickDate, pickTime, timeOf } from "@heycapy/core/items/edit-draft";
 import { dueClock, dueDate } from "@heycapy/core/items/due-label";
+import { LAST_MINUTE } from "@heycapy/core/items/urgent-time";
 import { WEEKDAY_NAMES, WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants";
 import { deadlineDate, timeOfDeadline, toH12 } from "@heycapy/core/time/editor";
 import { addLocalDays, localDateString, localDateToDate, toLocal } from "@heycapy/core/time/zoned";
-import { DAY_CHOICES, LAST_MINUTE, MORNING, TIME_CHOICES } from "./constants";
+import { DAY_CHOICES, MORNING, TIME_CHOICES } from "./constants";
 import { dayNumber, shortMonth, weekdayOf } from "./month";
 
 // Minutes since midnight

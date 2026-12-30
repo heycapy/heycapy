@@ -24,7 +24,13 @@ export type ItemBucket = {
   index: number;
   readonly: boolean;
   defaultReminders: number[];
+  notifyAt: string;
 };
+
+function remindingOf(rules: string): Pick<ItemBucket, "defaultReminders" | "notifyAt"> {
+  const { defaultReminders, notifyAt } = parseNotificationRules(rules);
+  return { defaultReminders, notifyAt };
+}
 
 export type ItemPerson = {
   userId: number;
@@ -93,7 +99,7 @@ async function withBuckets(userId: number, found: Item[]): Promise<CrossBucketIt
               fieldSchema: b.fieldSchema,
               index,
               readonly: parseItemsRules(b.itemsRules).readonly === true,
-              defaultReminders: parseNotificationRules(b.notificationsRules).defaultReminders,
+              ...remindingOf(b.notificationsRules),
             },
           ]
         : []

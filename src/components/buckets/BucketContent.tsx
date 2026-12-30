@@ -48,7 +48,9 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
     statuses.find((s) => s.isDefault)?.name ?? statuses[0]?.name ?? ITEM_STATUS.active;
   const offline = useUIStore((s) => s.offline);
   const readonly = rules.readonly === true;
-  const bucketReminders = parseNotificationRules(bucket.notificationsRules).defaultReminders;
+  const { defaultReminders: bucketReminders, notifyAt } = parseNotificationRules(
+    bucket.notificationsRules
+  );
   const bucketName = bucket.icon ? `${bucket.icon} ${bucket.name}` : bucket.name;
   const framed = useLookParts().listFrame === "framed";
 
@@ -173,6 +175,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
           color={accentColor}
           bucketId={bucket.id}
           bucketReminders={bucketReminders}
+          notifyAt={notifyAt}
           reminderBadges={list.reminderBadges}
           members={members}
           onReorder={list.reorder}
@@ -189,6 +192,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
             statuses={statuses}
             fields={fields}
             bucketReminders={bucketReminders}
+            notifyAt={notifyAt}
             draggable={dragOn}
             defaultDeadline={defaultDeadline(rules.defaultDeadlineOffsetDays)}
             defaultStatus={defaultStatus}

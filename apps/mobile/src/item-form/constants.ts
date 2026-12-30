@@ -56,7 +56,6 @@ export const DAY_CHOICES = [
   { label: "in 30 days", days: 30 },
 ] as const;
 export const TIME_CHOICES = [8, 9, 12, 15, 17, 18, 21].map((hour) => hour * 60);
-export const LAST_MINUTE = 24 * 60 - 1;
 // How long a repeat runs when it gets an end, until another day is picked
 export const FIRST_END_DAYS = 30;
 export const NEVER_ENDS = "never";

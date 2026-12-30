@@ -43,6 +43,7 @@
     "./items/repeat": "./src/items/repeat.ts",
     "./items/repeat-label": "./src/items/repeat-label.ts",
     "./items/title-date": "./src/items/title-date.ts",
+    "./items/urgent-time": "./src/items/urgent-time.ts",
     "./items/patch-rules": "./src/items/patch-rules.ts",
     "./people/avatar": "./src/people/avatar.ts",
     "./people/avatar-drawing": "./src/people/avatar-drawing.ts",

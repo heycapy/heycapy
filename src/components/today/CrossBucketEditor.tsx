@@ -35,6 +35,7 @@ export function CrossBucketEditor({
       statuses={DEFAULT_BUCKET_STATUSES}
       fields={parseFields(bucket.fieldSchema)}
       bucketReminders={bucket.defaultReminders}
+      notifyAt={bucket.notifyAt}
       draggable={false}
       onCommit={onCommit}
       onExit={onExit}

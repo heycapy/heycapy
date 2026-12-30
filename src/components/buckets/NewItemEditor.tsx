@@ -23,6 +23,7 @@ type NewItemEditorProps = {
   statuses: StatusDef[];
   fields: FieldDef[];
   bucketReminders: number[];
+  notifyAt: string;
   draggable: boolean;
   defaultDeadline: string;
   defaultStatus: string;
@@ -40,6 +41,7 @@ export function NewItemEditor({
   statuses,
   fields,
   bucketReminders,
+  notifyAt,
   draggable,
   defaultDeadline,
   defaultStatus,
@@ -79,7 +81,7 @@ export function NewItemEditor({
     };
   }
 
-  const drafted = useInlineDraft(initial, members, (next) =>
+  const drafted = useInlineDraft(initial, members, notifyAt, (next) =>
     updateDraft(bucketId, toStored(next, datePickedAtOpen))
   );
   const { state, titleToAdd } = useTitleDate(drafted, datePickedAtOpen);

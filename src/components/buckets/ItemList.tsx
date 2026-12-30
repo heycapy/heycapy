@@ -37,6 +37,7 @@ type ItemListProps = {
   color: string;
   bucketId: number;
   bucketReminders: number[];
+  notifyAt: string;
   reminderBadges: Record<ItemId, ReminderBadge>;
   members: BucketMember[];
   shared: boolean;
@@ -62,6 +63,7 @@ export function ItemList({
   color,
   bucketId,
   bucketReminders,
+  notifyAt,
   reminderBadges,
   members,
   shared,
@@ -139,6 +141,7 @@ export function ItemList({
         statuses={statuses}
         fields={fields}
         bucketReminders={bucketReminders}
+        notifyAt={notifyAt}
         draggable={draggable}
         onCommit={(patch) => onPatch(item, patch)}
         onExit={(focusRow) => close(item.id, focusRow)}

@@ -8,7 +8,6 @@ import { clockText, minutesOf } from "@/item-form/when";
 
 const ZONE = "Asia/Kolkata";
 const people: Person[] = [{ userId: 1, name: "you", isYou: true, timezone: ZONE }];
-const settings = { timezone: ZONE, quietHours: { from: "22:00", to: "07:00" } };
 const TODAY = "2026-12-30";
 const TOMORROW = "2026-12-31";
 const at = (clock: string, day = TODAY) => new Date(`${day}T${clock}:00+05:30`);
@@ -23,7 +22,7 @@ const plain = (changed: Partial<Draft> = {}): Draft => ({
   ...changed,
 });
 const settle = (before: Draft, after: Draft, now: Date, rules = "{}") =>
-  withUrgentTime(before, after, { bucket: bucketWith(rules), people, settings, now });
+  withUrgentTime(before, after, { bucket: bucketWith(rules), people, now });
 const turned = (draft: Draft, urgent: boolean, now: Date, rules?: string) =>
   settle(draft, { ...draft, urgent }, now, rules);
 const clock = ({ due }: Draft) => {

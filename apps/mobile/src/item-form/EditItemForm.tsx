@@ -101,13 +101,7 @@ export function EditItemForm({
       done={(current ?? item).status === ITEM_STATUS.completed}
       error={current ? problem : ITEM_GONE}
       onChange={(next: Partial<Draft>) =>
-        setDraft(
-          withUrgentTime(
-            draft,
-            { ...draft, ...next },
-            { bucket, people, settings, now: new Date() }
-          )
-        )
+        setDraft(withUrgentTime(draft, { ...draft, ...next }, { bucket, people, now: new Date() }))
       }
       onExpand={onExpand}
       onTick={current ? () => void tick(current) : undefined}

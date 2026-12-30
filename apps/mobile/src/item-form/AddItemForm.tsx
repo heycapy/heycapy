@@ -35,7 +35,7 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     const zone = clockFor(people, kept.draft.assigned);
     const now = new Date();
     const opened = withFreshDay(kept.draft, fresh.due, zone, now);
-    return withUrgentTime(kept.draft, opened, { bucket, people, settings, now });
+    return withUrgentTime(kept.draft, opened, { bucket, people, now });
   });
   const [panel, setPanel] = useState<InputId | null>(null);
   const [more, setMore] = useState(false);
@@ -46,7 +46,6 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     const next = withUrgentTime(draft, changed, {
       bucket: nextBucket,
       people: peopleIn(records, nextBucket.id, userId),
-      settings,
       now: new Date(),
     });
     setDraft(next);

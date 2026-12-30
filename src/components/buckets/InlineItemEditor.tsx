@@ -25,6 +25,7 @@ type InlineItemEditorProps = {
   statuses: StatusDef[];
   fields: FieldDef[];
   bucketReminders: number[];
+  notifyAt: string;
   draggable: boolean;
   onCommit: (patch: ItemPatch) => void;
   onExit: (focusRow: boolean) => void;
@@ -53,6 +54,7 @@ export function InlineItemEditor({
   statuses,
   fields,
   bucketReminders,
+  notifyAt,
   draggable,
   onCommit,
   onExit,
@@ -61,7 +63,7 @@ export function InlineItemEditor({
   const rootRef = useRef<HTMLDivElement>(null);
   const [initial] = useState(() => startingDraft(item));
   const savedRef = useRef(initial);
-  const state = useInlineDraft(initial, members);
+  const state = useInlineDraft(initial, members, notifyAt);
   const { draftRef, clock } = state;
 
   function flush() {

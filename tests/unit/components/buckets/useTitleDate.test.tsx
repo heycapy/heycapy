@@ -31,7 +31,7 @@ const draft: InlineDraft = {
 };
 
 it("a time typed in the title shows as typed when the item is on someone else's clock", () => {
-  const { result } = renderHook(() => useTitleDate(useInlineDraft(draft, members), false));
+  const { result } = renderHook(() => useTitleDate(useInlineDraft(draft, members, ""), false));
   act(() => {
     const { state } = result.current;
     state.update({ ...state.draft, title: "call mum friday 5pm" });
