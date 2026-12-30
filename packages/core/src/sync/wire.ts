@@ -96,6 +96,8 @@ export type WireReminderSettings = {
   quietHours: QuietHours | null;
   // The rest is left out by older servers. Minutes before, for every bucket that has none of its own
   defaultReminders?: number[];
+  // "" for the usual time
+  notifyAt?: string;
   repeat?: NotificationDefaults["repeat"];
   notifyWhenOverdue?: boolean;
   medium?: NotificationDefaults["medium"];

@@ -105,13 +105,13 @@ function reminderSettingsOf(h: DbHandle, userId: number): WireReminderSettings {
     .from(userSettings)
     .where(eq(userSettings.userId, userId))
     .get();
-  const { defaultReminders, repeat, notifyWhenOverdue, medium } = parseNotificationDefaults(
-    row?.defaults
-  );
+  const { defaultReminders, notifyAt, repeat, notifyWhenOverdue, medium } =
+    parseNotificationDefaults(row?.defaults);
   return {
     timezone: row?.timezone ?? UNSET_TIMEZONE,
     quietHours: row?.from && row.to ? { from: row.from, to: row.to } : null,
     defaultReminders,
+    notifyAt,
     repeat,
     notifyWhenOverdue,
     medium,

@@ -1,8 +1,7 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable } from "react-native";
 import { Text } from "@/components/Text";
-import { TextButton } from "@/components/TextButton";
-import { Picker } from "@/item-form/Picker";
-import { clockName, clockOf, dateOf } from "./clock";
+import { ClockPicker } from "./ClockPicker";
+import { clockName } from "./clock";
 import { ROW } from "./row";
 
 type TimeRowProps = {
@@ -29,22 +28,7 @@ export function TimeRow({ label, value, open, onOpen, onChange }: TimeRowProps) 
           {clockName(value)}
         </Text>
       </Pressable>
-      {open && (
-        <Picker
-          mode="time"
-          value={dateOf(value)}
-          empty={false}
-          onPick={(date) => onChange(clockOf(date))}
-          onClose={() => onOpen(false)}
-        />
-      )}
-      {open && process.env.EXPO_OS === "ios" && (
-        <View style={styles.done}>
-          <TextButton label="done" onPress={() => onOpen(false)} />
-        </View>
-      )}
+      {open && <ClockPicker value={value} onChange={onChange} onClose={() => onOpen(false)} />}
     </>
   );
 }
-
-const styles = StyleSheet.create({ done: { alignItems: "flex-end" } });

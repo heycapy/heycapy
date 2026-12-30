@@ -21,6 +21,7 @@ describe("what a bucket's settings show", () => {
       showCompleted: true,
       recurrenceMode: "wait",
       defaultReminders: [0],
+      notifyAt: "09:00",
       repeat: "once",
       overdue: false,
       notifyOnArrival: false,
@@ -32,7 +33,12 @@ describe("what a bucket's settings show", () => {
     const { settings, own } = bucketValues(
       bucket(
         { sortBy: "deadline", showCompleted: false, recurrenceMode: "moveOn" },
-        { defaultReminders: [60], repeat: "daily", followsTweaks: ["defaultReminders", "overdue"] },
+        {
+          defaultReminders: [60],
+          notifyAt: "18:00",
+          repeat: "daily",
+          followsTweaks: ["defaultReminders", "overdue"],
+        },
         { fields: [], notifyWhenOverdue: true }
       ),
       {}
@@ -42,12 +48,18 @@ describe("what a bucket's settings show", () => {
       showCompleted: false,
       recurrenceMode: "moveOn",
       defaultReminders: FROM_TWEAKS,
+      notifyAt: "18:00",
       repeat: "daily",
       overdue: FROM_TWEAKS,
       notifyOnArrival: false,
       fields: [],
     });
-    expect(own).toEqual({ defaultReminders: [60], repeat: "daily", overdue: true });
+    expect(own).toEqual({
+      defaultReminders: [60],
+      notifyAt: "18:00",
+      repeat: "daily",
+      overdue: true,
+    });
   });
 
   it("has what was just changed on top, before the server has it", () => {
@@ -55,6 +67,9 @@ describe("what a bucket's settings show", () => {
     expect(bucketValues(follows, { repeat: "daily", showCompleted: false }).settings).toMatchObject(
       { sortBy: "deadline", repeat: "daily", showCompleted: false }
     );
+    const allDay = bucket({}, { followsTweaks: ["notifyAt"] });
+    expect(bucketValues(allDay, {}).settings.notifyAt).toBe(FROM_TWEAKS);
+    expect(bucketValues(allDay, { notifyAt: "18:00" }).settings.notifyAt).toBe("18:00");
     expect(bucketValues(bucket(), { overdue: FROM_TWEAKS }).settings.overdue).toBe(FROM_TWEAKS);
   });
 });

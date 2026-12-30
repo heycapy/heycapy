@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ALL_DAY_REMINDER_CLOCK, ALL_DAY_REMINDER_MINS } from "@heycapy/core/reminders/constants";
+import { parseClock } from "@heycapy/core/time/zoned";
 import type { ReminderSettingsPatch } from "@heycapy/core/reminders/settings";
 import { reminderChoices } from "@/item-form/reminder-choices";
 import type { Result } from "@/server/request";
@@ -86,6 +88,10 @@ describe("times of day", () => {
     }
     expect(["22:00", "07:30"].map(clockName)).toEqual(["10 pm", "7:30 am"]);
   });
+});
+
+it("shows the time all-day items use when none was picked", () => {
+  expect(parseClock(ALL_DAY_REMINDER_CLOCK)).toBe(ALL_DAY_REMINDER_MINS);
 });
 
 describe("the usual reminders", () => {

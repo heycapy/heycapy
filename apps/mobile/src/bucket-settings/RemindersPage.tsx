@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { FROM_TWEAKS } from "@heycapy/core/buckets/settings";
 import { reminderChoices } from "@/item-form/reminder-choices";
 import { remindersText } from "@/item-form/reminder-times";
+import { clockName } from "@/settings/clock";
+import { ClockPicker } from "@/settings/ClockPicker";
 import { MenuRow } from "@/settings/MenuRow";
 import { Rows } from "@/settings/Rows";
 import { ValueRow } from "@/settings/ValueRow";
-import { REPEAT_NAMES } from "@/settings/constants";
+import { ALL_DAY_AT, REPEAT_NAMES } from "@/settings/constants";
 import { namedChoices } from "@/settings/named-choices";
 import { SAME_AS_TWEAKS } from "./constants";
 import type { BucketPageProps } from "./ItemsPage";
@@ -13,11 +16,13 @@ import { tweaksChoice } from "./values";
 const yesNo = (on: boolean) => (on ? "yes" : "no");
 
 export function RemindersPage({ settings, own, onChange }: BucketPageProps) {
-  const { defaultReminders, repeat, overdue } = settings;
+  const { defaultReminders, notifyAt, repeat, overdue } = settings;
+  const [pickingTime, setPickingTime] = useState(false);
   if (!onChange) {
     return (
       <Rows>
         <ValueRow label="early reminder" value={remindersText(own.defaultReminders, false)} />
+        <ValueRow label={ALL_DAY_AT} value={clockName(own.notifyAt)} />
         <ValueRow label="repeat until it's done" value={REPEAT_NAMES[own.repeat]} />
         <ValueRow label="tell me when it's overdue" value={yesNo(own.overdue)} />
       </Rows>
@@ -42,6 +47,29 @@ export function RemindersPage({ settings, own, onChange }: BucketPageProps) {
           }),
         ]}
       />
+      <MenuRow
+        label={ALL_DAY_AT}
+        value={notifyAt === FROM_TWEAKS ? SAME_AS_TWEAKS : clockName(notifyAt)}
+        choices={[
+          tweaksChoice(notifyAt === FROM_TWEAKS, () => {
+            setPickingTime(false);
+            onChange({ notifyAt: FROM_TWEAKS });
+          }),
+          {
+            label: "another time…",
+            picked: notifyAt !== FROM_TWEAKS,
+            onPick: () => setPickingTime(true),
+          },
+        ]}
+      />
+      {pickingTime && (
+        <ClockPicker
+          value={notifyAt === FROM_TWEAKS ? own.notifyAt : notifyAt}
+          empty={notifyAt === FROM_TWEAKS}
+          onChange={(next) => onChange({ notifyAt: next })}
+          onClose={() => setPickingTime(false)}
+        />
+      )}
       <MenuRow
         label="repeat until it's done"
         value={repeat === FROM_TWEAKS ? SAME_AS_TWEAKS : REPEAT_NAMES[repeat]}

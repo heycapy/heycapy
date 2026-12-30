@@ -112,6 +112,7 @@ describe("reminder settings", () => {
     const page = fetchPage(friend, cursor);
     const builtIn = {
       defaultReminders: [0],
+      notifyAt: "",
       repeat: "once",
       notifyWhenOverdue: false,
       medium: null,

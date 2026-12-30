@@ -1,10 +1,16 @@
 import { z } from "zod";
 import { CHANNELS, ReminderOffsets } from "../rules/schemas";
+import { parseClock } from "../time/zoned";
 
 // What an app may change of a person's reminder settings. Anything left out stays as it is
 export const ReminderSettingsPatch = z.strictObject({
   quietHours: z.strictObject({ from: z.string(), to: z.string() }).nullable().optional(),
   defaultReminders: z.custom<number[]>((v) => ReminderOffsets.safeParse(v).success).optional(),
+  // "HH:MM", when all-day items remind and ring
+  notifyAt: z
+    .string()
+    .refine((clock) => parseClock(clock) !== null)
+    .optional(),
   repeat: z.enum(["once", "daily"]).optional(),
   notifyWhenOverdue: z.boolean().optional(),
   // null for every channel that is set up

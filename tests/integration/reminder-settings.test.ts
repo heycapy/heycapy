@@ -85,6 +85,26 @@ describe("changing reminder settings from the app", () => {
     expect((await reminderOf(itemId))?.nextReminderAt).toEqual(new Date(DEADLINE.getTime() - HOUR));
   });
 
+  it("moves all-day items to the time picked for them, and leaves items with a time", async () => {
+    const { userId, patch, settings } = await phone();
+    const follows = await seedBucket(userId);
+    const own = await seedBucket(userId);
+    followTweaks(follows, ["notifyAt"]);
+    followTweaks(own, []);
+    const midnight = new Date("2026-03-20T00:00:00Z");
+    const allDay = await seedItem(userId, follows, { deadline: midnight });
+    const timed = await seedItem(userId, follows, { deadline: DEADLINE });
+    const elsewhere = await seedItem(userId, own, { deadline: midnight });
+    expect(settings()?.notifyAt).toBe("");
+
+    expect((await patch({ notifyAt: "18:00" })).status).toBe(204);
+    expect(settings()?.notifyAt).toBe("18:00");
+    const nextOf = async (id: string) => (await reminderOf(id))?.nextReminderAt;
+    expect(await nextOf(allDay)).toEqual(new Date("2026-03-20T18:00:00Z"));
+    expect(await nextOf(timed)).toEqual(DEADLINE);
+    expect(await nextOf(elsewhere)).toEqual(new Date("2026-03-20T09:00:00Z"));
+  });
+
   it("keeps everything that was not sent", async () => {
     const { userId, patch, settings } = await phone();
     const saved = { notifyAt: "08:00", repeat: "daily", medium: ["email"] };
@@ -160,6 +180,8 @@ describe("changing reminder settings from the app", () => {
   it.each([
     ["the same start and end", { quietHours: { from: "7:00", to: "07:00" } }],
     ["a time that doesn't exist", { quietHours: { from: "25:00", to: "07:00" } }],
+    ["an all-day time that doesn't exist", { notifyAt: "25:00" }],
+    ["no all-day time", { notifyAt: "" }],
     ["one end only", { quietHours: { from: "22:00" } }],
     ["too many reminders", { defaultReminders: [1, 2, 3, 4, 5] }],
     ["a reminder after the deadline", { defaultReminders: [-5] }],

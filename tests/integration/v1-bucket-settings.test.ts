@@ -90,6 +90,8 @@ describe("changing a bucket's settings from the app", () => {
     [{ showCompleted: true }, { showCompleted: true }],
     [{ recurrenceMode: "wait" }, { recurrenceMode: "wait" }],
     [{ defaultReminders: [15, 0] }, { defaultReminders: [15, 0], followsTweaks: [] }],
+    [{ notifyAt: "18:30" }, { notifyAt: "18:30" }],
+    [{ notifyAt: "tweaks" }, { followsTweaks: ["defaultReminders", "notifyAt"], notifyAt: "" }],
     [{ repeat: "once" }, { repeat: "once" }],
     [
       { overdue: false },
@@ -200,6 +202,7 @@ describe("changing a bucket's settings from the app", () => {
     { sortBy: "colour" },
     { defaultReminders: [1, 2, 3, 4, 5] },
     { repeat: "hourly" },
+    { notifyAt: "6 pm" },
     { webhookKey: "x" },
     null,
   ])("refuses %j", async (patch) => {

@@ -49,6 +49,9 @@ export const REPEAT_NAMES: Record<NotificationDefaults["repeat"], string> = {
   once: "no",
   daily: "every day",
 };
+export const ALL_DAY_AT = "all-day items ring at";
+export const ALL_DAY_NOTE =
+  "for items with a date but no time. urgent ones ring, the others send a reminder.";
 export const USUAL_REMINDERS =
   "used for every item, unless you choose something else on the item or its bucket.";
 
