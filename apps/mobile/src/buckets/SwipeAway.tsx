@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-na
 import { scheduleOnRN } from "react-native-worklets";
 import { swipedAway } from "./swipe-away";
 
-// Shorter than the settings panel's, so swiping left here doesn't open it
+// Shorter than the settings panel's, so swiping this away doesn't open it
 const START = 8;
 const NEVER = -10_000;
 const DOWN = 200;

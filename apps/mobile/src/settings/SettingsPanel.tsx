@@ -17,10 +17,10 @@ import { useAlarmTap } from "@/reminders/useAlarmTap";
 import { useReminderTap } from "@/reminders/useReminderTap";
 import { useColors } from "@/theme/ThemeProvider";
 import {
+  PANEL_EDGE,
   PANEL_MAX_WIDTH,
   PANEL_PART,
   PANEL_SWIPE_DISTANCE,
-  PANEL_SWIPE_PART,
   type Page,
 } from "./constants";
 import { pageBefore } from "./pages-order";
@@ -35,7 +35,7 @@ export function useSettingsPanel(): Panel {
   return value;
 }
 
-// Slides in from the right over a part of the screen, opened by swiping left too
+// Slides in from the left over a part of the screen, also by swiping from that edge
 export function SettingsPanel({ children }: PropsWithChildren) {
   const colors = useColors();
   const { width } = useWindowDimensions();
@@ -74,10 +74,10 @@ export function SettingsPanel({ children }: PropsWithChildren) {
     <Context value={panel}>
       <DrawerLayout
         ref={drawer}
-        drawerPosition={DrawerPosition.RIGHT}
+        drawerPosition={DrawerPosition.LEFT}
         drawerWidth={Math.min(width * PANEL_PART, PANEL_MAX_WIDTH)}
         drawerBackgroundColor={colors.card}
-        edgeWidth={width * PANEL_SWIPE_PART}
+        edgeWidth={PANEL_EDGE}
         minSwipeDistance={PANEL_SWIPE_DISTANCE}
         onDrawerStateChanged={moved}
         renderNavigationView={() => (

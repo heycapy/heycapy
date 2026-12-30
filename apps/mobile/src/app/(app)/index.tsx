@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { listBuckets } from "@heycapy/core/buckets/list";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
@@ -8,14 +8,13 @@ import { BottomBar } from "@/buckets/BottomBar";
 import { bucketColor } from "@/buckets/color";
 import { ALL_DONE, NO_ITEMS, NOTHING_TODAY, TODAY, TODAY_LIST } from "@/buckets/constants";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
+import { HomeTools } from "@/buckets/HomeTools";
 import { ItemList } from "@/buckets/ItemList";
 import { canChange, countItems, isOpen, itemsOf, todayItems } from "@/buckets/items";
 import { ListHeading } from "@/buckets/ListHeading";
 import { NoBuckets } from "@/buckets/NoBuckets";
 import { Text } from "@/components/Text";
-import { TextButton } from "@/components/TextButton";
 import { ReminderOffer } from "@/reminders/ReminderOffer";
-import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { firstList, saveLastList } from "@/settings/start-list";
 import { RefusedNotice } from "@/sync/RefusedNotice";
 import { SyncNotice } from "@/sync/SyncNotice";
@@ -28,7 +27,6 @@ export default function Home() {
   const { theme } = useTheme();
   const { colors } = theme;
   const router = useRouter();
-  const settings = useSettingsPanel();
   const { userId } = useSync();
   const { snapshot } = useItemActions();
   // In the address, so a tapped reminder can open its bucket. Anything else is the today list
@@ -61,12 +59,10 @@ export default function Home() {
   if (!snapshot || buckets.length === 0) {
     return (
       <SafeAreaView style={styles.screen}>
-        <View style={styles.header}>
-          <Text accessibilityRole="header" style={FONT.pixel}>
-            heycapy
-          </Text>
-          <TextButton label="tweaks" onPress={settings.open} />
-        </View>
+        <HomeTools />
+        <Text accessibilityRole="header" style={[FONT.pixel, styles.name]}>
+          heycapy
+        </Text>
         <RefusedNotice />
         <NoBuckets />
       </SafeAreaView>
@@ -128,10 +124,5 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: SPACE.medium,
-  },
+  name: { paddingHorizontal: SPACE.medium + 4 },
 });

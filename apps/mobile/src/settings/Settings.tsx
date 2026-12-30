@@ -60,7 +60,7 @@ type SettingsProps = {
 };
 
 export function Settings({ page, onPage, onClose }: SettingsProps) {
-  const { top, right, bottom } = useSafeAreaInsets();
+  const { top, left, bottom } = useSafeAreaInsets();
   const { heading } = useLookParts();
   const Content = page && CONTENT[page];
 
@@ -100,7 +100,7 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
     );
 
   return (
-    <View style={[styles.screen, { paddingTop: top, paddingRight: right }]}>
+    <View style={[styles.screen, { paddingTop: top, paddingLeft: left }]}>
       <PageBar
         from={page && (before ?? "tweaks")}
         onBack={() => onPage(before)}

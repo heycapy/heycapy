@@ -22,7 +22,6 @@ import { NewBucket } from "@/buckets/NewBucket";
 import { OldBuckets } from "@/buckets/OldBuckets";
 import { FormScroll } from "@/components/FormScroll";
 import { Group } from "@/components/Group";
-import { useSettingsPanel } from "@/settings/SettingsPanel";
 import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -33,7 +32,6 @@ export default function Lists() {
   const { theme } = useTheme();
   const { colors } = theme;
   const router = useRouter();
-  const settings = useSettingsPanel();
   const { bottom } = useSafeAreaInsets();
   const { bucket: current, page: first } = useLocalSearchParams<{ bucket: string; page?: Page }>();
   const [page, setPage] = useState(first);
@@ -111,13 +109,6 @@ export default function Lists() {
         {old.length > 0 && (
           <ListRow label={OLD_BUCKETS} count={old.length} page onPress={() => setPage("old")} />
         )}
-        <ListRow
-          label="tweaks"
-          onPress={() => {
-            router.back();
-            settings.open();
-          }}
-        />
       </Group>
     </ScrollView>
   );

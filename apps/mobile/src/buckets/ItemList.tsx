@@ -78,7 +78,7 @@ export function ItemList({
         renderRow={({ item, bucket }, index) => {
           const swipes = canChange(bucket) && isOpen(item);
           return (
-            <SwipeToMove enabled={swipes} onSwipe={() => void open("/move", item)}>
+            <SwipeToMove onSwipe={swipes ? () => void open("/move", item) : undefined}>
               <ItemRow
                 item={item}
                 color={bucketColor(theme, bucket.colorIndex)}

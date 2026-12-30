@@ -5,8 +5,9 @@ import { ToolButton } from "@/components/ToolButton";
 import { useLookParts } from "@/looks/LookProvider";
 import { offlineLabel, offlineNote } from "@/sync/constants";
 import { useSync } from "@/sync/SyncProvider";
-import { SPACE, TOOL_PADDING } from "@/theme/constants";
+import { SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
+import { HomeTools } from "./HomeTools";
 
 type ListHeadingProps = { title: string; open: number; late: number; onSettings?: () => void };
 
@@ -20,34 +21,32 @@ export function ListHeading({ title, open, late, onSettings }: ListHeadingProps)
   if (explained && !offline) setExplained(false);
   return (
     <>
+      <HomeTools>
+        {offline && (
+          <ToolButton
+            icon="cloud-off"
+            label={offlineLabel(waiting)}
+            text={waiting > 0 ? String(waiting) : undefined}
+            open={explained}
+            onPress={() => setExplained(!explained)}
+          />
+        )}
+        {onSettings && (
+          <ToolButton icon="more" label={`settings of ${title}`} onPress={onSettings} />
+        )}
+      </HomeTools>
       <View style={styles.heading}>
-        <View style={styles.text}>
-          <Text accessibilityRole="header" numberOfLines={1} style={heading}>
-            {title}
-          </Text>
-          <Text size="small" color="mutedForeground">
-            {open} open
-            {late > 0 && (
-              <Text size="small" color="destructive">
-                {` · ${late} late`}
-              </Text>
-            )}
-          </Text>
-        </View>
-        <View style={styles.tools}>
-          {offline && (
-            <ToolButton
-              icon="cloud-off"
-              label={offlineLabel(waiting)}
-              text={waiting > 0 ? String(waiting) : undefined}
-              open={explained}
-              onPress={() => setExplained(!explained)}
-            />
+        <Text accessibilityRole="header" numberOfLines={1} style={heading}>
+          {title}
+        </Text>
+        <Text size="small" color="mutedForeground">
+          {open} open
+          {late > 0 && (
+            <Text size="small" color="destructive">
+              {` · ${late} late`}
+            </Text>
           )}
-          {onSettings && (
-            <ToolButton icon="more" label={`settings of ${title}`} onPress={onSettings} />
-          )}
-        </View>
+        </Text>
       </View>
       {explained && (
         <View style={[styles.note, { borderRadius: radius }]}>
@@ -63,15 +62,10 @@ export function ListHeading({ title, open, late, onSettings }: ListHeadingProps)
 const useStyles = themedStyles((colors) =>
   StyleSheet.create({
     heading: {
-      flexDirection: "row",
-      gap: SPACE.small,
+      gap: 2,
       paddingHorizontal: SPACE.medium + 4,
-      paddingTop: SPACE.medium,
       paddingBottom: SPACE.small,
     },
-    text: { flex: 1, gap: 2 },
-    // The icons have room around them, this lines the last one up with the list's edge
-    tools: { flexDirection: "row", marginRight: -TOOL_PADDING },
     note: {
       marginHorizontal: SPACE.medium,
       marginBottom: SPACE.small,

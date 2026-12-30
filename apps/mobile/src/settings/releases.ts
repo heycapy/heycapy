@@ -15,7 +15,7 @@ export const RELEASES: [Release, ...Release[]] = [
       },
       {
         title: "swipe instead of tapping",
-        text: "swipe an item right to move its date. swipe left to open tweaks.",
+        text: "swipe an item right to move its date. swipe in from the left edge to open tweaks.",
       },
       {
         title: "tell us anything",

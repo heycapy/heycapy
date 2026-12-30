@@ -4,42 +4,45 @@ import Swipeable, { type SwipeableMethods } from "react-native-gesture-handler/R
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { tapFeedback } from "@/components/haptics";
+import { PANEL_EDGE } from "@/settings/constants";
 import { themedStyles } from "@/theme/themed-styles";
 
-// Further than any finger can go
-const NEVER = -10_000;
-
-type SwipeToMoveProps = PropsWithChildren<{ enabled: boolean; onSwipe: () => void }>;
+// Left out for an item that can't be moved, whose row stays where it is
+type SwipeToMoveProps = PropsWithChildren<{ onSwipe?: () => void }>;
 
 // Letting go after a swipe to the right asks where the item goes, and the row slides back
-export function SwipeToMove({ enabled, onSwipe, children }: SwipeToMoveProps) {
+export function SwipeToMove({ onSwipe, children }: SwipeToMoveProps) {
   const styles = useStyles();
   const row = useRef<SwipeableMethods>(null);
   return (
     <Swipeable
       ref={row}
-      enabled={enabled}
       overshootLeft={false}
-      // Swiping left opens the settings, so a row leaves it alone
-      dragOffsetFromRight={NEVER}
+      // Caught where nothing is under it too, or the swipe would count as a tap on the item
+      overshootRight={false}
+      // A swipe from the edge of the screen opens tweaks
+      hitSlop={{ left: -PANEL_EDGE }}
       childrenContainerStyle={styles.row}
       onSwipeableWillOpen={() => {
         tapFeedback();
         row.current?.close();
-        onSwipe();
+        onSwipe?.();
       }}
-      renderLeftActions={() => (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={styles.under}
-        >
-          <Icon name="calendar" color="primaryForeground" />
-          <Text size="small" color="primaryForeground">
-            move…
-          </Text>
-        </View>
-      )}
+      renderLeftActions={
+        onSwipe &&
+        (() => (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={styles.under}
+          >
+            <Icon name="calendar" color="primaryForeground" />
+            <Text size="small" color="primaryForeground">
+              move…
+            </Text>
+          </View>
+        ))
+      }
     >
       {children}
     </Swipeable>
