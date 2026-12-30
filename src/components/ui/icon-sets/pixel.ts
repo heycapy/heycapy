@@ -1,4 +1,3 @@
-import { AlarmClock } from "pixelarticons/react/AlarmClock.js";
 import { Archive } from "pixelarticons/react/Archive.js";
 import { ArrowLeft } from "pixelarticons/react/ArrowLeft.js";
 import { ArrowUp } from "pixelarticons/react/ArrowUp.js";
@@ -38,6 +37,7 @@ import { Trash } from "pixelarticons/react/Trash.js";
 import { UserPlus } from "pixelarticons/react/UserPlus.js";
 import { WarningDiamond } from "pixelarticons/react/WarningDiamond.js";
 import { GripIcon } from "../GripIcon";
+import { PixelRingingAlarm } from "../RingingAlarmIcon";
 import type { IconSet } from "../icons";
 
 // 12px is half of pixelarticons' 24px grid: the only small size where crispEdges keeps every icon even
@@ -45,7 +45,7 @@ export const PIXEL_ICON_SET: IconSet = {
   size: 12,
   svg: { shapeRendering: "crispEdges" },
   icons: {
-    alarm: AlarmClock,
+    alarm: PixelRingingAlarm,
     archive: Archive,
     "arrow-left": ArrowLeft,
     "arrow-up": ArrowUp,

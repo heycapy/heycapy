@@ -1,5 +1,4 @@
 import {
-  AlarmClock,
   Archive,
   ArrowLeft,
   ArrowUp,
@@ -40,13 +39,14 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+import { LineRingingAlarm } from "../RingingAlarmIcon";
 import type { IconSet } from "../icons";
 
 export const LINE_ICON_SET: IconSet = {
   size: 16,
   svg: { strokeWidth: 1.75 },
   icons: {
-    alarm: AlarmClock,
+    alarm: LineRingingAlarm,
     archive: Archive,
     "arrow-left": ArrowLeft,
     "arrow-up": ArrowUp,
