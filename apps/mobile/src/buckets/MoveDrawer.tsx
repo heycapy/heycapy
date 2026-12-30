@@ -5,6 +5,8 @@ import type { SyncedItem } from "@heycapy/core/items/list";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { Button } from "@/components/Button";
 import { Group } from "@/components/Group";
+import { Icon } from "@/components/Icon";
+import type { IconName } from "@/components/icons";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import type { PickerMode } from "@/item-form/Picker";
@@ -41,11 +43,17 @@ export function MoveDrawer({ item, onMove }: MoveDrawerProps) {
       </Text>
       {!inDrawer && (
         <Group>
-          {moveChoices(due, zone, now).map(({ label, detail, when }) => (
-            <MoveRow key={label} label={label} detail={detail} onPress={() => onMove(when)} />
+          {moveChoices(due, zone, now).map(({ icon, label, detail, when }) => (
+            <MoveRow
+              key={label}
+              icon={icon}
+              label={label}
+              detail={detail}
+              onPress={() => onMove(when)}
+            />
           ))}
-          <MoveRow label="another day…" onPress={() => open("date")} />
-          <MoveRow label="another time…" onPress={() => open("time")} />
+          <MoveRow icon="calendar" label="another day…" onPress={() => open("date")} />
+          <MoveRow icon="clock" label="another time…" onPress={() => open("time")} />
         </Group>
       )}
       {mode && (
@@ -91,15 +99,16 @@ function MoveButton({ mode, picked, zone, now, onMove }: MoveButtonProps) {
   );
 }
 
-type MoveRowProps = { label: string; detail?: string; onPress: () => void };
+type MoveRowProps = { icon: IconName; label: string; detail?: string; onPress: () => void };
 
-const MoveRow = ({ label, detail, onPress }: MoveRowProps) => (
+const MoveRow = ({ icon, label, detail, onPress }: MoveRowProps) => (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={detail ? `${label}, ${detail}` : label}
     onPress={onPress}
     style={({ pressed }) => [styles.row, pressed && styles.pressed]}
   >
+    <Icon name={icon} color="mutedForeground" />
     <Text style={styles.label}>{label}</Text>
     {detail && <Text color="mutedForeground">{detail}</Text>}
   </Pressable>

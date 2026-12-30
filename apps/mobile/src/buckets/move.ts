@@ -1,5 +1,6 @@
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { deadlineDate, deadlineValue } from "@heycapy/core/time/editor";
+import type { IconName } from "@/components/icons";
 import { dayNumber, shortMonth, weekdayOf } from "@/item-form/month";
 import {
   clockText,
@@ -13,7 +14,7 @@ import {
 } from "@/item-form/when";
 import { EVENING, MONDAY } from "./constants";
 
-export type MoveChoice = { label: string; detail: string; when: When };
+export type MoveChoice = { icon: IconName; label: string; detail: string; when: When };
 
 export const dueOf = ({ deadline, deadlineTimezone }: SyncedItem): When =>
   deadline ? deadlineValue(deadline, deadlineTimezone) : "";
@@ -53,15 +54,25 @@ export function moveChoices(due: When, zone: string, now: Date): MoveChoice[] {
 
   const evening = withMinutes(today, EVENING, zone, now);
   const choices: MoveChoice[] = [
-    { label: "tomorrow", detail: timeName(on(tomorrow), zone), when: on(tomorrow) },
+    { icon: "sun", label: "tomorrow", detail: timeName(on(tomorrow), zone), when: on(tomorrow) },
   ];
   if (new Date(evening) > now) {
-    choices.unshift({ label: "this evening", detail: timeName(evening, zone), when: evening });
+    choices.unshift({
+      icon: "moon",
+      label: "this evening",
+      detail: timeName(evening, zone),
+      when: evening,
+    });
   }
   if (monday !== tomorrow) {
     const date = `${dayNumber(monday)} ${shortMonth(monday)}`;
     const when = on(monday);
-    choices.push({ label: "next monday", detail: `${date}, ${timeName(when, zone)}`, when });
+    choices.push({
+      icon: "arrow-right",
+      label: "next monday",
+      detail: `${date}, ${timeName(when, zone)}`,
+      when,
+    });
   }
   return choices.filter(({ when }) => !isSame(due, when, zone));
 }
