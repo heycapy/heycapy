@@ -15,7 +15,9 @@ import type { ColorName } from "@/theme/themes";
 import { themedStyles } from "@/theme/themed-styles";
 import { useColors } from "@/theme/ThemeProvider";
 import { FOR_NO_ONE } from "./constants";
+import { compactDue, roomyDue } from "./due-text";
 import { Faces } from "./Faces";
+import { useItemSize } from "./item-size";
 import { remindText } from "./later";
 import type { Other } from "./others";
 import type { ShownField } from "./shown-fields";
@@ -31,6 +33,7 @@ const TONE_COLOR: Record<DueTone, ColorName> = {
 
 const TICK_WIDTH = 56;
 const ALARM_HEIGHT = 18;
+const COMPACT_HEIGHT = 44;
 // Takes no room, but makes what it is in as tall as a line of text
 const EMPTY_LINE = "\u200B";
 
@@ -80,20 +83,40 @@ export function ItemRow({
     backgroundColor: interpolateColor(held.get(), [0, 1], [background, muted]),
   }));
   const completed = item.status === ITEM_STATUS.completed;
-  const due =
-    item.deadline && !completed
-      ? dueLabel(itemDeadline(item.deadline, item.deadlineTimezone), item.status, now)
-      : null;
-  const dueText =
-    due && (due.tone === "today" ? `today, ${due.full}` : `${due.state} · ${due.short}`);
+  const compact = useItemSize() === "compact";
+  const deadline =
+    item.deadline && !completed ? itemDeadline(item.deadline, item.deadlineTimezone) : null;
+  const due = deadline && dueLabel(deadline, item.status, now);
+  const dueText = due && (compact ? compactDue(due, deadline.allDay) : roomyDue(due));
   const tone = TONE_COLOR[due?.tone ?? "later"];
   const rings = item.urgent && due && due.tone !== "closed";
   const recurring = parseRecurring(item.recurring);
-  const repeat = !completed && recurring?.enabled ? `↺ ${repeatLabel(recurring)}` : null;
+  const repeat =
+    !completed && recurring?.enabled ? (compact ? "↺" : `↺ ${repeatLabel(recurring)}`) : null;
   const about = [due && repeat, due && bucketName, others?.length === 0 && FOR_NO_ONE].filter(
     (part) => !!part
   );
   const notes = item.description?.split("\n").find((line) => line.trim());
+
+  const dueLine = (due || about.length > 0) && (
+    <View style={styles.due}>
+      {rings && (
+        <View accessibilityLabel="urgent" style={styles.alarm}>
+          <Text size="small">{EMPTY_LINE}</Text>
+          <RingingAlarm color={tone} height={ALARM_HEIGHT * fontScale} />
+        </View>
+      )}
+      <Text size="small" color={tone} style={styles.dueText}>
+        {dueText}
+        {about.length > 0 && (
+          <Text size="small" color="mutedForeground">
+            {due && " · "}
+            {about.join(" · ")}
+          </Text>
+        )}
+      </Text>
+    </View>
+  );
 
   const actions = [
     { name: "move", label: "move to another time", run: onMove },
@@ -110,7 +133,11 @@ export function ItemRow({
           accessibilityState={{ checked: completed, disabled: !onTick }}
           disabled={!onTick}
           onPress={onTick}
-          style={({ pressed }) => [styles.tick, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.tick,
+            compact && styles.compactTick,
+            pressed && styles.pressed,
+          ]}
         >
           <TickMark checked={completed} color={color} />
         </Pressable>
@@ -124,35 +151,24 @@ export function ItemRow({
           }
           disabled={!onEdit}
           onPress={onEdit}
-          style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.item,
+            compact && styles.compactItem,
+            pressed && styles.pressed,
+          ]}
         >
           <View style={styles.text}>
-            <Text>{item.title}</Text>
-            {notes && (
+            <View style={compact && styles.first}>
+              <Text style={compact && styles.title}>{item.title}</Text>
+              {compact && dueLine}
+            </View>
+            {!compact && notes && (
               <Text size="small" color="mutedForeground" numberOfLines={1}>
                 {notes}
               </Text>
             )}
-            {(due || about.length > 0) && (
-              <View style={styles.due}>
-                {rings && (
-                  <View accessibilityLabel="urgent" style={styles.alarm}>
-                    <Text size="small">{EMPTY_LINE}</Text>
-                    <RingingAlarm color={tone} height={ALARM_HEIGHT * fontScale} />
-                  </View>
-                )}
-                <Text size="small" color={tone} style={styles.dueText}>
-                  {dueText}
-                  {about.length > 0 && (
-                    <Text size="small" color="mutedForeground">
-                      {due && " · "}
-                      {about.join(" · ")}
-                    </Text>
-                  )}
-                </Text>
-              </View>
-            )}
-            {fields.length > 0 && (
+            {!compact && dueLine}
+            {!compact && fields.length > 0 && (
               <Text size="small" color="mutedForeground" numberOfLines={1}>
                 {fields.map(({ name, value }, index) => (
                   <Text key={index} size="small" color="mutedForeground">
@@ -178,7 +194,8 @@ export function ItemRow({
 
 const useStyles = themedStyles((colors) =>
   StyleSheet.create({
-    due: { flexDirection: "row", gap: 4 },
+    // Shrinks too: when only the title does, it counts as having no width and nothing wraps
+    due: { flexShrink: 1, flexDirection: "row", gap: 4 },
     dueText: { flexShrink: 1 },
     alarm: { flexDirection: "row", alignItems: "center" },
     row: {
@@ -206,5 +223,16 @@ const useStyles = themedStyles((colors) =>
       paddingVertical: 14,
     },
     text: { flex: 1, gap: 2 },
+    // The date goes under a title that leaves it no room
+    first: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "baseline",
+      columnGap: 12,
+      rowGap: 2,
+    },
+    title: { flexGrow: 1, flexShrink: 1 },
+    compactTick: { minHeight: COMPACT_HEIGHT, paddingTop: 10 },
+    compactItem: { minHeight: COMPACT_HEIGHT, paddingVertical: 11 },
   })
 );

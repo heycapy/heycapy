@@ -61,6 +61,11 @@ export const BAR_BUTTON_NAMES: Record<BarButton, string> = {
 };
 export const BOTTOM_BAR_KEY = "bottomBar";
 
+export const ITEM_SIZE_KEY = "itemSize";
+export const ITEM_SIZES = ["roomy", "compact"] as const;
+export type ItemSize = (typeof ITEM_SIZES)[number];
+export const DEFAULT_ITEM_SIZE: ItemSize = "roomy";
+
 export const TICK_SOUND_KEY = "tickSound";
 export const TICK_SOUND_OFF = "off";
 export const TICK_SOUNDS = [TICK_SOUND_OFF, "chime", "sparkle", "success", "harp"] as const;
