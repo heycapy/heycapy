@@ -4,7 +4,7 @@ import Swipeable, { type SwipeableMethods } from "react-native-gesture-handler/R
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { tapFeedback } from "@/components/haptics";
-import { PANEL_EDGE } from "@/settings/constants";
+import { PANEL_EDGE } from "@/components/SidePanel";
 import { themedStyles } from "@/theme/themed-styles";
 
 // Left out for an item that can't be moved, whose row stays where it is

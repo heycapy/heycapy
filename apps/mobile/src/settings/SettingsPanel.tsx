@@ -1,28 +1,9 @@
-import {
-  createContext,
-  use,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type PropsWithChildren,
-} from "react";
-import { BackHandler, StyleSheet, useWindowDimensions, View } from "react-native";
-import DrawerLayout, {
-  DrawerPosition,
-  DrawerState,
-  type DrawerLayoutMethods,
-} from "react-native-gesture-handler/ReanimatedDrawerLayout";
+import { createContext, use, useEffect, useMemo, useState, type PropsWithChildren } from "react";
+import { BackHandler, useWindowDimensions } from "react-native";
+import { SidePanel } from "@/components/SidePanel";
 import { useAlarmTap } from "@/reminders/useAlarmTap";
 import { useReminderTap } from "@/reminders/useReminderTap";
-import { useColors } from "@/theme/ThemeProvider";
-import {
-  PANEL_EDGE,
-  PANEL_MAX_WIDTH,
-  PANEL_PART,
-  PANEL_SWIPE_DISTANCE,
-  type Page,
-} from "./constants";
+import { PANEL_MAX_WIDTH, PANEL_PART, type Page } from "./constants";
 import { pageBefore } from "./pages-order";
 import { Settings } from "./Settings";
 
@@ -35,66 +16,37 @@ export function useSettingsPanel(): Panel {
   return value;
 }
 
-// Slides in from the left over a part of the screen, also by swiping from that edge
 export function SettingsPanel({ children }: PropsWithChildren) {
-  const colors = useColors();
   const { width } = useWindowDimensions();
-  const drawer = useRef<DrawerLayoutMethods>(null);
-  const [shown, setShown] = useState(false);
+  const [open, setOpen] = useState(false);
   const [page, setPage] = useState<Page>();
-  const panel = useMemo(
-    () => ({
-      open: () => drawer.current?.openDrawer(),
-      close: () => drawer.current?.closeDrawer(),
-    }),
-    []
-  );
+  const panel = useMemo(() => ({ open: () => setOpen(true), close: () => setOpen(false) }), []);
 
   useReminderTap(panel.close);
   useAlarmTap(panel.close);
 
   useEffect(() => {
-    if (!shown) return;
+    if (!open) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
       if (page) setPage(pageBefore(page));
       else panel.close();
       return true;
     });
     return () => listener.remove();
-  }, [shown, page, panel]);
-
-  function moved(state: DrawerState, willShow: boolean) {
-    const showing = state !== DrawerState.IDLE || willShow;
-    setShown(showing);
-    // It opens on the list of pages again
-    if (!showing) setPage(undefined);
-  }
+  }, [open, page, panel]);
 
   return (
     <Context value={panel}>
-      <DrawerLayout
-        ref={drawer}
-        drawerPosition={DrawerPosition.LEFT}
-        drawerWidth={Math.min(width * PANEL_PART, PANEL_MAX_WIDTH)}
-        drawerBackgroundColor={colors.card}
-        edgeWidth={PANEL_EDGE}
-        minSwipeDistance={PANEL_SWIPE_DISTANCE}
-        onDrawerStateChanged={moved}
-        renderNavigationView={() => (
-          // It waits beside the screen, where a screen reader would still find it
-          <View
-            accessibilityElementsHidden={!shown}
-            importantForAccessibility={shown ? "auto" : "no-hide-descendants"}
-            style={styles.panel}
-          >
-            <Settings page={page} onPage={setPage} onClose={panel.close} />
-          </View>
-        )}
+      <SidePanel
+        open={open}
+        width={Math.min(width * PANEL_PART, PANEL_MAX_WIDTH)}
+        panel={<Settings page={page} onPage={setPage} onClose={panel.close} />}
+        onOpenChange={setOpen}
+        // It opens on the list of pages again
+        onClosed={() => setPage(undefined)}
       >
         {children}
-      </DrawerLayout>
+      </SidePanel>
     </Context>
   );
 }
-
-const styles = StyleSheet.create({ panel: { flex: 1 } });

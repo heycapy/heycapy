@@ -6,10 +6,6 @@ type Line = { text: string; emoji: string };
 // How much of the screen the panel covers, the rest shows what is under it
 export const PANEL_PART = 0.86;
 export const PANEL_MAX_WIDTH = 400;
-// Where a swipe can start, counted from the left, and how far it goes before the panel follows:
-// less would open it while scrolling. Further in, the same swipe moves an item
-export const PANEL_EDGE = 40;
-export const PANEL_SWIPE_DISTANCE = 12;
 
 export const PAGES = [
   "general",
