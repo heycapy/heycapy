@@ -31,13 +31,14 @@ function toDateStr(year: number, month: number, day: number): string {
 
 type CalendarProps = {
   value: string;
+  first?: string;
   onSelect: (date: string) => void;
 };
 
-export function Calendar({ value, onSelect }: CalendarProps) {
+export function Calendar({ value, first, onSelect }: CalendarProps) {
   const today = new Date();
   const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
-  const parsed = parseDate(value);
+  const parsed = parseDate(value || first || "");
   const [viewYear, setViewYear] = useState(parsed?.year ?? today.getFullYear());
   const [viewMonth, setViewMonth] = useState(parsed?.month ?? today.getMonth());
 
@@ -95,9 +96,10 @@ export function Calendar({ value, onSelect }: CalendarProps) {
             <button
               type="button"
               key={day}
+              disabled={!!first && dayStr < first}
               onClick={() => onSelect(toDateStr(viewYear, viewMonth, day))}
               className={cn(
-                "rounded-control font-ui mx-auto flex h-8 w-8 items-center justify-center text-xs transition-colors",
+                "rounded-control font-ui mx-auto flex h-8 w-8 items-center justify-center text-xs transition-colors disabled:pointer-events-none disabled:opacity-30",
                 isSelected && "bg-primary text-primary-foreground",
                 !isSelected && isToday && "border-border text-foreground border font-bold",
                 !isSelected && !isToday && "text-foreground hover:bg-muted"

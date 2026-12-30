@@ -4,9 +4,16 @@ import { CURRENCIES, type RecurrenceMode, type StatusDef } from "@heycapy/core/r
 import type { BucketMember } from "@/lib/buckets/members";
 import type { QuickRemindChoice } from "@heycapy/core/reminders/constants";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
+import { every, type RepeatChoice } from "@heycapy/core/items/repeat-choices";
+import { WEEKEND } from "@heycapy/core/time/constants";
 
 export type SortBy = "deadline" | "created_at" | "manual";
 export type NotificationMedium = "ntfy" | "email" | "telegram" | "push";
+export const EVERY_WEEKEND: RepeatChoice = {
+  label: "every weekend",
+  config: every("weekly", { weekdays: WEEKEND }),
+};
+
 export type RepeatMode = "once" | "daily";
 
 export type ItemsRulesConfig = {

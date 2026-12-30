@@ -14,20 +14,6 @@ export const WEEKDAYS = [
   "friday",
   "saturday",
 ] as const;
-export const MONTH_NAMES = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-] as const;
 
 // How much of the screen the open detail may take
 export const PANEL_HEIGHT = 0.6;
@@ -58,13 +44,6 @@ export const DAY_CHOICES = [
 export const TIME_CHOICES = [8, 9, 12, 15, 17, 18, 21].map((hour) => hour * 60);
 // How long a repeat runs when it gets an end, until another day is picked
 export const FIRST_END_DAYS = 30;
-export const NEVER_ENDS = "never";
-export const END_CHOICES = [
-  { label: "in 1 month", months: 1 },
-  { label: "in 3 months", months: 3 },
-  { label: "in 6 months", months: 6 },
-  { label: "in 1 year", months: 12 },
-] as const;
 
 export const MORNING = { hour: "9", min: "00", ampm: "am" } as const;
 

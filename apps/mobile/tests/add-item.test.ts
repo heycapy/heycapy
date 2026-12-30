@@ -1,10 +1,11 @@
 import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
+import { repeatChoices } from "@heycapy/core/items/repeat-choices";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { daysFromToday } from "@heycapy/core/items/relative-day";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import type { StoredRecord } from "@heycapy/core/sync/types";
 import { Mutation } from "@heycapy/core/sync/protocol";
-import { CUSTOM_REPEAT, LAST_DAY_OF_MONTH, REPEAT_PRESETS } from "@heycapy/core/items/constants";
+import { CUSTOM_REPEAT, LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
 import {
   buildItem,
   fieldHint,
@@ -129,7 +130,10 @@ describe("buildItem", () => {
   });
 
   it("sends a repeat the server's own check accepts", () => {
-    for (const recurring of [CUSTOM_REPEAT, ...REPEAT_PRESETS.map((p) => p.config)]) {
+    for (const recurring of [
+      CUSTOM_REPEAT,
+      ...repeatChoices("2026-12-30", null).map((c) => c.config),
+    ]) {
       const built = buildItem(bucket(), { ...draft, due: "2026-12-30", recurring }, [], ID);
       expect(built).toMatchObject({ ok: true, mutation: { recurring } });
       if (built.ok) expect(Mutation.safeParse({ ...built.mutation, seq: 1 }).success).toBe(true);

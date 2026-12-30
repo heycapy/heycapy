@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { every } from "@heycapy/core/items/repeat-choices";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
-import { CUSTOM_REPEAT, REPEAT_PRESETS } from "@heycapy/core/items/constants";
+import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
 import { newDraft, titleOf, type Draft } from "@/item-form/draft";
 import { withFreshDay, withPickedDue, withPickedRepeat, withTitle } from "@/item-form/title";
 import { findTitleRepeat } from "@/item-form/typed-repeat";
@@ -92,7 +93,7 @@ describe("a repeat typed in the title", () => {
   });
 
   it("stays out of the way of one picked by hand", () => {
-    const daily = REPEAT_PRESETS[0].config;
+    const daily = every("daily");
     const picked = withPickedRepeat(newDraft(bucket), daily, ZONE, NOON);
     expect(picked.due).toBe("2026-12-27");
     const draft = typed("review every month", picked);
@@ -104,11 +105,7 @@ describe("a repeat typed in the title", () => {
 });
 
 describe("a repeat picked from the menu", () => {
-  const WORKDAYS = REPEAT_PRESETS[0].config && {
-    ...REPEAT_PRESETS[0].config,
-    frequency: "weekly" as const,
-    weekdays: [1, 2, 3, 4, 5],
-  };
+  const WORKDAYS = every("weekly", { weekdays: [1, 2, 3, 4, 5] });
 
   it("moves the today nobody picked to its first day, but no day that was asked for", () => {
     const pick = (from: Draft) => withPickedRepeat(from, WORKDAYS, ZONE, NOON).due;
@@ -124,7 +121,7 @@ describe("a draft opened again the next day", () => {
 
   it("is for the new today, also with a repeat", () => {
     expect(reopened(typed("buy milk"))).toEqual({ ...typed("buy milk"), due: "2026-12-28" });
-    const daily = withPickedRepeat(typed("run"), REPEAT_PRESETS[0].config, ZONE, NOON);
+    const daily = withPickedRepeat(typed("run"), every("daily"), ZONE, NOON);
     expect(reopened(daily)).toMatchObject({ due: "2026-12-28", recurring: daily.recurring });
     expect(reopened(typed("run every day"))).toMatchObject({
       due: "2026-12-28",

@@ -11,6 +11,10 @@ type DatePickerProps = {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  // The earliest day that can be picked
+  first?: string;
+  // Shown as one of a row of choices, in place of the button with the date
+  trigger?: { label: string; active: boolean };
 };
 
 const CALENDAR = { width: 252, height: 300 };
@@ -21,7 +25,7 @@ export function formatDisplay(str: string): string {
   return `${MONTH_SHORT_NAMES[parsed.month]} ${parsed.day}`;
 }
 
-export function DatePicker({ value, onChange, disabled }: DatePickerProps) {
+export function DatePicker({ value, onChange, disabled, first, trigger }: DatePickerProps) {
   const { open, setOpen, toggle, pos, positioning, portalTarget, triggerRef, popoverRef } =
     usePopover(CALENDAR);
 
@@ -46,7 +50,7 @@ export function DatePicker({ value, onChange, disabled }: DatePickerProps) {
             "border-border bg-card rounded-panel border-frame shadow-raised z-[65] p-3 select-none"
           )}
         >
-          <Calendar value={value} onSelect={selectDay} />
+          <Calendar value={value} first={first} onSelect={selectDay} />
 
           {value && (
             <div className="border-border mt-3 flex items-center justify-between border-t pt-2.5">
@@ -72,15 +76,19 @@ export function DatePicker({ value, onChange, disabled }: DatePickerProps) {
     <div>
       <OptionButton
         ref={triggerRef}
-        active={open}
-        aria-pressed={undefined}
+        soft={!!trigger}
+        active={trigger ? trigger.active : open}
+        aria-pressed={trigger?.active}
         aria-expanded={open}
         onClick={() => !disabled && toggle()}
         disabled={disabled}
-        className={cn("inline-flex items-center gap-1.5", value && !open && "text-foreground")}
+        className={cn(
+          "inline-flex items-center gap-1.5",
+          !trigger && value && !open && "text-foreground"
+        )}
       >
         <Icon name="calendar" className="shrink-0" />
-        <span>{value ? formatDisplay(value) : "pick date"}</span>
+        <span>{trigger?.label ?? (value ? formatDisplay(value) : "pick date")}</span>
       </OptionButton>
       {portalTarget && createPortal(panel, portalTarget)}
     </div>

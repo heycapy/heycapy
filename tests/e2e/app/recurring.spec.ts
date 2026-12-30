@@ -31,6 +31,7 @@ test("repeats on picked weekdays, then on the last day of the month", async ({ p
   await openEditForm(page, title);
   const dialog = itemDialog(page);
   await openDetail(dialog, "repeat");
+  await dialog.getByRole("button", { name: "custom", exact: true }).click();
   await dialog.getByRole("button", { name: "week", exact: true }).click();
   await expect(dialog.getByText("↺ every week · on the deadline's day")).toBeVisible();
   for (const day of ["mon", "wed", "fri"]) {
@@ -54,6 +55,55 @@ test("repeats on picked weekdays, then on the last day of the month", async ({ p
   await expect(dialog.getByText("↺ every month on the last day")).toBeVisible();
   await saveEdit(dialog);
   await expect(itemRow(page, title)).toContainText("↺ monthly, last day");
+});
+
+test("any repeat can end, after a while or on a day of its own", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2031-03-12T10:00:00"));
+  await page.reload();
+  const title = uniqueName("gym");
+  await page.getByRole("button", { name: "add item", exact: true }).click();
+  const dialog = itemDialog(page);
+  await dialog.locator("textarea").first().fill(title);
+  await openDetail(dialog, "date");
+  await page.getByRole("button", { name: "12", exact: true }).click();
+  await openDetail(dialog, "repeat");
+  const repeat = dialog.getByRole("group", { name: "repeat", exact: true });
+  const ends = dialog.getByRole("group", { name: "ends", exact: true });
+  await expect(ends).toHaveCount(0);
+
+  await repeat.getByRole("button", { name: "every weekday" }).click();
+  await expect(ends.getByRole("button", { name: "never" })).toHaveAttribute("aria-pressed", "true");
+  await ends.getByRole("button", { name: "in 3 months · 12 jun" }).click();
+  await repeat.getByRole("button", { name: "every day" }).click();
+  await expect(detailChip(dialog, "repeat")).toHaveAccessibleName(
+    "repeat: every day until 12 jun 2031"
+  );
+  await dialog.getByRole("button", { name: "add", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+
+  await openEditForm(page, title);
+  await openDetail(dialog, "repeat");
+  await expect(repeat.getByRole("button", { name: "every day" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(ends.getByRole("button", { name: "in 3 months · 12 jun" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+
+  await ends.getByRole("button", { name: "never" }).click();
+  await ends.getByRole("button", { name: "on a day…" }).click();
+  await expect(page.getByRole("button", { name: "11", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "20", exact: true }).click();
+  await expect(ends.getByRole("button", { name: "on 20 mar 2031" })).toBeVisible();
+  await saveEdit(dialog);
+  await expect(dialog).not.toBeVisible();
+
+  await openEditForm(page, title);
+  await expect(detailChip(dialog, "repeat")).toHaveAccessibleName(
+    "repeat: every day until 20 mar 2031"
+  );
 });
 
 test("repeating on the last day moves the date to the month's last day", async ({ page }) => {

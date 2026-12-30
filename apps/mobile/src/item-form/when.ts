@@ -5,7 +5,7 @@ import { WEEKDAY_NAMES, WEEKDAY_SHORT_NAMES } from "@heycapy/core/time/constants
 import { deadlineDate, timeOfDeadline, toH12 } from "@heycapy/core/time/editor";
 import { addLocalDays, localDateString, localDateToDate, toLocal } from "@heycapy/core/time/zoned";
 import { DAY_CHOICES, MORNING, TIME_CHOICES } from "./constants";
-import { dayNumber, shortMonth, weekdayOf } from "./month";
+import { dayNumber, shortMonth, weekdayOf } from "@heycapy/core/time/day";
 
 // Minutes since midnight
 export type Minutes = number;

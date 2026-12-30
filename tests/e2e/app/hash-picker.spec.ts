@@ -117,9 +117,7 @@ test("near the bottom of the screen the list opens above the title", async ({ pa
   expect((listBox?.y ?? 0) + (listBox?.height ?? 0)).toBeLessThanOrEqual(box?.y ?? 0);
 });
 
-test("repeat is one tap for every day or every weekend, and custom opens the full picker", async ({
-  page,
-}) => {
+test("the usual repeats are one tap, and custom opens the full picker", async ({ page }) => {
   await openNewItem(page);
   await title(page).pressSequentially("water plants #tom");
   await page.keyboard.press("Enter");
@@ -128,17 +126,27 @@ test("repeat is one tap for every day or every weekend, and custom opens the ful
 
   const repeat = detailChip(newItemForm(page), "repeat");
   const choices = newItemForm(page).getByRole("group", { name: "repeat", exact: true });
-  await expect(choices.getByRole("button")).toHaveText(["every day", "every weekend", "custom"]);
+  await expect(choices.getByRole("button")).toHaveText([
+    "every day",
+    "every weekday",
+    "every weekend",
+    /^every (mon|tue|wed|thu|fri|sat|sun)$/,
+    /^monthly on the (\d+(st|nd|rd|th)|last day)$/,
+    /^every \d+ [a-z]{3}$/,
+    "custom",
+  ]);
 
   await choices.getByRole("button", { name: "every weekend" }).click();
   await expect(repeat).toHaveAttribute("aria-label", "repeat: every weekend");
-  await expect(repeat).toHaveAttribute("aria-expanded", "false");
-  await expect(title(page)).toBeFocused();
+  await expect(repeat).toHaveAttribute("aria-expanded", "true");
 
-  await repeat.click();
   await choices.getByRole("button", { name: "custom" }).click();
   await expect(newItemForm(page).getByText("↺ repeats")).toBeVisible();
-  await expect(choices.getByRole("button", { name: "no repeat" })).toBeVisible();
+
+  await choices.getByRole("button", { name: "no repeat" }).click();
+  await expect(repeat).toHaveAttribute("aria-label", "repeat");
+  await expect(repeat).toHaveAttribute("aria-expanded", "false");
+  await expect(title(page)).toBeFocused();
 });
 
 test("desktop shows cancel and add, and cancel drops the new row", async ({ page }) => {

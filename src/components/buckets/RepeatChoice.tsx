@@ -1,40 +1,41 @@
 import { useState } from "react";
 import { OptionButton } from "@/components/ui/OptionButton";
-import { CUSTOM_REPEAT, REPEAT_PRESETS } from "@heycapy/core/items/constants";
-import { repeatPreset } from "@heycapy/core/items/repeat";
+import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
+import { isChoice, repeatChoices } from "@heycapy/core/items/repeat-choices";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { RecurringPicker, type RecurringPickerProps } from "./RecurringPicker";
+import { dayNumber } from "@heycapy/core/time/day";
+import { EVERY_WEEKEND } from "./constants";
+import { RecurringPicker } from "./RecurringPicker";
+import { RepeatEnd } from "./RepeatEnd";
 
-type RepeatChoiceProps = RecurringPickerProps & { onDone: () => void };
+type RepeatChoiceProps = {
+  recurring: RecurringConfig | null | undefined;
+  day: string;
+  onChange: (v: RecurringConfig | null) => void;
+  onDone: () => void;
+};
 
 // The usual repeats in one tap, anything else is the full picker under "custom"
-export function RepeatChoice({ onDone, ...picker }: RepeatChoiceProps) {
-  const { recurring, onChange } = picker;
-  const [customOpen, setCustomOpen] = useState(false);
-  const preset = repeatPreset(recurring);
-  const on = !!recurring?.enabled;
-  const custom = on && (customOpen || preset === null);
-
-  function choose(config: RecurringConfig) {
-    setCustomOpen(false);
-    onChange(config);
-    onDone();
-  }
+export function RepeatChoice({ recurring, day, onChange, onDone }: RepeatChoiceProps) {
+  const value = recurring?.enabled ? recurring : null;
+  const usual = repeatChoices(day, value);
+  const choices = [...usual.slice(0, 2), EVERY_WEEKEND, ...usual.slice(2)];
+  const picked = value && choices.find((c) => isChoice(c, { ...value, endDate: null }, day));
+  const [customOpen, setCustomOpen] = useState(!!value && !picked);
+  const custom = !!value && (customOpen || !picked);
 
   return (
     <div className="flex flex-col gap-3">
       <div role="group" aria-label="repeat" className="flex flex-wrap gap-1.5">
-        {REPEAT_PRESETS.map(({ id, label, config }) => (
+        {choices.map(({ label, config }) => (
           <OptionButton
             soft
-            key={id}
-            active={!custom && preset === id}
-            onClick={() =>
-              choose({
-                ...config,
-                weekdays: "weekdays" in config ? [...config.weekdays] : undefined,
-              })
-            }
+            key={label}
+            active={!custom && picked?.label === label}
+            onClick={() => {
+              setCustomOpen(false);
+              onChange({ ...config, endDate: value?.endDate ?? null });
+            }}
           >
             {label}
           </OptionButton>
@@ -44,12 +45,12 @@ export function RepeatChoice({ onDone, ...picker }: RepeatChoiceProps) {
           active={custom}
           onClick={() => {
             setCustomOpen(true);
-            if (!on) onChange(CUSTOM_REPEAT);
+            if (!value) onChange(CUSTOM_REPEAT);
           }}
         >
           custom
         </OptionButton>
-        {on && (
+        {value && (
           <OptionButton
             soft
             onClick={() => {
@@ -62,7 +63,16 @@ export function RepeatChoice({ onDone, ...picker }: RepeatChoiceProps) {
           </OptionButton>
         )}
       </div>
-      {custom && <RecurringPicker {...picker} />}
+      {custom && (
+        <RecurringPicker recurring={recurring} deadlineDay={dayNumber(day)} onChange={onChange} />
+      )}
+      {value && (
+        <RepeatEnd
+          value={value.endDate}
+          day={day}
+          onChange={(endDate) => onChange({ ...value, endDate })}
+        />
+      )}
     </div>
   );
 }

@@ -43,7 +43,7 @@ import { SPACE } from "@/theme/constants";
 import { useTheme } from "@/theme/ThemeProvider";
 import { FIRST_END_DAYS } from "./constants";
 import { CustomRepeatPage } from "./CustomRepeatPage";
-import { endChoices, isChoice, repeatChoices } from "./repeat-choices";
+import { endChoices, isChoice, repeatChoices } from "@heycapy/core/items/repeat-choices";
 import { asDate, dayAfter } from "./when";
 
 export const HAS_REPEAT_SHEET = true;

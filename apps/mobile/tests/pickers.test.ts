@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { weekdayOf } from "@/item-form/month";
-import { endChoices, endText, isChoice, isCustom, repeatChoices } from "@/item-form/repeat-choices";
+import { weekdayOf } from "@heycapy/core/time/day";
+import {
+  endChoices,
+  endText,
+  isChoice,
+  isCustom,
+  repeatChoices,
+} from "@heycapy/core/items/repeat-choices";
 import { clockText } from "@/item-form/when";
 
 it("names days", () => {

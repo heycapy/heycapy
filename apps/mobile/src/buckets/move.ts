@@ -1,7 +1,7 @@
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { deadlineDate, deadlineValue } from "@heycapy/core/time/editor";
 import type { IconName } from "@/components/icons";
-import { dayNumber, shortMonth, weekdayOf } from "@/item-form/month";
+import { dayNumber, shortMonth, weekdayOf } from "@heycapy/core/time/day";
 import {
   clockText,
   dayAfter,

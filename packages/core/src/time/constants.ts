@@ -4,3 +4,17 @@ export const WEEKDAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] a
 export const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 export const WORK_WEEK = [1, 2, 3, 4, 5];
 export const WEEKEND = [6, 0];
+export const MONTH_NAMES = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+] as const;

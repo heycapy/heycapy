@@ -7,7 +7,7 @@ import type { IconName } from "@/components/icons";
 import { filledIn, type Draft } from "./draft";
 import { assignedIds, type Person } from "./people";
 import { remindsYou } from "./reminder-times";
-import { repeatName } from "./repeat-choices";
+import { repeatName } from "@heycapy/core/items/repeat-choices";
 import { dayText, timeText, type When } from "./when";
 
 export type DetailId = "due" | "repeat" | "reminders" | "for" | "more";

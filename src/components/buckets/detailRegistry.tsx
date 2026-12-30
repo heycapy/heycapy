@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { IconName } from "@/components/ui/icons";
 import { WHEN_DUE } from "@heycapy/core/reminders/constants";
 import { earlyOf, remindersText } from "@heycapy/core/reminders/early";
-import { describeRepeat } from "@heycapy/core/items/repeat-label";
+import { repeatName } from "@heycapy/core/items/repeat-choices";
 import type { FieldDef, RecurringConfig, StatusDef } from "@heycapy/core/rules/schemas";
 import { ItemFieldChipPanel } from "./ItemFieldChipPanel";
 import { ItemStatusField } from "./ItemStatusField";
@@ -85,7 +85,7 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
       id: "repeat",
       group: "main",
       name: "repeat",
-      label: set ? describeRepeat(recurring) : "repeat",
+      label: set ? repeatName(recurring) : "repeat",
       icon: "reload",
       required: false,
       set,
@@ -95,8 +95,7 @@ export function buildDetails(input: DetailsInput): DetailEntry[] {
       editor: (close) => (
         <RepeatChoice
           recurring={recurring}
-          deadlineDay={Number(datePart.slice(8, 10))}
-          initialShowEndDate={!!recurring?.endDate}
+          day={datePart}
           onChange={onRecurringChange}
           onDone={close}
         />

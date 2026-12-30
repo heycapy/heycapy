@@ -1,13 +1,12 @@
-import { LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants";
-import { describeRepeat } from "@heycapy/core/items/repeat-label";
-import type { RecurringConfig } from "@heycapy/core/rules/schemas";
-import { WEEKDAY_NAMES, WORK_WEEK } from "@heycapy/core/time/constants";
-import { END_CHOICES, NEVER_ENDS } from "./constants";
-import { dayNumber, shortMonth, weekdayOf } from "./month";
+import type { RecurringConfig } from "../rules/schemas";
+import { WEEKDAY_NAMES, WORK_WEEK } from "../time/constants";
+import { dayNumber, shortMonth, weekdayOf } from "../time/day";
+import { END_CHOICES, LAST_DAY_OF_MONTH, NEVER_ENDS } from "./constants";
+import { describeRepeat } from "./repeat-label";
 
 export type RepeatChoice = { label: string; config: RecurringConfig };
 
-const every = (
+export const every = (
   frequency: RecurringConfig["frequency"],
   on: Pick<RecurringConfig, "weekdays" | "anchorDay"> = {}
 ): RecurringConfig => ({ enabled: true, frequency, interval: 1, endDate: null, ...on });
@@ -66,7 +65,7 @@ function monthsAfter(day: string, months: number): string {
   return new Date(end).toISOString().slice(0, 10);
 }
 
-const endName = (end: string) => `${dayNumber(end)} ${shortMonth(end)} ${end.slice(0, 4)}`;
+export const endName = (end: string) => `${dayNumber(end)} ${shortMonth(end)} ${end.slice(0, 4)}`;
 
 export type EndChoice = { label: string; end: string | null };
 

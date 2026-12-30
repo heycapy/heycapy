@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { every } from "@heycapy/core/items/repeat-choices";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
-import { CUSTOM_REPEAT, REPEAT_PRESETS } from "@heycapy/core/items/constants";
+import { CUSTOM_REPEAT } from "@heycapy/core/items/constants";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { Mutation } from "@heycapy/core/sync/protocol";
@@ -43,7 +44,7 @@ const patchFrom = (from: SyncedItem, changed: Partial<Draft>) =>
 
 describe("editPatch", () => {
   it("is empty for an item that was only opened", () => {
-    const weekly = { ...REPEAT_PRESETS[0].config, anchorDay: 30 };
+    const weekly = { ...every("daily"), anchorDay: 30 };
     for (const opened of [
       item(),
       item({ deadline: null, deadlineTimezone: null, description: "two\nlines " }),
@@ -74,9 +75,7 @@ describe("editPatch", () => {
     // The day on the due date's clock, already the 31st in UTC+5:30
     const late = { recurring: CUSTOM_REPEAT, due: "2026-12-30T19:00:00.000Z" };
     expect(patchFrom(item(), late).recurring?.anchorDay).toBe(31);
-    expect(patchFrom(item(), { recurring: REPEAT_PRESETS[0].config }).recurring).toEqual(
-      REPEAT_PRESETS[0].config
-    );
+    expect(patchFrom(item(), { recurring: every("daily") }).recurring).toEqual(every("daily"));
   });
 
   it("holds only what changed, in a form the server accepts", () => {

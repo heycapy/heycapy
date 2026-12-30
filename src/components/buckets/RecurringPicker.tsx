@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { DatePicker } from "@/components/ui/DatePicker";
 import { OptionButton } from "@/components/ui/OptionButton";
 import { Toggle } from "@/components/ui/Toggle";
-import { TextButton } from "@/components/ui/TextButton";
 import { MONDAY_FIRST, WEEKDAY_NAMES, WORK_WEEK } from "@heycapy/core/time/constants";
 import { toggleRepeatDay } from "@heycapy/core/items/repeat";
 import { describeRepeat } from "@heycapy/core/items/repeat-label";
@@ -15,10 +13,9 @@ import {
   RECURRING_FREQUENCIES,
 } from "@heycapy/core/items/constants";
 
-export type RecurringPickerProps = {
+type RecurringPickerProps = {
   recurring: RecurringConfig | null | undefined;
   deadlineDay?: number;
-  initialShowEndDate?: boolean;
   disabled?: boolean;
   onChange: (v: RecurringConfig | null) => void;
 };
@@ -26,11 +23,9 @@ export type RecurringPickerProps = {
 export function RecurringPicker({
   recurring,
   deadlineDay,
-  initialShowEndDate = false,
   disabled,
   onChange,
 }: RecurringPickerProps) {
-  const [showEndDate, setShowEndDate] = useState(initialShowEndDate);
   const [intervalStr, setIntervalStr] = useState(String(recurring?.interval ?? 1));
   const rootRef = useRef<HTMLDivElement>(null);
   const turnedOn = useRef(false);
@@ -160,32 +155,6 @@ export function RecurringPicker({
             ↺ {describeRepeat(recurring)}
             {recurring.frequency === "weekly" && !recurring.weekdays && " · on the deadline's day"}
           </p>
-          {showEndDate ? (
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground font-ui text-xs">ends</span>
-              <DatePicker
-                value={recurring.endDate ?? ""}
-                onChange={(v) => onChange({ ...recurring, endDate: v || null })}
-                disabled={disabled}
-              />
-              <TextButton
-                variant="ghost"
-                icon="close"
-                iconLabel="remove end date"
-                aria-label="remove end date"
-                onClick={() => {
-                  setShowEndDate(false);
-                  onChange({ ...recurring, endDate: null });
-                }}
-              >
-                ×
-              </TextButton>
-            </div>
-          ) : (
-            <TextButton variant="ghost" onClick={() => setShowEndDate(true)} className="w-fit">
-              + set end date
-            </TextButton>
-          )}
         </div>
       )}
     </div>

@@ -6,7 +6,7 @@ import { Menu } from "@/components/Menu";
 import { Text } from "@/components/Text";
 import { SPACE } from "@/theme/constants";
 import { FIRST_END_DAYS } from "./constants";
-import { endChoices, endText } from "./repeat-choices";
+import { endChoices, endText } from "@heycapy/core/items/repeat-choices";
 import { dayAfter } from "./when";
 import { WhenPanel } from "./WhenPanel";
 

@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { REPEAT_PRESETS } from "@heycapy/core/items/constants";
 import { describeRepeat, repeatLabel } from "@heycapy/core/items/repeat-label";
-import { repeatPreset, toggleRepeatDay } from "@heycapy/core/items/repeat";
+import { toggleRepeatDay } from "@heycapy/core/items/repeat";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 
-const daily: RecurringConfig = { enabled: true, frequency: "daily", interval: 1, endDate: null };
 const weekend: RecurringConfig = {
   enabled: true,
   frequency: "weekly",
@@ -12,31 +10,6 @@ const weekend: RecurringConfig = {
   endDate: null,
   weekdays: [0, 6],
 };
-
-describe("repeatPreset", () => {
-  it("knows each preset's own config", () => {
-    for (const { id, config } of REPEAT_PRESETS) expect(repeatPreset(config)).toBe(id);
-  });
-
-  it("takes the weekend days in either order", () => {
-    expect(repeatPreset(weekend)).toBe("weekend");
-    expect(repeatPreset({ ...weekend, weekdays: [6, 0] })).toBe("weekend");
-  });
-
-  it("is none for no repeat or a repeat that is switched off", () => {
-    expect(repeatPreset(null)).toBeNull();
-    expect(repeatPreset(undefined)).toBeNull();
-    expect(repeatPreset({ ...daily, enabled: false })).toBeNull();
-  });
-
-  it("calls anything else custom", () => {
-    expect(repeatPreset({ ...daily, interval: 2 })).toBeNull();
-    expect(repeatPreset({ ...daily, endDate: "2031-06-01" })).toBeNull();
-    expect(repeatPreset({ ...weekend, weekdays: [0, 6, 5] })).toBeNull();
-    expect(repeatPreset({ ...weekend, weekdays: undefined })).toBeNull();
-    expect(repeatPreset({ ...daily, frequency: "monthly" })).toBeNull();
-  });
-});
 
 describe("weekend wording", () => {
   it("says every weekend, and weekends when it isn't every week", () => {

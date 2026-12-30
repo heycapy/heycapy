@@ -8,7 +8,7 @@ import type { Draft } from "./draft";
 import { assignedIds, clockFor, toggled, type Person } from "./people";
 import { isFull } from "@heycapy/core/reminders/early";
 import { reminderChoices } from "./reminder-choices";
-import { isChoice, isCustom, repeatChoices, repeatName } from "./repeat-choices";
+import { isChoice, isCustom, repeatChoices, repeatName } from "@heycapy/core/items/repeat-choices";
 import { withAssigned, withPickedRepeat } from "./title";
 import { todayIn } from "./when";
 

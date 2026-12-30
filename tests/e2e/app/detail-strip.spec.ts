@@ -71,6 +71,9 @@ test("a detail from the strip opens its editor in the drawer and hands the curso
     "aria-label",
     "repeat: every day"
   );
+  await expect(page.getByRole("group", { name: "ends", exact: true })).toBeVisible();
+
+  await drawer.getByRole("button", { name: "no repeat" }).tap();
   await expect(drawer).toHaveCount(0);
   await expect(title(page)).toBeFocused();
 });

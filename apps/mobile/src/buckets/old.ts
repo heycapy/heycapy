@@ -1,6 +1,6 @@
 import { TRASH_RETENTION_DAYS, type OldBucket } from "@heycapy/core/buckets/old";
 import { daysFromToday } from "@heycapy/core/items/relative-day";
-import { MONTH_NAMES } from "@/item-form/constants";
+import { MONTH_NAMES } from "@heycapy/core/time/constants";
 
 // "archived 3 nov", "gone forever in 12 days"
 export function oldBucketText({ kind, since }: OldBucket, now: Date): string {

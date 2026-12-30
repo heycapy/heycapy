@@ -13,7 +13,7 @@ import { AmountWheels } from "./AmountWheels";
 import { REPEAT_WHEEL_MAX } from "./constants";
 import { FormRow } from "./FormRow";
 import { RepeatEnd } from "./RepeatEnd";
-import { repeatName } from "./repeat-choices";
+import { repeatName } from "@heycapy/core/items/repeat-choices";
 
 type CustomRepeatProps = {
   value: RecurringConfig;

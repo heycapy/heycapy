@@ -1,5 +1,4 @@
 import type { RecurringConfig } from "../rules/schemas";
-import { WEEKEND } from "../time/constants";
 
 export const ITEM_STATUS = {
   active: "active",
@@ -42,26 +41,14 @@ export const CUSTOM_REPEAT: RecurringConfig = {
   endDate: null,
 };
 
-export const REPEAT_PRESETS = [
-  {
-    id: "daily",
-    label: "every day",
-    config: { enabled: true, frequency: "daily", interval: 1, endDate: null },
-  },
-  {
-    id: "weekend",
-    label: "every weekend",
-    config: {
-      enabled: true,
-      frequency: "weekly",
-      interval: 1,
-      endDate: null,
-      weekdays: [...WEEKEND],
-    },
-  },
-] as const satisfies readonly { id: string; label: string; config: RecurringConfig }[];
-
-export type RepeatPresetId = (typeof REPEAT_PRESETS)[number]["id"];
+// How a repeat's end is offered, counted from the due date
+export const NEVER_ENDS = "never";
+export const END_CHOICES = [
+  { label: "in 1 month", months: 1 },
+  { label: "in 3 months", months: 3 },
+  { label: "in 6 months", months: 6 },
+  { label: "in 1 year", months: 12 },
+] as const;
 
 // Dates typed into an item's title
 // Short day names that are also everyday words ("sat exam", "sun cream"), typed alone they're left as text

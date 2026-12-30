@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { every } from "@heycapy/core/items/repeat-choices";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
-import { REPEAT_PRESETS } from "@heycapy/core/items/constants";
 import { detailsOf, dueText } from "@/item-form/details";
 import { newDraft, type Draft } from "@/item-form/draft";
 import type { Person } from "@/item-form/people";
@@ -56,7 +56,7 @@ describe("the buttons under the title", () => {
   });
 
   it("say what is set", () => {
-    const daily = REPEAT_PRESETS[0]?.config ?? null;
+    const daily = every("daily");
     const shown = details({
       due: "2026-12-28",
       recurring: daily,

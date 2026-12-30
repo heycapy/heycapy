@@ -2,7 +2,7 @@ import { findTitleDate } from "@heycapy/core/items/title-date";
 import type { RecurringConfig } from "@heycapy/core/rules/schemas";
 import { deadlineDate, moveClock } from "@heycapy/core/time/editor";
 import { titleOf, withDue, withRepeat, type Draft } from "./draft";
-import { weekdayOf } from "./month";
+import { weekdayOf } from "@heycapy/core/time/day";
 import { clockFor, type Assigned, type Person } from "./people";
 import { findTitleRepeat } from "./typed-repeat";
 import { dayAfter, todayIn, withDay, type When } from "./when";
