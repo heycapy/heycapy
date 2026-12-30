@@ -70,6 +70,7 @@ describe("buildItem", () => {
     recurring: null,
     reminders: null,
     urgent: false,
+    urgentTime: null,
     assigned: null,
     duePicked: false,
     dueBefore: null,

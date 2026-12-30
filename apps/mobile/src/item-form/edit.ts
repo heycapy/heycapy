@@ -23,6 +23,7 @@ export function draftOf(item: SyncedItem, people: Person[]): Draft {
     repeatTyped: false,
     reminders: item.reminderOffsets,
     urgent: item.urgent,
+    urgentTime: null,
     assigned: people.every((p) => item.assigneeIds.includes(p.userId)) ? null : item.assigneeIds,
     properties: item.properties ? (JSON.parse(item.properties) as Record<string, unknown>) : {},
   };

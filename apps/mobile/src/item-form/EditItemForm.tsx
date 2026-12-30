@@ -11,6 +11,7 @@ import type { Draft } from "./draft";
 import { draftOf, editError, editPatch } from "./edit";
 import { ItemDrawer } from "./ItemDrawer";
 import type { Person } from "./people";
+import { withUrgentTime } from "./urgent-time";
 
 type EditItemFormProps = {
   bucket: SyncedBucket;
@@ -33,6 +34,7 @@ export function EditItemForm({
   onClose,
 }: EditItemFormProps) {
   const { snapshot, change } = useSync();
+  const settings = snapshot?.reminderSettings;
   const { toggle, remove } = useItemActions();
   const [draft, setDraft] = useState(() => draftOf(item, people));
   const [leaving, setLeaving] = useState(false);
@@ -95,10 +97,18 @@ export function EditItemForm({
       bucket={bucket}
       people={people}
       draft={draft}
-      settings={snapshot?.reminderSettings}
+      settings={settings}
       done={(current ?? item).status === ITEM_STATUS.completed}
       error={current ? problem : ITEM_GONE}
-      onChange={(next: Partial<Draft>) => setDraft({ ...draft, ...next })}
+      onChange={(next: Partial<Draft>) =>
+        setDraft(
+          withUrgentTime(
+            draft,
+            { ...draft, ...next },
+            { bucket, people, settings, now: new Date() }
+          )
+        )
+      }
       onExpand={onExpand}
       onTick={current ? () => void tick(current) : undefined}
       onDelete={current ? () => deleteItem(current) : undefined}

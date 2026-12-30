@@ -22,7 +22,7 @@ type ReminderTimesInput = {
   now: Date;
 };
 
-const draftItem = (due: When, zone: string, reminderOffsets: number[]) => ({
+export const draftItem = (due: When, zone: string, reminderOffsets: number[]) => ({
   deadline: due.includes("T") ? new Date(due) : localDateToDate(due, zone),
   deadlineTimezone: zone,
   status: ITEM_STATUS.active,

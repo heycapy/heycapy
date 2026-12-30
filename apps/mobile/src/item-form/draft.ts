@@ -11,7 +11,7 @@ import { localDateString } from "@heycapy/core/time/zoned";
 import { TITLE_MISSING } from "./constants";
 import { assignedIds, otherClock, type Assigned, type Person } from "./people";
 import { findTitleRepeat } from "./typed-repeat";
-import type { When } from "./when";
+import type { Minutes, When } from "./when";
 
 export type Draft = {
   title: string;
@@ -27,6 +27,8 @@ export type Draft = {
   // null until picked: the bucket's own
   reminders: number[] | null;
   urgent: boolean;
+  // The time urgent filled in by itself
+  urgentTime: Minutes | null;
   assigned: Assigned;
   properties: Record<string, unknown>;
 };
@@ -44,6 +46,7 @@ export const newDraft = (bucket: SyncedBucket, dueToday = false): Draft => ({
   repeatTyped: false,
   reminders: null,
   urgent: false,
+  urgentTime: null,
   assigned: null,
   properties: {},
 });

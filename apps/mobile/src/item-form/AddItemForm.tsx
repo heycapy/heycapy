@@ -11,6 +11,7 @@ import type { InputId } from "./DetailInput";
 import { newItemId } from "./item-id";
 import { clockFor, peopleIn } from "./people";
 import { withBucketChanged, withFreshDay } from "./title";
+import { withUrgentTime } from "./urgent-time";
 
 type AddItemFormProps = {
   records: StoredRecord[];
@@ -23,6 +24,7 @@ type AddItemFormProps = {
 
 export function AddItemForm({ records, from, buckets, first, onClose }: AddItemFormProps) {
   const { snapshot, userId, change } = useSync();
+  const settings = snapshot?.reminderSettings;
   const [kept] = useState(() => readDraft(userId, from));
   const [bucketId, setBucketId] = useState(kept?.bucketId ?? first.id);
   const bucket = buckets.find((b) => b.id === bucketId) ?? first;
@@ -31,14 +33,22 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     const fresh = newDraft(bucket, from === "today");
     if (!kept) return fresh;
     const zone = clockFor(people, kept.draft.assigned);
-    return withFreshDay(kept.draft, fresh.due, zone, new Date());
+    const now = new Date();
+    const opened = withFreshDay(kept.draft, fresh.due, zone, now);
+    return withUrgentTime(kept.draft, opened, { bucket, people, settings, now });
   });
   const [panel, setPanel] = useState<InputId | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function keep(next: Draft, nextBucket: SyncedBucket) {
+  function keep(changed: Draft, nextBucket: SyncedBucket) {
+    const next = withUrgentTime(draft, changed, {
+      bucket: nextBucket,
+      people: peopleIn(records, nextBucket.id, userId),
+      settings,
+      now: new Date(),
+    });
     setDraft(next);
     setBucketId(nextBucket.id);
     setError("");
@@ -87,7 +97,7 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
       bucket={bucket}
       people={people}
       draft={draft}
-      settings={snapshot?.reminderSettings}
+      settings={settings}
       panel={panel}
       more={more}
       error={error}
