@@ -31,6 +31,7 @@ import { MissedAlarm } from "./MissedAlarm";
 import { NotesInput } from "./NotesInput";
 import { clockFor, otherClock, type Person } from "./people";
 import { missedAlarm, remindsYou, reminderTimes } from "./reminder-times";
+import { sentTitle, withoutSent, type SentTitle } from "./sent-title";
 import { withPickedDue, withTitle } from "./title";
 import { cityOf } from "./when";
 import { UrgentSwitch } from "./UrgentSwitch";
@@ -49,11 +50,15 @@ type AddDrawerProps = {
   more: boolean;
   error: string;
   busy: boolean;
+  // The title of the one before, "" for the first
+  added: string;
   onChange: (changed: Partial<Draft>) => void;
   onMove: (bucket: SyncedBucket) => void;
   onOpen: (panel: InputId | null) => void;
   onMore: (shown: boolean) => void;
   onAdd: () => void;
+  // Adds it and goes on with another
+  onNext: () => void;
 };
 
 export function AddDrawer({
@@ -66,11 +71,13 @@ export function AddDrawer({
   more,
   error,
   busy,
+  added,
   onChange,
   onMove,
   onOpen,
   onMore,
   onAdd,
+  onNext,
 }: AddDrawerProps) {
   const colors = useColors();
   const styles = useStyles();
@@ -89,10 +96,23 @@ export function AddDrawer({
   // They need the room of the day and the time, and give it back to a panel
   const showFields = more && panel === null && fields.length > 0;
   const title = useRef<TextInputInstance>(null);
+  const sent = useRef<SentTitle | null>(null);
 
   // Back to typing once what took the keyboard's place is done
   const close = () => title.current?.focus();
   const toggle = (id: InputId) => (panel === id ? close() : onOpen(id));
+
+  function type(typed: string) {
+    const now = new Date();
+    const left = withoutSent(typed, draft.title, sent.current, now.getTime());
+    sent.current = left.sent;
+    onChange(withTitle(draft, left.text, zone, now));
+  }
+
+  function next() {
+    sent.current = draft.title ? sentTitle(draft.title, Date.now()) : null;
+    onNext();
+  }
 
   function toggleMore() {
     onMore(!more);
@@ -132,16 +152,16 @@ export function AddDrawer({
         ref={title}
         accessibilityLabel="title"
         value={draft.title}
-        onChangeText={(title) => onChange(withTitle(draft, title, zone, new Date()))}
+        onChangeText={type}
         onFocus={() => onOpen(null)}
-        placeholder={`add to ${bucket.name}`}
+        placeholder={added ? `added “${added}”` : `add to ${bucket.name}`}
         placeholderTextColor={colors.mutedForeground}
         selectionColor={colors.primary}
         maxLength={ITEM_TITLE_MAX_LENGTH}
         autoFocus
-        returnKeyType="done"
+        returnKeyType="next"
         submitBehavior="submit"
-        onSubmitEditing={onAdd}
+        onSubmitEditing={next}
         style={[styles.title, font.strong]}
       />
       <NotesInput

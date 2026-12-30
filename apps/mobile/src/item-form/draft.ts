@@ -90,6 +90,9 @@ export function neededFields(fields: FieldDef[], properties: Record<string, unkn
     .map(({ key }) => key);
 }
 
+export const isUnwritten = ({ title, notes, properties }: Draft): boolean =>
+  !title.trim() && !notes.trim() && Object.keys(filledIn(properties)).length === 0;
+
 // The title without the words that set the date and the repeat
 export function titleOf({ title, dueBefore, repeatTyped }: Draft): string {
   const repeat = repeatTyped ? findTitleRepeat(title) : null;

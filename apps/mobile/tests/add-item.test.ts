@@ -9,6 +9,7 @@ import { CUSTOM_REPEAT, LAST_DAY_OF_MONTH } from "@heycapy/core/items/constants"
 import {
   buildItem,
   fieldHint,
+  isUnwritten,
   newDraft,
   parseNumber,
   withDue,
@@ -345,6 +346,16 @@ it("starts an item added from the today list with today's date", () => {
   const rules = '{"defaultDeadlineOffsetDays":7}';
   expect(dueInDays(newDraft(bucket([], rules), true).due)).toBe(0);
   expect(dueInDays(newDraft(bucket([], rules)).due)).toBe(7);
+});
+
+it("a new item with nothing written in it has nothing to add, whatever its date", () => {
+  const draft = newDraft(bucket());
+  expect(isUnwritten({ ...draft, title: "  ", due: "2027-01-05", properties: { plan: "" } })).toBe(
+    true
+  );
+  expect(isUnwritten({ ...draft, title: "milk" })).toBe(false);
+  expect(isUnwritten({ ...draft, notes: "two litres" })).toBe(false);
+  expect(isUnwritten({ ...draft, properties: { paid: false } })).toBe(false);
 });
 
 describe("a date typed in the title", () => {

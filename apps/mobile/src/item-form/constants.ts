@@ -54,3 +54,4 @@ export const LEAVE_EDIT = {
   leave: "discard changes",
   stay: "keep editing",
 };
+export const SENT_TITLE_MS = 500;

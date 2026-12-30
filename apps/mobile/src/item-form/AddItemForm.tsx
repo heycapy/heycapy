@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Keyboard } from "react-native";
+import { AccessibilityInfo, Keyboard } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { StoredRecord } from "@heycapy/core/sync/types";
+import { tapFeedback } from "@/components/haptics";
 import { useSync } from "@/sync/SyncProvider";
 import { AddDrawer } from "./AddDrawer";
 import { SAVE_FAILED, TITLE_MISSING } from "./constants";
-import { buildItem, newDraft, type Draft } from "./draft";
+import { buildItem, isUnwritten, newDraft, titleOf, type Draft } from "./draft";
 import { dropDraft, keepDraft, readDraft, type AddedFrom } from "./drafts";
 import type { InputId } from "./DetailInput";
 import { newItemId } from "./item-id";
@@ -41,6 +42,7 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [added, setAdded] = useState("");
 
   function keep(changed: Draft, nextBucket: SyncedBucket) {
     const next = withUrgentTime(draft, changed, {
@@ -69,12 +71,25 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
     if (next.id !== bucket.id) {
       const nextPeople = peopleIn(records, next.id, userId);
       keep(withBucketChanged(draft, people, nextPeople, new Date()), next);
+      setAdded("");
     }
     setPanel(null);
   }
 
-  async function add() {
+  function startNext() {
+    const title = titleOf(draft);
+    setDraft(newDraft(bucket, from === "today"));
+    dropDraft(userId, from);
+    setAdded(title);
+    setError("");
+    showMore(false);
+    tapFeedback();
+    AccessibilityInfo.announceForAccessibility(`added ${title}`);
+  }
+
+  async function add({ another }: { another: boolean }) {
     if (saving) return;
+    if (another && isUnwritten(draft)) return onClose();
     const built = buildItem(bucket, draft, people, newItemId());
     if (!built.ok) {
       setError(built.error);
@@ -83,9 +98,18 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
       return;
     }
     setSaving(true);
+    // Before it is saved, so what is typed meanwhile goes to the next one
+    if (another) startNext();
     const saved = await change(built.mutation);
     setSaving(false);
-    if (!saved) return setError(SAVE_FAILED);
+    if (!saved) {
+      if (another) {
+        keep(draft, bucket);
+        setAdded("");
+      }
+      return setError(SAVE_FAILED);
+    }
+    if (another) return;
     dropDraft(userId, from);
     onClose();
   }
@@ -101,11 +125,13 @@ export function AddItemForm({ records, from, buckets, first, onClose }: AddItemF
       more={more}
       error={error}
       busy={saving}
+      added={added}
       onChange={(changed) => keep({ ...draft, ...changed }, bucket)}
       onMove={moveTo}
       onOpen={open}
       onMore={showMore}
-      onAdd={() => void add()}
+      onAdd={() => void add({ another: false })}
+      onNext={() => void add({ another: true })}
     />
   );
 }
