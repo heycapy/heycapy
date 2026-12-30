@@ -43,6 +43,7 @@ type ItemRowProps = {
   now: Date;
   // Shown in a list of more than one bucket
   bucketName?: string;
+  inToday: boolean;
   // Who it is for when it is not for this person, null when there is nothing to say
   others: Other[] | null;
   // What it says in the bucket's own fields
@@ -65,6 +66,7 @@ export function ItemRow({
   color,
   now,
   bucketName,
+  inToday,
   others,
   fields,
   remindsAt,
@@ -87,7 +89,8 @@ export function ItemRow({
   const deadline =
     item.deadline && !completed ? itemDeadline(item.deadline, item.deadlineTimezone) : null;
   const due = deadline && dueLabel(deadline, item.status, now);
-  const dueText = due && (compact ? compactDue(due, deadline.allDay) : roomyDue(due));
+  const dueText =
+    due && (compact ? compactDue : roomyDue)(due, { allDay: deadline.allDay, inToday });
   const tone = TONE_COLOR[due?.tone ?? "later"];
   const rings = item.urgent && due && due.tone !== "closed";
   const recurring = parseRecurring(item.recurring);
@@ -98,7 +101,7 @@ export function ItemRow({
   );
   const notes = item.description?.split("\n").find((line) => line.trim());
 
-  const dueLine = (due || about.length > 0) && (
+  const dueLine = (dueText || rings || about.length > 0) && (
     <View style={styles.due}>
       {rings && (
         <View accessibilityLabel="urgent" style={styles.alarm}>
@@ -110,7 +113,7 @@ export function ItemRow({
         {dueText}
         {about.length > 0 && (
           <Text size="small" color="mutedForeground">
-            {due && " · "}
+            {dueText && " · "}
             {about.join(" · ")}
           </Text>
         )}

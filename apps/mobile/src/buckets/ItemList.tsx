@@ -27,6 +27,7 @@ type ItemListProps = {
   emptyText: string;
   // For a list of more than one bucket
   showBucket?: boolean;
+  inToday?: boolean;
   // The one all items are in, to hold and drag them into another order
   bucket?: SyncedBucket;
   // Pulling down moves the drawer there, so it can't refresh
@@ -38,6 +39,7 @@ export function ItemList({
   now,
   emptyText,
   showBucket = false,
+  inToday = false,
   bucket: only,
   inDrawer = false,
 }: ItemListProps) {
@@ -84,6 +86,7 @@ export function ItemList({
                 color={bucketColor(theme, bucket.colorIndex)}
                 now={now}
                 bucketName={showBucket ? bucket.name : undefined}
+                inToday={inToday}
                 others={othersFor(item, members, userId)}
                 fields={shownFields(
                   fields.get(bucket.id) ?? [],

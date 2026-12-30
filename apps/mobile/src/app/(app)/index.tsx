@@ -105,6 +105,7 @@ export default function Home() {
         now={snapshot.readAt}
         emptyText={emptyText}
         showBucket={!bucket}
+        inToday={!bucket}
         bucket={bucket}
       />
       <BottomBar
