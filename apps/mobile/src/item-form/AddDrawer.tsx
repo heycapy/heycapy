@@ -33,6 +33,8 @@ import { clockFor, otherClock, type Person } from "./people";
 import { missedAlarm, remindsYou, reminderTimes } from "./reminder-times";
 import { withPickedDue, withTitle } from "./title";
 import { cityOf } from "./when";
+import { UrgentSwitch } from "./UrgentSwitch";
+import { useUrgentSwitch } from "./use-urgent-switch";
 import { WhenTools } from "./WhenTools";
 
 type AddDrawerProps = {
@@ -80,6 +82,8 @@ export function AddDrawer({
   const timeOf = reminderTimes({ bucket, people, draft, settings, now });
   const missed = missedAlarm({ bucket, people, draft, settings, now });
   const theirs = otherClock(people, draft.assigned);
+  const yours = remindsYou(people, draft.assigned);
+  const setUrgent = useUrgentSwitch(yours, onChange);
   const typing = useKeyboardShown(true);
   const fields = parseFields(bucket.fieldSchema);
   // They need the room of the day and the time, and give it back to a panel
@@ -134,7 +138,7 @@ export function AddDrawer({
         </Text>
       )}
       <MissedAlarm clock={missed} />
-      {draft.urgent && draft.due && remindsYou(people, draft.assigned) && <UrgentNote />}
+      {draft.urgent && draft.due && yours && <UrgentNote />}
       {showFields ? (
         <ScrollView
           nestedScrollEnabled
@@ -151,7 +155,9 @@ export function AddDrawer({
           open={panel === "calendar" || panel === "clock" ? panel : null}
           onOpen={toggle}
           onChange={(due) => onChange(withPickedDue(draft, due, zone))}
-        />
+        >
+          {draft.due !== "" && <UrgentSwitch on={draft.urgent} onChange={setUrgent} />}
+        </WhenTools>
       )}
       <View style={styles.tools}>
         <AddTools

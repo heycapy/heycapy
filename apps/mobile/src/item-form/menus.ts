@@ -11,7 +11,7 @@ import { isChoice, isCustom, repeatChoices, repeatName } from "./repeat-choices"
 import { withAssigned, withPickedRepeat } from "./title";
 import { todayIn } from "./when";
 
-export type MenuId = Exclude<DetailId, "due" | "urgent" | "more">;
+export type MenuId = Exclude<DetailId, "due" | "more">;
 export type CustomId = "custom repeat" | "custom reminder";
 
 type MenuContext = {

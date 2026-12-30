@@ -17,7 +17,7 @@ import { CONTROL_HEIGHT, FONT_SIZE, SPACE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { useTheme } from "@/theme/ThemeProvider";
 import { DetailInput, type InputId } from "./DetailInput";
-import { DetailRow, DetailSwitch } from "./DetailRow";
+import { DetailRow } from "./DetailRow";
 import { detailsOf } from "./details";
 import type { Draft } from "./draft";
 import { FieldRows } from "./FieldRows";
@@ -28,6 +28,7 @@ import { clockFor, otherClock, type Person } from "./people";
 import { missedAlarm, remindsYou, reminderTimes } from "./reminder-times";
 import { withPickedDue } from "./title";
 import { cityOf } from "./when";
+import { UrgentSwitch } from "./UrgentSwitch";
 import { useUrgentSwitch } from "./use-urgent-switch";
 import { WhenTools } from "./WhenTools";
 
@@ -158,14 +159,13 @@ export function ItemDrawer({
         open={open === "calendar" || open === "clock" ? open : null}
         onOpen={toggle}
         onChange={(due) => onChange(withPickedDue(draft, due, zone))}
-      />
+      >
+        {draft.due !== "" && <UrgentSwitch on={draft.urgent} onChange={setUrgent} />}
+      </WhenTools>
       {(open === "calendar" || open === "clock") && input(open)}
       <Group>
         {rows.map((detail) => {
           const { id } = detail;
-          if (id === "urgent") {
-            return <DetailSwitch key={id} detail={detail} onChange={setUrgent} />;
-          }
           if (!isMenu(id)) return null;
           const custom = CUSTOM[id];
           return (

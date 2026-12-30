@@ -37,13 +37,12 @@ const details = (changed: Partial<Draft>, among = people) =>
   detailsOf(withFields, draft(changed), among, ZONE, NOON);
 
 describe("the buttons under the title", () => {
-  it("offer reminders and urgent only with a date, and people only when shared", () => {
+  it("offer reminders only with a date, and people only when shared", () => {
     const ids = (changed: Partial<Draft>, among: Person[]) =>
       details(changed, among).map(({ id }) => id);
     expect(ids({ due: "" }, [you])).toEqual(["due", "repeat", "more"]);
     expect(ids({ due: "2026-12-28" }, people)).toEqual([
       "due",
-      "urgent",
       "repeat",
       "reminders",
       "for",
@@ -63,12 +62,10 @@ describe("the buttons under the title", () => {
       recurring: daily,
       assigned: [2],
       reminders: [],
-      urgent: true,
       properties: { price: 0, site: " " },
     });
     expect(shown.map(({ name, value, set }) => [name, value, set])).toEqual([
       ["due", "tomorrow", true],
-      ["urgent", "on", true],
       ["repeat", "every day", true],
       ["their early reminder", "no reminder", true],
       ["for", "sam", true],
@@ -83,13 +80,12 @@ describe("the buttons under the title", () => {
       false,
       false,
       false,
-      false,
     ]);
-    expect(details({ due: "2026-12-28" })[3]).toMatchObject({
+    expect(details({ due: "2026-12-28" })[2]).toMatchObject({
       name: "early reminder",
       value: "2 times",
     });
-    expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[3]?.value).toBe(
+    expect(details({ due: "2026-12-28T09:30:00.000Z", reminders: [45] })[2]?.value).toBe(
       "45 min before"
     );
   });

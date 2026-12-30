@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet } from "react-native";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { bucketColor } from "@/buckets/color";
 import { ListDot } from "@/buckets/ListDot";
-import { ToolButton, ToolMenu, ToolSwitch } from "@/components/ToolButton";
+import { ToolButton, ToolMenu } from "@/components/ToolButton";
 import { TOOL_PADDING } from "@/theme/constants";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { InputId } from "./DetailInput";
@@ -10,8 +10,6 @@ import { detailsOf } from "./details";
 import type { Draft } from "./draft";
 import { isMenu, menuOf } from "./menus";
 import type { Person } from "./people";
-import { remindsYou } from "./reminder-times";
-import { useUrgentSwitch } from "./use-urgent-switch";
 
 type AddToolsProps = {
   buckets: SyncedBucket[];
@@ -48,7 +46,6 @@ export function AddTools({
 }: AddToolsProps) {
   const { theme } = useTheme();
   const now = new Date();
-  const setUrgent = useUrgentSwitch(remindsYou(people, draft.assigned), onChange);
   const onCustom = (custom: InputId | null) => {
     if (custom) onOpen(custom);
     else if (panel) onClose();
@@ -75,18 +72,6 @@ export function AddTools({
       )}
       {detailsOf(bucket, draft, people, zone, now).map(({ id, icon, name, value, set }) => {
         if (id === "due") return null;
-        if (id === "urgent") {
-          return (
-            <ToolSwitch
-              key={id}
-              label={name}
-              icon={icon}
-              text={set ? name : undefined}
-              set={set}
-              onPress={() => setUrgent(!set)}
-            />
-          );
-        }
         return isMenu(id) ? (
           <ToolMenu
             key={id}
