@@ -17,7 +17,7 @@ export function FirstRunThemeStep({ theme, onPick, onKeepDefault }: FirstRunThem
         <h2 className={LABEL}>pick a theme</h2>
         <p className={HINT}>colors only.</p>
       </div>
-      <ThemePicker theme={theme} onPick={onPick} themes={SHORT_LIST} />
+      <ThemePicker theme={theme} onPick={onPick} themes={SHORT_LIST} named />
       <p className={`${HINT} max-sm:hidden`}>more themes are in tweaks → appearance.</p>
       <TextButton variant="ghost" onClick={onKeepDefault} className="self-start">
         keep default

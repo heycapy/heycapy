@@ -11,7 +11,7 @@ import { ThemePicker } from "../ThemePicker";
 export function LookPage() {
   const { look, setLook } = useLook();
   const itemSize = useItemSize();
-  const { theme, matchesPhone, setTheme, matchPhone } = useTheme();
+  const { matchesPhone, setMatchesPhone } = useTheme();
   return (
     <>
       <Rows>
@@ -20,7 +20,7 @@ export function LookPage() {
         <SwitchRow
           label="light or dark, like my phone"
           on={matchesPhone}
-          onChange={(on) => (on ? matchPhone() : setTheme(theme))}
+          onChange={setMatchesPhone}
         />
       </Rows>
       <ThemePicker />

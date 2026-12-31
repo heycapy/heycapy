@@ -5,8 +5,8 @@ import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
 const TONE_CLASS: Record<DueTone, string> = {
   late: "text-destructive",
-  today: "font-medium text-(--status-on-hold)",
-  near: "text-primary",
+  today: "font-medium text-(--today)",
+  near: "text-(--soon)",
   later: "text-muted-foreground",
   closed: "text-muted-foreground",
 };

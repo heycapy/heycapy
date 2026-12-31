@@ -67,6 +67,17 @@ describe("theme contrast", () => {
       .toBeGreaterThanOrEqual(MIN_CONTRAST);
   });
 
+  it.each(THEMES.map((theme) => theme.id))("%s keeps today and soon readable", (id) => {
+    const colors = themeColors(id);
+    for (const name of ["today", "soon"]) {
+      for (const surface of ["background", "card", "muted"]) {
+        expect
+          .soft(contrast(colors[name], colors[surface]), `${name} on ${surface}`)
+          .toBeGreaterThanOrEqual(MIN_CONTRAST);
+      }
+    }
+  });
+
   // the late chip (ItemDue: text-destructive on bg-destructive/15) sits on the page, today's overdue header on a card
   it.each(THEMES.map((theme) => theme.id))("%s keeps late text readable", (id) => {
     const colors = themeColors(id);

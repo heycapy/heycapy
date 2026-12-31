@@ -25,8 +25,8 @@ import { TickMark } from "./TickMark";
 
 const TONE_COLOR: Record<DueTone, ColorName> = {
   late: "destructive",
-  today: "primary",
-  near: "primary",
+  today: "today",
+  near: "soon",
   later: "mutedForeground",
   closed: "mutedForeground",
 };

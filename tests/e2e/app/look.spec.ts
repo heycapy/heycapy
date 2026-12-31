@@ -86,6 +86,34 @@ test("the look is picked in tweaks and stays picked", async ({ page }) => {
   await expect(searchIcon).toHaveAttribute("width", String(ICON_SETS.pixel.size));
 });
 
+test("themes are picked from a dark and a light tab", async ({ page }) => {
+  setLook("original");
+  await page.goto("/");
+  await page.getByRole("button", { name: "your menu", exact: true }).click();
+  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const themes = tweaks.getByRole("group", { name: "theme" });
+  const theme = (name: string) => themes.getByRole("button", { name, exact: true });
+  await expect(theme("gruvbox dark")).toHaveAttribute("aria-pressed", "true");
+  await expect(theme("nord light")).toHaveCount(0);
+
+  await tweaks.getByRole("button", { name: "light", exact: true }).click();
+  await expect(theme("nord")).toHaveCount(0);
+  await expect(themes.locator("[aria-pressed=true]")).toHaveCount(0);
+  await theme("nord light").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "nord-light");
+  await expect(theme("nord light")).toHaveAttribute("aria-pressed", "true");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "nord-light");
+});
+
+test("someone with a removed theme gets gruvbox dark", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "melange"));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "gruvbox-dark-2");
+});
+
 test("in the original look a docked panel keeps its line on the edge that faces the list, for either hand", async ({
   page,
 }) => {

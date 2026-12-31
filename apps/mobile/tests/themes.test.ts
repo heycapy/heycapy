@@ -10,8 +10,33 @@ const root = join(import.meta.dirname, "../../..");
 const css = readFileSync(join(root, "src/app/globals.css"), "utf8");
 const webList = readFileSync(join(root, "src/components/layout/settings-constants.ts"), "utf8");
 
+const MIN_DATE_DIFFERENCE = 11.5;
+const MIN_QUIET_DIFFERENCE = 8.5;
+const MIN_BUCKET_DIFFERENCE = 10.5;
+// WCAG AA for a mark that isn't text
+const MIN_MARK_CONTRAST = 3;
+
 const channels = (hex: string) =>
   [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+
+// How far apart two colours look, in OKLab times a hundred
+function difference(a: string, b: string): number {
+  const [first, second] = [a, b].map((hex) => {
+    const [red = 0, green = 0, blue = 0] = channels(hex).map((value) => {
+      const part = value / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    });
+    const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+    const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+    const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+    return [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+  });
+  return 100 * Math.hypot(...(first ?? []).map((value, index) => value - (second?.[index] ?? NaN)));
+}
 
 function toRgb(color: string): number[] {
   if (color.startsWith("#")) return channels(color);
@@ -71,7 +96,8 @@ describe("a theme in the app", () => {
       ["text", colors.foreground, [...surfaces, colors.raised]],
       ["quiet text", colors.mutedForeground, surfaces],
       ["late", colors.destructive, [...surfaces, ...over(colors.destructiveSoft, [colors.card])]],
-      ["today", colors.primary, [colors.background, colors.card]],
+      ["today", colors.today, surfaces],
+      ["soon", colors.soon, surfaces],
       ["a soft button", colors.primarySoftForeground, over(colors.primarySoft)],
       ["a button", colors.primaryForeground, [colors.primary]],
     ];
@@ -85,6 +111,40 @@ describe("a theme in the app", () => {
           .toBeGreaterThanOrEqual(MIN_CONTRAST);
       }
     }
+  });
+
+  it.each(byId(THEMES))("%s has dates that can be told apart", (_, { colors }: Theme) => {
+    const { foreground, destructive, today, soon, mutedForeground } = colors;
+    const loud = Object.entries({ title: foreground, late: destructive, today, soon });
+    loud.forEach(([name, color], index) => {
+      expect
+        .soft(difference(color, mutedForeground), `${name} and later`)
+        .toBeGreaterThanOrEqual(MIN_QUIET_DIFFERENCE);
+      for (const [other, otherColor] of loud.slice(index + 1)) {
+        expect
+          .soft(difference(color, otherColor), `${name} and ${other}`)
+          .toBeGreaterThanOrEqual(MIN_DATE_DIFFERENCE);
+      }
+    });
+  });
+
+  it.each(byId(THEMES))("%s has bucket colours that can be told apart", (_, theme: Theme) => {
+    theme.bucketColors.forEach((color, index) => {
+      expect
+        .soft(contrast(color, theme.colors.background), color)
+        .toBeGreaterThanOrEqual(MIN_MARK_CONTRAST);
+      for (const other of theme.bucketColors.slice(index + 1)) {
+        expect
+          .soft(difference(color, other), `${color} and ${other}`)
+          .toBeGreaterThanOrEqual(MIN_BUCKET_DIFFERENCE);
+      }
+    });
+  });
+
+  it.each(byId(THEMES))("%s has a partner on the other side", (_, { scheme, partner }) => {
+    const other = THEMES.find(({ id }) => id === partner);
+    expect(other?.scheme).toBe(scheme === "dark" ? "light" : "dark");
+    expect(THEMES.find(({ id }) => id === other?.partner)?.partner).toBe(partner);
   });
 
   it.each(byId(THEMES))("%s is dark or light as it says", (_, { scheme, colors }) => {

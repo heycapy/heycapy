@@ -2,22 +2,20 @@
 
 import { useRef, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
-import { ARROW_STEP, THEME_GRID_CLASS, THEMES } from "./settings-constants";
+import { ARROW_STEP, THEME_GRID_CLASS, type THEMES } from "./settings-constants";
 
 type ThemePickerProps = {
   theme: string | undefined;
   onPick: (theme: string) => void;
-  // a shorter row with the names shown, instead of every theme as a bare swatch
-  themes?: readonly (typeof THEMES)[number][];
+  themes: readonly (typeof THEMES)[number][];
+  // with the names shown, instead of bare swatches
+  named?: boolean;
 };
 
-export function ThemePicker({ theme, onPick, themes = THEMES }: ThemePickerProps) {
-  const named = themes !== THEMES;
+export function ThemePicker({ theme, onPick, themes, named = false }: ThemePickerProps) {
   const tiles = useRef<(HTMLButtonElement | null)[]>([]);
-  const currentIndex = Math.max(
-    0,
-    themes.findIndex((t) => t.id === theme)
-  );
+  const currentIndex = themes.findIndex((t) => t.id === theme);
+  const tabStop = Math.max(0, currentIndex);
 
   function onKeyDown(event: KeyboardEvent, index: number) {
     const step = ARROW_STEP[event.key];
@@ -44,7 +42,7 @@ export function ThemePicker({ theme, onPick, themes = THEMES }: ThemePickerProps
           aria-label={t.label}
           title={t.label}
           aria-pressed={index === currentIndex}
-          tabIndex={index === currentIndex ? 0 : -1}
+          tabIndex={index === tabStop ? 0 : -1}
           onClick={() => onPick(t.id)}
           onKeyDown={(event) => onKeyDown(event, index)}
           className={cn(

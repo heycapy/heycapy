@@ -2,7 +2,7 @@ import { MIN_SURFACE_CONTRAST, mix, readable } from "./contrast";
 import { WEB_THEMES } from "./web-themes";
 
 const SOFT = 0.2;
-const DESTRUCTIVE_SOFT = 36 / 255;
+const DESTRUCTIVE_SOFT = 26 / 255;
 const RAISED = 0.2;
 const STRONGEST = { dark: "#ffffff", light: "#000000" } as const;
 
@@ -22,6 +22,8 @@ function appColors({ scheme, colors: web }: (typeof WEB_THEMES)[number]) {
     muted,
     mutedForeground: readable(web.mutedForeground, strongest, surfaces),
     raised: readable(mix(foreground, muted, RAISED), muted, [foreground]),
+    today: readable(web.today, strongest, surfaces),
+    soon: readable(web.soon, strongest, surfaces),
     // See-through, so they suit whatever they lie on
     primarySoft: seeThrough(primary, SOFT),
     primarySoftForeground: readable(

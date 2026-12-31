@@ -1,21 +1,35 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { Segments } from "@/components/Segments";
 import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
-import { SPACE } from "@/theme/constants";
+import { SCHEMES, SPACE } from "@/theme/constants";
 import { useTheme } from "@/theme/ThemeProvider";
 import { THEMES } from "@/theme/themes";
 import { ThemePicture } from "./ThemePicture";
 
-const SCHEMES = ["dark", "light"] as const;
+const SCHEME_OPTIONS = SCHEMES.map((scheme) => ({ value: scheme, label: scheme }));
 const EDGE = 2;
 
 export function ThemePicker() {
-  const { theme, setTheme } = useTheme();
+  const { theme, themeOf, matchesPhone, setTheme } = useTheme();
   const { radius } = useLookParts();
-  return SCHEMES.map((scheme) => (
-    <View key={scheme} style={styles.section}>
-      <Text accessibilityRole="header" size="small" color="mutedForeground">
-        {scheme}
+  const [scheme, setScheme] = useState(theme.scheme);
+  const current = themeOf(scheme);
+  const inUse = scheme === theme.scheme;
+  const when = matchesPhone
+    ? `${inUse ? "in use now, your phone is" : "used when your phone is"} ${scheme}`
+    : `${theme.label} stays, also when your phone changes`;
+  return (
+    <View style={styles.section}>
+      <Segments
+        label="dark or light themes"
+        options={SCHEME_OPTIONS}
+        isSelected={(value) => value === scheme}
+        onPress={setScheme}
+      />
+      <Text size="small" color="mutedForeground">
+        {when}
       </Text>
       <View
         accessibilityRole="radiogroup"
@@ -23,7 +37,7 @@ export function ThemePicker() {
         style={styles.grid}
       >
         {THEMES.filter((each) => each.scheme === scheme).map((each) => {
-          const picked = each.id === theme.id;
+          const picked = each.id === current.id;
           return (
             <Pressable
               key={each.id}
@@ -50,7 +64,7 @@ export function ThemePicker() {
         })}
       </View>
     </View>
-  ));
+  );
 }
 
 const styles = StyleSheet.create({

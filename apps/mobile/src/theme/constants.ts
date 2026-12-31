@@ -4,7 +4,10 @@ export const PHONE_THEMES = {
   dark: "gruvbox-dark-2",
   light: "gruvbox-light",
 } as const satisfies Record<Theme["scheme"], ThemeId>;
+export const SCHEMES = ["dark", "light"] as const satisfies readonly Theme["scheme"][];
+// The one theme that stays, while the app doesn't match the phone
 export const THEME_STORAGE_KEY = "theme";
+export const SCHEME_THEMES_STORAGE_KEY = "scheme-themes";
 
 // By an avatar's palette code
 export const AVATAR_COLORS = [

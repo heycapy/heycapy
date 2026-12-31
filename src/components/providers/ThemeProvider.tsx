@@ -14,8 +14,12 @@ import {
   TOAST_SWIPE_DESKTOP,
   TOAST_SWIPE_PHONE,
 } from "@/constants";
+import { REPLACED_THEMES, THEMES } from "@/components/layout/settings-constants";
 import { NOTIFY_LIMIT } from "@/components/ui/constants";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+
+const THEME_IDS = THEMES.map((theme) => theme.id);
+const THEME_VALUES = { ...Object.fromEntries(THEME_IDS.map((id) => [id, id])), ...REPLACED_THEMES };
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const phone = useMediaQuery(TOAST_PHONE_MEDIA_QUERY);
@@ -23,29 +27,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     <NextThemesProvider
       attribute="data-theme"
       defaultTheme={DEFAULT_THEME}
-      themes={[
-        "capy",
-        "light",
-        "dark",
-        "gruvbox",
-        "gruvbox-light",
-        "gruvbox-dark-2",
-        "terminal",
-        "everforest-dark",
-        "tokyonight",
-        "rosepine",
-        "rosepine-dark",
-        "nord",
-        "dracula",
-        "solarized-dark",
-        "catppuccin-mocha",
-        "one-dark",
-        "nightowl",
-        "midnight",
-        "kanagawa",
-        "kanagawa-light",
-        "melange",
-      ]}
+      themes={THEME_IDS}
+      value={THEME_VALUES}
       disableTransitionOnChange
     >
       {children}

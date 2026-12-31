@@ -1,5 +1,5 @@
 import { LookPicker } from "./LookPicker";
-import { ThemePicker } from "./ThemePicker";
+import { ThemeTabs } from "./ThemeTabs";
 import { FocusSetting } from "./FocusSetting";
 import { BucketSortSettings } from "./BucketSortSettings";
 import { BOX, SECTION } from "./settings-constants";
@@ -24,7 +24,7 @@ export function AppearanceTab({ theme, setTheme }: AppearanceTabProps) {
       </div>
       <div className={BOX}>
         <span className={SECTION}>theme</span>
-        <ThemePicker theme={theme} onPick={setTheme} />
+        <ThemeTabs theme={theme} onPick={setTheme} />
       </div>
     </div>
   );
