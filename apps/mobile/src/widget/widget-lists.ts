@@ -2,6 +2,7 @@ import { listBuckets } from "@heycapy/core/buckets/list";
 import type { SyncedItem } from "@heycapy/core/items/list";
 import { deadlineValue, itemDeadline } from "@heycapy/core/time/editor";
 import { canChange, isOpen, itemsOf, sortOf } from "@/buckets/items";
+import { JUST_TICKED_MS } from "./constants";
 import type { Snapshot } from "@/sync/snapshot";
 import type { Theme } from "@/theme/themes";
 
@@ -22,8 +23,12 @@ function due({ deadline, deadlineTimezone }: SyncedItem) {
   return allDay ? { day: deadlineValue(deadline, deadlineTimezone) } : { at: at.getTime() };
 }
 
-// All the home screen widget needs, read by Lists.swift. Nothing in it depends on the time, as the
-// widget is also drawn while the app is closed
+// The widget keeps one it ticked for a moment, so it can be unticked there
+const justTicked = ({ completedAt }: SyncedItem, now: Date) =>
+  completedAt !== null && now.getTime() - completedAt.getTime() < JUST_TICKED_MS;
+
+// All the home screen widget needs, read by Lists.swift. It works out itself what is late or due
+// today, as it is also drawn while the app is closed
 export function widgetLists(
   snapshot: Snapshot,
   userId: number,
@@ -38,17 +43,18 @@ export function widgetLists(
       name: bucket.icon ? `${bucket.icon} ${bucket.name}` : bucket.name,
       color: bucket.colorIndex,
       sort: sortOf(bucket),
-      canAdd: canChange(bucket),
+      canChange: canChange(bucket),
     })),
     items: buckets.flatMap((bucket) =>
       itemsOf(snapshot, bucket, userId, "manual")
-        .filter(isOpen)
+        .filter((item) => isOpen(item) || justTicked(item, snapshot.readAt))
         .map((item) => ({
           id: item.id,
           title: item.title,
           bucket: bucket.id,
           added: item.createdAt.getTime(),
           ...due(item),
+          ...(!isOpen(item) && { done: true }),
         }))
     ),
   };

@@ -12,7 +12,7 @@ extension Lists {
       light: Palette(
         background: "#fbf1c7", text: "#3c3836", soft: "#6b5f55", accent: "#8b5b0f",
         late: "#9d0006", today: "#8a5300", soon: "#4d6b1a", buckets: ["#9d0006"]),
-      buckets: [Bucket(id: 1, name: "home", color: 0, sort: .own, canAdd: true)],
+      buckets: [Bucket(id: 1, name: "home", color: 0, sort: .own, canChange: true)],
       items: titles.enumerated().map { place, sample in
         Item(
           id: String(place), title: sample.0, bucket: 1, day: nil,

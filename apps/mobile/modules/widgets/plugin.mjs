@@ -7,10 +7,15 @@ const SWIFT = "sourcecode.swift";
 const PICTURE = "image.png";
 const ALARMS = "alarms/ios";
 const EXTENSION = "widgets/ios/extension";
-const IN_BOTH = [`${ALARMS}/ItemMetadata.swift`, `${ALARMS}/app/TickIntent.swift`];
+const IN_BOTH = [
+  `${ALARMS}/ItemMetadata.swift`,
+  `${ALARMS}/app/TickIntent.swift`,
+  "widgets/ios/SharedLists.swift",
+  "widgets/ios/SharedTicks.swift",
+  "widgets/ios/app/TickOnWidget.swift",
+];
 const CODE = [
   `${ALARMS}/card/AlarmCard.swift`,
-  "widgets/ios/SharedLists.swift",
   ...[
     "HeyCapyWidgets.swift",
     "BucketWidget.swift",

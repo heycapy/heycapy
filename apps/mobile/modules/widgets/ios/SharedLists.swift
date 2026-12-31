@@ -1,6 +1,6 @@
 import Foundation
 
-// Built into the module, which writes the file, and the widget, which reads it
+// Built into the module, which writes the file, the widget, which reads it, and the app
 enum SharedLists {
   static let widgetKind = "bucket"
   static let extensionSuffix = ".widgets"
@@ -19,12 +19,13 @@ enum SharedLists {
     try FileManager.default.removeItem(at: file)
   }
 
-  // In the folder only the app and its extension can open
-  private static var file: URL? {
+  private static var file: URL? { folder?.appendingPathComponent("lists.json") }
+
+  // Only the app and its extension can open it
+  static var folder: URL? {
     var app = Bundle.main.bundleIdentifier ?? ""
     if app.hasSuffix(extensionSuffix) { app.removeLast(extensionSuffix.count) }
     return FileManager.default
-      .containerURL(forSecurityApplicationGroupIdentifier: "group.\(app)")?
-      .appendingPathComponent("lists.json")
+      .containerURL(forSecurityApplicationGroupIdentifier: "group.\(app)")
   }
 }

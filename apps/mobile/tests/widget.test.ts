@@ -2,11 +2,31 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { StoredRecord } from "@heycapy/core/sync/types";
 import type { Snapshot } from "@/sync/snapshot";
 import { THEMES } from "@/theme/themes";
-import { clearLists, showLists } from "@/widget/widget";
+import { clearLists, onWidgetTick, showLists, waitingTicks } from "@/widget/widget";
 import { readWidgetLink } from "@/widget/widget-link";
 import { widgetLists } from "@/widget/widget-lists";
+import { saveWidgetTicks } from "@/widget/widget-ticks";
 
-const phone = vi.hoisted(() => ({ show: vi.fn(async () => {}), clear: vi.fn(async () => {}) }));
+const phone = vi.hoisted(() => {
+  type Tick = { item: string; done: boolean; at: number };
+  const waiting: Tick[] = [];
+  const listeners = new Set<() => void>();
+  return {
+    waiting,
+    listeners,
+    show: vi.fn(async () => {}),
+    clear: vi.fn(async () => {}),
+    ticks: async () => [...waiting],
+    tickSaved: async (item: string, at: number) => {
+      const index = waiting.findIndex((tick) => tick.item === item && tick.at === at);
+      if (index >= 0) waiting.splice(index, 1);
+    },
+    addListener: (_event: string, listener: () => void) => {
+      listeners.add(listener);
+      return { remove: () => void listeners.delete(listener) };
+    },
+  };
+});
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => phone }));
 
 const zoneBefore = process.env.TZ;
@@ -91,6 +111,25 @@ describe("what the widget gets", () => {
     expect(items.map(({ id }) => id)).toEqual(["first", "second", "undated", "dated"]);
   });
 
+  it("keeps an item ticked just now in its place, so it can be unticked", () => {
+    const ago = (ms: number) => ({
+      status: "completed",
+      completedAt: new Date(Date.parse(LATE_IN_KOLKATA) - ms).toISOString(),
+    });
+    const { items } = lists(
+      bucket(1),
+      item("first", 1, { sortOrder: 1 }),
+      item("just now", 1, { sortOrder: 2, ...ago(5_000) }),
+      item("before", 1, { sortOrder: 3, ...ago(120_000) }),
+      item("last", 1, { sortOrder: 4 })
+    );
+    expect(items.map(({ id, done }) => [id, done])).toEqual([
+      ["first", undefined],
+      ["just now", true],
+      ["last", undefined],
+    ]);
+  });
+
   it("says how each bucket looks, is sorted and whether it takes items", () => {
     const { buckets } = lists(
       bucket(1, { name: "home", icon: "🏠" }),
@@ -98,8 +137,8 @@ describe("what the widget gets", () => {
       bucket(3, { archivedAt: CREATED })
     );
     expect(buckets).toEqual([
-      { id: 1, name: "🏠 home", color: 0, sort: "manual", canAdd: true },
-      { id: 2, name: "bucket 2", color: 1, sort: "created_at", canAdd: false },
+      { id: 1, name: "🏠 home", color: 0, sort: "manual", canChange: true },
+      { id: 2, name: "bucket 2", color: 1, sort: "created_at", canChange: false },
     ]);
   });
 
@@ -150,6 +189,53 @@ describe("handing it over", () => {
     await expect(showLists("a")).rejects.toThrow("full");
     await showLists("a");
     expect(phone.show).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("items ticked on the widget", () => {
+  beforeEach(() => void phone.waiting.splice(0));
+
+  it("are done, or open again, and forgotten once saved", async () => {
+    phone.waiting.push({ item: "a", done: true, at: 1 }, { item: "b", done: false, at: 2 });
+    const change = vi.fn(async () => true);
+    await saveWidgetTicks(new Set(["a", "b"]), change);
+    expect(change.mock.calls).toEqual([
+      [{ type: "item.patch", id: "a", patch: { status: "completed" } }],
+      [{ type: "item.patch", id: "b", patch: { status: "active" } }],
+    ]);
+    expect(await waitingTicks()).toEqual([]);
+  });
+
+  it("wait for the next time when one can't be saved", async () => {
+    phone.waiting.push({ item: "a", done: true, at: 1 }, { item: "b", done: true, at: 2 });
+    await saveWidgetTicks(new Set(["a", "b"]), async (m) => "id" in m && m.id === "b");
+    expect((await waitingTicks()).map((tick) => tick.item)).toEqual(["a"]);
+  });
+
+  it("are saved again when unticked while the tick was being saved", async () => {
+    phone.waiting.push({ item: "a", done: true, at: 1 });
+    await saveWidgetTicks(new Set(["a"]), async () => {
+      phone.waiting.splice(0, 1, { item: "a", done: false, at: 2 });
+      return true;
+    });
+    expect(await waitingTicks()).toEqual([{ item: "a", done: false, at: 2 }]);
+  });
+
+  it("are left alone when gone or no longer theirs to change", async () => {
+    phone.waiting.push({ item: "a", done: true, at: 1 });
+    const change = vi.fn(async () => true);
+    await saveWidgetTicks(new Set(), change);
+    expect(change).not.toHaveBeenCalled();
+    expect(await waitingTicks()).toEqual([]);
+  });
+
+  it("are heard of until the app stops listening", () => {
+    const heard = vi.fn();
+    const stop = onWidgetTick(heard);
+    phone.listeners.forEach((listener) => listener());
+    stop();
+    phone.listeners.forEach((listener) => listener());
+    expect(heard).toHaveBeenCalledTimes(1);
   });
 });
 

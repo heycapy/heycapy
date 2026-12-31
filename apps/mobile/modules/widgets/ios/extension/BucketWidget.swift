@@ -35,7 +35,7 @@ struct ListProvider: AppIntentTimelineProvider {
   }
 
   // The app has the widget drawn again after each change. In between, only the clock changes what
-  // it says: at midnight, and when something becomes late
+  // it says: at midnight, when something becomes late and when a ticked item goes
   func timeline(for intent: ChooseList, in context: Context) async -> Timeline<ListEntry> {
     let now = Date.now
     let lists = Lists.saved()
@@ -47,7 +47,8 @@ struct ListProvider: AppIntentTimelineProvider {
     let deadlines = (lists?.items ?? [])
       .compactMap { $0.due?.date }
       .filter { $0 > now && $0 < end }
-    let moments = Set(midnights + deadlines).sorted().prefix(Self.maxEntries)
+    let undoEnds = SharedTicks.shown(at: now).values.map(\.undoEnd).filter { $0 > now }
+    let moments = Set(midnights + deadlines + undoEnds).sorted().prefix(Self.maxEntries)
     return Timeline(
       entries: ([now] + moments).map { entry(intent, lists: lists, date: $0) },
       policy: .atEnd
@@ -55,6 +56,11 @@ struct ListProvider: AppIntentTimelineProvider {
   }
 
   private func entry(_ intent: ChooseList, lists: Lists?, date: Date) -> ListEntry {
-    ListEntry(date: date, lists: lists, choice: intent.list ?? .today, sort: intent.sort)
+    ListEntry(
+      date: date,
+      lists: lists?.ticked(SharedTicks.shown(at: date), at: date),
+      choice: intent.list ?? .today,
+      sort: intent.sort
+    )
   }
 }

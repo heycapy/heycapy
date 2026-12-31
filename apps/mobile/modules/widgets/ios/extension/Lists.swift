@@ -5,8 +5,8 @@ struct Lists: Decodable {
   let dark: Palette
   let light: Palette
   let buckets: [Bucket]
-  // The open ones, a bucket after the other and each in its own order
-  let items: [Item]
+  // The open ones and those ticked just now, a bucket after the other and each in its own order
+  var items: [Item]
 
   struct Palette: Decodable {
     let background: String
@@ -24,7 +24,7 @@ struct Lists: Decodable {
     let name: String
     let color: Int
     let sort: Sort
-    let canAdd: Bool
+    let canChange: Bool
   }
 
   enum Sort: String, Decodable {
@@ -41,6 +41,9 @@ struct Lists: Decodable {
     let day: String?
     let at: Double?
     let added: Double
+    var done: Bool?
+
+    var isDone: Bool { done ?? false }
   }
 
   static func saved() -> Lists? {
@@ -61,6 +64,20 @@ extension Lists.Item {
 }
 
 extension Lists {
+  // With what was ticked on the widget, which the app may not know yet. A ticked item stays for a
+  // moment, to be unticked
+  func ticked(_ ticks: [String: SharedTicks.Tick], at date: Date) -> Lists {
+    var lists = self
+    lists.items = items.compactMap { item in
+      guard let tick = ticks[item.id] else { return item.isDone ? nil : item }
+      guard !tick.done || date < tick.undoEnd else { return nil }
+      var item = item
+      item.done = tick.done
+      return item
+    }
+    return lists
+  }
+
   func items(of bucket: Bucket, by sort: Sort) -> [Item] {
     let own = items.filter { $0.bucket == bucket.id }
     switch sort {
@@ -81,6 +98,12 @@ extension Lists {
       let sorted = due.sorted { ($0.whenDue, $0.id) < ($1.whenDue, $1.id) }
       return sorted.filter { $0.isLate(at: now) } + sorted.filter { !$0.isLate(at: now) }
     }
+  }
+}
+
+extension SharedTicks.Tick {
+  var undoEnd: Date {
+    Date(timeIntervalSince1970: at / 1000).addingTimeInterval(SharedTicks.undoSeconds)
   }
 }
 

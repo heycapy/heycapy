@@ -9,6 +9,8 @@ private struct ShownList {
   let items: [Lists.Item]
   let canAdd: Bool
 
+  var open: Int { items.filter { !$0.isDone }.count }
+
   init?(_ lists: Lists, _ entry: ListEntry) {
     let bucket = lists.buckets.first { String($0.id) == entry.choice.id }
     guard bucket != nil || entry.choice.id == ListChoice.today.id else { return nil }
@@ -23,7 +25,7 @@ private struct ShownList {
     name = bucket?.name ?? ListChoice.today.name
     items =
       bucket.map { lists.items(of: $0, by: sort) } ?? lists.today(by: sort, now: entry.date)
-    canAdd = bucket?.canAdd ?? lists.buckets.contains { $0.canAdd }
+    canAdd = bucket?.canChange ?? lists.buckets.contains { $0.canChange }
   }
 }
 
@@ -94,11 +96,11 @@ private struct ListView: View {
         .font(.system(size: family == .systemSmall ? 15 : 16, weight: .semibold))
         .foregroundStyle(Color(hex: palette.text))
         .lineLimit(1)
-      if !list.items.isEmpty {
-        Text("\(list.items.count)")
+      if list.open > 0 {
+        Text("\(list.open)")
           .font(.system(size: 14))
           .foregroundStyle(Color(hex: palette.soft))
-          .accessibilityLabel("\(list.items.count) open")
+          .accessibilityLabel("\(list.open) open")
       }
       Spacer(minLength: 0)
       if list.canAdd, let add = link(to: list.bucket.map { String($0.id) } ?? "today", adding: true)
@@ -120,29 +122,34 @@ private struct ListView: View {
     let tone = item.due?.tone(at: now)
     let small = family == .systemSmall
     let due = item.due?.text(at: now, inToday: list.bucket == nil) ?? ""
+    let bucket = lists.buckets.first { $0.id == item.bucket }
     return HStack(spacing: 10) {
-      Circle()
-        .strokeBorder(
-          lists.buckets.first { $0.id == item.bucket }.map { color(of: $0) } ?? .secondary,
-          lineWidth: 2
-        )
-        .frame(width: 20, height: 20)
-      Text(item.title)
-        .font(.system(size: 15))
-        // Where there is no room for the date, the color still says it is late
-        .foregroundStyle(Color(hex: small && tone == .late ? palette.late : palette.text))
-        .lineLimit(1)
-      Spacer(minLength: 0)
-      if !small, !due.isEmpty {
-        Text(due)
-          .font(.system(size: 13))
-          .foregroundStyle(color(of: tone))
+      TickCircle(
+        item: item,
+        color: bucket.map { color(of: $0) } ?? .secondary,
+        check: Color(hex: palette.background),
+        canTick: bucket?.canChange ?? false
+      )
+      HStack(spacing: 10) {
+        Text(item.title)
+          .font(.system(size: 15))
+          .strikethrough(item.isDone)
+          // Where there is no room for the date, the color still says it is late
+          .foregroundStyle(Color(hex: small && tone == .late ? palette.late : palette.text))
           .lineLimit(1)
-          .layoutPriority(1)
+        Spacer(minLength: 0)
+        if !small, !due.isEmpty {
+          Text(due)
+            .font(.system(size: 13))
+            .foregroundStyle(color(of: tone))
+            .lineLimit(1)
+            .layoutPriority(1)
+        }
       }
+      .opacity(item.isDone ? 0.5 : 1)
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel(due.isEmpty ? item.title : "\(item.title), \(due)")
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(due.isEmpty ? item.title : "\(item.title), \(due)")
   }
 
   private func color(of bucket: Lists.Bucket) -> Color {
@@ -156,6 +163,58 @@ private struct ListView: View {
     case .soon: return Color(hex: palette.soon)
     case .later, nil: return Color(hex: palette.soft)
     }
+  }
+}
+
+// Tapping it again while the item is still there unticks it
+private struct TickCircle: View {
+  let item: Lists.Item
+  let color: Color
+  let check: Color
+  let canTick: Bool
+
+  var body: some View {
+    if canTick {
+      Toggle(isOn: item.isDone, intent: TickOnWidget(item: item.id)) {
+        EmptyView()
+      }
+      .toggleStyle(CircleStyle(title: item.title, color: color, check: check))
+    } else {
+      Ring(color: color)
+    }
+  }
+}
+
+private struct Ring: View {
+  let color: Color
+
+  var body: some View {
+    Circle().strokeBorder(color, lineWidth: 2).frame(width: 20, height: 20)
+  }
+}
+
+private struct CircleStyle: ToggleStyle {
+  let title: String
+  let color: Color
+  let check: Color
+
+  func makeBody(configuration: Configuration) -> some View {
+    ZStack {
+      if configuration.isOn {
+        Circle().fill(color).frame(width: 20, height: 20)
+        Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(check)
+      } else {
+        Ring(color: color)
+      }
+    }
+    // A finger needs more room than the circle has: to the edge, and to the title
+    .frame(width: 44)
+    .frame(maxHeight: .infinity)
+    .contentShape(Rectangle())
+    .padding(.horizontal, -12)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("\(configuration.isOn ? "untick" : "tick") \(title)")
+    .accessibilityAddTraits(.isButton)
   }
 }
 
