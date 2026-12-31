@@ -54,7 +54,7 @@
         }
       ],
       "expo-asset",
-      "./modules/alarms/plugin.mjs"
+      "./modules/widgets/plugin.mjs"
     ],
     "extra": {
       "eas": {

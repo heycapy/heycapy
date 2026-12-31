@@ -9,6 +9,7 @@ import { SettingsPanel } from "@/settings/SettingsPanel";
 import { SyncProvider } from "@/sync/SyncProvider";
 import { ANDROID_DRAWER_RADIUS, DRAWER_HEIGHTS } from "@/theme/constants";
 import { useColors } from "@/theme/ThemeProvider";
+import { WidgetLists } from "@/widget/WidgetLists";
 
 const DRAWER = {
   presentation: "formSheet",
@@ -25,6 +26,7 @@ export default function AppLayout() {
   return (
     <SyncProvider key={session.token} session={session} endSession={signOut}>
       <RemindersProvider>
+        <WidgetLists />
         <ItemActionsProvider>
           <ChatProvider session={session}>
             <BucketPanel>

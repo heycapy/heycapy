@@ -4,13 +4,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-@main
-struct AlarmCards: WidgetBundle {
-  var body: some Widget {
-    AlarmCard()
-  }
-}
-
+@available(iOS 26.0, *)
 struct AlarmCard: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: AlarmAttributes<ItemMetadata>.self) { context in
@@ -41,8 +35,9 @@ struct AlarmCard: Widget {
   }
 }
 
+@available(iOS 26.0, *)
 private extension ItemMetadata {
-  // Read by the app's useAlarmTap
+  // Read by the app's useLinkTap
   var link: URL? {
     var link = URLComponents()
     link.scheme = "heycapy"
@@ -55,6 +50,7 @@ private extension ItemMetadata {
   }
 }
 
+@available(iOS 26.0, *)
 private struct LockScreenCard: View {
   let metadata: ItemMetadata
   let state: AlarmPresentationState
@@ -92,6 +88,7 @@ private struct LockScreenCard: View {
   }
 }
 
+@available(iOS 26.0, *)
 private struct Tick: View {
   let metadata: ItemMetadata?
   let alarm: UUID
@@ -112,6 +109,7 @@ private struct Tick: View {
   }
 }
 
+@available(iOS 26.0, *)
 private struct Status: View {
   let state: AlarmPresentationState
 
@@ -127,6 +125,7 @@ private struct Status: View {
   }
 }
 
+@available(iOS 26.0, *)
 private struct TimeLeft: View {
   let state: AlarmPresentationState
 
@@ -136,16 +135,5 @@ private struct TimeLeft: View {
         .monospacedDigit()
         .multilineTextAlignment(.leading)
     }
-  }
-}
-
-private extension Color {
-  init(hex: String) {
-    let value = Int(hex.dropFirst(), radix: 16) ?? 0
-    self.init(
-      red: Double(value >> 16 & 0xFF) / 255,
-      green: Double(value >> 8 & 0xFF) / 255,
-      blue: Double(value & 0xFF) / 255
-    )
   }
 }

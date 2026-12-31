@@ -10,7 +10,7 @@ import {
 import { BackHandler } from "react-native";
 import { useBucketPanel } from "@/bucket-settings/BucketPanel";
 import { SidePanel } from "@/components/SidePanel";
-import { useAlarmTap } from "@/reminders/useAlarmTap";
+import { useLinkTap } from "@/links/useLinkTap";
 import { useReminderTap } from "@/reminders/useReminderTap";
 import type { Page } from "./constants";
 import { pageBefore } from "./pages-order";
@@ -36,7 +36,7 @@ export function SettingsPanel({ children }: PropsWithChildren) {
     closeBucket();
   }, [panel, closeBucket]);
   useReminderTap(closeBoth);
-  useAlarmTap(closeBoth);
+  useLinkTap(closeBoth);
 
   useEffect(() => {
     if (!open) return;
