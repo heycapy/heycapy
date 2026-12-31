@@ -67,6 +67,12 @@ private struct ListView: View {
   @Environment(\.widgetFamily) private var family
 
   private var rows: Int { family == .systemLarge ? 7 : 3 }
+  private var hidden: Int { list.items.dropFirst(rows).filter { !$0.isDone }.count }
+
+  private var count: String {
+    guard hidden > 0 else { return "\(list.open)" }
+    return family == .systemSmall ? "+\(hidden)" : "\(hidden) more"
+  }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -97,10 +103,13 @@ private struct ListView: View {
         .foregroundStyle(Color(hex: palette.text))
         .lineLimit(1)
       if list.open > 0 {
-        Text("\(list.open)")
+        Text(count)
           .font(.system(size: 14))
           .foregroundStyle(Color(hex: palette.soft))
-          .accessibilityLabel("\(list.open) open")
+          .lineLimit(1)
+          .fixedSize()
+          .accessibilityLabel(
+            "\(list.open) open\(hidden > 0 ? ", \(hidden) more in the app" : "")")
       }
       Spacer(minLength: 0)
       if list.canAdd, let add = link(to: list.bucket.map { String($0.id) } ?? "today", adding: true)
