@@ -26,6 +26,8 @@ type ThemeContext = {
   matchesPhone: boolean;
   setMatchesPhone: (on: boolean) => void;
   setTheme: (theme: Theme) => void;
+  // Shown at once, whatever the phone is set to
+  keepTheme: (theme: Theme) => void;
 };
 
 const Context = createContext<ThemeContext | null>(null);
@@ -68,6 +70,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
         matchesPhone,
         setMatchesPhone: (on) => choose(matchingPhone(choice, on, theme)),
         setTheme: (next) => choose(withTheme(choice, next)),
+        keepTheme: (next) => choose(matchingPhone(choice, false, next)),
       }}
     >
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />

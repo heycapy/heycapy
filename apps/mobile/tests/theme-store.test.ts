@@ -53,6 +53,14 @@ describe("a theme that stays", () => {
     expect(savedThemes().fixed?.id).toBe("midday");
   });
 
+  it("can be one that doesn't fit the phone, and the other side keeps its own", () => {
+    saveThemes(withTheme(savedThemes(), theme("nord")));
+    saveThemes(matchingPhone(savedThemes(), false, theme("alucard")));
+    expect(savedThemes().fixed?.id).toBe("alucard");
+    saveThemes(matchingPhone(savedThemes(), true, theme("alucard")));
+    expect(shown()).toEqual(["nord", "alucard"]);
+  });
+
   it("is used for its own side when matching is switched on again", () => {
     saveThemes(withTheme(withTheme(savedThemes(), theme("nord")), theme("capy")));
     saveThemes(matchingPhone(savedThemes(), false, theme("nord")));
