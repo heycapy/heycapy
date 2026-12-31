@@ -14,6 +14,7 @@ import { useSync } from "@/sync/SyncProvider";
 import { SPACE } from "@/theme/constants";
 import { useTheme } from "@/theme/ThemeProvider";
 import { bucketColor } from "./color";
+import { TODAY_SORTED, TODAY_SORTED_MS } from "./constants";
 import { useItemActions } from "./ItemActionsProvider";
 import { ItemRow } from "./ItemRow";
 import { canChange, isOpen, type ListedItem } from "./items";
@@ -22,6 +23,7 @@ import { shownFields } from "./shown-fields";
 import type { Paper } from "./paper";
 import { SwipeRow } from "./SwipeRow";
 import { UndoBar } from "./UndoBar";
+import { useBriefly } from "./useBriefly";
 import { useItemOrder } from "./useItemOrder";
 
 type ItemListProps = {
@@ -56,6 +58,7 @@ export function ItemList({
   const { refresh, userId } = useSync();
   const { snapshot, toggle, remove, settleItem } = useItemActions();
   const { ordered, drop } = useItemOrder(items, only);
+  const sorted = useBriefly(TODAY_SORTED_MS);
   const router = useRouter();
   const members = useMemo(() => membersByBucket(snapshot?.records ?? []), [snapshot?.records]);
   const fields = useMemo(() => {
@@ -90,6 +93,7 @@ export function ItemList({
         data={ordered}
         keyOf={({ item }) => item.id}
         onDrop={drop}
+        onHold={inToday ? sorted.show : undefined}
         scrolled={scrolled}
         nestedScrollEnabled={inDrawer}
         keyboardShouldPersistTaps="handled"
@@ -150,7 +154,7 @@ export function ItemList({
         }
         contentContainerStyle={styles.content}
       />
-      <UndoBar />
+      <UndoBar hint={sorted.shown ? TODAY_SORTED : undefined} />
     </View>
   );
 }

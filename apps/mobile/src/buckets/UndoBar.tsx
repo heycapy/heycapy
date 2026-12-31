@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
 import { TextButton } from "@/components/TextButton";
 import { useLookParts } from "@/looks/LookProvider";
@@ -8,11 +8,21 @@ import { useItemActions } from "./ItemActionsProvider";
 import { SwipeAway } from "./SwipeAway";
 import type { Notice } from "./undo-store";
 
-export function UndoBar() {
+// `hint` is shown while there is nothing to undo
+export function UndoBar({ hint }: { hint?: string }) {
   const styles = useStyles();
   const { notice, undo, dismiss } = useItemActions();
   const { radius } = useLookParts();
-  if (!notice) return null;
+  if (!notice) {
+    if (!hint) return null;
+    return (
+      <View accessibilityLiveRegion="polite" style={[styles.bar, { borderRadius: radius }]}>
+        <Text size="small" style={styles.title}>
+          {hint}
+        </Text>
+      </View>
+    );
+  }
   // A repeating item makes its next date when ticked, so reopening it would leave two
   const canUndo = notice.kind !== "done" || !notice.item.recurring;
 

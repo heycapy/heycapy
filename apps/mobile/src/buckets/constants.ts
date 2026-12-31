@@ -48,6 +48,9 @@ export const MONDAY = 1;
 
 export const UNDO_MS = 5_000;
 
+export const TODAY_SORTED = "today is sorted by time";
+export const TODAY_SORTED_MS = 3_500;
+
 // The bottom bar from left to right, until someone arranges it
 export const BAR_BUTTONS = ["lists", "search", "capy", "add"] as const;
 export type BarButton = (typeof BAR_BUTTONS)[number];

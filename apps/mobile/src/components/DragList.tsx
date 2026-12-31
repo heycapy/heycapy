@@ -75,6 +75,8 @@ type DragListProps<T> = Omit<
   renderRow: (item: T, index: number) => ReactElement;
   // Left out for a list that keeps its order
   onDrop?: (id: string, to: number) => void;
+  // A row was held in a list that keeps its order
+  onHold?: () => void;
   // Told how far the list is scrolled
   scrolled?: SharedValue<number>;
 };
@@ -85,6 +87,7 @@ export function DragList<T>({
   keyOf,
   renderRow,
   onDrop,
+  onHold,
   scrolled,
   ...list
 }: DragListProps<T>) {
@@ -151,6 +154,11 @@ export function DragList<T>({
     return now?.round === round && now.from === index && !now.released;
   };
 
+  function refused() {
+    tapFeedback();
+    onHold?.();
+  }
+
   function picked() {
     tapFeedback();
     setHeld(shown);
@@ -169,10 +177,11 @@ export function DragList<T>({
     onDrop?.(ids[from], to);
   }
 
+  const movable = !!onDrop;
   const dragging: Dragging = {
     round,
     turnOf: (index) => turns[ids[index]] ?? 0,
-    enabled: !!onDrop,
+    enabled: !!onDrop || !!onHold,
     drag,
     y,
     lift,
@@ -186,6 +195,10 @@ export function DragList<T>({
     },
     onStart: (index) => {
       "worklet";
+      if (!movable) {
+        scheduleOnRN(refused);
+        return;
+      }
       const tall = heights.get()[ids[index]];
       if (drag.get()?.round === round || tall === undefined) return;
       const box = measure(page);
