@@ -18,8 +18,9 @@ export function PaperSheet({ pattern, cell, left = SPACE.medium }: PaperSheetPro
     () => paperPath(pattern, { width, height: height + 2 * cell, cell, left, top: cell / 2 }),
     [pattern, width, height, cell, left]
   );
+  // The key makes a new shape for each pattern: on iOS a reused one keeps the dashes of the dots
   return (
-    <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <Svg key={pattern} pointerEvents="none" style={StyleSheet.absoluteFill}>
       {pattern === "grid" ? (
         <Path d={path} stroke={gridLine} strokeWidth={1} />
       ) : (
