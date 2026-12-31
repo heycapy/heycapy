@@ -1,8 +1,8 @@
 import path from "node:path";
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import Database from "better-sqlite3";
-import { LOOK } from "@/constants";
-import type { Look } from "@/components/looks/constants";
+import { LIST_BACKGROUND, LOOK } from "@/constants";
+import type { ListBackground, Look } from "@/components/looks/constants";
 import { authState, specUserEmail } from "./auth";
 import { E2E_DATABASE_FILE } from "./env";
 import { openSettings } from "./settings";
@@ -79,11 +79,11 @@ async function clickInPlace(page: Page, target: Locator, button: "left" | "right
   });
 }
 
-function setLook(spec: string, look: Look) {
+function setLook(spec: string, look: Look, background: ListBackground = LIST_BACKGROUND.none) {
   const db = new Database(E2E_DATABASE_FILE);
   db.prepare(
-    "update user_settings set look = ? where user_id = (select id from users where email = ?)"
-  ).run(look, specUserEmail(spec));
+    "update user_settings set look = ?, list_background = ? where user_id = (select id from users where email = ?)"
+  ).run(look, background, specUserEmail(spec));
   db.close();
 }
 
@@ -125,6 +125,31 @@ export function screenshotTests(spec: string, look: Look) {
       });
     });
   }
+
+  test.describe("a background behind the list", () => {
+    test.afterEach(() => setLook(spec, look));
+
+    test("grid", async ({ page }) => {
+      setLook(spec, look, LIST_BACKGROUND.grid);
+      await openGroceries(page, THEMES[0]);
+      await snap(page, "grid-list");
+    });
+
+    test("dots on a phone", async ({ page }) => {
+      setLook(spec, look, LIST_BACKGROUND.dots);
+      await page.setViewportSize(PHONE);
+      await openGroceries(page, THEMES[1]);
+      await snap(page, "dots-phone-list");
+    });
+
+    test("grid while an item is open", async ({ page }) => {
+      setLook(spec, look, LIST_BACKGROUND.grid);
+      await openGroceries(page, THEMES[1]);
+      await clickInPlace(page, page.getByRole("button", { name: "renew passport" }));
+      await expect(page.getByRole("group", { name: "edit item", exact: true })).toBeVisible();
+      await snap(page, "grid-edit-item");
+    });
+  });
 
   test("edit item panel", async ({ page }) => {
     await openGroceries(page, THEMES[0]);

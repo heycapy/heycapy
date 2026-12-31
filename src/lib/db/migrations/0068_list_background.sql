@@ -1,0 +1,1 @@
+ALTER TABLE `user_settings` ADD `list_background` text DEFAULT 'none' NOT NULL;

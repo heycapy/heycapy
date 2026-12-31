@@ -4,6 +4,7 @@ import {
   GEMINI_DEFAULT_MODEL,
   BUCKET_SORT,
   HAND,
+  LIST_BACKGROUND,
   LOOK,
   TEXT_SIZE,
   TICK_SOUND_OFF,
@@ -13,6 +14,7 @@ import type {
   BucketSort,
   ControlSize,
   Hand,
+  ListBackground,
   Look,
   TextSize,
   TickSound,
@@ -319,6 +321,12 @@ export const TEXT_SIZE_OPTIONS: { value: TextSize; label: string }[] = [
   { value: TEXT_SIZE.default, label: "default" },
   { value: TEXT_SIZE.large, label: "large" },
   { value: TEXT_SIZE.larger, label: "larger" },
+];
+
+export const LIST_BACKGROUND_OPTIONS: { value: ListBackground; label: string }[] = [
+  { value: LIST_BACKGROUND.none, label: "none" },
+  { value: LIST_BACKGROUND.dots, label: "dots" },
+  { value: LIST_BACKGROUND.grid, label: "grid" },
 ];
 
 export const HAND_OPTIONS: { value: Hand; label: string }[] = [

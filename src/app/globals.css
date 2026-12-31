@@ -2,6 +2,45 @@
 
 @custom-variant no-fine-pointer (@media not (any-pointer: fine));
 @custom-variant hand-left (&:where([data-hand="left"] *));
+@custom-variant paper-page (&:where([data-paper="dots"], [data-paper="grid"]));
+@custom-variant paper (&:where(:is([data-paper="dots"], [data-paper="grid"]) :is([data-paper-row], [data-paper-row] *)));
+
+/* Dots or squares behind the list. Every row is a whole number of squares tall and brings its own
+   piece, so they stay in line whatever is above. The first line is half a square down, which puts
+   the text between two lines, and the box sits in the middle of a square */
+[data-paper] {
+  --paper-cell: calc(1.5rem * var(--text-scale));
+  --paper-half: calc(var(--paper-cell) / 2);
+  --paper-side: calc(0.75rem + 7px - var(--paper-half));
+}
+[data-look="modern"] [data-paper] {
+  --paper-side: calc(1.375rem - var(--paper-half));
+}
+[data-paper="grid"] {
+  --paper-line: color-mix(in srgb, var(--foreground) 11%, transparent);
+  --paper:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+}
+[data-paper="dots"] {
+  --paper-dot: color-mix(in srgb, var(--foreground) 24%, transparent);
+  --paper: radial-gradient(circle, var(--paper-dot) 1px, transparent 1.5px);
+}
+
+@utility paper-sheet {
+  background-image: var(--paper);
+  background-size: var(--paper-cell) var(--paper-cell);
+  background-position: left var(--paper-side) top var(--paper-half);
+  [data-hand="left"] & {
+    background-position-x: right var(--paper-side);
+  }
+  [data-paper="dots"] & {
+    background-position: left calc(var(--paper-side) - var(--paper-half)) top 0;
+  }
+  [data-hand="left"] [data-paper="dots"] & {
+    background-position-x: right calc(var(--paper-side) - var(--paper-half));
+  }
+}
 
 @theme inline {
   --color-background: var(--background);

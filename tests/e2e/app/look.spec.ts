@@ -1,7 +1,14 @@
 import { test, expect } from "@playwright/test";
 import Database from "better-sqlite3";
 import { authState, specUserEmail } from "../helpers/auth";
-import { createBucket, uniqueName } from "../helpers/buckets";
+import {
+  addItem,
+  createBucket,
+  itemRow,
+  newItemForm,
+  openDetail,
+  uniqueName,
+} from "../helpers/buckets";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { ICON_SETS } from "@/components/ui/icon-sets";
 
@@ -107,6 +114,59 @@ test("themes are picked from a dark and a light tab", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "nord-light");
 });
+
+for (const look of ["original", "modern"]) {
+  test(`a grid behind the list lines up with every row in the ${look} look`, async ({ page }) => {
+    // The helper finds the button by its name in the original look
+    setLook("original");
+    await page.goto("/");
+    await createBucket(page, uniqueName("paper"));
+    setLook(look);
+    await page.reload();
+    const first = uniqueName("milk");
+    const second = uniqueName("rent");
+    await addItem(page, first);
+    await page.getByRole("button", { name: "add item", exact: true }).click();
+    const form = newItemForm(page);
+    await form.locator("textarea").first().fill(second);
+    await openDetail(form, "date");
+    await page.getByRole("button", { name: "21", exact: true }).click();
+    await form.getByRole("button", { name: "add", exact: true }).click();
+    await expect(itemRow(page, second)).toBeVisible();
+    const plain = await itemRow(page, first).boundingBox();
+
+    await page.getByRole("button", { name: "your menu", exact: true }).click();
+    await page.getByRole("button", { name: "tweaks", exact: true }).click();
+    const tweaks = page.getByRole("dialog", { name: "tweaks" });
+    await tweaks.getByRole("button", { name: "grid", exact: true }).click();
+    await expect(page.locator("[data-paper=grid]")).toBeVisible();
+    await page.reload();
+
+    const rows = page.locator("[data-item-list] [data-paper-row]");
+    await expect(rows).toHaveCount(2);
+    const paper = await rows.evaluateAll((all) =>
+      all.map((row) => {
+        const { height, bottom } = row.getBoundingClientRect();
+        const { backgroundImage, backgroundSize } = getComputedStyle(row);
+        const next = row.closest("[data-paper]")?.querySelector("[aria-hidden][data-paper-row]");
+        return {
+          squares: Number((height / parseFloat(backgroundSize)).toFixed(3)),
+          drawn: backgroundImage !== "none",
+          gap: Math.round((next?.getBoundingClientRect().top ?? NaN) - bottom),
+        };
+      })
+    );
+    expect(paper.map(({ squares }) => squares)).toEqual([2, 3]);
+    expect(paper.every(({ drawn }) => drawn)).toBe(true);
+    expect(paper[1]?.gap).toBe(0);
+
+    await page.getByRole("button", { name: "your menu", exact: true }).click();
+    await page.getByRole("button", { name: "tweaks", exact: true }).click();
+    await tweaks.getByRole("button", { name: "none", exact: true }).click();
+    await expect(page.locator("[data-paper=none]")).toBeVisible();
+    expect((await itemRow(page, first).boundingBox())?.height).toBe(plain?.height);
+  });
+}
 
 test("someone with a removed theme gets gruvbox dark", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("theme", "melange"));

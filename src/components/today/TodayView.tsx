@@ -17,7 +17,7 @@ export function TodayView({ seed, onSeedUsed }: TodayViewProps) {
   }, [seed, onSeedUsed]);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-[1_0_auto] flex-col">
       <h2 className="sr-only">today</h2>
 
       <CrossBucketList

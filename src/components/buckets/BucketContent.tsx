@@ -15,6 +15,7 @@ import { useUIStore } from "@/store/ui";
 import { useLayoutStore } from "@/store/layout";
 import { placesOf } from "@/lib/timezones/gap";
 import { OnceOpen } from "@/components/ui/OnceOpen";
+import { PaperRest } from "./PaperRest";
 import { NewItemEditor } from "./NewItemEditor";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { cn } from "@/lib/utils";
@@ -120,7 +121,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
   });
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-[1_0_auto] flex-col">
       <h2 className="sr-only">{bucketName}</h2>
 
       {showMembers && (
@@ -146,7 +147,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
 
       <div
         className={cn(
-          "@container overflow-hidden sm:mx-4",
+          "@container flex flex-[1_0_auto] flex-col overflow-hidden sm:mx-4",
           framed &&
             "border-border border-b-frame sm:border-x-frame sm:shadow-raised-sm sm:rounded-b-panel"
         )}
@@ -202,6 +203,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
             }}
           />
         )}
+        <PaperRest />
       </div>
 
       <OnceOpen open={settingsTab !== null}>

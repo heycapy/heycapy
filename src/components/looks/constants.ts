@@ -2,6 +2,7 @@ import type {
   BUCKET_SORTS,
   CONTROL_SIZES,
   HANDS,
+  LIST_BACKGROUNDS,
   LOOKS,
   TEXT_SIZES,
   TICK_SOUNDS,
@@ -12,6 +13,7 @@ export type Look = (typeof LOOKS)[number];
 export type ControlSize = (typeof CONTROL_SIZES)[number];
 export type TickSound = (typeof TICK_SOUNDS)[number];
 export type TextSize = (typeof TEXT_SIZES)[number];
+export type ListBackground = (typeof LIST_BACKGROUNDS)[number];
 export type Hand = (typeof HANDS)[number];
 export type BucketSort = (typeof BUCKET_SORTS)[number];
 

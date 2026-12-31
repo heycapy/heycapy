@@ -66,6 +66,12 @@ export const ITEM_SIZES = ["roomy", "compact"] as const;
 export type ItemSize = (typeof ITEM_SIZES)[number];
 export const DEFAULT_ITEM_SIZE: ItemSize = "roomy";
 
+export const LIST_BACKGROUND_KEY = "listBackground";
+export const LIST_BACKGROUNDS = ["none", "dots", "grid"] as const;
+export type ListBackground = (typeof LIST_BACKGROUNDS)[number];
+export type Pattern = Exclude<ListBackground, "none">;
+export const DEFAULT_LIST_BACKGROUND: ListBackground = "none";
+
 export const TICK_SOUND_KEY = "tickSound";
 export const TICK_SOUND_OFF = "off";
 export const TICK_SOUNDS = [TICK_SOUND_OFF, "chime", "sparkle", "success", "harp"] as const;

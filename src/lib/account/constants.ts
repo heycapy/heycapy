@@ -1,4 +1,12 @@
-import { BUCKET_SORT, CONTROL_SIZE, DEFAULT_TICK_SOUND, HAND, LOOK, TEXT_SIZE } from "@/constants";
+import {
+  BUCKET_SORT,
+  CONTROL_SIZE,
+  DEFAULT_TICK_SOUND,
+  HAND,
+  LIST_BACKGROUND,
+  LOOK,
+  TEXT_SIZE,
+} from "@/constants";
 
 export const USERNAME_PLAIN_ATTEMPTS = 3;
 export const USERNAME_MAX_ATTEMPTS = 20;
@@ -474,6 +482,7 @@ export const DEFAULT_APPEARANCE = {
   tickSound: DEFAULT_TICK_SOUND,
   reduceMotion: false,
   textSize: TEXT_SIZE.default,
+  listBackground: LIST_BACKGROUND.none,
   hand: HAND.right,
   bucketSort: BUCKET_SORT.custom,
 } as const;

@@ -75,10 +75,19 @@ type DragListProps<T> = Omit<
   renderRow: (item: T, index: number) => ReactElement;
   // Left out for a list that keeps its order
   onDrop?: (id: string, to: number) => void;
+  // Told how far the list is scrolled
+  scrolled?: SharedValue<number>;
 };
 
 // A list whose rows, of any height, are held and dragged into another order
-export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragListProps<T>) {
+export function DragList<T>({
+  data,
+  keyOf,
+  renderRow,
+  onDrop,
+  scrolled,
+  ...list
+}: DragListProps<T>) {
   const page = useAnimatedRef<FlatList>();
   const offset = useScrollOffset(page);
   // What was there when a row was picked up: a sync must not move the rows under a finger
@@ -131,6 +140,10 @@ export function DragList<T>({ data, keyOf, renderRow, onDrop, ...list }: DragLis
   }
 
   useAnimatedReaction(() => offset.get(), follow);
+  useAnimatedReaction(
+    () => offset.get(),
+    (now) => scrolled?.set(now)
+  );
 
   const holds = (index: number) => {
     "worklet";

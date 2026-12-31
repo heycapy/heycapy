@@ -9,6 +9,8 @@ import {
   HANDS,
   BUCKET_SORT,
   BUCKET_SORTS,
+  LIST_BACKGROUND,
+  LIST_BACKGROUNDS,
   TEXT_SIZE,
   TEXT_SIZES,
   TICK_SOUNDS,
@@ -110,6 +112,9 @@ export const userSettings = sqliteTable("user_settings", {
   tickSound: text("tick_sound", { enum: TICK_SOUNDS }).notNull().default(DEFAULT_TICK_SOUND),
   reduceMotion: integer("reduce_motion", { mode: "boolean" }).notNull().default(false),
   textSize: text("text_size", { enum: TEXT_SIZES }).notNull().default(TEXT_SIZE.default),
+  listBackground: text("list_background", { enum: LIST_BACKGROUNDS })
+    .notNull()
+    .default(LIST_BACKGROUND.none),
   hand: text("hand", { enum: HANDS }).notNull().default(HAND.right),
   lastBucketId: integer("last_bucket_id"),
   bucketSort: text("bucket_sort", { enum: BUCKET_SORTS }).notNull().default(BUCKET_SORT.custom),

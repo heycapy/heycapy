@@ -217,7 +217,7 @@ export function ItemRow({
       {dragControls && (
         <IconButton
           icon="grip"
-          className="text-muted-foreground/60 hand-left:pr-0 hand-left:pl-2.5 flex cursor-grab touch-none items-center justify-center pr-2.5 active:cursor-grabbing"
+          className="text-muted-foreground/60 hand-left:pr-0 hand-left:pl-2.5 paper:w-(--paper-cell) paper:px-0 flex cursor-grab touch-none items-center justify-center pr-2.5 active:cursor-grabbing"
           onPointerDown={(e) => dragControls.start(e)}
           aria-label="drag to reorder"
         />
@@ -237,38 +237,41 @@ export function ItemRow({
             e.target instanceof Element && e.target.closest("[data-item-notes]") ? "notes" : "title"
           )
         }
-        className={cn("flex min-w-0 flex-1 items-start text-left", roundTick ? "py-3" : "py-2.5")}
+        className={cn(
+          "flex min-w-0 flex-1 items-start text-left",
+          "paper:py-[calc(var(--paper-cell)/2)]",
+          roundTick ? "py-3" : "py-2.5"
+        )}
       >
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm">
+          <span className="paper:leading-(--paper-cell) block truncate text-sm">
             {titleLines[0] ?? item.title}
             {titleLines.length > 1 && " …"}
           </span>
           {notesLine && (
             <span
               data-item-notes
-              className="text-muted-foreground font-ui mt-0.5 block truncate text-xs"
+              className="text-muted-foreground font-ui paper:mt-0 paper:leading-(--paper-cell) mt-0.5 block truncate text-xs"
             >
               {notesLine}
             </span>
           )}
           {badges.length > 0 && (
-            <span className="mt-0.5 flex flex-wrap gap-1">
+            <span className="paper:mt-0 paper:gap-y-0 mt-0.5 flex flex-wrap gap-1">
               {badges.map((b) => (
-                <span
-                  key={b.label}
-                  className="rounded-control border-border text-muted-foreground font-ui text-2xs border px-1 py-1 [text-box:trim-both_cap_alphabetic]"
-                >
-                  {b.label}: {b.value}
+                <span key={b.label} className="paper:h-(--paper-cell) flex items-center">
+                  <span className="rounded-control border-border text-muted-foreground font-ui text-2xs border px-1 py-1 [text-box:trim-both_cap_alphabetic]">
+                    {b.label}: {b.value}
+                  </span>
                 </span>
               ))}
             </span>
           )}
           {(dueChip || meta.length > 0) && (
-            <span className="text-muted-foreground font-ui mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs *:whitespace-nowrap">
+            <span className="text-muted-foreground font-ui paper:mt-0 paper:gap-y-0 paper:leading-(--paper-cell) mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs *:whitespace-nowrap">
               {dueChip}
               {meta.length > 0 && (
-                <span className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+                <span className="paper:gap-y-0 flex flex-wrap items-center gap-x-1 gap-y-0.5">
                   {meta.map((part, i) => (
                     <span key={part.key} className="flex items-center gap-1">
                       {i > 0 && <span aria-hidden>·</span>}
@@ -280,7 +283,9 @@ export function ItemRow({
             </span>
           )}
           {remindAgain && (
-            <span className="text-foreground/80 font-ui mt-0.5 block text-xs">{remindAgain}</span>
+            <span className="text-foreground/80 font-ui paper:mt-0 paper:leading-(--paper-cell) mt-0.5 block text-xs">
+              {remindAgain}
+            </span>
           )}
         </span>
       </button>

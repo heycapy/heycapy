@@ -8,6 +8,7 @@ import {
   type BucketSort,
   type ControlSize,
   type Hand,
+  type ListBackground,
   type Look,
   type TextSize,
   type TickSound,
@@ -19,6 +20,7 @@ type Appearance = {
   tickSound: TickSound;
   reduceMotion: boolean;
   textSize: TextSize;
+  listBackground: ListBackground;
   hand: Hand;
   bucketSort: BucketSort;
 };
@@ -85,6 +87,10 @@ export function useReduceMotion() {
 
 export function useTextSize() {
   return use(LookContext).textSize;
+}
+
+export function useListBackground() {
+  return use(LookContext).listBackground;
 }
 
 export function useHand() {

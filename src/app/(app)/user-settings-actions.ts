@@ -46,6 +46,7 @@ import {
   CUSTOM_PROMPT_REQUIRED_ERROR,
   CONTROL_SIZES,
   HANDS,
+  LIST_BACKGROUNDS,
   TEXT_SIZES,
   TICK_SOUNDS,
   LOOKS,
@@ -468,6 +469,19 @@ export async function setTextSizeAction(size: string): Promise<ActionResult> {
   await db
     .update(userSettings)
     .set({ textSize: parsed.data })
+    .where(eq(userSettings.userId, session.userId));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setListBackgroundAction(background: string): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Unauthorized" };
+  const parsed = z.enum(LIST_BACKGROUNDS).safeParse(background);
+  if (!parsed.success) return { ok: false, error: `Unknown background "${background}"` };
+  await db
+    .update(userSettings)
+    .set({ listBackground: parsed.data })
     .where(eq(userSettings.userId, session.userId));
   revalidatePath("/", "layout");
   return { ok: true };

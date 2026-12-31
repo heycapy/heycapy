@@ -9,10 +9,11 @@ import { useOpenItem } from "@/components/buckets/useOpenItem";
 import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import { itemAssignee } from "@/components/buckets/assignee";
 import { parseFields } from "@heycapy/core/rules/parse";
-import { DEFAULT_BUCKET_STATUSES } from "@/components/buckets/constants";
+import { DEFAULT_BUCKET_STATUSES, EMPTY } from "@/components/buckets/constants";
 import { bucketColor } from "@/components/buckets/bucket-color";
 import { deleteItemAction, moveItemAction, updateItemAction } from "@/app/(app)/actions";
 import { ItemMenu, type MenuAt } from "@/components/buckets/ItemMenu";
+import { PaperRest } from "@/components/buckets/PaperRest";
 import { PressableRow } from "@/components/buckets/PressableRow";
 import { completionToggle } from "@/components/buckets/completion";
 import { offerUndoDelete } from "@/components/buckets/undoDelete";
@@ -135,6 +136,7 @@ export function CrossBucketList({
       data-item-list
       className={cn(
         "@container overflow-hidden sm:mx-4",
+        !boxed && "flex flex-[1_0_auto] flex-col",
         (framed || boxed) &&
           "border-border border-b-frame sm:border-x-frame sm:shadow-raised-sm sm:rounded-b-panel",
         boxed && "border-x-frame border-t-frame shadow-raised-sm rounded-panel mx-4"
@@ -143,7 +145,9 @@ export function CrossBucketList({
       {!data ? (
         <p className={cn(HINT, "px-4 py-6 text-center")}>loading...</p>
       ) : sections.length === 0 ? (
-        <p className={cn(HINT, "px-4 py-6 text-center")}>{emptyText}</p>
+        <p data-paper-row className={cn(HINT, EMPTY)}>
+          {emptyText}
+        </p>
       ) : (
         sections.map((section) => (
           <section key={section.label} aria-label={section.label}>
@@ -160,6 +164,7 @@ export function CrossBucketList({
           </section>
         ))
       )}
+      <PaperRest />
       {menu && (
         <ItemMenu
           item={menu.item}

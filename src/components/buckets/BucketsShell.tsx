@@ -16,6 +16,7 @@ import { BucketTargetPicker } from "./BucketTargetPicker";
 import { TodayView } from "@/components/today/TodayView";
 import { Banners } from "@/components/layout/Banners";
 import { VIEW_FADE } from "./constants";
+import { useListBackground } from "@/components/looks/LookProvider";
 import { bucketColor } from "./bucket-color";
 import { useUIStore } from "@/store/ui";
 import { useLayoutStore } from "@/store/layout";
@@ -25,6 +26,9 @@ import { itemLink } from "@heycapy/core/items/item-link";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import type { ViewerBucket } from "@/lib/buckets/access";
 import type { CrossBucketItems } from "@/lib/items/today";
+
+// As tall as the page at least, for the paper behind the list
+const VIEW = "max-w-column mx-auto flex w-full flex-[1_0_auto] flex-col";
 
 const writable = (bucket: ViewerBucket) => parseItemsRules(bucket.itemsRules).readonly !== true;
 
@@ -134,6 +138,7 @@ export function BucketsShell({
   // view's form (or none, on today); an expand asked for meanwhile waits for the new view
   const placeKey = todayOpen ? "today" : activeBucket?.id;
   const [shownKey, setShownKey] = useState<typeof placeKey | null>(null);
+  const background = useListBackground();
   const still = useReducedMotionConfig();
   const switching = !still && shownKey !== placeKey;
   useEffect(() => {
@@ -193,11 +198,12 @@ export function BucketsShell({
       )}
       <div
         style={{ "--keyboard-inset": `${editing ? keyboardInset : 0}px` } as CSSProperties}
-        className="max-md:scrollbar-hide flex-1 overflow-y-auto pb-[calc(0.5rem+var(--keyboard-inset))]"
+        data-paper={background}
+        className="max-md:scrollbar-hide paper-page:pb-(--keyboard-inset) flex flex-1 flex-col overflow-y-auto pb-[calc(0.5rem+var(--keyboard-inset))]"
       >
         {hydrated &&
           (still ? (
-            <div key={placeKey} className="max-w-column mx-auto w-full">
+            <div key={placeKey} className={VIEW}>
               {view}
             </div>
           ) : (
@@ -214,7 +220,7 @@ export function BucketsShell({
                 onAnimationStart={(started) => {
                   if (started === "visible") setShownKey(placeKey);
                 }}
-                className="max-w-column mx-auto w-full"
+                className={VIEW}
               >
                 {view}
               </motion.div>

@@ -210,3 +210,7 @@ export type OpenFocus = "title" | "notes";
 export const ITEM_LIST_SELECTOR = "[data-item-list]";
 export const INLINE_EDIT_SECONDS = 0.15;
 export const NEEDS_DATE = "pick a date first";
+
+// A message where the items would be, as tall as two rows of squares on paper
+export const EMPTY =
+  "paper:paper-sheet paper:py-(--paper-half) paper:leading-(--paper-cell) px-4 py-6 text-center";

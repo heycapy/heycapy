@@ -9,10 +9,17 @@ import { useSync } from "@/sync/SyncProvider";
 import { SPACE, TOP_BUTTON_SIZE } from "@/theme/constants";
 import { themedStyles } from "@/theme/themed-styles";
 import { HomeTools } from "./HomeTools";
+import type { Paper } from "./paper";
 
-type ListHeadingProps = { title: string; open: number; late: number; onSettings?: () => void };
+type ListHeadingProps = {
+  title: string;
+  open: number;
+  late: number;
+  paper: Paper | null;
+  onSettings?: () => void;
+};
 
-export function ListHeading({ title, open, late, onSettings }: ListHeadingProps) {
+export function ListHeading({ title, open, late, paper, onSettings }: ListHeadingProps) {
   const styles = useStyles();
   const { heading, radius } = useLookParts();
   const { snapshot, status } = useSync();
@@ -41,11 +48,15 @@ export function ListHeading({ title, open, late, onSettings }: ListHeadingProps)
           </BarButton>
         )}
       </HomeTools>
-      <View style={styles.heading}>
-        <Text accessibilityRole="header" numberOfLines={1} style={heading}>
+      <View style={[styles.heading, paper && { gap: 0, paddingBottom: paper.cell / 2 }]}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={[heading, paper && { lineHeight: 2 * paper.line.lineHeight }]}
+        >
           {title}
         </Text>
-        <Text size="small" color="mutedForeground">
+        <Text size="small" color="mutedForeground" style={paper?.line}>
           {open} open
           {late > 0 && (
             <Text size="small" color="destructive">

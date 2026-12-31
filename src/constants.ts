@@ -166,6 +166,18 @@ export const TEXT_SIZE = {
 
 export const TEXT_SIZES = [TEXT_SIZE.default, TEXT_SIZE.large, TEXT_SIZE.larger] as const;
 
+export const LIST_BACKGROUND = {
+  none: "none",
+  dots: "dots",
+  grid: "grid",
+} as const;
+
+export const LIST_BACKGROUNDS = [
+  LIST_BACKGROUND.none,
+  LIST_BACKGROUND.dots,
+  LIST_BACKGROUND.grid,
+] as const;
+
 export const HAND = {
   right: "right",
   left: "left",

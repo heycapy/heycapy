@@ -32,7 +32,7 @@ export function TickBox({ title, checked, color, onToggle }: TickBoxProps) {
       onClick={onToggle}
       style={checked ? { color } : undefined}
       className={cn(
-        "group/tick flex shrink-0 items-center justify-center self-start disabled:cursor-default",
+        "group/tick paper:h-[calc(2*var(--paper-cell))] flex shrink-0 items-center justify-center self-start disabled:cursor-default",
         round
           ? "hand-left:ml-0 hand-left:-mr-3 -ml-3 h-11 w-11"
           : "hand-left:ml-0 hand-left:-mr-1.5 hand-left:pr-1.5 hand-left:pl-2.5 -ml-1.5 h-10 pr-2.5 pl-1.5",

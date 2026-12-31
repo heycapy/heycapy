@@ -8,7 +8,8 @@ import { completionToggle } from "./completion";
 import { DraggableItem } from "./DraggableItem";
 import { ItemMenu, type MenuAt } from "./ItemMenu";
 import { InlineItemEditor } from "./InlineItemEditor";
-import type { OpenFocus } from "./constants";
+import { EMPTY, type OpenFocus } from "./constants";
+import { cn } from "@/lib/utils";
 import { useOpenItem } from "./useOpenItem";
 import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
@@ -80,7 +81,7 @@ export function ItemList({
   if (loading || items.length === 0) {
     if (adding && !loading) return null;
     return (
-      <p className="text-muted-foreground font-ui px-4 py-6 text-center text-xs">
+      <p data-paper-row className={cn("text-muted-foreground font-ui text-xs", EMPTY)}>
         {loading
           ? "loading..."
           : (emptyText ?? (readonly ? "no items yet" : "no items yet · type one below"))}

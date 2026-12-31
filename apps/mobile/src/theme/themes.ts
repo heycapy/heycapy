@@ -4,6 +4,9 @@ import { WEB_THEMES } from "./web-themes";
 const SOFT = 0.2;
 const DESTRUCTIVE_SOFT = 26 / 255;
 const RAISED = 0.2;
+// Faint, as words are written over them
+const GRID_LINE = 0.11;
+const DOT = 0.22;
 const STRONGEST = { dark: "#ffffff", light: "#000000" } as const;
 
 const seeThrough = (color: string, amount: number) =>
@@ -24,6 +27,8 @@ function appColors({ scheme, colors: web }: (typeof WEB_THEMES)[number]) {
     raised: readable(mix(foreground, muted, RAISED), muted, [foreground]),
     today: readable(web.today, strongest, surfaces),
     soon: readable(web.soon, strongest, surfaces),
+    gridLine: mix(foreground, background, GRID_LINE),
+    dot: mix(foreground, background, DOT),
     // See-through, so they suit whatever they lie on
     primarySoft: seeThrough(primary, SOFT),
     primarySoftForeground: readable(

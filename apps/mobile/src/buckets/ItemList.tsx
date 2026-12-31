@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import { Keyboard, RefreshControl, StyleSheet, View } from "react-native";
+import type { SharedValue } from "react-native-reanimated";
 import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import type { SyncedItem } from "@heycapy/core/items/list";
@@ -18,6 +19,7 @@ import { ItemRow } from "./ItemRow";
 import { canChange, isOpen, type ListedItem } from "./items";
 import { membersByBucket, othersFor } from "./others";
 import { shownFields } from "./shown-fields";
+import type { Paper } from "./paper";
 import { SwipeRow } from "./SwipeRow";
 import { UndoBar } from "./UndoBar";
 import { useItemOrder } from "./useItemOrder";
@@ -33,6 +35,9 @@ type ItemListProps = {
   bucket?: SyncedBucket;
   // Pulling down moves the drawer there, so it can't refresh
   inDrawer?: boolean;
+  // What the rows are written on
+  paper?: Paper | null;
+  scrolled?: SharedValue<number>;
 };
 
 export function ItemList({
@@ -43,6 +48,8 @@ export function ItemList({
   inToday = false,
   bucket: only,
   inDrawer = false,
+  paper = null,
+  scrolled,
 }: ItemListProps) {
   const { theme } = useTheme();
   const { colors } = theme;
@@ -83,6 +90,7 @@ export function ItemList({
         data={ordered}
         keyOf={({ item }) => item.id}
         onDrop={drop}
+        scrolled={scrolled}
         nestedScrollEnabled={inDrawer}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -95,6 +103,7 @@ export function ItemList({
             <SwipeRow onSwipe={closeSwiped} onMove={onMove} onDelete={onDelete}>
               <ItemRow
                 item={item}
+                paper={paper}
                 color={bucketColor(theme, bucket.colorIndex)}
                 now={now}
                 bucketName={showBucket ? bucket.name : undefined}

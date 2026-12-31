@@ -12,6 +12,7 @@ export async function appearanceFor(userId: number) {
       tickSound: true,
       reduceMotion: true,
       textSize: true,
+      listBackground: true,
       hand: true,
       bucketSort: true,
     },

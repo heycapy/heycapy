@@ -84,9 +84,11 @@ export function PressableRow({ children, dimmed, onMenu }: PressableRowProps) {
 
   return (
     <div
+      data-paper-row
       className={cn(
-        "bg-background transition-opacity duration-150 select-none [-webkit-touch-callout:none]",
-        dimmed && "pointer-events-none opacity-40"
+        "bg-background paper:paper-sheet transition-opacity duration-150 select-none [-webkit-touch-callout:none]",
+        // The paper under the row stays as strong as the rest of it
+        dimmed && "paper:opacity-100 paper:*:opacity-40 pointer-events-none opacity-40"
       )}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

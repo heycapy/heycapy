@@ -3,6 +3,7 @@ import { saveItemSize, useItemSize } from "@/buckets/item-size";
 import { LOOKS } from "@/looks/constants";
 import { useLook } from "@/looks/LookProvider";
 import { useTheme } from "@/theme/ThemeProvider";
+import { BackgroundPicker } from "../BackgroundPicker";
 import { ChoiceRow } from "../ChoiceRow";
 import { Rows } from "../Rows";
 import { SwitchRow } from "../SwitchRow";
@@ -23,6 +24,7 @@ export function LookPage() {
           onChange={setMatchesPhone}
         />
       </Rows>
+      <BackgroundPicker />
       <ThemePicker />
     </>
   );

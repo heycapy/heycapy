@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { listBuckets } from "@heycapy/core/buckets/list";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
@@ -13,7 +14,9 @@ import { HomeTools } from "@/buckets/HomeTools";
 import { ItemList } from "@/buckets/ItemList";
 import { canChange, countItems, isOpen, itemsOf, todayItems } from "@/buckets/items";
 import { ListHeading } from "@/buckets/ListHeading";
+import { MovingPaper } from "@/buckets/MovingPaper";
 import { NoBuckets } from "@/buckets/NoBuckets";
+import { usePaper } from "@/buckets/paper";
 import { Text } from "@/components/Text";
 import { ReminderOffer } from "@/reminders/ReminderOffer";
 import { firstList, saveLastList } from "@/settings/start-list";
@@ -26,6 +29,9 @@ import { useTheme } from "@/theme/ThemeProvider";
 
 export default function Home() {
   const { theme } = useTheme();
+  const paper = usePaper();
+  const listTop = useSharedValue(0);
+  const scrolled = useSharedValue(0);
   const { colors } = theme;
   const router = useRouter();
   const bucketPanel = useBucketPanel();
@@ -90,24 +96,30 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+      {paper && <MovingPaper paper={paper} top={listTop} offset={scrolled} />}
       <ListHeading
         title={bucket?.icon ? `${bucket.icon} ${name}` : name}
         open={open}
         late={late}
+        paper={paper}
         onSettings={bucket && (() => bucketPanel.open(bucket.id))}
       />
       <SyncNotice />
       <RefusedNotice />
       <ReminderOffer />
-      <ItemList
-        key={bucket?.id ?? TODAY}
-        items={shown}
-        now={snapshot.readAt}
-        emptyText={emptyText}
-        showBucket={!bucket}
-        inToday={!bucket}
-        bucket={bucket}
-      />
+      <View style={styles.list} onLayout={({ nativeEvent }) => listTop.set(nativeEvent.layout.y)}>
+        <ItemList
+          key={bucket?.id ?? TODAY}
+          items={shown}
+          now={snapshot.readAt}
+          emptyText={emptyText}
+          showBucket={!bucket}
+          inToday={!bucket}
+          bucket={bucket}
+          paper={paper}
+          scrolled={scrolled}
+        />
+      </View>
       <BottomBar
         listName={name}
         color={bucket ? bucketColor(theme, bucket.colorIndex) : colors.primary}
@@ -125,5 +137,6 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  list: { flex: 1 },
   name: { paddingHorizontal: SPACE.medium + 4 },
 });
