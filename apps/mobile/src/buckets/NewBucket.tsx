@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { listBuckets } from "@heycapy/core/buckets/list";
 import { BUCKET_KINDS, DEFAULT_BUCKET_KIND, type BucketKind } from "@heycapy/core/buckets/new";
+import { listOldBuckets } from "@heycapy/core/buckets/old";
 import { BUCKET_NAME_MAX_LENGTH } from "@/bucket-settings/constants";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
@@ -9,19 +11,31 @@ import { ChoiceRow } from "@/settings/ChoiceRow";
 import { useSync } from "@/sync/SyncProvider";
 import { KIND_HINTS, NEW_BUCKET } from "./constants";
 import { ListsPage, type ListsPageProps } from "./ListsPage";
-import { newBucketCall } from "./new-bucket";
+import { newBucketCall, usualName } from "./new-bucket";
 
 export function NewBucket({
   onMade,
   ...page
 }: ListsPageProps & { onMade: (bucketId: number) => void }) {
   const call = useServerCall();
-  const { refresh } = useSync();
-  const [name, setName] = useState("");
+  const { refresh, snapshot, userId } = useSync();
+  const [typed, setTyped] = useState<string>();
   const [kind, setKind] = useState<BucketKind>(DEFAULT_BUCKET_KIND);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [taken] = useState(() => {
+    const records = snapshot?.records ?? [];
+    const archived = listOldBuckets(records, userId).filter(({ kind }) => kind === "archived");
+    return [...listBuckets(records, userId), ...archived].map((bucket) => bucket.name);
+  });
+  const name = typed ?? usualName(kind, taken);
   const ready = name.trim() !== "";
+
+  function pick(next: BucketKind) {
+    setKind(next);
+    setError(undefined);
+    if (typed?.trim() === "") setTyped(undefined);
+  }
 
   async function make() {
     if (!ready || busy) return;
@@ -44,11 +58,11 @@ export function NewBucket({
         placeholder="name"
         value={name}
         onChangeText={(text) => {
-          setName(text);
+          setTyped(text);
           setError(undefined);
         }}
         maxLength={BUCKET_NAME_MAX_LENGTH}
-        autoFocus
+        selectTextOnFocus
         editable={!busy}
         returnKeyType="done"
         submitBehavior="submit"
@@ -59,7 +73,7 @@ export function NewBucket({
           {error}
         </Text>
       )}
-      <ChoiceRow label="kind" value={kind} options={BUCKET_KINDS} onPick={setKind} />
+      <ChoiceRow label="kind" value={kind} options={BUCKET_KINDS} onPick={pick} />
       <Text size="small" color="mutedForeground">
         {KIND_HINTS[kind]}
       </Text>
