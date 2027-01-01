@@ -9,6 +9,7 @@ import {
   saveEdit,
 } from "../helpers/buckets";
 import { enableWebhook, postItem } from "../helpers/webhook";
+import { openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("timezone"), timezoneId: "America/New_York" });
 
@@ -43,9 +44,7 @@ test("updating an item without changes keeps its date and time", async ({ page }
 
 test("a timezone that doesn't exist is refused and the saved one stays", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await openTweaks(page, "account");
   const timezone = page.getByPlaceholder("America/New_York");
   await expect(timezone).not.toHaveValue("");
   const saved = await timezone.inputValue();
@@ -57,8 +56,6 @@ test("a timezone that doesn't exist is refused and the saved one stays", async (
     page.getByText('Unknown timezone "America/New_Yrok" — use one like Europe/London')
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await openTweaks(page, "account");
   await expect(timezone).toHaveValue(saved);
 });

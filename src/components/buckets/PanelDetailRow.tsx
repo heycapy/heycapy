@@ -2,7 +2,8 @@ import { useId } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { TextButton } from "@/components/ui/TextButton";
 import { cn } from "@/lib/utils";
-import { NEEDS_DATE, PANEL_ROW, UNSET_DETAIL } from "./constants";
+import { PANEL_ROW } from "@/components/ui/constants";
+import { NEEDS_DATE, UNSET_DETAIL } from "./constants";
 import type { DetailEntry } from "./detailRegistry";
 
 type PanelDetailRowProps = {

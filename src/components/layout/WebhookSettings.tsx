@@ -4,7 +4,7 @@ import { getWebhooksAction } from "@/app/(app)/actions";
 import type { OutgoingWebhook } from "@/lib/notifications/outgoing-webhooks";
 import { chatWebhookApp } from "@/lib/notifications/webhook-app";
 import { MAX_OUTGOING_WEBHOOKS } from "@/constants";
-import { BOX, SECTION, HINT } from "./settings-constants";
+import { BOX, HINT } from "./settings-constants";
 import { WebhookForm } from "./WebhookForm";
 
 function destination(url: string): string {
@@ -43,7 +43,6 @@ export function WebhookSettings() {
 
   return (
     <div className={BOX}>
-      <span className={SECTION}>other apps</span>
       <p className={HINT}>
         send notifications to discord, slack, home assistant, n8n or your own server with its
         webhook url · up to {MAX_OUTGOING_WEBHOOKS} · pick them per bucket under channels

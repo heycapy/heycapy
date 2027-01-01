@@ -24,16 +24,18 @@ import type {
 } from "@/components/looks/constants";
 import { SOUND_IDS, SOUNDS } from "@/lib/sounds";
 
-export const LABEL = "text-foreground font-ui text-xs font-medium";
-export const HINT = "text-muted-foreground font-ui text-2xs leading-tight";
+export const LABEL = "text-foreground font-ui text-sm";
+// Above a bar of choices
+export const GROUP_LABEL = "text-muted-foreground font-ui text-sm";
+export const HINT = "text-muted-foreground font-ui text-xs leading-snug";
 
 export const SUBHEAD = "text-muted-foreground font-ui text-2xs";
 export const MUTED = "text-muted-foreground font-ui text-xs";
 export const INPUT =
-  "border-b border-border w-full bg-transparent py-1.5 font-ui text-xs outline-none placeholder:text-muted-foreground/50 focus:border-foreground disabled:opacity-50";
+  "border-b border-border w-full bg-transparent py-1.5 font-ui text-sm outline-none placeholder:text-muted-foreground/50 focus:border-foreground disabled:opacity-50";
 
-export const SECTION = "text-foreground font-ui text-xs font-semibold section-case";
-export const BOX = "rounded-control border-border box flex flex-col gap-4";
+export const SECTION = "text-foreground font-ui text-sm font-semibold section-case";
+export const BOX = "bg-foreground/6 rounded-panel flex flex-col gap-3 p-3.5";
 export const USERNAME_CHECK_DEBOUNCE_MS = 400;
 export const SETTINGS_PARTLY_LOADED = "can't reach heycapy, so some settings didn't load";
 export const SETTINGS_NEEDS_CONNECTION =
@@ -46,8 +48,8 @@ export const ACCENT_BUTTONS = [
   "[&_[data-variant=destructive]:hover]:text-destructive",
   "[&_[data-variant=warning]]:text-(--button-accent)",
   "[&_[data-variant=warning]:hover]:text-warning",
-  "[&_button[aria-pressed=false]]:text-(--button-accent)",
-  "[&_button[aria-pressed=false]:hover]:text-foreground",
+  "[&_button[aria-pressed=false]:not([data-segment])]:text-(--button-accent)",
+  "[&_button[aria-pressed=false]:not([data-segment]):hover]:text-foreground",
 ].join(" ");
 
 export const THEMES = [
@@ -296,18 +298,31 @@ export const AI_SOURCE_OPTIONS: { value: AISource; label: string }[] = [
   { value: "own", label: "your own key" },
 ];
 
-export const NOTIFICATION_SECTIONS = [
-  "reminders",
-  "email",
-  "push",
-  "ntfy",
-  "telegram",
-  "other apps",
+// In the order of the first page, which has the account above them and signing out below
+export const TWEAKS_GROUPS = [
+  ["look", "bottom bar", "general", "keyboard"],
+  ["reminders", "capy"],
+  ["join a bucket", "archived", "trash"],
+  ["what's new", "getting started", "feedback"],
+  ["system"],
 ] as const;
-export type NotificationSection = (typeof NOTIFICATION_SECTIONS)[number];
+// Opened from the reminders page
+export const CHANNEL_PAGES = ["push", "email", "ntfy", "telegram", "other apps"] as const;
+// Opened from the capy page
+export const CAPY_PAGES = ["ai", "credits"] as const;
+export type ListedPage = (typeof TWEAKS_GROUPS)[number][number];
+export type ChannelPage = (typeof CHANNEL_PAGES)[number];
+export type TweaksPage = ListedPage | ChannelPage | (typeof CAPY_PAGES)[number] | "account";
 
-// What the tab opens on while no channel works: push is the quickest to switch on
-export const NO_CHANNEL_SECTION: NotificationSection = "push";
+export const PAGE_BEFORE: Partial<Record<TweaksPage, TweaksPage>> = {
+  push: "reminders",
+  email: "reminders",
+  ntfy: "reminders",
+  telegram: "reminders",
+  "other apps": "reminders",
+  ai: "capy",
+  credits: "capy",
+};
 
 export const CONTROL_SIZE_OPTIONS: { value: ControlSize; label: string }[] = [
   { value: CONTROL_SIZE.small, label: "small" },
@@ -356,7 +371,7 @@ export const HAND_BLURB: Record<Hand, string> = {
 export const BUCKET_SORT_OPTIONS: { value: BucketSort; label: string }[] = [
   { value: BUCKET_SORT.custom, label: "custom" },
   { value: BUCKET_SORT.alpha, label: "a to z" },
-  { value: BUCKET_SORT.oldest, label: "oldest first" },
+  { value: BUCKET_SORT.oldest, label: "oldest" },
 ];
 
 export const BUCKET_SORT_HINTS: Record<BucketSort, string> = {

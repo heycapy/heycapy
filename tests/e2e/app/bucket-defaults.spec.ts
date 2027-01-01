@@ -8,6 +8,7 @@ import {
   option,
   saveSettings,
   switchTab,
+  openTweaks,
 } from "../helpers/settings";
 
 test.use({ storageState: authState("bucket-defaults") });
@@ -16,9 +17,7 @@ test.describe.configure({ mode: "serial" });
 
 async function openDefaults(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "notifications", exact: true }).click();
+  await openTweaks(page, "reminders");
   const box = page.getByRole("group", { name: "bucket defaults" });
   await expect(box).toBeVisible();
   return box;

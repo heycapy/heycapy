@@ -1,18 +1,22 @@
 import { create } from "zustand";
 import type { SettingsTab } from "@/components/buckets/BucketSettingsForm";
+import type { TweaksPage } from "@/components/layout/settings-constants";
 
 export type ChatState = "closed" | "open" | "minimized" | "fullscreen";
 
-export type SidePanel =
-  "tweaks" | "trash" | "archive" | "guide" | "whats-new" | "bucket-settings" | "item";
+export type SidePanel = "tweaks" | "bucket-settings" | "item";
 
 type LayoutStore = {
   chatState: ChatState;
   setChatState: (update: ChatState | ((current: ChatState) => ChatState)) => void;
 
   sidePanel: SidePanel | null;
-  openSidePanel: (panel: SidePanel) => void;
   closeSidePanel: (panel: SidePanel) => void;
+  // Closes whatever is open there, or asks first when it has unsaved changes
+  leaveSidePanel: () => boolean;
+  // null for the list of pages
+  tweaksPage: TweaksPage | null;
+  openTweaks: (page: TweaksPage | null) => void;
   bucketSettings: { bucketId: number; tab: SettingsTab } | null;
   openBucketSettings: (bucketId: number, tab: SettingsTab) => void;
   // False when the item already open there can't be left yet
@@ -64,12 +68,18 @@ export const useLayoutStore = create<LayoutStore>()((set, get) => {
     },
 
     sidePanel: null,
-    openSidePanel: (panel) => {
-      if (get().sidePanel === panel || !mayLeave()) return;
-      set({ sidePanel: panel, chatState: "closed" });
-    },
     closeSidePanel: (panel) => {
       if (get().sidePanel === panel) set({ sidePanel: null });
+    },
+    leaveSidePanel: () => {
+      if (!mayLeave()) return false;
+      set({ sidePanel: null });
+      return true;
+    },
+    tweaksPage: null,
+    openTweaks: (page) => {
+      if (get().sidePanel !== "tweaks" && !mayLeave()) return;
+      set({ sidePanel: "tweaks", tweaksPage: page, chatState: "closed" });
     },
     bucketSettings: null,
     openBucketSettings: (bucketId, tab) => {

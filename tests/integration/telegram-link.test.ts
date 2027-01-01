@@ -51,7 +51,7 @@ it("a plain /start links nothing, even when accounts are waiting to connect", as
   await sendStart("/start");
 
   expect(await chatOf(waiting)).toBeNull();
-  expect(lastReply()).toContain("open heycapy → tweaks → notifications → [connect]");
+  expect(lastReply()).toContain("open heycapy → tweaks → reminders → telegram → [connect]");
 });
 
 it("the link connects the chat to the account that asked for it", async () => {

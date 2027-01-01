@@ -5,7 +5,7 @@ import { escapeHtml } from "@/lib/notifications/telegram-message";
 const TITLE = "you're out of capy credits";
 const STILL_WORKS =
   "your buckets, items and reminders keep working. only chatting with capy stops until you have credits again.";
-const HOW = "to get more, open heycapy in your browser and go to tweaks → credits.";
+const HOW = "to get more, open heycapy in your browser and go to tweaks → capy → credits.";
 const PHONE =
   "using the phone app? credits can't be bought there, because of the app stores' rules and fees. once you buy them on the web, they work in the app too.";
 

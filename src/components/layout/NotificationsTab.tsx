@@ -2,17 +2,17 @@ import { useState } from "react";
 import { TextButton } from "@/components/ui/TextButton";
 import { Toggle } from "@/components/ui/Toggle";
 import { EMAIL_GUIDE_URL } from "@/constants";
-import { Tab } from "@/components/ui/Tab";
 import {
   LABEL,
   INPUT,
-  SECTION,
   BOX,
+  GROUP_LABEL,
   HINT,
-  NOTIFICATION_SECTIONS,
-  NO_CHANNEL_SECTION,
-  type NotificationSection,
+  CHANNEL_PAGES,
+  type ChannelPage,
+  type TweaksPage,
 } from "./settings-constants";
+import { TweaksRows } from "./TweaksRows";
 import { NtfySettings } from "./NtfySettings";
 import { PushSettings } from "./PushSettings";
 import { QuietHoursSettings, type QuietHours } from "./QuietHoursSettings";
@@ -23,6 +23,8 @@ import { BucketDefaultsSettings } from "./BucketDefaultsSettings";
 import type { NotificationDefaults } from "@heycapy/core/rules/schemas";
 
 type NotificationsTabProps = {
+  page: TweaksPage;
+  onPage: (page: TweaksPage) => void;
   notificationsEmail: boolean;
   setNotificationsEmail: (v: boolean) => void;
   notificationEmailTo: string;
@@ -59,6 +61,8 @@ type NotificationsTabProps = {
 };
 
 export function NotificationsTab({
+  page,
+  onPage,
   notificationsEmail,
   setNotificationsEmail,
   notificationEmailTo,
@@ -95,25 +99,15 @@ export function NotificationsTab({
 }: NotificationsTabProps) {
   const [testDialogOpen, setTestDialogOpen] = useState(false);
   const [smtpPassFocused, setSmtpPassFocused] = useState(false);
-  const [section, setSection] = useState<NotificationSection>(() =>
-    workingChannels.length === 0 ? NO_CHANNEL_SECTION : "reminders"
-  );
+  const channelValues = Object.fromEntries(
+    workingChannels.map((channel) => [channel, "on"])
+  ) as Partial<Record<ChannelPage, string>>;
 
   const effectiveDeliverTo = notificationEmailTo || userEmail;
 
   return (
     <div className="flex flex-col gap-3">
-      <nav
-        aria-label="notification settings"
-        className="scrollbar-hide -mx-1 flex shrink-0 gap-0.5 overflow-x-auto"
-      >
-        {NOTIFICATION_SECTIONS.map((s) => (
-          <Tab key={s} active={section === s} tone="muted" onClick={() => setSection(s)}>
-            {s}
-          </Tab>
-        ))}
-      </nav>
-      <div hidden={section !== "reminders"} className="flex flex-col gap-3">
+      <div hidden={page !== "reminders"} className="flex flex-col gap-4">
         <QuietHoursSettings value={quietHours} onChange={setQuietHours} pending={pending} />
         <BucketDefaultsSettings
           value={bucketDefaults}
@@ -121,9 +115,12 @@ export function NotificationsTab({
           workingChannels={workingChannels}
           pending={pending}
         />
+        <div className="flex flex-col gap-1.5">
+          <span className={GROUP_LABEL}>remind me by</span>
+          <TweaksRows pages={CHANNEL_PAGES} values={channelValues} onPage={onPage} />
+        </div>
       </div>
-      <div hidden={section !== "email"} className={BOX}>
-        <span className={SECTION}>email</span>
+      <div hidden={page !== "email"} className={BOX}>
         <p className={HINT}>
           reminder emails go out through your own email account. gmail works with an app password ·{" "}
           <a
@@ -229,10 +226,10 @@ export function NotificationsTab({
         </TextButton>
       </div>
 
-      <div hidden={section !== "push"}>
+      <div hidden={page !== "push"}>
         <PushSettings pending={pending} />
       </div>
-      <div hidden={section !== "ntfy"}>
+      <div hidden={page !== "ntfy"}>
         <NtfySettings
           notificationsPush={notificationsPush}
           setNotificationsPush={setNotificationsPush}
@@ -243,7 +240,7 @@ export function NotificationsTab({
           pending={pending}
         />
       </div>
-      <div hidden={section !== "telegram"}>
+      <div hidden={page !== "telegram"}>
         <TelegramSettings
           notificationsTelegram={notificationsTelegram}
           setNotificationsTelegram={setNotificationsTelegram}
@@ -255,7 +252,7 @@ export function NotificationsTab({
           pending={pending}
         />
       </div>
-      <div hidden={section !== "other apps"}>
+      <div hidden={page !== "other apps"}>
         <WebhookSettings />
       </div>
       <SmtpTestDialog

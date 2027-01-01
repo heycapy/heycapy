@@ -1,15 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 import { CUSTOM_PROMPT_REQUIRED_ERROR } from "../../../src/constants";
 import { authState } from "../helpers/auth";
+import { openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("personality") });
 test.describe.configure({ mode: "serial" });
 
 async function openPersonality(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "personality", exact: true }).click();
+  await openTweaks(page, "capy");
 }
 
 test("capy's name is fixed: no name field in tweaks, the chat always says capy", async ({

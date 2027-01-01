@@ -141,7 +141,7 @@ export const BUCKET_SETTINGS_TOOLS: Tool[] = [
       "a notification will arrive. webhooks_on lists the user's webhooks (discord, slack, their own server) " +
       "this bucket also sends to; you can't change those, the user turns them on in bucket settings → notifications. " +
       "is_owner false means the user joined someone else's bucket: they can change only their own channels. " +
-      "from_tweaks lists the settings that follow the user's bucket defaults (tweaks → notifications → bucket defaults); " +
+      "from_tweaks lists the settings that follow the user's bucket defaults (tweaks → reminders → bucket defaults); " +
       "changing one here makes it this bucket's own, and it stops following.",
     parameters: {
       type: "object",

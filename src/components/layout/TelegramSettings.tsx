@@ -4,7 +4,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { QRCodeSVG } from "qrcode.react";
 import { Toggle } from "@/components/ui/Toggle";
 import { createTelegramLinkAction, sendTestNotificationAction } from "@/app/(app)/actions";
-import { BOX, INPUT, LABEL, SECTION, TELEGRAM_QR_SIZE, HINT } from "./settings-constants";
+import { BOX, INPUT, LABEL, TELEGRAM_QR_SIZE, HINT } from "./settings-constants";
 import { TestSendButton } from "./TestSendButton";
 
 type TelegramSettingsProps = {
@@ -60,8 +60,6 @@ export function TelegramSettings({
 
   return (
     <div className={BOX}>
-      <span className={SECTION}>telegram</span>
-
       {!telegramBotConfigured ? (
         <p className={HINT}>
           set <code className="font-mono">TELEGRAM_BOT_TOKEN</code> in .env to enable telegram

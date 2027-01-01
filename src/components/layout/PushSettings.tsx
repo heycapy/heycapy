@@ -9,7 +9,7 @@ import {
   sendTestNotificationAction,
   type PushDevice,
 } from "@/app/(app)/actions";
-import { BOX, LABEL, SECTION, HINT } from "./settings-constants";
+import { BOX, LABEL, HINT } from "./settings-constants";
 import { TestSendButton } from "./TestSendButton";
 
 type Support = "checking" | "supported" | "iosNeedsInstall" | "unsupported";
@@ -205,7 +205,6 @@ export function PushSettings({ pending, onDevicesChange, compact }: PushSettings
 
   return (
     <div className={BOX}>
-      <span className={SECTION}>push</span>
       <p className={HINT}>notifications on this phone or computer, no extra app needed</p>
 
       {support === "supported" && (

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { addItemButton, createAndSelectBucket, newItemForm, uniqueName } from "../helpers/buckets";
 import { login, uniqueEmail } from "../helpers/login";
+import { openTweaks } from "../helpers/settings";
 
 async function leaveTraces(page: Page, secret: string) {
   await createAndSelectBucket(page, uniqueName("Private"));
@@ -27,10 +28,10 @@ test("logging out leaves no chat or draft behind in the tab", async ({ page }) =
   const secret = uniqueName("secret");
   await leaveTraces(page, secret);
 
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "logout", exact: true }).click();
+  await openTweaks(page);
+  await page.getByRole("button", { name: "sign out", exact: true }).click();
   await page
-    .getByRole("button", { name: /log out/ })
+    .getByRole("button", { name: /sign out/ })
     .last()
     .click();
   await expect(page).toHaveURL(/\/login$/);

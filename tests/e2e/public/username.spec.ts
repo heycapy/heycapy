@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import Database from "better-sqlite3";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { login, uniqueEmail } from "../helpers/login";
+import { openTweaks, goBack, pressRows, tweaksPanel } from "../helpers/settings";
 
 function setUsername(email: string, username: string): void {
   const db = new Database(E2E_DATABASE_FILE);
@@ -10,9 +11,7 @@ function setUsername(email: string, username: string): void {
 }
 
 async function openAccount(page: Page) {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await openTweaks(page, "account");
   await expect(page.getByTestId("username-allowance")).toBeVisible();
   return page.getByRole("textbox", { name: "username" });
 }
@@ -79,7 +78,7 @@ test("a username is checked as it's typed, saved with its own button, and limite
   await expect(reopened).toBeDisabled();
 });
 
-test("an unsaved username survives a tab switch, and closing warns without a save", async ({
+test("an unsaved username survives a change of page, and closing warns without a save", async ({
   page,
 }) => {
   const email = uniqueEmail("e2e-username-draft");
@@ -88,10 +87,11 @@ test("an unsaved username survives a tab switch, and closing warns without a sav
   const draft = `draft_${Date.now()}`;
   await field.fill(draft);
 
-  await page.getByRole("button", { name: "appearance", exact: true }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  const tweaks = tweaksPanel(page);
+  await goBack(tweaks);
+  await pressRows(tweaks, "account");
   await expect(field).toHaveValue(draft);
-  await page.getByRole("button", { name: "appearance", exact: true }).click();
+  await goBack(tweaks);
 
   const close = page.getByRole("button", { name: "[ x ]", exact: true });
   await close.click();

@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { Toggle } from "@/components/ui/Toggle";
+import { PANEL_ROWS } from "@/components/ui/constants";
+import { cn } from "@/lib/utils";
+import { SwitchRow } from "./SwitchRow";
 import { OptionGroup } from "@/components/ui/OptionGroup";
 import { TextButton } from "@/components/ui/TextButton";
 import { AIStatusBox } from "./AIStatusBox";
 import { CharCount } from "./CharCount";
 import { KeyField } from "./KeyField";
 import {
-  LABEL,
+  GROUP_LABEL,
   INPUT,
   AI_SOURCE_OPTIONS,
   PROVIDER_OPTIONS,
@@ -37,7 +39,7 @@ export function AITab({ ai, pending }: AITabProps) {
   const general = (
     <>
       <div className="flex flex-col gap-1.5">
-        <label className={LABEL}>autocompact after</label>
+        <label className={GROUP_LABEL}>autocompact after</label>
         <input
           type="number"
           value={ai.compactThreshold}
@@ -57,13 +59,14 @@ export function AITab({ ai, pending }: AITabProps) {
         </span>
       </div>
       <div className="flex flex-col gap-1.5">
-        <label className={LABEL}>ai notification messages</label>
-        <Toggle
-          label="ai notification messages"
-          value={ai.notifyMessages}
-          onChange={ai.setNotifyMessages}
-          disabled={pending}
-        />
+        <div className={cn(PANEL_ROWS, "mb-0")}>
+          <SwitchRow
+            label="ai notification messages"
+            on={ai.notifyMessages}
+            onChange={ai.setNotifyMessages}
+            disabled={pending}
+          />
+        </div>
         <span className={HINT}>
           generate notification text with AI — may add delay depending on your model and provider
         </span>
@@ -75,8 +78,9 @@ export function AITab({ ai, pending }: AITabProps) {
     <>
       {ai.hosted && (
         <div className="flex flex-col gap-1.5">
-          <label className={LABEL}>who answers</label>
+          <label className={GROUP_LABEL}>who answers</label>
           <OptionGroup<AISource>
+            segmented
             options={AI_SOURCE_OPTIONS}
             value={ai.useOwnKey ? "own" : "heycapy"}
             onChange={(v) => ai.setUseOwnKey(v === "own")}
@@ -107,7 +111,7 @@ export function AITab({ ai, pending }: AITabProps) {
           {aiSubTab === "chat" && (
             <>
               <div className="flex flex-col gap-1.5">
-                <label className={LABEL}>provider</label>
+                <label className={GROUP_LABEL}>provider</label>
                 <OptionGroup
                   options={PROVIDER_OPTIONS}
                   value={ai.provider}
@@ -117,7 +121,7 @@ export function AITab({ ai, pending }: AITabProps) {
               </div>
               {ai.provider === "ollama" ? (
                 <div className="flex flex-col gap-1.5">
-                  <label className={LABEL}>ollama url</label>
+                  <label className={GROUP_LABEL}>ollama url</label>
                   <input
                     type="text"
                     value={ai.ollamaUrl}
@@ -141,7 +145,7 @@ export function AITab({ ai, pending }: AITabProps) {
                 />
               )}
               <div className="flex flex-col gap-1.5">
-                <label className={LABEL}>model</label>
+                <label className={GROUP_LABEL}>model</label>
                 <input
                   type="text"
                   value={ai.model}
@@ -170,7 +174,7 @@ export function AITab({ ai, pending }: AITabProps) {
           {aiSubTab === "voice" && (
             <>
               <div className="flex flex-col gap-1.5">
-                <label className={LABEL}>provider</label>
+                <label className={GROUP_LABEL}>provider</label>
                 <OptionGroup
                   options={[{ value: "none", label: "off" }, ...TRANSCRIPTION_PROVIDER_OPTIONS]}
                   value={ai.transcriptionProvider ?? "none"}
@@ -214,7 +218,7 @@ export function AITab({ ai, pending }: AITabProps) {
                     )}
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className={LABEL}>model</label>
+                    <label className={GROUP_LABEL}>model</label>
                     <input
                       type="text"
                       value={ai.transcriptionModel}

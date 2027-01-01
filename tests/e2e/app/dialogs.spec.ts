@@ -1,7 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import { createAndSelectBucket, uniqueName, openSearch, bucketSwitcher } from "../helpers/buckets";
-import { openSettings, switchTab } from "../helpers/settings";
+import { openSettings, switchTab, openTweaks, goBack } from "../helpers/settings";
 
 test.use({ storageState: authState("dialogs") });
 
@@ -45,31 +45,51 @@ async function expectModal(page: Page, dialog: Locator, opener: Locator) {
   await expect(opener).toBeFocused();
 }
 
-async function openFromMenu(page: Page, name: string | RegExp) {
+const PAGES = ["what's new", "feedback", "join a bucket", "archived", "trash"];
+
+test("tweaks over the list keeps the page behind it still and keeps focus", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 720 });
   await page.goto("/");
   await makePageScrollable(page);
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name, exact: typeof name === "string" }).click();
-  return page.getByRole("button", { name: "your menu", exact: true });
-}
+  const opener = page.getByRole("button", { name: "tweaks", exact: true });
+  await expectModal(page, await openTweaks(page), opener);
+});
 
-const FROM_MENU: [string | RegExp, string][] = [
-  [/^what's new/, "what's new"],
-  ["feedback", "feedback"],
-  ["tweaks", "tweaks"],
-  ["join a bucket", "join a bucket"],
-  ["archived", "archived buckets"],
-  ["trash", "trash"],
-  ["logout", "log out?"],
-];
-
-for (const [item, name] of FROM_MENU) {
-  test(`${name} keeps the page behind it still and keeps focus`, async ({ page }) => {
+for (const name of PAGES) {
+  test(`${name} opens inside tweaks, and back gives focus to its row`, async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 720 });
-    const opener = await openFromMenu(page, item);
-    await expectModal(page, page.getByRole("dialog", { name }), opener);
+    await page.goto("/");
+    await makePageScrollable(page);
+    const tweaks = await openTweaks(page, name);
+    await expectPageStill(page);
+    await expect(page.locator("[data-modal-panel]")).toHaveCount(1);
+    await expectFocusInside(page, tweaks);
+
+    await goBack(tweaks);
+    await expect(tweaks).toHaveAccessibleName("tweaks");
+    await expect(tweaks.locator(`[data-page="${name}"]`)).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(tweaks).toHaveAccessibleName(name);
+    await page.keyboard.press("Escape");
+    await expect(tweaks).toBeHidden();
+    await expect(page.getByRole("button", { name: "tweaks", exact: true })).toBeFocused();
   });
 }
+
+test("the sign out question closes on escape and leaves tweaks open", async ({ page }) => {
+  await page.goto("/");
+  const tweaks = await openTweaks(page);
+  const signOut = tweaks.getByRole("button", { name: "sign out", exact: true });
+  await signOut.click();
+  const question = page.getByRole("dialog", { name: "sign out?" });
+  await expect(question).toBeVisible();
+  await expectFocusInside(page, question);
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await expect(tweaks).toBeVisible();
+  await expect(signOut).toBeFocused();
+});
 
 test("escape closes the schema editor first, then bucket settings", async ({ page }) => {
   await page.goto("/");

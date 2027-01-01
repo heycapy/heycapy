@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
+import { openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("service-worker"), serviceWorkers: "allow" });
 
@@ -41,11 +42,11 @@ test("logging out drops the kept page", async ({ page }) => {
   await openUnderWorker(page);
   await expect.poll(() => isCached(page, PAGE_CACHE, "/")).toBe(true);
 
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "logout", exact: true }).click();
+  await openTweaks(page);
+  await page.getByRole("button", { name: "sign out", exact: true }).click();
   await page
-    .getByRole("dialog", { name: /log out\?/ })
-    .getByRole("button", { name: /log out/ })
+    .getByRole("dialog", { name: /sign out\?/ })
+    .getByRole("button", { name: /sign out/ })
     .click();
   await expect(page).toHaveURL(/\/login$/);
 

@@ -14,7 +14,7 @@ const PURPOSE_COPY: Record<OtpPurpose, { label: string; ignore: string }> = {
   "delete-account": {
     label: "account deletion",
     ignore:
-      "didn't ask to delete your account? don't share this code, and use \"log out everywhere\".",
+      "didn't ask to delete your account? don't share this code, and use \"sign out everywhere\".",
   },
 };
 

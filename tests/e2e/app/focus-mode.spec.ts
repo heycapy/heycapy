@@ -9,15 +9,13 @@ import {
   uniqueName,
   expectListed,
 } from "../helpers/buckets";
-import { field, option } from "../helpers/settings";
+import { field, option, openTweaks, tweaksPanel } from "../helpers/settings";
 
 test.use({ storageState: authState("focus-mode") });
 test.describe.configure({ mode: "serial" });
 
 async function focusFromTweaks(page: Page) {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const tweaks = await openTweaks(page, "general");
   await option(field(tweaks, "focus mode"), "on").click();
 }
 
@@ -46,10 +44,10 @@ test("focus mode from tweaks keeps only the bucket name, the items and the add b
   await focusFromTweaks(page);
 
   await expect(exitFocus(page)).toBeVisible();
-  await expect(page.getByRole("button", { name: "your menu", exact: true })).toBeHidden();
+  await expect(page.getByRole("button", { name: "tweaks", exact: true })).toBeHidden();
   await expect(page.getByRole("button", { name: "chat with capy" })).toBeHidden();
   await expect(bucketSwitcher(page)).toBeHidden();
-  await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
+  await expect(tweaksPanel(page)).toBeHidden();
   await expect(page.getByRole("button", { name: `${second}, change bucket` })).toBeVisible();
   await expect(itemRow(page, secondItem)).toBeVisible();
   await expect(addItemButton(page)).toBeVisible();
@@ -76,7 +74,7 @@ test("the bucket name switches bucket in focus mode, and focus mode survives a r
   await exitFocus(page).click();
   await expect(exitFocus(page)).toBeHidden();
   await expectListed(page, first);
-  await expect(page.getByRole("button", { name: "your menu", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "tweaks", exact: true })).toBeVisible();
 });
 
 test("today is in the focus mode dropdown, and prefix t goes there", async ({ page }) => {

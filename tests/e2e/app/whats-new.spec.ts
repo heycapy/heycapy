@@ -3,6 +3,7 @@ import Database from "better-sqlite3";
 import { authState, specUserEmail } from "../helpers/auth";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { CHANGELOG_URL, LATEST_RELEASE, RELEASES, RELEASES_SHOWN } from "@/lib/whats-new/constants";
+import { openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("whats-new") });
 test.describe.configure({ mode: "serial" });
@@ -23,7 +24,7 @@ function menuItem(page: Page) {
 test("someone from before the update sees a dot until they open what's new", async ({ page }) => {
   lastSeenRelease("0.3.0");
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
+  await openTweaks(page);
   await expect(menuItem(page)).toHaveAccessibleName("what's new (new)");
 
   await menuItem(page).click();
@@ -41,13 +42,13 @@ test("someone from before the update sees a dot until they open what's new", asy
   await expect(dialog).not.toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
+  await openTweaks(page);
   await expect(menuItem(page)).toHaveAccessibleName("what's new");
 });
 
 test("a new account has nothing unseen", async ({ page }) => {
   lastSeenRelease(LATEST_RELEASE);
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
+  await openTweaks(page);
   await expect(menuItem(page)).toHaveAccessibleName("what's new");
 });

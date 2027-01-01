@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { eq, isNull, or } from "drizzle-orm";
+import { isAdmin } from "@/lib/auth/admin";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { templates, users } from "@/lib/db/schema";
@@ -42,7 +43,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <AppShell
         email={user?.email ?? ""}
         userId={session.userId}
+        username={user?.username ?? null}
         avatar={user?.avatar ?? null}
+        isAdmin={isAdmin(session.email)}
         feedbackEnabled={feedbackConfigured()}
         unseenRelease={!!user && user.lastSeenRelease !== LATEST_RELEASE}
         lookPicked={user?.lookPicked ?? true}

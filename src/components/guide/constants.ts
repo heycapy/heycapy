@@ -1,5 +1,5 @@
 import type { GuideTaskKey } from "@/lib/guide/constants";
-import type { SettingsTab } from "@/components/layout/SettingsSheet";
+import type { TweaksPage } from "@/components/layout/settings-constants";
 
 export type HintTarget =
   | { kind: "add-item" }
@@ -7,7 +7,7 @@ export type HintTarget =
   | { kind: "new-bucket" }
   | { kind: "bucket-members" }
   | { kind: "chat" }
-  | { kind: "settings"; tab: SettingsTab }
+  | { kind: "tweaks"; page: TweaksPage }
   | { kind: "none" };
 
 export const HINT_TARGETS: Record<GuideTaskKey, HintTarget> = {
@@ -16,18 +16,18 @@ export const HINT_TARGETS: Record<GuideTaskKey, HintTarget> = {
   complete_item: { kind: "list" },
   reminder_time: { kind: "add-item" },
   repeat_item: { kind: "add-item" },
-  theme: { kind: "settings", tab: "appearance" },
-  quiet_hours: { kind: "settings", tab: "notifications" },
+  theme: { kind: "tweaks", page: "look" },
+  quiet_hours: { kind: "tweaks", page: "reminders" },
   own_bucket: { kind: "new-bucket" },
   share_bucket: { kind: "bucket-members" },
-  username: { kind: "settings", tab: "account" },
-  avatar: { kind: "settings", tab: "account" },
-  capy_tone: { kind: "settings", tab: "personality" },
+  username: { kind: "tweaks", page: "account" },
+  avatar: { kind: "tweaks", page: "account" },
+  capy_tone: { kind: "tweaks", page: "capy" },
   ask_capy: { kind: "chat" },
-  push: { kind: "settings", tab: "notifications" },
-  ntfy: { kind: "settings", tab: "notifications" },
-  telegram: { kind: "settings", tab: "notifications" },
-  smtp: { kind: "settings", tab: "notifications" },
+  push: { kind: "tweaks", page: "push" },
+  ntfy: { kind: "tweaks", page: "ntfy" },
+  telegram: { kind: "tweaks", page: "telegram" },
+  smtp: { kind: "tweaks", page: "email" },
   open_tweaks: { kind: "none" },
   keyboard_shortcuts: { kind: "none" },
 };

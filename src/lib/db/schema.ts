@@ -46,7 +46,7 @@ export const users = sqliteTable("users", {
   // The newest "what's new" release this person has opened, a dot shows until it's the latest.
   // Sign-up starts on the latest, accounts from before 0.4.0 were set to 0.3.0 so they see it
   lastSeenRelease: text("last_seen_release"),
-  // Bumped by "log out everywhere", sessions issued under an older version stop working
+  // Bumped by "sign out everywhere", sessions issued under an older version stop working
   sessionVersion: integer("session_version").notNull().default(1),
   // No longer used: the guide had a button in the header that could be hidden
   guideHidden: integer("guide_hidden", { mode: "boolean" }).notNull().default(false),

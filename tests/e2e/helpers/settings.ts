@@ -15,12 +15,29 @@ export async function openSettings(page: Page): Promise<Locator> {
   return dialog;
 }
 
-export async function openTweaks(page: Page): Promise<Locator> {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
+// The panel keeps its place while its title follows the page that is open
+export function tweaksPanel(page: Page): Locator {
+  return page.locator('[role="dialog"][data-from="left"]');
+}
+
+// Rows are pressed in order, like "capy" and then "ai"
+export async function openTweaks(page: Page, ...rows: string[]): Promise<Locator> {
   await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "tweaks" });
-  await expect(dialog).toBeVisible();
-  return dialog;
+  const panel = tweaksPanel(page);
+  await expect(panel).toBeVisible();
+  await pressRows(panel, ...rows);
+  return panel;
+}
+
+export async function pressRows(panel: Locator, ...rows: string[]): Promise<void> {
+  for (const row of rows) {
+    await panel.locator(`[data-page="${row}"]`).click();
+    await expect(panel).toHaveAccessibleName(row);
+  }
+}
+
+export async function goBack(panel: Locator): Promise<void> {
+  await panel.getByRole("button", { name: "back", exact: true }).click();
 }
 
 export async function saveSettings(dialog: Locator): Promise<void> {
@@ -75,9 +92,10 @@ export async function openFromSettings(
   return { settings, dialog };
 }
 
+// From the reminders page in tweaks, or from a channel opened there
 export async function openNotificationSection(page: Page, section: string): Promise<void> {
-  await page
-    .getByRole("navigation", { name: "notification settings" })
-    .getByRole("button", { name: section, exact: true })
-    .click();
+  const panel = tweaksPanel(page);
+  const row = panel.locator(`[data-page="${section}"]`);
+  if (!(await row.isVisible())) await goBack(panel);
+  if (section !== "reminders") await pressRows(panel, section);
 }

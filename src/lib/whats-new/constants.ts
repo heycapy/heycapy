@@ -38,7 +38,7 @@ export const RELEASES: [Release, ...Release[]] = [
       },
       {
         title: "your thumb, your bucket",
-        text: "tweaks › accessibility has a hand setting that moves the add button to your side. heycapy also opens on the bucket you were last on, and tweaks › appearance can sort your tabs.",
+        text: "tweaks › general has a hand setting that moves the add button to your side. heycapy also opens on the bucket you were last on, and tweaks › general can sort your tabs.",
       },
     ],
   },
@@ -73,7 +73,7 @@ export const RELEASES: [Release, ...Release[]] = [
     notes: [
       {
         title: "focus mode",
-        text: "just the bucket's name, its items and the add box. turn it on in tweaks › appearance or with ctrl+; then f, and switch bucket from the name.",
+        text: "just the bucket's name, its items and the add box. turn it on in tweaks › general or with ctrl+; then f, and switch bucket from the name.",
       },
       {
         title: "three new themes",
@@ -86,7 +86,7 @@ export const RELEASES: [Release, ...Release[]] = [
     notes: [
       {
         title: "keyboard shortcuts",
-        text: "press ctrl+; (cmd+; on a mac), then a key: a to add, t for today, c for capy, ? for the full list. change any of them in tweaks › keybindings. capy and the mic moved under this prefix.",
+        text: "press ctrl+; (cmd+; on a mac), then a key: a to add, t for today, c for capy, ? for the full list. change any of them in tweaks › keyboard. capy and the mic moved under this prefix.",
       },
       {
         title: "assign to several people",
@@ -125,11 +125,11 @@ export const RELEASES: [Release, ...Release[]] = [
     notes: [
       {
         title: "ticking feels right",
-        text: "the box pops the moment you tap it, with a little sound. pick chime, sparkle, success, harp or off in tweaks › appearance.",
+        text: "the box pops the moment you tap it, with a little sound. pick chime, sparkle, success, harp or off in tweaks › general.",
       },
       {
         title: "bigger text, less motion",
-        text: "tweaks › appearance has a text size and a reduce motion switch that turns off every animation.",
+        text: "tweaks › general has a text size and a reduce motion switch that turns off every animation.",
       },
       {
         title: "quieter toasts",
@@ -158,7 +158,7 @@ export const RELEASES: [Release, ...Release[]] = [
       },
       {
         title: "pick a look",
-        text: 'tweaks › appearance › look: "original" keeps the pixel style, "modern" is clean and rounded. your pick follows you to every device.',
+        text: 'tweaks › look › style: "original" keeps the pixel style, "modern" is clean and rounded. your pick follows you to every device.',
       },
       {
         title: "on hold is gone",
@@ -284,7 +284,7 @@ export const RELEASES: [Release, ...Release[]] = [
     notes: [
       {
         title: "set notifications once for every bucket",
-        text: 'pick your channels, reminders and overdue alerts in tweaks → notifications → bucket defaults. new buckets use them, and any bucket can go back to them with "use tweaks".',
+        text: 'pick your channels, reminders and overdue alerts in tweaks → reminders → bucket defaults. new buckets use them, and any bucket can go back to them with "use tweaks".',
       },
       {
         title: "the right message after buying credits",
@@ -297,7 +297,7 @@ export const RELEASES: [Release, ...Release[]] = [
     notes: [
       {
         title: "reminder emails come from your own account",
-        text: "heycapy only sends sign-in codes itself now. to keep getting reminders by email, set up your own email in tweaks → notifications → email. with gmail it takes about two minutes.",
+        text: "heycapy only sends sign-in codes itself now. to keep getting reminders by email, set up your own email in tweaks → reminders → email. with gmail it takes about two minutes.",
       },
       {
         title: "pixel icons",

@@ -6,6 +6,7 @@ import { activeBucketTitle, addItem, newItemForm, openToday } from "../helpers/b
 import { NOTIFY_MS } from "@/components/ui/constants";
 import { E2E_STARTER_EMAIL_PREFIX, GUIDE_TASKS } from "@/lib/guide/constants";
 import { FIRST_RUN_STEPS, FIRST_RUN_THEME_IDS } from "@/components/layout/settings-constants";
+import { tweaksPanel } from "../helpers/settings";
 
 const TOTAL: number = GUIDE_TASKS.length;
 
@@ -19,12 +20,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 function yourMenu(page: Page) {
-  return page.getByRole("button", { name: "your menu", exact: true });
+  return page.getByRole("button", { name: "tweaks", exact: true });
 }
 
 function guideItem(page: Page, done = /\d+/, total = TOTAL) {
   return page.getByRole("button", {
-    name: new RegExp(`^getting started ${done.source}/${total}$`),
+    name: new RegExp(`^getting started\\s?${done.source} of ${total}$`),
   });
 }
 
@@ -36,7 +37,7 @@ async function openGuide(page: Page, total = TOTAL) {
 async function expectGuideDone(page: Page, done: number) {
   await yourMenu(page).click();
   await expect(guideItem(page, new RegExp(String(done)))).toBeVisible();
-  await page.mouse.click(1, 400);
+  await page.keyboard.press("Escape");
   await expect(guideItem(page)).toBeHidden();
 }
 
@@ -149,9 +150,7 @@ test("on a wide screen the guide waits in the menu, and stays shut after a reloa
   await expect(guidePanel(page)).toBeVisible();
 });
 
-test("set up on the no-channel banner opens notifications with push showing, not email", async ({
-  page,
-}) => {
+test("set up on the no-channel banner opens push in tweaks", async ({ page }) => {
   await signUp(page);
   await page
     .getByRole("alert")
@@ -159,19 +158,8 @@ test("set up on the no-channel banner opens notifications with push showing, not
     .getByRole("button", { name: /set up/ })
     .click();
 
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
-  await expect(tweaks.getByRole("button", { name: "notifications", exact: true })).toHaveAttribute(
-    "aria-current",
-    "true"
-  );
-  await expect(tweaks.getByRole("button", { name: "push", exact: true })).toHaveAttribute(
-    "aria-current",
-    "true"
-  );
-  await expect(tweaks.getByRole("button", { name: "email", exact: true })).not.toHaveAttribute(
-    "aria-current",
-    "true"
-  );
+  const tweaks = tweaksPanel(page);
+  await expect(tweaks).toHaveAccessibleName("push");
   await closeButton(tweaks).click();
   await expect(tweaks).toBeHidden();
 });
@@ -253,12 +241,9 @@ test("a hint takes you to the place the task is done", async ({ page }) => {
   await openGuide(page);
   await task(page, "pick a theme and look").getByRole("button", { name: "[ hint ]" }).click();
   await expect(guidePanel(page)).toBeHidden();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const tweaks = tweaksPanel(page);
   await expect(tweaks).toBeVisible();
-  await expect(tweaks.getByRole("button", { name: "appearance", exact: true })).toHaveAttribute(
-    "aria-current",
-    "true"
-  );
+  await expect(tweaks).toHaveAccessibleName("look");
   await expect(page.getByText("pick any theme or look you like")).toBeVisible();
   await tweaks.getByRole("button", { name: "[ x ]" }).click();
 
@@ -295,7 +280,7 @@ test("a hint toast stays until closed, and the next hint replaces it", async ({ 
   await page.waitForTimeout(NOTIFY_MS.info + 1500);
   await expect(first).toBeVisible();
 
-  await page.getByRole("dialog", { name: "tweaks" }).getByRole("button", { name: "[ x ]" }).click();
+  await tweaksPanel(page).getByRole("button", { name: "[ x ]" }).click();
   await openGuide(page);
   await task(page, "add a reminder").getByRole("button", { name: "[ hint ]" }).click();
   await expect(first).toBeHidden();
@@ -312,7 +297,7 @@ test("picking a theme ticks its task, the theme saves itself", async ({ page }) 
 
   await openGuide(page);
   await task(page, "pick a theme and look").getByRole("button", { name: "[ hint ]" }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const tweaks = tweaksPanel(page);
   await tweaks.getByRole("button", { name: "nord", exact: true }).click();
 
   await expect(page.getByText(/^pick a theme and look · \+\d+ capy credits$/)).toBeVisible();
@@ -472,7 +457,7 @@ test("back returns to the look step and keeps the pick", async ({ page }) => {
 test("the third step turns push on inside the dialog, with tweaks left shut", async ({ page }) => {
   await newAccount(page);
   const picker = lookPicker(page);
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const tweaks = tweaksPanel(page);
 
   await action(picker, "next").click();
   await action(picker, "next").click();
@@ -506,8 +491,8 @@ test("done after push is on shows what was picked and where to find more setting
   await expect(picker.getByText("modern", { exact: true })).toBeVisible();
   await expect(picker.getByText("right-handed", { exact: true })).toBeVisible();
   await expect(picker.getByText("on for this device")).toBeVisible();
-  await expect(picker).toContainText("open your menu at the top left, then tweaks");
-  await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
+  await expect(picker).toContainText("the menu button at the top left");
+  await expect(tweaksPanel(page)).toBeHidden();
 
   await action(picker, "start").click();
   await expect(picker).toBeHidden();
@@ -705,7 +690,7 @@ test("a wide screen shows a labelled preview beside the choices, a phone only th
 test("only the setup dialog is open for a new account, with tweaks shut", async ({ page }) => {
   await newAccount(page);
   await expect(page.getByRole("dialog")).toHaveCount(1);
-  await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
+  await expect(tweaksPanel(page)).toBeHidden();
   await expect(guidePanel(page)).toBeHidden();
 });
 

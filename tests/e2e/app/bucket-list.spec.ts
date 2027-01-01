@@ -14,7 +14,14 @@ import {
   openToday,
   uniqueName,
 } from "../helpers/buckets";
-import { expectSelected, field, openTweaks, option, settingsDialog } from "../helpers/settings";
+import {
+  expectSelected,
+  field,
+  openTweaks,
+  option,
+  settingsDialog,
+  tweaksPanel,
+} from "../helpers/settings";
 import { login, uniqueEmail } from "../helpers/login";
 import { daysFromNow, enableWebhook, postItem } from "../helpers/webhook";
 
@@ -61,7 +68,7 @@ test("the top holds only the menu and the dots", async ({ page }) => {
   await expect(dots(page)).toBeVisible();
   const buttons = page.getByRole("banner").getByRole("button");
   await expect(buttons).toHaveCount(2);
-  await expect(buttons.first()).toHaveAccessibleName("your menu");
+  await expect(buttons.first()).toHaveAccessibleName("tweaks");
 });
 
 test("escape or a click outside closes the list, and the button has focus again", async ({
@@ -165,9 +172,8 @@ test.describe("on a phone", () => {
 
   test("the menu opens, and tweaks from it", async ({ page }) => {
     await openBucketOnPhone(page, uniqueName("Menu"));
-    await page.getByRole("button", { name: "your menu", exact: true }).tap();
-    await page.getByRole("button", { name: "tweaks", exact: true }).tap();
-    await expect(page.getByRole("dialog", { name: "tweaks" })).toBeVisible();
+    await openTweaks(page);
+    await expect(tweaksPanel(page)).toBeVisible();
   });
 });
 
@@ -245,18 +251,18 @@ test("bucket order sorts the list a to z or oldest first, and dragging switches 
   await expectOrder(page, names);
 
   const sortBy = async (choice: string) => {
-    const order = field(await openTweaks(page), "bucket order");
+    const order = field(await openTweaks(page, "general"), "bucket order");
     await option(order, choice).click();
     await expectSelected(option(order, choice));
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
+    await expect(tweaksPanel(page)).toBeHidden();
   };
   const alpha = [names[1], names[2], names[0]];
   await sortBy("a to z");
   await expectOrder(page, alpha);
   await page.reload();
   await expectOrder(page, alpha);
-  await sortBy("oldest first");
+  await sortBy("oldest");
   await expectOrder(page, names);
 
   await sortBy("a to z");
@@ -264,7 +270,7 @@ test("bucket order sorts the list a to z or oldest first, and dragging switches 
   await dragRow(page, names[0], names[1], { hold: true });
   const dragged = [names[0], names[1], names[2]];
   await expectOrder(page, dragged);
-  const reopened = await openTweaks(page);
+  const reopened = await openTweaks(page, "general");
   await expectSelected(option(field(reopened, "bucket order"), "custom"));
   await page.reload();
   await expectOrder(page, dragged);

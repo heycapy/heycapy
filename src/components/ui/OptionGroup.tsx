@@ -8,6 +8,8 @@ type OptionGroupProps<T extends string> = {
   onChange: (v: T) => void;
   multi?: boolean;
   disabled?: boolean;
+  // For two or three short choices: one bar with equal parts
+  segmented?: boolean;
 };
 
 export function OptionGroup<T extends string>({
@@ -16,9 +18,14 @@ export function OptionGroup<T extends string>({
   onChange,
   multi,
   disabled,
+  segmented,
 }: OptionGroupProps<T>) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div
+      className={
+        segmented ? "bg-foreground/6 rounded-panel flex gap-1 p-1" : "flex flex-wrap gap-1.5"
+      }
+    >
       {options.map((opt) => {
         const active = multi ? (value as T[]).includes(opt.value) : (value as T) === opt.value;
         return (
@@ -27,6 +34,7 @@ export function OptionGroup<T extends string>({
             active={active}
             onClick={() => onChange(opt.value)}
             disabled={disabled}
+            segment={segmented}
           >
             {opt.label}
           </OptionButton>

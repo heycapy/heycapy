@@ -8,7 +8,6 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getSession, deleteSession } from "@/lib/auth/session";
 import { revokeAllApiTokens } from "@/lib/auth/api-tokens";
-import { isAdmin } from "@/lib/auth/admin";
 import { isHosted } from "@/lib/credits";
 import { db } from "@/lib/db";
 import { users, userSettings } from "@/lib/db/schema";
@@ -107,7 +106,6 @@ export async function getUserSettingsAction(): Promise<
     username: string | null;
     smtpPassSaved: boolean;
     telegramBotConfigured: boolean;
-    isAdmin: boolean;
     hosted: boolean;
     aiKeys: AIKeyViews;
     transcriptionKey: KeyView;
@@ -133,7 +131,6 @@ export async function getUserSettingsAction(): Promise<
     username: user?.username ?? null,
     smtpPassSaved: !!settings.smtpPass,
     telegramBotConfigured: !!process.env.TELEGRAM_BOT_TOKEN,
-    isAdmin: isAdmin(session.email),
     hosted: isHosted(),
     aiKeys: aiKeyViews(savedAIKeysOf(settings)),
     transcriptionKey: keyView(

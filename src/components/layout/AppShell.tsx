@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Header } from "./Header";
-import type { SettingsTab } from "./SettingsSheet";
 import { DeliveryFailureBanner } from "./DeliveryFailureBanner";
 import { PurchaseReturn } from "./PurchaseReturn";
 import { NoChannelBanner } from "./NoChannelBanner";
@@ -43,35 +42,23 @@ import { useGuide } from "@/components/guide/useGuide";
 import { useTickWhenOpen } from "@/components/guide/useTickWhenOpen";
 import { useLayoutStore } from "@/store/layout";
 import { usePreloadPanels } from "@/hooks/usePreloadPanels";
-import {
-  loadArchivedBucketsSheet,
-  loadFeedbackDialog,
-  loadGuidePanel,
-  loadJoinBucketDialog,
-  loadLookPickerDialog,
-  loadSettingsSheet,
-  loadTrashSheet,
-  loadWhatsNewDialog,
-} from "./panels";
+import { loadLookPickerDialog, loadSettingsSheet } from "./panels";
+import type { TweaksPage } from "./settings-constants";
 import type { GuideState, GuideTask } from "@/lib/guide/guide";
 
 const CapyChat = dynamic(() => import("@/components/capy/CapyChat").then((m) => m.CapyChat), {
   ssr: false,
 });
 const SettingsSheet = dynamic(loadSettingsSheet, { ssr: false });
-const ArchivedBucketsSheet = dynamic(loadArchivedBucketsSheet, { ssr: false });
-const TrashSheet = dynamic(loadTrashSheet, { ssr: false });
-const JoinBucketDialog = dynamic(loadJoinBucketDialog, { ssr: false });
-const FeedbackDialog = dynamic(loadFeedbackDialog, { ssr: false });
-const WhatsNewDialog = dynamic(loadWhatsNewDialog, { ssr: false });
 const LookPickerDialog = dynamic(loadLookPickerDialog, { ssr: false });
-const GuidePanel = dynamic(loadGuidePanel, { ssr: false });
 
 type AppShellProps = {
   children: ReactNode;
   email: string;
   userId: number;
+  username: string | null;
   avatar: string | null;
+  isAdmin: boolean;
   failures: ChannelFailure[];
   hasWorkingChannel: boolean;
   feedbackEnabled: boolean;
@@ -86,7 +73,9 @@ export function AppShell({
   children,
   email,
   userId,
+  username,
   avatar,
+  isAdmin,
   failures,
   hasWorkingChannel,
   feedbackEnabled,
@@ -96,21 +85,19 @@ export function AppShell({
   appUrl,
   keybinds,
 }: AppShellProps) {
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>("appearance");
   const listed = useUIStore((s) => s.itemsLoaded > 0);
   usePreloadPanels(listed);
-  const joinOpen = useUIStore((s) => s.joinOpen);
-  const setJoinOpen = useUIStore((s) => s.setJoinOpen);
   const sidePanel = useLayoutStore((s) => s.sidePanel);
-  const openSidePanel = useLayoutStore((s) => s.openSidePanel);
+  const tweaksOpen = sidePanel === "tweaks";
+  const tweaksPage = useLayoutStore((s) => s.tweaksPage);
+  const openTweaks = useLayoutStore((s) => s.openTweaks);
+  const leaveSidePanel = useLayoutStore((s) => s.leaveSidePanel);
   const closeSidePanel = useLayoutStore((s) => s.closeSidePanel);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [releaseUnseen, setReleaseUnseen] = useState(unseenRelease);
   const [pickingLook, setPickingLook] = useState(!lookPicked);
   const { guide, refresh: refreshGuide } = useGuide(guideFromServer);
-  const guideDone = guide.tasks.filter((task) => task.done).length;
   const cheatSheetOpen = useLayoutStore((s) => s.cheatSheetOpen);
-  useTickWhenOpen(guide, "open_tweaks", sidePanel === "tweaks");
+  useTickWhenOpen(guide, "open_tweaks", tweaksOpen && tweaksPage !== "getting started");
   useTickWhenOpen(guide, "keyboard_shortcuts", cheatSheetOpen);
   const requestAddItem = useUIStore((s) => s.requestAddItem);
   const openCreateBucket = useUIStore((s) => s.openCreateBucket);
@@ -124,28 +111,27 @@ export function AppShell({
     if (focusMode) setChatState("closed");
   }, [focusMode, setChatState]);
 
-  function openSettings(tab: SettingsTab) {
-    setSettingsTab(tab);
-    openSidePanel("tweaks");
+  function goTo(page: TweaksPage | null) {
+    openTweaks(page);
+    if (page === "getting started") void refreshGuide();
+    if (page === "what's new" && releaseUnseen) {
+      setReleaseUnseen(false);
+      void markReleasesSeenAction();
+    }
   }
 
   const keybindHandlers = keybindActions({
     canDock,
-    openTweaks: () => openSettings("appearance"),
+    openTweaks: () => goTo(null),
   });
   useKeybinds(keybinds, keybindHandlers.onAction, keybindHandlers.onEscape);
-
-  function openGuide() {
-    openSidePanel("guide");
-    void refreshGuide();
-  }
 
   const hintToast = useRef<string | number>(undefined);
 
   function showHint(task: GuideTask) {
-    closeSidePanel("guide");
     const target = HINT_TARGETS[task.key];
-    if (target.kind === "settings") openSettings(target.tab);
+    if (target.kind === "tweaks") goTo(target.page);
+    else if (!leaveSidePanel()) return;
     if (target.kind === "add-item") requestAddItem();
     if (target.kind === "new-bucket") openCreateBucket();
     if (target.kind === "bucket-members") requestMembers();
@@ -159,13 +145,6 @@ export function AppShell({
     void lookPickedAction();
   }
 
-  function openWhatsNew() {
-    openSidePanel("whats-new");
-    if (!releaseUnseen) return;
-    setReleaseUnseen(false);
-    void markReleasesSeenAction();
-  }
-
   const newVersion = useServerEvents();
   useConnectivity();
   useServiceWorker();
@@ -176,8 +155,8 @@ export function AppShell({
   const banners = (
     <div className="max-w-column mx-auto w-full">
       {(newVersion || syncOutdated) && <NewVersionBanner />}
-      {!hasWorkingChannel && <NoChannelBanner onSetUp={() => openSettings("notifications")} />}
-      <DeliveryFailureBanner failures={failures} onFix={() => openSettings("notifications")} />
+      {!hasWorkingChannel && <NoChannelBanner onSetUp={() => goTo("push")} />}
+      <DeliveryFailureBanner failures={failures} onFix={() => goTo("reminders")} />
       <TimezoneMoveBanner />
     </div>
   );
@@ -185,9 +164,9 @@ export function AppShell({
   useEffect(() => {
     if (guideFromServer.seen || pickingLook) return;
     // The guide opens by itself only on a phone; elsewhere it waits in the menu
-    if (window.matchMedia(MOBILE_MEDIA_QUERY).matches) openSidePanel("guide");
+    if (window.matchMedia(MOBILE_MEDIA_QUERY).matches) openTweaks("getting started");
     void markGuideSeenAction();
-  }, [guideFromServer.seen, pickingLook, openSidePanel]);
+  }, [guideFromServer.seen, pickingLook, openTweaks]);
 
   useEffect(() => {
     void useUIStore.persist.rehydrate();
@@ -202,73 +181,41 @@ export function AppShell({
 
   return (
     <KeybindsProvider keybinds={keybinds}>
-      <PurchaseReturn onPaid={() => openSettings("credits")} />
+      <PurchaseReturn onPaid={() => goTo("credits")} />
       <div
-        data-side-column={sideColumn || undefined}
+        data-side-column={sideColumn ? (tweaksOpen ? "menu" : "side") : undefined}
         className={cn(
           "flex min-h-0 flex-1 flex-col transition-[padding] duration-200 ease-out",
-          sideColumn && "hand-left:pr-0 hand-left:pl-side pr-side"
+          sideColumn && (tweaksOpen ? "pl-menu" : "hand-left:pr-0 hand-left:pl-side pr-side")
         )}
       >
         {!focusMode && (
           <Header
-            email={email}
-            userId={userId}
-            avatar={avatar}
-            onSettingsOpen={() => openSettings("appearance")}
-            onArchiveOpen={() => openSidePanel("archive")}
-            onTrashOpen={() => openSidePanel("trash")}
-            onJoinOpen={() => setJoinOpen(true)}
-            onFeedbackOpen={feedbackEnabled ? () => setFeedbackOpen(true) : null}
-            onWhatsNewOpen={openWhatsNew}
+            tweaksOpen={tweaksOpen}
+            onTweaks={() => (tweaksOpen ? leaveSidePanel() : goTo(null))}
             unseenRelease={releaseUnseen}
-            onGuideOpen={openGuide}
-            guideProgress={`${guideDone}/${guide.tasks.length}`}
           />
         )}
         <main className="max-md:scrollbar-hide relative flex flex-1 flex-col overflow-y-auto">
           <BannersProvider banners={banners}>{children}</BannersProvider>
         </main>
       </div>
-      <OnceOpen open={sidePanel === "tweaks"}>
+      <OnceOpen open={tweaksOpen}>
         <SettingsSheet
-          open={sidePanel === "tweaks"}
-          initialTab={settingsTab}
+          open={tweaksOpen}
+          page={tweaksPage}
+          onPage={goTo}
           onClose={() => closeSidePanel("tweaks")}
-        />
-      </OnceOpen>
-      <OnceOpen open={sidePanel === "archive"}>
-        <ArchivedBucketsSheet
-          open={sidePanel === "archive"}
-          onClose={() => closeSidePanel("archive")}
-        />
-      </OnceOpen>
-      <OnceOpen open={sidePanel === "trash"}>
-        <TrashSheet open={sidePanel === "trash"} onClose={() => closeSidePanel("trash")} />
-      </OnceOpen>
-      <OnceOpen open={joinOpen}>
-        <JoinBucketDialog open={joinOpen} onClose={() => setJoinOpen(false)} />
-      </OnceOpen>
-      <OnceOpen open={feedbackOpen}>
-        <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
-      </OnceOpen>
-      <OnceOpen open={sidePanel === "whats-new"}>
-        <WhatsNewDialog
-          open={sidePanel === "whats-new"}
-          onClose={() => closeSidePanel("whats-new")}
-          onShowGuide={openGuide}
+          person={{ userId, email, username, avatar }}
+          isAdmin={isAdmin}
+          feedbackEnabled={feedbackEnabled}
+          unseenRelease={releaseUnseen}
+          guide={guide}
+          onHint={showHint}
         />
       </OnceOpen>
       <OnceOpen open={pickingLook}>
         <LookPickerDialog open={pickingLook} onClose={closeLookPicker} />
-      </OnceOpen>
-      <OnceOpen open={sidePanel === "guide"}>
-        <GuidePanel
-          open={sidePanel === "guide"}
-          guide={guide}
-          onClose={() => closeSidePanel("guide")}
-          onHint={showHint}
-        />
       </OnceOpen>
       <SearchDrawer />
       <CheatSheet />

@@ -1,7 +1,8 @@
 import type { ItemId } from "@/types/ids";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { SidePanel } from "@/components/ui/SidePanel";
+import { PANEL_ROWS } from "@/components/ui/constants";
+import { GROUP_LABEL } from "@/components/layout/settings-constants";
 import { TextButton } from "@/components/ui/TextButton";
 import {
   deleteItemForeverAction,
@@ -14,11 +15,6 @@ import {
 import { TRASH_RETENTION_DAYS } from "@heycapy/core/buckets/old";
 import type { TrashedBucket, TrashedItem } from "@/lib/items/trash";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
-
-type TrashSheetProps = {
-  open: boolean;
-  onClose: () => void;
-};
 
 type ConfirmTarget = `bucket:${number}` | `item:${ItemId}` | "all";
 
@@ -52,7 +48,7 @@ function TrashRow({
   onCancel: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
+    <div className="flex items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
         {title}
         <p className={`${HINT} mt-0.5`}>{meta}</p>
@@ -86,7 +82,7 @@ function TrashRow({
   );
 }
 
-export function TrashSheet({ open, onClose }: TrashSheetProps) {
+export function Trash() {
   const router = useRouter();
   const [bucketRows, setBucketRows] = useState<TrashedBucket[]>([]);
   const [itemRows, setItemRows] = useState<TrashedItem[]>([]);
@@ -96,21 +92,14 @@ export function TrashSheet({ open, onClose }: TrashSheetProps) {
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    if (!open) return;
-    const id = setTimeout(() => {
-      setConfirming(null);
-      setError("");
-      setLoading(true);
-      void getTrashAction().then((result) => {
-        if (result.ok) {
-          setBucketRows(result.buckets);
-          setItemRows(result.items);
-        }
-        setLoading(false);
-      });
-    }, 0);
-    return () => clearTimeout(id);
-  }, [open]);
+    void getTrashAction().then((result) => {
+      if (result.ok) {
+        setBucketRows(result.buckets);
+        setItemRows(result.items);
+      }
+      setLoading(false);
+    });
+  }, []);
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, onDone: () => void) {
     startTransition(async () => {
@@ -142,8 +131,8 @@ export function TrashSheet({ open, onClose }: TrashSheetProps) {
   const canEmpty = bucketRows.length > 0 || itemRows.some((i) => i.canDelete);
 
   return (
-    <SidePanel open={open} onClose={onClose} title="trash" narrow="sheet">
-      <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-2">
+    <>
+      <div className="flex items-center justify-between gap-3">
         <p className={HINT}>deleted forever after {TRASH_RETENTION_DAYS} days in the trash</p>
         {canEmpty &&
           (confirming === "all" ? (
@@ -175,98 +164,98 @@ export function TrashSheet({ open, onClose }: TrashSheetProps) {
             </TextButton>
           ))}
       </div>
-      {error && (
-        <p className="text-destructive border-border font-ui border-b px-4 py-2 text-xs">{error}</p>
-      )}
+      {error && <p className="text-destructive font-ui text-sm">{error}</p>}
 
-      <div className="flex flex-1 flex-col overflow-y-auto">
+      <div className="flex flex-col gap-4">
         {loading ? (
-          <p className="text-muted-foreground font-ui px-4 py-6 text-center text-xs">loading...</p>
+          <p className="text-muted-foreground font-ui text-sm">loading...</p>
         ) : empty ? (
-          <p className="text-muted-foreground font-ui px-4 py-6 text-center text-xs">
-            trash is empty
-          </p>
+          <p className="text-muted-foreground font-ui text-sm">trash is empty</p>
         ) : (
           <>
             {bucketRows.length > 0 && (
-              <section aria-label="buckets" className="divide-border divide-y">
-                <p className={`${HINT} px-4 pt-3`}>buckets</p>
-                {bucketRows.map((bucket) => (
-                  <TrashRow
-                    key={bucket.id}
-                    title={<p className="font-display truncate text-xs">{bucket.name}</p>}
-                    meta={`${bucket.itemCount} ${bucket.itemCount === 1 ? "item" : "items"} · deleted ${deletedOn(bucket.deletedAt)}`}
-                    confirming={confirming === `bucket:${bucket.id}`}
-                    pending={pending}
-                    onRestore={() => restoreBucket(bucket)}
-                    onAskDelete={() => setConfirming(`bucket:${bucket.id}`)}
-                    onConfirmDelete={() =>
-                      run(
-                        () => permanentlyDeleteBucketAction(bucket.id),
-                        () => {
-                          setBucketRows((prev) => prev.filter((b) => b.id !== bucket.id));
-                          setItemRows((prev) => prev.filter((i) => i.bucketId !== bucket.id));
-                        }
-                      )
-                    }
-                    onCancel={() => setConfirming(null)}
-                  />
-                ))}
+              <section aria-label="buckets">
+                <p className={`${GROUP_LABEL} mb-1.5`}>buckets</p>
+                <div className={PANEL_ROWS}>
+                  {bucketRows.map((bucket) => (
+                    <TrashRow
+                      key={bucket.id}
+                      title={<p className="font-ui truncate text-sm">{bucket.name}</p>}
+                      meta={`${bucket.itemCount} ${bucket.itemCount === 1 ? "item" : "items"} · deleted ${deletedOn(bucket.deletedAt)}`}
+                      confirming={confirming === `bucket:${bucket.id}`}
+                      pending={pending}
+                      onRestore={() => restoreBucket(bucket)}
+                      onAskDelete={() => setConfirming(`bucket:${bucket.id}`)}
+                      onConfirmDelete={() =>
+                        run(
+                          () => permanentlyDeleteBucketAction(bucket.id),
+                          () => {
+                            setBucketRows((prev) => prev.filter((b) => b.id !== bucket.id));
+                            setItemRows((prev) => prev.filter((i) => i.bucketId !== bucket.id));
+                          }
+                        )
+                      }
+                      onCancel={() => setConfirming(null)}
+                    />
+                  ))}
+                </div>
               </section>
             )}
             {itemRows.length > 0 && (
-              <section aria-label="items" className="divide-border divide-y">
-                <p className={`${HINT} px-4 pt-3`}>items</p>
-                {itemRows.map((item) => (
-                  <TrashRow
-                    key={item.id}
-                    title={<p className="font-ui truncate text-xs">{item.title}</p>}
-                    meta={
-                      item.bucketInTrash ? (
-                        `${item.bucketName} · restore its bucket first`
-                      ) : (
-                        <>
-                          {item.bucketName} · deleted{" "}
-                          {item.deletedBy && item.deletedById !== null && (
-                            <>
-                              by{" "}
-                              <PersonAvatar
-                                userId={item.deletedById}
-                                avatar={item.deletedByAvatar}
-                                className="mr-1 inline-block align-text-bottom"
-                              />
-                              {item.deletedBy}{" "}
-                            </>
-                          )}
-                          {deletedOn(item.deletedAt)}
-                        </>
-                      )
-                    }
-                    confirming={confirming === `item:${item.id}`}
-                    pending={pending}
-                    canRestore={!item.bucketInTrash}
-                    canDelete={item.canDelete}
-                    onRestore={() =>
-                      run(
-                        () => restoreItemAction(item.id),
-                        () => setItemRows((prev) => prev.filter((i) => i.id !== item.id))
-                      )
-                    }
-                    onAskDelete={() => setConfirming(`item:${item.id}`)}
-                    onConfirmDelete={() =>
-                      run(
-                        () => deleteItemForeverAction(item.id),
-                        () => setItemRows((prev) => prev.filter((i) => i.id !== item.id))
-                      )
-                    }
-                    onCancel={() => setConfirming(null)}
-                  />
-                ))}
+              <section aria-label="items">
+                <p className={`${GROUP_LABEL} mb-1.5`}>items</p>
+                <div className={PANEL_ROWS}>
+                  {itemRows.map((item) => (
+                    <TrashRow
+                      key={item.id}
+                      title={<p className="font-ui truncate text-sm">{item.title}</p>}
+                      meta={
+                        item.bucketInTrash ? (
+                          `${item.bucketName} · restore its bucket first`
+                        ) : (
+                          <>
+                            {item.bucketName} · deleted{" "}
+                            {item.deletedBy && item.deletedById !== null && (
+                              <>
+                                by{" "}
+                                <PersonAvatar
+                                  userId={item.deletedById}
+                                  avatar={item.deletedByAvatar}
+                                  className="mr-1 inline-block align-text-bottom"
+                                />
+                                {item.deletedBy}{" "}
+                              </>
+                            )}
+                            {deletedOn(item.deletedAt)}
+                          </>
+                        )
+                      }
+                      confirming={confirming === `item:${item.id}`}
+                      pending={pending}
+                      canRestore={!item.bucketInTrash}
+                      canDelete={item.canDelete}
+                      onRestore={() =>
+                        run(
+                          () => restoreItemAction(item.id),
+                          () => setItemRows((prev) => prev.filter((i) => i.id !== item.id))
+                        )
+                      }
+                      onAskDelete={() => setConfirming(`item:${item.id}`)}
+                      onConfirmDelete={() =>
+                        run(
+                          () => deleteItemForeverAction(item.id),
+                          () => setItemRows((prev) => prev.filter((i) => i.id !== item.id))
+                        )
+                      }
+                      onCancel={() => setConfirming(null)}
+                    />
+                  ))}
+                </div>
               </section>
             )}
           </>
         )}
       </div>
-    </SidePanel>
+    </>
   );
 }

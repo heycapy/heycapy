@@ -42,7 +42,7 @@ test("after archiving or deleting every bucket, the way back is offered", async 
   await page.getByRole("button", { name: "[ archived ]" }).click();
   await expect(page.getByText("old bills")).toBeVisible();
   await page
-    .getByRole("dialog", { name: "archived buckets" })
+    .getByRole("dialog", { name: "archived" })
     .getByRole("button", { name: "[ x ]" })
     .click();
 
@@ -53,7 +53,7 @@ test("after archiving or deleting every bucket, the way back is offered", async 
   // bringing one back leaves the empty page for the buckets
   await page.getByRole("button", { name: "[ archived ]" }).click();
   await page
-    .getByRole("dialog", { name: "archived buckets" })
+    .getByRole("dialog", { name: "archived" })
     .getByRole("button", { name: /restore/ })
     .click();
   await expect(page.getByText("no buckets yet.")).toBeHidden();

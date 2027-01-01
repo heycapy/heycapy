@@ -3,7 +3,7 @@
 import { OptionGroup } from "@/components/ui/OptionGroup";
 import { useHand, usePreviewAppearance } from "@/components/looks/LookProvider";
 import { setHandAction } from "@/app/(app)/actions";
-import { HAND_OPTIONS, HINT, LABEL } from "./settings-constants";
+import { HAND_OPTIONS, HINT, GROUP_LABEL } from "./settings-constants";
 import { useSaveSetting } from "./useSaveSetting";
 
 export function HandSettings() {
@@ -13,8 +13,9 @@ export function HandSettings() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className={LABEL}>hand</label>
+      <label className={GROUP_LABEL}>hand</label>
       <OptionGroup
+        segmented
         options={HAND_OPTIONS}
         value={hand}
         onChange={(value) => save(setHandAction, value, () => preview({ hand: value }))}

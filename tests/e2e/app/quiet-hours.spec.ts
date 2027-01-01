@@ -1,15 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
+import { openTweaks, goBack, pressRows, tweaksPanel } from "../helpers/settings";
 
 test.use({ storageState: authState("quiet-hours") });
 // the tests share one user and each leaves quiet hours off for the next
 test.describe.configure({ mode: "serial" });
 
-async function openTweaks(page: Page) {
+async function openPage(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "notifications", exact: true }).click();
+  await openTweaks(page, "reminders");
   const box = page
     .locator("div")
     .filter({ has: page.getByText("quiet hours", { exact: true }) })
@@ -23,7 +22,7 @@ const barButton = (page: Page, name: string) =>
   page.getByRole("button", { name: `[ ${name} ]`, exact: true });
 
 test("quiet hours are off by default and saved with the save bar", async ({ page }) => {
-  let box = await openTweaks(page);
+  let box = await openPage(page);
   await expect(box.getByText("reminders and alerts can arrive at any time")).toBeVisible();
   await expect(saveBar(page)).toBeHidden();
 
@@ -35,20 +34,23 @@ test("quiet hours are off by default and saved with the save bar", async ({ page
   await barButton(page, "save").click();
   await expect(saveBar(page)).toBeHidden();
 
-  box = await openTweaks(page);
+  box = await openPage(page);
   await expect(box.getByText(/nothing is sent 10pm–7am/)).toBeVisible();
   await box.getByRole("button", { name: "off", exact: true }).click();
   await barButton(page, "save").click();
 
-  box = await openTweaks(page);
+  box = await openPage(page);
   await expect(box.getByText("reminders and alerts can arrive at any time")).toBeVisible();
 });
 
 test("the save bar only shows while something differs from what's saved", async ({ page }) => {
-  const box = await openTweaks(page);
-  for (const tab of ["appearance", "ai", "personality", "account", "notifications"]) {
-    await page.getByRole("button", { name: tab, exact: true }).click();
+  const box = await openPage(page);
+  const tweaks = tweaksPanel(page);
+  await goBack(tweaks);
+  for (const name of ["look", "capy", "account", "reminders"]) {
+    await pressRows(tweaks, name);
     await expect(saveBar(page)).toBeHidden();
+    if (name !== "reminders") await goBack(tweaks);
   }
 
   await box.getByRole("button", { name: "on", exact: true }).click();
@@ -63,7 +65,7 @@ test("the save bar only shows while something differs from what's saved", async 
 });
 
 test("closing with unsaved changes asks first", async ({ page }) => {
-  const box = await openTweaks(page);
+  const box = await openPage(page);
   await box.getByRole("button", { name: "on", exact: true }).click();
   const warning = page.getByRole("alertdialog", { name: "unsaved changes" });
 
@@ -77,7 +79,7 @@ test("closing with unsaved changes asks first", async ({ page }) => {
   await warning.getByRole("button", { name: "[ discard ]" }).click();
   await expect(page.getByText("tweaks", { exact: true })).toBeHidden();
 
-  const reopened = await openTweaks(page);
+  const reopened = await openPage(page);
   await expect(reopened.getByText("reminders and alerts can arrive at any time")).toBeVisible();
 
   await reopened.getByRole("button", { name: "on", exact: true }).click();
@@ -85,7 +87,7 @@ test("closing with unsaved changes asks first", async ({ page }) => {
   await warning.getByRole("button", { name: "[ save ]" }).click();
   await expect(page.getByText("tweaks", { exact: true })).toBeHidden();
 
-  const saved = await openTweaks(page);
+  const saved = await openPage(page);
   await expect(saved.getByText(/nothing is sent 10pm–7am/)).toBeVisible();
   await saved.getByRole("button", { name: "off", exact: true }).click();
   await barButton(page, "save").click();

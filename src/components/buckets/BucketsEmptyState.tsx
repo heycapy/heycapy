@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Sprite } from "@/components/capy/Sprite";
 import { TextButton } from "@/components/ui/TextButton";
 import { Banners } from "@/components/layout/Banners";
+import { useLayoutStore } from "@/store/layout";
 import { useUIStore } from "@/store/ui";
-import { ArchivedBucketsSheet } from "./ArchivedBucketsSheet";
-import { TrashSheet } from "./TrashSheet";
 
 type BucketsEmptyStateProps = {
   hasArchived: boolean;
@@ -17,8 +16,7 @@ export function BucketsEmptyState({ hasArchived, hasTrash }: BucketsEmptyStatePr
   const { openCreateBucket, addItemRequest, membersRequested, clearMembersRequest } = useUIStore();
   const markItemsLoaded = useUIStore((s) => s.markItemsLoaded);
   const handledAddRequest = useRef(addItemRequest);
-  const [archivedOpen, setArchivedOpen] = useState(false);
-  const [trashOpen, setTrashOpen] = useState(false);
+  const openTweaks = useLayoutStore((s) => s.openTweaks);
 
   useEffect(() => {
     markItemsLoaded();
@@ -53,13 +51,12 @@ export function BucketsEmptyState({ hasArchived, hasTrash }: BucketsEmptyStatePr
         </TextButton>
         {(hasArchived || hasTrash) && (
           <div className="flex gap-4">
-            {hasArchived && <TextButton onClick={() => setArchivedOpen(true)}>archived</TextButton>}
-            {hasTrash && <TextButton onClick={() => setTrashOpen(true)}>trash</TextButton>}
+            {hasArchived && (
+              <TextButton onClick={() => openTweaks("archived")}>archived</TextButton>
+            )}
+            {hasTrash && <TextButton onClick={() => openTweaks("trash")}>trash</TextButton>}
           </div>
         )}
-
-        <ArchivedBucketsSheet open={archivedOpen} onClose={() => setArchivedOpen(false)} />
-        <TrashSheet open={trashOpen} onClose={() => setTrashOpen(false)} />
       </div>
     </>
   );

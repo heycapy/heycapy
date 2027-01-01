@@ -26,7 +26,9 @@ export function PurchaseReturn({ onPaid }: { onPaid: () => void }) {
       return;
     }
     if (status === CHECKOUT_STATUS_EXPIRED) {
-      notify.error("the checkout expired. you weren't charged. start again from tweaks → credits.");
+      notify.error(
+        "the checkout expired. you weren't charged. start again from tweaks → capy → credits."
+      );
       return;
     }
     notify.info(

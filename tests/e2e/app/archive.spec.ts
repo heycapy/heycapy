@@ -10,7 +10,7 @@ import {
   expectListed,
   startNewBucket,
 } from "../helpers/buckets";
-import { openSettings, option, switchTab } from "../helpers/settings";
+import { openSettings, option, switchTab, openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("archive") });
 test.describe.configure({ mode: "default" });
@@ -31,11 +31,7 @@ async function deleteActiveBucket(page: Page): Promise<void> {
 }
 
 async function openSheet(page: Page, menuItem: "archived" | "trash"): Promise<Locator> {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: menuItem, exact: true }).click();
-  const header = menuItem === "archived" ? "archived buckets" : "trash";
-  const sheet = page.getByRole("dialog", { name: header });
-  await expect(sheet).toBeVisible();
+  const sheet = await openTweaks(page, menuItem);
   await expect(sheet.getByText("loading...")).not.toBeVisible();
   return sheet;
 }

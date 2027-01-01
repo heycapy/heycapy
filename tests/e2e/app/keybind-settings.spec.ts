@@ -11,6 +11,7 @@ import {
   closeBuckets,
   addItemButton,
 } from "../helpers/buckets";
+import { openTweaks, tweaksPanel, pressRows } from "../helpers/settings";
 
 test.use({ storageState: authState("keybind-settings") });
 test.describe.configure({ mode: "default" });
@@ -24,7 +25,7 @@ function setAccount(look: string, keybinds: string) {
 }
 
 function tweaksDialog(page: Page) {
-  return page.getByRole("dialog", { name: /tweaks/ });
+  return tweaksPanel(page);
 }
 
 // The key handler is attached while the page hydrates, and keys pressed before that go nowhere,
@@ -37,21 +38,21 @@ async function pressChord(page: Page, prefix: string, key: string, landed: Locat
   }).toPass({ timeout: 20_000 });
 }
 
-async function keybindingsTab(page: Page) {
+async function keyboardPage(page: Page) {
   const tweaks = tweaksDialog(page);
   await expect(tweaks).toBeVisible();
-  await tweaks.getByRole("button", { name: "keybindings", exact: true }).click();
+  await pressRows(tweaks, "keyboard");
   return tweaks;
 }
 
-async function openTweaks(page: Page, prefix = "Control+;") {
+async function openKeyboardPage(page: Page, prefix = "Control+;") {
   await page.goto("/");
   await pressChord(page, prefix, ",", tweaksDialog(page));
-  return keybindingsTab(page);
+  return keyboardPage(page);
 }
 
 async function startPrefix(page: Page) {
-  const tweaks = await openTweaks(page);
+  const tweaks = await openKeyboardPage(page);
   await tweaks.getByRole("button", { name: "change prefix" }).click();
   await expect(tweaks.getByText("or press your own")).toBeVisible();
   return tweaks;
@@ -60,7 +61,7 @@ async function startPrefix(page: Page) {
 async function resetPrefix(page: Page, prefix: string) {
   await page.keyboard.press(prefix);
   await page.keyboard.press(",");
-  const tweaks = await keybindingsTab(page);
+  const tweaks = await keyboardPage(page);
   await tweaks.getByRole("button", { name: "use Ctrl+; again" }).click();
   await expect(tweaks.getByRole("button", { name: "use Ctrl+; again" })).toBeHidden();
 }
@@ -184,7 +185,7 @@ test("the shortcuts are always listed, and a key can be recorded or cancelled", 
   page,
 }) => {
   await createAndSelectBucket(await goHome(page), uniqueName("Rebind"));
-  const tweaks = await openTweaks(page);
+  const tweaks = await openKeyboardPage(page);
   await expect(tweaks.getByRole("button", { name: "change keys" })).toHaveCount(0);
   await expect(tweaks.getByText("bucket by its place in the list")).toBeVisible();
   await expect(tweaks.getByRole("button", { name: "reset all keys" })).toHaveAttribute(
@@ -219,13 +220,13 @@ test("the shortcuts are always listed, and a key can be recorded or cancelled", 
 
   await page.keyboard.press("Control+;");
   await page.keyboard.press(",");
-  await keybindingsTab(page);
+  await keyboardPage(page);
   await tweaks.getByRole("button", { name: "reset all keys" }).click();
   await expect(tweaks.getByRole("button", { name: "reset all keys" })).toHaveAttribute(
     "aria-disabled",
     "true"
   );
-  await tweaks.getByRole("button", { name: "keybindings", exact: true }).focus();
+  await tweaks.getByRole("button", { name: "back", exact: true }).focus();
   await page.keyboard.press("Escape");
   await expect(tweaks).toBeHidden();
   await page.keyboard.press("Control+;");
@@ -238,7 +239,7 @@ test("key hints on buttons shows the keys on buttons, and hides them again", asy
   const hint = (key: string) => page.locator("kbd", { hasText: new RegExp(`^${key}$`) });
   await expect(hint("t")).toHaveCount(0);
 
-  const tweaks = await openTweaks(page);
+  const tweaks = await openKeyboardPage(page);
   const hints = tweaks.getByRole("group", { name: "key hints on buttons" });
   await hints.getByRole("button", { name: "on" }).click();
   await expect(hints.getByRole("button", { name: "on" })).toHaveAttribute("aria-pressed", "true");
@@ -258,7 +259,7 @@ test("key hints on buttons shows the keys on buttons, and hides them again", asy
   await expect(hint("a")).toBeVisible();
 
   await pressChord(page, "Control+;", ",", tweaksDialog(page));
-  const again = await keybindingsTab(page);
+  const again = await keyboardPage(page);
   await again
     .getByRole("group", { name: "key hints on buttons" })
     .getByRole("button", { name: "off" })
@@ -269,7 +270,7 @@ test("key hints on buttons shows the keys on buttons, and hides them again", asy
 test.describe("on a touchscreen without a mouse or trackpad", () => {
   test.use({ isMobile: true, hasTouch: true, viewport: { width: 393, height: 851 } });
 
-  test("no key hints, and no keybindings tab", async ({ page }) => {
+  test("no key hints, and no keyboard page", async ({ page }) => {
     await page.goto("/");
     await openBucketOnPhone(page, uniqueName("Touch"));
     setAccount("original", '{"hints":true}');
@@ -280,11 +281,10 @@ test.describe("on a touchscreen without a mouse or trackpad", () => {
       for (const hint of await list.locator("kbd").all()) await expect(hint).toBeHidden();
       await closeBuckets(page);
 
-      await page.getByRole("button", { name: "your menu", exact: true }).tap();
-      await page.getByRole("button", { name: "tweaks", exact: true }).tap();
+      await openTweaks(page);
       const tweaks = tweaksDialog(page);
-      await expect(tweaks.getByRole("button", { name: "appearance", exact: true })).toBeVisible();
-      await expect(tweaks.getByRole("button", { name: "keybindings", exact: true })).toBeHidden();
+      await expect(tweaks.locator('[data-page="look"]')).toBeVisible();
+      await expect(tweaks.locator('[data-page="keyboard"]')).toBeHidden();
     } finally {
       setAccount("original", "{}");
     }

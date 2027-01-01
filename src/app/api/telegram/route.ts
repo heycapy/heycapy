@@ -156,7 +156,7 @@ async function handleUpdate(botToken: string, body: TelegramUpdate): Promise<Res
       chatIdStr,
       existing
         ? "Already connected to heycapy ✓"
-        : "To connect, open heycapy → tweaks → notifications → [connect], then tap the link there."
+        : "To connect, open heycapy → tweaks → reminders → telegram → [connect], then tap the link there."
     );
     return new Response("OK");
   }

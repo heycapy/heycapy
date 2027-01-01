@@ -10,6 +10,8 @@ interface OptionButtonProps extends ComponentProps<"button"> {
   soft?: boolean;
   // Text with an icon, no shape around it
   plain?: boolean;
+  // One part of a bar of choices
+  segment?: boolean;
 }
 
 export function OptionButton({
@@ -17,10 +19,28 @@ export function OptionButton({
   pill = false,
   soft = false,
   plain = false,
+  segment = false,
   className,
   ...props
 }: OptionButtonProps) {
   const raised = useLookParts().optionButton === "raised";
+  if (segment) {
+    return (
+      <button
+        type="button"
+        data-segment
+        aria-pressed={active}
+        className={cn(
+          "font-ui rounded-control focus-visible:outline-ring min-h-10 min-w-0 flex-1 px-1.5 text-center text-sm transition-colors disabled:opacity-40",
+          active
+            ? "bg-background text-foreground font-medium"
+            : "text-muted-foreground hover:text-foreground",
+          className
+        )}
+        {...props}
+      />
+    );
+  }
   if (plain) {
     return (
       <button

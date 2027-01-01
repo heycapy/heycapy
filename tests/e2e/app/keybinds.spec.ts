@@ -8,7 +8,7 @@ import {
   uniqueName,
   bucketSwitcher,
 } from "../helpers/buckets";
-import { settingsDialog } from "../helpers/settings";
+import { settingsDialog, tweaksPanel } from "../helpers/settings";
 
 test.use({ storageState: authState("keybinds") });
 test.describe.configure({ mode: "default" });
@@ -63,9 +63,9 @@ test("the prefix opens search, tweaks and the bucket's settings", async ({ page 
   await expect(page.getByRole("dialog", { name: "search" })).toBeHidden();
 
   await prefixThen(page, ",");
-  await expect(page.getByRole("dialog", { name: /tweaks/ })).toBeVisible();
+  await expect(tweaksPanel(page)).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: /tweaks/ })).toBeHidden();
+  await expect(tweaksPanel(page)).toBeHidden();
 
   await prefixThen(page, "s");
   await expect(settingsDialog(page)).toContainText(`bucket settings ${first}`);

@@ -21,7 +21,7 @@ async function start(page: Page): Promise<string> {
 }
 
 async function pick(page: Page, change: (tweaks: Locator) => Promise<void>) {
-  const tweaks = await openTweaks(page);
+  const tweaks = await openTweaks(page, "bottom bar");
   await change(tweaks);
   await page.keyboard.press("Escape");
   await expect(tweaks).toBeHidden();

@@ -103,13 +103,13 @@ export const GUIDE_TASKS = [
     key: "smtp",
     title: "send a test email from your own email account",
     credits: 5,
-    hint: 'under email, fill in your account and press "send test email"',
+    hint: 'fill in your account and press "send test email"',
   },
   {
     key: "open_tweaks",
     title: "open tweaks",
     credits: 0,
-    hint: "tap your avatar, then tweaks",
+    hint: "tap the menu button at the top left",
   },
   {
     key: "keyboard_shortcuts",

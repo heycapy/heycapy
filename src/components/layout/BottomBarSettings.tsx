@@ -1,12 +1,14 @@
 "use client";
 
 import { OptionGroup } from "@/components/ui/OptionGroup";
-import { Toggle } from "@/components/ui/Toggle";
+import { PANEL_ROWS } from "@/components/ui/constants";
 import { useBottomBar, usePreviewAppearance } from "@/components/looks/LookProvider";
 import type { BottomBar } from "@/components/looks/constants";
 import { setBottomBarAction } from "@/app/(app)/actions";
+import { cn } from "@/lib/utils";
 import { BottomBarPreview } from "./BottomBarPreview";
-import { BAR_ADD_OPTIONS, BAR_BUCKET_OPTIONS, HINT, LABEL } from "./settings-constants";
+import { BAR_ADD_OPTIONS, BAR_BUCKET_OPTIONS, GROUP_LABEL, HINT } from "./settings-constants";
+import { SwitchRow } from "./SwitchRow";
 import { useSaveSetting } from "./useSaveSetting";
 
 export function BottomBarSettings() {
@@ -20,35 +22,34 @@ export function BottomBarSettings() {
     <div className="flex flex-col gap-4">
       <BottomBarPreview />
       <div className="flex flex-col gap-1.5">
-        <label className={LABEL}>bucket</label>
+        <label className={GROUP_LABEL}>bucket</label>
         <OptionGroup
+          segmented
           options={BAR_BUCKET_OPTIONS}
           value={bar.barBucket}
           onChange={(barBucket) => change({ barBucket })}
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label className={LABEL}>add item</label>
+        <label className={GROUP_LABEL}>add item</label>
         <OptionGroup
+          segmented
           options={BAR_ADD_OPTIONS}
           value={bar.barAdd}
           onChange={(barAdd) => change({ barAdd })}
         />
       </div>
-      <div className="flex items-center justify-between">
-        <label className={LABEL}>search</label>
-        <Toggle
-          label="search in the bar"
-          value={bar.barSearch}
-          onChange={(barSearch) => change({ barSearch })}
-        />
-      </div>
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <label className={LABEL}>capy on a phone</label>
-          <Toggle
+        <div className={cn(PANEL_ROWS, "mb-0")}>
+          <SwitchRow
+            label="search"
+            name="search in the bar"
+            on={bar.barSearch}
+            onChange={(barSearch) => change({ barSearch })}
+          />
+          <SwitchRow
             label="capy on a phone"
-            value={bar.barCapy}
+            on={bar.barCapy}
             onChange={(barCapy) => change({ barCapy })}
           />
         </div>

@@ -27,7 +27,7 @@ export function CreditsTab() {
         {status.kind === "own" && (
           <p className={HINT}>
             capy is answering with your own key right now, so no credits are used. switch to heycapy
-            ai in the ai tab to use these.
+            ai in tweaks → capy → ai to use these.
           </p>
         )}
       </div>

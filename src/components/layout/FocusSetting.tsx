@@ -1,9 +1,11 @@
 "use client";
 
-import { Toggle } from "@/components/ui/Toggle";
+import { PANEL_ROWS } from "@/components/ui/constants";
 import { useUIStore } from "@/store/ui";
 import { useLayoutStore } from "@/store/layout";
-import { HINT, SECTION } from "./settings-constants";
+import { cn } from "@/lib/utils";
+import { HINT } from "./settings-constants";
+import { SwitchRow } from "./SwitchRow";
 
 export function FocusSetting() {
   const focusMode = useUIStore((s) => s.focusMode);
@@ -12,11 +14,10 @@ export function FocusSetting() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <label className={SECTION}>focus mode</label>
-        <Toggle
+      <div className={cn(PANEL_ROWS, "mb-0")}>
+        <SwitchRow
           label="focus mode"
-          value={focusMode}
+          on={focusMode}
           onChange={(on) => {
             setFocusMode(on);
             if (on) closeSidePanel("tweaks");

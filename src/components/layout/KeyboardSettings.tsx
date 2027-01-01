@@ -26,13 +26,9 @@ export function KeyboardSettings() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <label className={LABEL}>keybindings</label>
-        <span className={HINT}>
-          Press the prefix, then one key. {label} then ? shows them all. Esc closes whatever is
-          open.
-        </span>
-      </div>
+      <span className={HINT}>
+        Press the prefix, then one key. {label} then ? shows them all. Esc closes whatever is open.
+      </span>
 
       <PrefixSection stored={stored} editing={editing} setEditing={setEditing} commit={commit} />
 

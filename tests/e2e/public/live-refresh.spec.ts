@@ -4,7 +4,7 @@ import Database from "better-sqlite3";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { addItem, itemRow } from "../helpers/buckets";
 import { login, uniqueEmail, uniqueUsername } from "../helpers/login";
-import { openSettings } from "../helpers/settings";
+import { openSettings, openTweaks } from "../helpers/settings";
 
 function shareBucket(ownerEmail: string, memberEmail: string | null): number {
   const db = new Database(E2E_DATABASE_FILE);
@@ -24,9 +24,7 @@ function shareBucket(ownerEmail: string, memberEmail: string | null): number {
 }
 
 async function renameIn(page: Page, username: string): Promise<void> {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await openTweaks(page, "account");
   await page.getByRole("textbox", { name: "username" }).fill(username);
   await expect(page.getByTestId("username-check")).toHaveText("✓ available");
   await page.getByRole("button", { name: "[ save username ]", exact: true }).click();

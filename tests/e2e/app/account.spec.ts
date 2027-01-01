@@ -1,15 +1,14 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import { authState, specUserEmail } from "../helpers/auth";
+import { openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("account") });
 test.describe.configure({ mode: "serial" });
 
 async function openAccountTab(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await openTweaks(page, "account");
 }
 
 test("download my data gives a JSON file with the account in it", async ({ page }) => {

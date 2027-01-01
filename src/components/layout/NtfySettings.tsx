@@ -6,7 +6,7 @@ import { TextButton } from "@/components/ui/TextButton";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { NTFY_DEFAULT_URL, SETTINGS_URL_MAX_LENGTH, NTFY_TOPIC_MAX_LENGTH } from "@/constants";
 import { sendTestNotificationAction } from "@/app/(app)/actions";
-import { BOX, INPUT, LABEL, SECTION } from "./settings-constants";
+import { BOX, INPUT, LABEL } from "./settings-constants";
 import { TestSendButton } from "./TestSendButton";
 
 type NtfySettingsProps = {
@@ -40,7 +40,6 @@ export function NtfySettings({
 
   return (
     <div className={BOX}>
-      <span className={SECTION}>ntfy (push)</span>
       <div className="flex items-center justify-between">
         <label className={LABEL}>enabled</label>
         <Toggle

@@ -1,14 +1,13 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
+import { openTweaks, tweaksPanel, goBack, pressRows } from "../helpers/settings";
 
 test.use({ storageState: authState("avatar"), viewport: { width: 1280, height: 1100 } });
 test.describe.configure({ mode: "serial" });
 
 async function openAvatarEditor(page: Page): Promise<Locator> {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await openTweaks(page, "account");
   const canvas = page.getByTestId("avatar-canvas");
   await expect(page.getByRole("button", { name: "[ undo ]" })).toBeVisible();
   await expect(canvas).not.toHaveClass(/opacity-50/);
@@ -33,12 +32,13 @@ async function drag(page: Page, canvas: Locator, from: [number, number], to: [nu
   await page.mouse.up();
 }
 
-// Yours is at the top of your menu, which stays open beside tweaks
+// Yours is at the top of tweaks
 async function menuAvatar(page: Page): Promise<Locator> {
   const avatar = page.locator('[aria-label="your avatar"]');
-  if (!(await avatar.isVisible())) {
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-  }
+  if (await avatar.isVisible()) return avatar;
+  const tweaks = tweaksPanel(page);
+  if (await tweaks.isVisible()) await goBack(tweaks);
+  else await openTweaks(page);
   await expect(avatar).toBeVisible();
   return avatar;
 }
@@ -148,7 +148,7 @@ test("saving an empty drawing goes back to the generated one too", async ({ page
   await expect(page.getByRole("button", { name: "[ remove avatar ]" })).toHaveCount(0);
 });
 
-test("closing tweaks with an unsaved drawing asks first, and switching tabs keeps it", async ({
+test("closing tweaks with an unsaved drawing asks first, and changing pages keeps it", async ({
   page,
 }) => {
   const canvas = await openAvatarEditor(page);
@@ -156,13 +156,13 @@ test("closing tweaks with an unsaved drawing asks first, and switching tabs keep
   await page.getByRole("button", { name: "green", exact: true }).click();
   await drag(page, canvas, [0, 8], [15, 8]);
 
-  await page.getByRole("button", { name: "appearance", exact: true }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await goBack(tweaksPanel(page));
+  await pressRows(tweaksPanel(page), "look");
+  await goBack(tweaksPanel(page));
+  await pressRows(tweaksPanel(page), "account");
   await expect(canvas.locator('rect.fill-avatar-b[width="16"]')).toHaveCount(1);
 
-  const close = page
-    .getByRole("dialog", { name: "tweaks" })
-    .getByRole("button", { name: "[ x ]", exact: true });
+  const close = tweaksPanel(page).getByRole("button", { name: "[ x ]", exact: true });
   const warning = page.getByRole("alertdialog", { name: "unsaved changes" });
   await close.click();
   await expect(warning).toBeVisible();
@@ -171,7 +171,7 @@ test("closing tweaks with an unsaved drawing asks first, and switching tabs keep
 
   await close.click();
   await warning.getByRole("button", { name: "[ discard ]" }).click();
-  await expect(page.getByRole("dialog", { name: "tweaks" })).toHaveCount(0);
+  await expect(tweaksPanel(page)).toHaveCount(0);
   const reopened = await openAvatarEditor(page);
   await expect(reopened.locator('rect.fill-avatar-b[width="16"]')).toHaveCount(0);
 
@@ -180,7 +180,7 @@ test("closing tweaks with an unsaved drawing asks first, and switching tabs keep
   await drag(page, reopened, [0, 8], [15, 8]);
   await close.click();
   await warning.getByRole("button", { name: "[ save ]" }).click();
-  await expect(page.getByRole("dialog", { name: "tweaks" })).toHaveCount(0);
+  await expect(tweaksPanel(page)).toHaveCount(0);
   await expect((await menuAvatar(page)).locator('rect.fill-avatar-b[width="16"]')).toHaveCount(1);
 });
 

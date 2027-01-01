@@ -1,38 +1,29 @@
 "use client";
 
 import { TickMark } from "@/components/buckets/TickBox";
-import { SidePanel } from "@/components/ui/SidePanel";
+import { PANEL_ROWS } from "@/components/ui/constants";
 import { TextButton } from "@/components/ui/TextButton";
-import { ACCENT_BUTTONS } from "@/components/layout/settings-constants";
 import { cn } from "@/lib/utils";
 import type { GuideState, GuideTask } from "@/lib/guide/guide";
 
-type GuidePanelProps = {
-  open: boolean;
+type GuideProps = {
   guide: GuideState;
-  onClose: () => void;
   onHint: (task: GuideTask) => void;
 };
 
-export function GuidePanel({ open, guide, onClose, onHint }: GuidePanelProps) {
+export function Guide({ guide, onHint }: GuideProps) {
   const doneCount = guide.tasks.filter((task) => task.done).length;
   const earned = guide.tasks.reduce((sum, task) => sum + task.earned, 0);
   const total = guide.tasks.reduce((sum, task) => sum + task.credits, 0);
 
   return (
-    <SidePanel
-      open={open}
-      onClose={onClose}
-      title="getting started"
-      narrow="dialog"
-      className={cn(ACCENT_BUTTONS)}
-    >
-      <div className="flex flex-col gap-1 border-b px-4 py-3">
-        <p className="text-muted-foreground font-ui text-2xs leading-snug">
+    <>
+      <div className="flex flex-col gap-2">
+        <p className="text-muted-foreground font-ui text-xs leading-snug">
           a few things to try. each one ticks itself once you&apos;ve done it
           {guide.paysCredits && " and gives you capy credits"}.
         </p>
-        <div className="font-ui flex items-center justify-between gap-3 text-xs">
+        <div className="font-ui flex items-center justify-between gap-3 text-sm">
           <p className="text-foreground">
             {doneCount} of {guide.tasks.length} done
           </p>
@@ -43,7 +34,7 @@ export function GuidePanel({ open, guide, onClose, onHint }: GuidePanelProps) {
           )}
         </div>
       </div>
-      <ul className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-2">
+      <ul className={PANEL_ROWS}>
         {guide.tasks.map((task) => {
           // a done task shows what it paid, which can differ from its price on older accounts
           const credits = !guide.paysCredits ? 0 : task.done ? task.earned : task.credits;
@@ -52,7 +43,7 @@ export function GuidePanel({ open, guide, onClose, onHint }: GuidePanelProps) {
               key={task.key}
               aria-label={task.title}
               data-done={task.done}
-              className="font-ui flex min-h-9 items-center gap-3 text-xs"
+              className="font-ui flex min-h-12 items-center gap-3 py-1 text-sm"
             >
               <span
                 aria-hidden
@@ -82,6 +73,6 @@ export function GuidePanel({ open, guide, onClose, onHint }: GuidePanelProps) {
           );
         })}
       </ul>
-    </SidePanel>
+    </>
   );
 }

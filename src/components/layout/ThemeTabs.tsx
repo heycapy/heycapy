@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { OptionGroup } from "@/components/ui/OptionGroup";
 import {
+  GROUP_LABEL,
   REPLACED_THEMES,
   THEME_SCHEME_OPTIONS,
   THEMES,
@@ -16,13 +17,16 @@ export function ThemeTabs({ theme, onPick }: ThemeTabsProps) {
     () => THEMES.find(({ id }) => id === current)?.scheme ?? "dark"
   );
   return (
-    <>
-      <OptionGroup options={THEME_SCHEME_OPTIONS} value={scheme} onChange={setScheme} />
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
+        <label className={GROUP_LABEL}>theme</label>
+        <OptionGroup segmented options={THEME_SCHEME_OPTIONS} value={scheme} onChange={setScheme} />
+      </div>
       <ThemePicker
         theme={current}
         onPick={onPick}
         themes={THEMES.filter((each) => each.scheme === scheme)}
       />
-    </>
+    </div>
   );
 }

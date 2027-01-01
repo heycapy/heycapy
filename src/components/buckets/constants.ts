@@ -216,11 +216,6 @@ export const UNSET_DETAIL: Partial<Record<DetailPanelId, string>> = {
   reminders: "only when due",
   assignee: "everyone",
 };
-export const PANEL_ROWS =
-  "bg-foreground/6 rounded-panel divide-foreground/10 mb-3 flex flex-col divide-y px-3.5";
-export const PANEL_ROW =
-  "font-ui focus-visible:outline-ring flex min-h-12 w-full items-center gap-2.5 text-left text-sm";
-
 // A message where the items would be, as tall as two rows of squares on paper
 export const EMPTY =
   "paper:paper-sheet paper:py-(--paper-half) paper:leading-(--paper-cell) px-4 py-6 text-center";

@@ -9,6 +9,7 @@ import {
 } from "@/app/(app)/actions";
 import type { SharedBucket } from "@/lib/account/delete";
 import { SignedInDevices } from "./SignedInDevices";
+import { SignOutConfirm } from "./SignOutConfirm";
 import { UsernameField } from "./UsernameField";
 import { charCountColor } from "@/components/ui/input";
 import { TIMEZONE_MAX_LENGTH } from "@/constants";
@@ -42,6 +43,7 @@ export function AccountTab({
   saving,
 }: AccountTabProps) {
   const [step, setStep] = useState<Step>("idle");
+  const [signingOut, setSigningOut] = useState(false);
   const [code, setCode] = useState("");
   const [devCode, setDevCode] = useState("");
   const [error, setError] = useState("");
@@ -132,6 +134,19 @@ export function AccountTab({
       </div>
 
       <SignedInDevices />
+
+      <div className={BOX}>
+        <span className={SECTION}>sign out everywhere</span>
+        <p className={MUTED}>ends every session: each browser, phone and tablet.</p>
+        <TextButton
+          variant="destructive"
+          onClick={() => setSigningOut(true)}
+          className="self-start"
+        >
+          sign out everywhere
+        </TextButton>
+        {signingOut && <SignOutConfirm scope="everywhere" onCancel={() => setSigningOut(false)} />}
+      </div>
 
       <div className={BOX}>
         <span className={SECTION}>your data</span>

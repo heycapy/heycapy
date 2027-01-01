@@ -1,6 +1,8 @@
-import { Toggle } from "@/components/ui/Toggle";
+import { PANEL_ROWS } from "@/components/ui/constants";
+import { cn } from "@/lib/utils";
+import { SwitchRow } from "./SwitchRow";
 import { OptionGroup } from "@/components/ui/OptionGroup";
-import { LABEL, TONE_OPTIONS, FAVORITE_TONE_OPTIONS, HINT } from "./settings-constants";
+import { FAVORITE_TONE_OPTIONS, GROUP_LABEL, HINT, TONE_OPTIONS } from "./settings-constants";
 import type { UserTone } from "./settings-constants";
 import { CUSTOM_PROMPT_MAX_LENGTH } from "@heycapy/core/capy/settings";
 
@@ -26,7 +28,7 @@ export function PersonalityTab({
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <label className={LABEL}>tone</label>
+        <label className={GROUP_LABEL}>tone</label>
         <OptionGroup
           options={TONE_OPTIONS}
           value={personalityTone}
@@ -45,7 +47,7 @@ export function PersonalityTab({
       </div>
       {personalityTone === "custom" && (
         <div className="flex flex-col gap-1.5">
-          <label className={LABEL}>custom prompt</label>
+          <label className={GROUP_LABEL}>custom prompt</label>
           <textarea
             value={personalityCustomPrompt}
             onChange={(e) => setPersonalityCustomPrompt(e.target.value)}
@@ -61,11 +63,10 @@ export function PersonalityTab({
           </p>
         </div>
       )}
-      <div className="flex flex-col gap-1.5">
-        <label className={LABEL}>use emoji</label>
-        <Toggle
+      <div className={cn(PANEL_ROWS, "mb-0")}>
+        <SwitchRow
           label="use emoji"
-          value={personalityEmoji}
+          on={personalityEmoji}
           onChange={setPersonalityEmoji}
           disabled={pending}
         />

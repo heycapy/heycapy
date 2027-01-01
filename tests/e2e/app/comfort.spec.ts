@@ -14,17 +14,13 @@ import {
   selectBucket,
   uniqueName,
 } from "../helpers/buckets";
-import { expectSelected, field, option } from "../helpers/settings";
+import { expectSelected, field, option, openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("comfort") });
 test.describe.configure({ mode: "serial" });
 
-async function openTweaks(page: Page) {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
-  await tweaks.getByRole("button", { name: "accessibility", exact: true }).click();
-  return tweaks;
+async function openPage(page: Page) {
+  return openTweaks(page, "general");
 }
 
 async function expectAfterReload(page: Page, motion: "reduce" | null) {
@@ -45,14 +41,14 @@ test("larger text makes every text bigger and stays after a reload", async ({ pa
   const size = async () => parseFloat(await text.evaluate((el) => getComputedStyle(el).fontSize));
   const before = await size();
 
-  const tweaks = await openTweaks(page);
+  const tweaks = await openPage(page);
   await option(field(tweaks, "text size"), "larger").click();
   await expect(page.locator("html")).toHaveAttribute("data-text", "larger");
   await expect.poll(size).toBeCloseTo(before * 1.25, 1);
 
   await page.reload();
   await expect.poll(size).toBeCloseTo(before * 1.25, 1);
-  await expectSelected(option(field(await openTweaks(page), "text size"), "larger"));
+  await expectSelected(option(field(await openPage(page), "text size"), "larger"));
   await option(field(tweaks, "text size"), "default").click();
   await expect.poll(size).toBeCloseTo(before, 1);
 });
@@ -76,7 +72,7 @@ test("left-handed moves the tick box and the add button to the other side and st
   expect(await centreX(itemTick(page, title))).toBeLessThan(await centreX(itemRow(page, title)));
   expect(await centreX(add)).toBeGreaterThan(middle);
 
-  const tweaks = await openTweaks(page);
+  const tweaks = await openPage(page);
   await option(field(tweaks, "hand"), "left-handed").click();
   await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
   await page.keyboard.press("Escape");
@@ -86,7 +82,7 @@ test("left-handed moves the tick box and the add button to the other side and st
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
-  await expectSelected(option(field(await openTweaks(page), "hand"), "left-handed"));
+  await expectSelected(option(field(await openPage(page), "hand"), "left-handed"));
   await option(field(tweaks, "hand"), "right-handed").click();
   await expect(page.locator("html")).toHaveAttribute("data-hand", "right");
 });
@@ -99,7 +95,7 @@ test("left-handed keeps the tick box on its side while an item is edited or adde
   await createAndSelectBucket(page, uniqueName("Hand edit"));
   const title = uniqueName("pay rent");
   await addItem(page, title);
-  const tweaks = await openTweaks(page);
+  const tweaks = await openPage(page);
   await option(field(tweaks, "hand"), "left-handed").click();
   await expect(page.locator("html")).toHaveAttribute("data-hand", "left");
   await page.keyboard.press("Escape");
@@ -119,7 +115,7 @@ test("left-handed keeps the tick box on its side while an item is edited or adde
   expect(await centreX(adding.locator("[role=checkbox]"))).toBeGreaterThan(await centreX(adding));
   await page.keyboard.press("Escape");
 
-  await option(field(await openTweaks(page), "hand"), "right-handed").click();
+  await option(field(await openPage(page), "hand"), "right-handed").click();
   await expect(page.locator("html")).toHaveAttribute("data-hand", "right");
 });
 
@@ -132,7 +128,7 @@ test("reduce motion stops transitions everywhere and stays after a reload", asyn
   const durations = () => row.evaluate((el) => getComputedStyle(el).transitionDuration);
   expect(await durations()).toBe("1s, 0.3s");
 
-  const motion = field(await openTweaks(page), "reduce motion");
+  const motion = field(await openPage(page), "reduce motion");
   await option(motion, "on").click();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
   await expect.poll(durations).toBe("1e-05s");
@@ -140,14 +136,14 @@ test("reduce motion stops transitions everywhere and stays after a reload", asyn
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
   await expect.poll(durations).toBe("1e-05s");
-  await option(field(await openTweaks(page), "reduce motion"), "off").click();
+  await option(field(await openPage(page), "reduce motion"), "off").click();
   await expect(page.locator("html")).not.toHaveAttribute("data-motion", "reduce");
   await expect.poll(durations).toBe("1s, 0.3s");
 });
 
 test("reduce motion switches at once while it saves", async ({ page }) => {
   await page.goto("/");
-  const motion = field(await openTweaks(page), "reduce motion");
+  const motion = field(await openPage(page), "reduce motion");
   await expect(option(motion, "on")).toBeVisible();
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
@@ -165,7 +161,7 @@ test("reduce motion switches at once while it saves", async ({ page }) => {
   await page.unrouteAll({ behavior: "wait" });
   await expectAfterReload(page, "reduce");
 
-  await option(field(await openTweaks(page), "reduce motion"), "off").click();
+  await option(field(await openPage(page), "reduce motion"), "off").click();
   await expect(page.locator("html")).not.toHaveAttribute("data-motion", "reduce");
   await expectAfterReload(page, null);
 });
@@ -183,7 +179,7 @@ test("with reduce motion a bucket switch swaps the list without a blank or a fad
   const milk = uniqueName("buy milk");
   await addItem(page, milk);
 
-  await option(field(await openTweaks(page), "reduce motion"), "on").click();
+  await option(field(await openPage(page), "reduce motion"), "on").click();
   await expectAfterReload(page, "reduce");
   await selectBucket(page, second);
   await expect(itemRow(page, milk)).toBeVisible();
@@ -209,7 +205,7 @@ test("with reduce motion a bucket switch swaps the list without a blank or a fad
     []
   );
 
-  await option(field(await openTweaks(page), "reduce motion"), "off").click();
+  await option(field(await openPage(page), "reduce motion"), "off").click();
   await expectAfterReload(page, null);
 });
 
@@ -239,7 +235,7 @@ test("with reduce motion drawers and dialogs open and close without animating", 
 }) => {
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Drawers"));
-  await option(field(await openTweaks(page), "reduce motion"), "on").click();
+  await option(field(await openPage(page), "reduce motion"), "on").click();
   await expectAfterReload(page, "reduce");
   await watchAnimations(page);
 
@@ -258,10 +254,10 @@ test("with reduce motion drawers and dialogs open and close without animating", 
   await expect(capy).toHaveAttribute("aria-expanded", "true");
   await capy.click();
   await expect(capy).toHaveAttribute("aria-expanded", "false");
-  await openTweaks(page);
+  await openPage(page);
   await page.keyboard.press("Escape");
   expect(await animated(page)).toEqual([]);
 
-  await option(field(await openTweaks(page), "reduce motion"), "off").click();
+  await option(field(await openPage(page), "reduce motion"), "off").click();
   await expectAfterReload(page, null);
 });

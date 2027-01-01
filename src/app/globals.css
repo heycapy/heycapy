@@ -115,6 +115,7 @@
   --container-column: 47.5rem;
   --spacing-chat: 27.5rem;
   --spacing-side: 24rem;
+  --spacing-menu: 21rem;
 }
 
 /* What a look changes. Pages before login pin data-look="original" so they keep these under any look */
@@ -147,9 +148,6 @@
   --control-h: auto;
   --section-case: uppercase;
   --section-tracking: 0.1em;
-  --box-border: 1px;
-  --box-padding: 0.75rem;
-  --box-space: 0px;
   --toast-bg: var(--card);
   --toast-fg: var(--foreground);
   --toast-action: var(--primary);
@@ -216,9 +214,6 @@
   --control-h: 2.25rem;
   --section-case: none;
   --section-tracking: normal;
-  --box-border: 0px;
-  --box-padding: 0px;
-  --box-space: 1rem;
   --toast-bg: var(--background);
   --toast-fg: var(--foreground);
   --toast-action: var(--primary);
@@ -316,15 +311,6 @@
   letter-spacing: var(--section-tracking);
 }
 
-@utility box {
-  border-width: var(--box-border);
-  padding: var(--box-padding);
-}
-
-.box + .box {
-  margin-top: var(--box-space);
-}
-
 @utility dock {
   top: var(--dock-inset);
   right: var(--dock-inset);
@@ -354,9 +340,14 @@
   overflow: hidden;
 }
 
-[data-hand="left"] .side-dock {
+[data-hand="left"] .side-dock,
+.side-dock[data-from="left"] {
   right: auto;
   left: 0;
+}
+
+.side-dock[data-from="left"] {
+  width: min(var(--spacing-menu), 88vw);
 }
 
 @utility rail {
@@ -1452,13 +1443,19 @@ body {
   margin-inline: auto;
 }
 
-/* with a panel docked on the right, toasts stay centred over the list instead of the window */
-body:has([data-side-column]) [data-sonner-toaster][data-x-position="center"] {
+/* with a panel docked at the side, toasts stay centred over the list instead of the window */
+body:has([data-side-column="side"]) [data-sonner-toaster][data-x-position="center"] {
   left: calc(50% - var(--spacing-side) / 2);
 }
 
-[data-hand="left"] body:has([data-side-column]) [data-sonner-toaster][data-x-position="center"] {
+[data-hand="left"]
+  body:has([data-side-column="side"])
+  [data-sonner-toaster][data-x-position="center"] {
   left: calc(50% + var(--spacing-side) / 2);
+}
+
+body:has([data-side-column="menu"]) [data-sonner-toaster][data-x-position="center"] {
+  left: calc(50% + var(--spacing-menu) / 2);
 }
 
 /* sonner pauses a toast's timer while the stack is hovered or touched; its countdown line follows */

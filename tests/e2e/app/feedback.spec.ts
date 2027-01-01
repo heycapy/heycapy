@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { authState } from "../helpers/auth";
+import { openTweaks, goBack, pressRows, tweaksPanel } from "../helpers/settings";
 
 test.use({ storageState: authState("feedback") });
 
-test("feedback is sent from the menu and the dialog says thanks", async ({ page }) => {
+test("feedback is sent from tweaks and it says thanks", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "feedback", exact: true }).click();
+  await openTweaks(page, "feedback");
 
   const send = page.getByRole("button", { name: /^\[\s*send\s*\]$/ });
   await expect(
@@ -18,10 +18,9 @@ test("feedback is sent from the menu and the dialog says thanks", async ({ page 
   await send.click();
 
   await expect(page.getByRole("status").filter({ hasText: "got it. thanks." })).toBeVisible();
-  await page.getByRole("button", { name: /^\[\s*close\s*\]$/ }).click();
-  await expect(page.getByText("got it. thanks.")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "feedback", exact: true }).click();
+  await goBack(tweaksPanel(page));
+  await pressRows(tweaksPanel(page), "feedback");
+  await expect(page.getByText("got it. thanks.")).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "feedback" })).toHaveValue("");
 });

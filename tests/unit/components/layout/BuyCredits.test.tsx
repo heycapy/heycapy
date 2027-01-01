@@ -96,7 +96,7 @@ it("on the way back from an expired checkout it says nothing was charged", () =>
   const onPaid = vi.fn();
   render(<PurchaseReturn onPaid={onPaid} />);
   expect(notify.error).toHaveBeenCalledWith(
-    "the checkout expired. you weren't charged. start again from tweaks → credits."
+    "the checkout expired. you weren't charged. start again from tweaks → capy → credits."
   );
   expect(onPaid).not.toHaveBeenCalled();
 });

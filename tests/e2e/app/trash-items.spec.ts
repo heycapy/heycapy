@@ -7,7 +7,7 @@ import {
   itemRow,
   uniqueName,
 } from "../helpers/buckets";
-import { option } from "../helpers/settings";
+import { option, openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("trash-items") });
 test.describe.configure({ mode: "default" });
@@ -26,8 +26,7 @@ async function deleteItem(page: Page, title: string): Promise<void> {
 }
 
 async function openTrash(page: Page): Promise<Locator> {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "trash", exact: true }).click();
+  await openTweaks(page, "trash");
   const sheet = page.getByRole("dialog", { name: "trash" });
   await expect(sheet.getByText("loading...")).not.toBeVisible();
   return sheet;

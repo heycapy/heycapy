@@ -9,6 +9,7 @@ import {
   openItemMenu,
   uniqueName,
 } from "../helpers/buckets";
+import { openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("offline") });
 
@@ -71,11 +72,11 @@ test("logging out deletes the copy on the device", async ({ page }) => {
   await addItem(page, uniqueName("saved item"));
   await expect.poll(() => syncDatabaseExists(page)).toBe(true);
 
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "logout", exact: true }).click();
+  await openTweaks(page);
+  await page.getByRole("button", { name: "sign out", exact: true }).click();
   await page
-    .getByRole("dialog", { name: /log out\?/ })
-    .getByRole("button", { name: /log out/ })
+    .getByRole("dialog", { name: /sign out\?/ })
+    .getByRole("button", { name: /sign out/ })
     .click();
   await expect(page).toHaveURL(/\/login$/);
 
@@ -148,9 +149,9 @@ test("logging out says how many changes have not reached the server", async ({ p
   await blockServer(page);
   await addItem(page, uniqueName("only here"));
 
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "logout", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: /log out\?/ });
+  await openTweaks(page);
+  await page.getByRole("button", { name: "sign out", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: /sign out\?/ });
   await expect(
     dialog.getByText("1 change hasn't reached the server and will be lost.")
   ).toBeVisible();

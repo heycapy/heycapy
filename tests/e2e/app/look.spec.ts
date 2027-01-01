@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import Database from "better-sqlite3";
 import { authState, specUserEmail } from "../helpers/auth";
 import {
@@ -11,6 +11,7 @@ import {
 } from "../helpers/buckets";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { ICON_SETS } from "@/components/ui/icon-sets";
+import { openTweaks, tweaksPanel, openSettings } from "../helpers/settings";
 
 test.use({ storageState: authState("look") });
 test.describe.configure({ mode: "serial" });
@@ -32,7 +33,7 @@ test.afterAll(() => {
 });
 
 test("the page carries the look saved on the account, icons included", async ({ page }) => {
-  const menuIcon = page.getByRole("button", { name: "your menu" }).locator("svg");
+  const menuIcon = page.getByRole("button", { name: "tweaks" }).locator("svg");
 
   setLook("original");
   await page.goto("/");
@@ -47,7 +48,7 @@ test("the page carries the look saved on the account, icons included", async ({ 
 });
 
 test("keyboard focus shows the look's ring", async ({ page }) => {
-  const menu = page.getByRole("button", { name: "your menu" });
+  const menu = page.getByRole("button", { name: "tweaks" });
   const outline = () =>
     menu.evaluate((el) => {
       const style = getComputedStyle(el);
@@ -67,13 +68,12 @@ test("keyboard focus shows the look's ring", async ({ page }) => {
 
 test("the look is picked in tweaks and stays picked", async ({ page }) => {
   const html = page.locator("html");
-  const menuIcon = page.getByRole("button", { name: "your menu" }).locator("svg");
+  const menuIcon = page.getByRole("button", { name: "tweaks" }).locator("svg");
 
   setLook("original");
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  await openTweaks(page, "look");
+  const tweaks = tweaksPanel(page);
 
   await tweaks.getByRole("button", { name: "modern", exact: true }).click();
   await expect(html).toHaveAttribute("data-look", "modern");
@@ -86,8 +86,7 @@ test("the look is picked in tweaks and stays picked", async ({ page }) => {
   await page.reload();
   await expect(html).toHaveAttribute("data-look", "modern");
 
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  await openTweaks(page, "look");
   await tweaks.getByRole("button", { name: "original", exact: true }).click();
   await expect(html).toHaveAttribute("data-look", "original");
   await expect(menuIcon).toHaveAttribute("width", String(ICON_SETS.pixel.size));
@@ -96,9 +95,8 @@ test("the look is picked in tweaks and stays picked", async ({ page }) => {
 test("themes are picked from a dark and a light tab", async ({ page }) => {
   setLook("original");
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  await openTweaks(page, "look");
+  const tweaks = tweaksPanel(page);
   const themes = tweaks.getByRole("group", { name: "theme" });
   const theme = (name: string) => themes.getByRole("button", { name, exact: true });
   await expect(theme("gruvbox dark")).toHaveAttribute("aria-pressed", "true");
@@ -135,9 +133,8 @@ for (const look of ["original", "modern"]) {
     await expect(itemRow(page, second)).toBeVisible();
     const plain = await itemRow(page, first).boundingBox();
 
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await page.getByRole("button", { name: "tweaks", exact: true }).click();
-    const tweaks = page.getByRole("dialog", { name: "tweaks" });
+    await openTweaks(page, "look");
+    const tweaks = tweaksPanel(page);
     await tweaks.getByRole("button", { name: "grid", exact: true }).click();
     await expect(page.locator("[data-paper=grid]")).toBeVisible();
     await page.reload();
@@ -160,8 +157,7 @@ for (const look of ["original", "modern"]) {
     expect(paper.every(({ drawn }) => drawn)).toBe(true);
     expect(paper[1]?.gap).toBe(0);
 
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await page.getByRole("button", { name: "tweaks", exact: true }).click();
+    await openTweaks(page, "look");
     await tweaks.getByRole("button", { name: "none", exact: true }).click();
     await expect(page.locator("[data-paper=none]")).toBeVisible();
     expect((await itemRow(page, first).boundingBox())?.height).toBe(plain?.height);
@@ -174,33 +170,30 @@ test("someone with a removed theme gets gruvbox dark", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "gruvbox-dark-2");
 });
 
-test("a docked panel stands flat against the edge of the window, for either hand", async ({
+test("tweaks stands flat on the left and the other panels on the side of your hand", async ({
   page,
 }) => {
-  const openTweaks = async () => {
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await page.getByRole("button", { name: "tweaks", exact: true }).click();
-    const tweaks = page.getByRole("dialog", { name: "tweaks" });
-    await expect(tweaks).toBeVisible();
-    return tweaks;
+  const edges = async (panel: Locator) => {
+    const box = await panel.boundingBox();
+    return [box?.x, box?.y, (box?.x ?? 0) + (box?.width ?? 0), box?.height];
   };
-
   setLook("original");
   setHand("right");
   await page.goto("/");
   await createBucket(page, uniqueName("look"));
-  const edges = async (panel: Awaited<ReturnType<typeof openTweaks>>) => {
-    const box = await panel.boundingBox();
-    return [box?.x, box?.y, (box?.x ?? 0) + (box?.width ?? 0), box?.height];
-  };
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-  const rightHanded = await openTweaks();
-  await expect.poll(() => edges(rightHanded)).toEqual([width - 384, 0, width, height]);
 
-  setHand("left");
-  await page.reload();
-  const leftHanded = await openTweaks();
-  await expect.poll(() => edges(leftHanded)).toEqual([0, 0, 384, height]);
+  for (const hand of ["right", "left"]) {
+    setHand(hand);
+    await page.reload();
+    const tweaks = await openTweaks(page);
+    await expect.poll(() => edges(tweaks)).toEqual([0, 0, 336, height]);
+    const settings = await openSettings(page);
+    await expect(tweaks).toBeHidden();
+    await expect
+      .poll(() => edges(settings))
+      .toEqual(hand === "right" ? [width - 384, 0, width, height] : [0, 0, 384, height]);
+  }
 });
 
 test("pages before login keep the original look under any account look", async ({ page }) => {

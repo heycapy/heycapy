@@ -60,9 +60,6 @@ type UIStore = {
   highlightedItemId: ItemId | null;
   openItem: (bucketId: number | null, itemId: ItemId) => void;
   clearHighlight: (itemId: ItemId) => void;
-
-  joinOpen: boolean;
-  setJoinOpen: (open: boolean) => void;
 };
 
 export const useUIStore = create<UIStore>()(
@@ -124,9 +121,6 @@ export const useUIStore = create<UIStore>()(
       requestBucketSettings: (id) =>
         set({ settingsRequestedId: id, activeBucketId: id, todayOpen: false }),
       clearSettingsRequest: () => set({ settingsRequestedId: null }),
-
-      joinOpen: false,
-      setJoinOpen: (open) => set({ joinOpen: open }),
     }),
     {
       name: "heycapy-ui",

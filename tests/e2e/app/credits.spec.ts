@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import Database from "better-sqlite3";
 import { authState, specUserEmail } from "../helpers/auth";
 import { E2E_DATABASE_FILE } from "../helpers/env";
+import { openTweaks, tweaksPanel, goBack, pressRows } from "../helpers/settings";
 
 test.use({ storageState: authState("credits") });
 test.describe.configure({ mode: "serial" });
@@ -50,9 +51,7 @@ test("capy's chat shows the credits only when they run low, and says so when the
   await expect(page.getByText(/You're out of capy credits/).first()).toBeVisible();
 
   await page.getByRole("button", { name: "close chat" }).click();
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "ai", exact: true }).click();
+  await openTweaks(page, "capy", "ai");
   await expect(page.getByRole("status", { name: "capy's ai" })).toHaveText("out of capy credits");
   await expect(
     page.getByText(
@@ -65,9 +64,7 @@ test("heycapy ai or your own key, and a saved key stays for switching back", asy
   setBalance(50);
   const openAITab = async () => {
     await page.goto("/");
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await page.getByRole("button", { name: "tweaks" }).click();
-    await page.getByRole("button", { name: "ai", exact: true }).click();
+    await openTweaks(page, "capy", "ai");
   };
   const heycapy = page.getByRole("button", { name: "heycapy ai" });
   const ownKey = page.getByRole("button", { name: "your own key" });
@@ -108,9 +105,7 @@ test("each provider keeps its own key and model, and saved keys never come back"
   setBalance(50);
   const openAITab = async () => {
     await page.goto("/");
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await page.getByRole("button", { name: "tweaks" }).click();
-    await page.getByRole("button", { name: "ai", exact: true }).click();
+    await openTweaks(page, "capy", "ai");
   };
   const keyField = page.getByLabel("api key", { exact: true });
   const modelField = page.getByPlaceholder("gpt-4o");
@@ -173,9 +168,7 @@ test("picking heycapy ai describes it at once, not the saved key", async ({ page
   db.close();
 
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "ai", exact: true }).click();
+  await openTweaks(page, "capy", "ai");
   const status = page.getByRole("status", { name: "capy's ai" });
   await expect(status).toHaveText("your groq key · working");
   await expect(page.getByText(/last checked/)).toBeVisible();
@@ -193,29 +186,20 @@ test("tweaks has ai second and a credits tab with the balance and what buying lo
 }) => {
   setBalance(42);
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
+  await openTweaks(page);
 
-  const tabs = page.getByRole("dialog", { name: "tweaks" }).getByRole("button", {
-    name: /^(appearance|accessibility|ai|credits|notifications|personality|account)$/,
-  });
-  await expect(tabs).toHaveText([
-    "appearance",
-    "accessibility",
-    "ai",
-    "credits",
-    "notifications",
-    "personality",
-    "account",
-  ]);
+  const tweaks = tweaksPanel(page);
+  await pressRows(tweaks, "capy");
+  await expect(tweaks.locator("[data-page]")).toHaveText(["ai", "credits"]);
 
-  await page.getByRole("button", { name: "credits", exact: true }).click();
+  await pressRows(tweaks, "credits");
   await expect(page.getByRole("status", { name: "capy credits" })).toHaveText(
     "42capy credits left (never expire)"
   );
   await expect(page.getByText("buying credits isn't open yet.")).toBeVisible();
   await expect(page.getByText(/each message to capy uses 1 credit/)).toBeVisible();
 
-  await page.getByRole("button", { name: "ai", exact: true }).click();
-  await expect(page.getByText(/need more\? see the credits tab/)).toBeVisible();
+  await goBack(tweaks);
+  await pressRows(tweaks, "ai");
+  await expect(page.getByText(/need more\? see tweaks → capy → credits/)).toBeVisible();
 });

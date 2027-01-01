@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { WhatsNewDialog } from "@/components/layout/WhatsNewDialog";
+import { WhatsNew } from "@/components/layout/WhatsNew";
 
 // Real releases change every version, so the button is checked against made-up ones
 vi.mock("@/lib/whats-new/constants", () => ({
@@ -16,18 +16,11 @@ vi.mock("@/lib/whats-new/constants", () => ({
   ],
 }));
 
-vi.stubGlobal("matchMedia", (query: string) => ({
-  matches: false,
-  media: query,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-}));
-
 afterEach(cleanup);
 
 it("show me on a guide note opens the guide", async () => {
   const onShowGuide = vi.fn();
-  render(<WhatsNewDialog open onClose={vi.fn()} onShowGuide={onShowGuide} />);
+  render(<WhatsNew onShowGuide={onShowGuide} />);
 
   const buttons = screen.getAllByRole("button", { name: /show me/ });
   expect(buttons).toHaveLength(1);

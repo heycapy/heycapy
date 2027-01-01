@@ -50,7 +50,7 @@ export const NotificationRules = z.object({
   followsTweaks: z._default(z.array(z.enum(FOLLOWABLE_SETTINGS)), []),
 });
 
-// The defaults in tweaks → notifications. The starting values are what buckets had built in
+// The defaults in tweaks → reminders. The starting values are what buckets had built in
 export const NotificationDefaults = z.object({
   defaultReminders: z._default(ReminderOffsets, [0]),
   notifyAt: z._default(z.string(), ""),

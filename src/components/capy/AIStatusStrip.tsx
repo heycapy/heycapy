@@ -18,7 +18,9 @@ export function AIStatusStrip() {
       )}
     >
       {aiStatusLabel(status)}
-      {status.kind === "credits" ? " · see tweaks → credits" : problem && " · see tweaks → ai"}
+      {status.kind === "credits"
+        ? " · see tweaks → capy → credits"
+        : problem && " · see tweaks → capy → ai"}
     </p>
   );
 }

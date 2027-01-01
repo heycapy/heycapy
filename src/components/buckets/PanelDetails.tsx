@@ -2,7 +2,8 @@ import type { Dispatch, SetStateAction } from "react";
 import { DetailChip } from "./DetailChip";
 import { PanelDetailRow } from "./PanelDetailRow";
 import { buildDetails, type DetailEntry, type DetailsInput } from "./detailRegistry";
-import { PANEL_ROWS, type DetailPanelId } from "./constants";
+import { PANEL_ROWS } from "@/components/ui/constants";
+import type { DetailPanelId } from "./constants";
 
 type PanelDetailsProps = {
   input: DetailsInput;

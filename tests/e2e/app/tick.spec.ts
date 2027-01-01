@@ -9,7 +9,15 @@ import {
   uniqueName,
   openToday,
 } from "../helpers/buckets";
-import { field, openSettings, option, saveSettings, expectSelected } from "../helpers/settings";
+import {
+  field,
+  openSettings,
+  option,
+  saveSettings,
+  expectSelected,
+  openTweaks,
+  tweaksPanel,
+} from "../helpers/settings";
 import { enableWebhook, postItem } from "../helpers/webhook";
 import { touchSwipe } from "../helpers/touch";
 
@@ -121,15 +129,13 @@ test('ticking plays the picked sound, unticking and "off" stay quiet', async ({ 
   await expect(tick).not.toBeChecked();
   expect(await notes()).toBe(2);
 
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const tweaks = tweaksPanel(page);
   const sound = field(tweaks, "tick sound");
-  async function openTweaks() {
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await page.getByRole("button", { name: "tweaks", exact: true }).click();
-    await tweaks.getByRole("button", { name: "accessibility", exact: true }).click();
+  async function openPage() {
+    await openTweaks(page, "general");
   }
 
-  await openTweaks();
+  await openPage();
   await option(sound, "harp").click();
   await expect.poll(notes).toBe(6);
   await option(sound, "off").click();
@@ -140,7 +146,7 @@ test('ticking plays the picked sound, unticking and "off" stay quiet', async ({ 
   expect(await notes()).toBe(6);
 
   await page.reload();
-  await openTweaks();
+  await openPage();
   await expectSelected(option(sound, "off"));
   await option(sound, "chime").click();
   await expectSelected(option(sound, "chime"));

@@ -15,6 +15,7 @@ import {
   untilStill,
   openSearch,
 } from "../helpers/buckets";
+import { openTweaks, tweaksPanel, pressRows, openSettings } from "../helpers/settings";
 
 test.use({ storageState: authState("phone-bar"), hasTouch: true });
 
@@ -231,78 +232,69 @@ test("on a wide screen tweaks stands beside the list like the chat, and the list
   const title = uniqueName("a row to click while tweaks is open");
   await addItem(page, title);
 
-  await page.getByRole("button", { name: "your menu" }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks", exact: true });
+  await openTweaks(page);
+  const tweaks = tweaksPanel(page);
   await expect
     .poll(async () => {
       const box = await tweaks.boundingBox();
-      return [box?.y, box?.height, Math.round((box?.x ?? 0) + (box?.width ?? 0))];
+      return [box?.x, box?.y, box?.height];
     })
-    .toEqual([0, 900, 1440]);
-  const tweaksLeft = (await tweaks.boundingBox())?.x ?? 0;
+    .toEqual([0, 0, 900]);
+  const tweaksRight = (await tweaks.boundingBox())?.width ?? 0;
   const addBox = page.getByTestId("add-box");
-  const box = await addBox.boundingBox();
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(tweaksLeft);
+  await expect
+    .poll(async () => (await addBox.boundingBox())?.x ?? 0)
+    .toBeGreaterThanOrEqual(tweaksRight);
 
   await addItemButton(page).click();
   await newItemForm(page).locator("textarea").first().fill("half typed");
   await page.keyboard.press("Escape");
   await expect(newItemForm(page)).toBeHidden();
   await expect(tweaks).toBeVisible();
-  await tweaks.getByRole("button", { name: "notifications", exact: true }).click();
+  await pressRows(tweaks, "reminders");
   await page.keyboard.press("Escape");
   await expect(tweaks).toBeHidden();
 
-  await page.getByRole("button", { name: "your menu" }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  await openTweaks(page);
   await expect(tweaks).toBeVisible();
   await openEditForm(page, title);
   await expect(tweaks).toBeHidden();
 });
 
-test("one panel at the side at a time: the chat, tweaks, trash, what's new", async ({ page }) => {
+test("one panel at the side at a time: the chat, tweaks, bucket settings", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("One side"));
   const capy = page.getByRole("button", { name: "chat with capy" });
   const chatInput = page.getByPlaceholder("ask capy...");
-  const fromMenu = async (item: string | RegExp) => {
-    await page.getByRole("button", { name: "your menu" }).click();
-    await page.getByRole("button", { name: item, exact: typeof item === "string" }).click();
-  };
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
-  const trash = page.getByRole("dialog", { name: "trash" });
-  const whatsNew = page.getByRole("dialog", { name: "what's new" });
+  const tweaks = tweaksPanel(page);
 
   await capy.click();
   await expect(chatInput).toBeVisible();
-  await fromMenu("tweaks");
-  await expect(tweaks).toBeVisible();
+  await openTweaks(page);
   await expect(chatInput).toBeHidden();
 
-  await fromMenu("trash");
-  await expect(trash).toBeVisible();
+  const settings = await openSettings(page);
   await expect(tweaks).toBeHidden();
 
-  await fromMenu(/^what's new/);
-  await expect(whatsNew).toBeVisible();
-  await expect(trash).toBeHidden();
+  await openTweaks(page, "trash");
+  await expect(settings).toBeHidden();
   await expect(page.locator("[data-modal-panel]")).toHaveCount(1);
 
   await capy.click();
   await expect(chatInput).toBeVisible();
-  await expect(whatsNew).toBeHidden();
+  await expect(tweaks).toBeHidden();
+
+  await openTweaks(page);
+  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  await expect(tweaks).toBeHidden();
 });
 
 test("tweaks with unsaved changes asks before the chat takes its place", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Unsaved side"));
-  await page.getByRole("button", { name: "your menu" }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
-  await tweaks.getByRole("button", { name: "personality", exact: true }).click();
+  const tweaks = await openTweaks(page, "capy");
   await tweaks.getByRole("button", { name: "custom", exact: true }).click();
   await tweaks.getByPlaceholder("Describe the tone and style...").fill("talk like a pirate");
 

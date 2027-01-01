@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { CloseButton } from "./CloseButton";
+import { Icon } from "./Icon";
 import { useHand, useLookParts } from "@/components/looks/LookProvider";
 import { HAND } from "@/constants";
 import {
@@ -25,6 +26,8 @@ type ModalProps = {
   onClose: () => void;
   variant?: ModalVariant;
   layer?: ModalLayer;
+  // stays on the left whichever hand someone uses, next to the button that opens it
+  from?: "left";
   // false keeps the modal open on a tap outside it, so only its own buttons and Escape close it
   dismissOnOutside?: boolean;
   // only when the title shown isn't the name a screen reader should hear
@@ -46,6 +49,7 @@ export function Modal({
   onClose,
   variant = "dialog",
   layer = "base",
+  from,
   dismissOnOutside = true,
   label,
   className,
@@ -54,7 +58,8 @@ export function Modal({
 }: ModalProps) {
   const panel = MODAL_PANELS[variant];
   const side = variant === "side";
-  const slidesFromLeft = useHand() === HAND.left && (side || variant === "sheet");
+  const left = useHand() === HAND.left;
+  const slidesFromLeft = (side && from === "left") || (left && (side || variant === "sheet"));
   const panelStart = slidesFromLeft ? { ...panel.initial, x: "-100%" } : panel.initial;
   const z = MODAL_LAYERS[layer];
   // Radix only gives focus back to its own Trigger, and these open from our buttons
@@ -113,6 +118,7 @@ export function Modal({
                 exit={panelStart}
                 transition={panel.transition}
                 data-modal-panel
+                data-from={from}
                 // the drawer's holder covers the screen, so a tap on its empty part is a tap outside
                 onClick={
                   variant === "drawer"
@@ -146,13 +152,25 @@ type ModalHeaderProps = {
   context?: string;
   onClose: () => void;
   plain?: boolean;
+  onBack?: () => void;
 };
 
-export function ModalHeader({ title, context, onClose, plain }: ModalHeaderProps) {
+export function ModalHeader({ title, context, onClose, plain, onBack }: ModalHeaderProps) {
   const { panelHeader } = useLookParts();
   if (plain) {
     return (
       <div className={PANEL_HEADER}>
+        {onBack && (
+          <button
+            type="button"
+            aria-label="back"
+            data-panel-back
+            onClick={onBack}
+            className="text-muted-foreground hover:text-foreground focus-visible:outline-ring rounded-control -my-2 -mr-2.5 -ml-3.5 flex size-11 shrink-0 items-center justify-center"
+          >
+            <Icon name="chevron-left" />
+          </button>
+        )}
         <ModalTitle className="font-ui flex-1 text-xl font-semibold">
           {title}
           {context && <span className="text-muted-foreground text-sm font-normal"> {context}</span>}

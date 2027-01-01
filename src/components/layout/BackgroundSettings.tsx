@@ -3,7 +3,7 @@
 import { OptionGroup } from "@/components/ui/OptionGroup";
 import { useListBackground, usePreviewAppearance } from "@/components/looks/LookProvider";
 import { setListBackgroundAction } from "@/app/(app)/actions";
-import { HINT, LIST_BACKGROUND_OPTIONS } from "./settings-constants";
+import { GROUP_LABEL, HINT, LIST_BACKGROUND_OPTIONS } from "./settings-constants";
 import { useSaveSetting } from "./useSaveSetting";
 
 export function BackgroundSettings() {
@@ -13,7 +13,9 @@ export function BackgroundSettings() {
 
   return (
     <div className="flex flex-col gap-1.5">
+      <label className={GROUP_LABEL}>background</label>
       <OptionGroup
+        segmented
         options={LIST_BACKGROUND_OPTIONS}
         value={background}
         onChange={(value) =>

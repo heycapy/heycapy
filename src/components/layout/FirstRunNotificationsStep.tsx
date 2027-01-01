@@ -21,7 +21,7 @@ export function FirstRunNotificationsStep({
       </div>
       <PushSettings compact pending={false} onDevicesChange={onPushChange} />
       <p className={`${HINT} max-sm:hidden`}>
-        email, telegram and webhooks are in tweaks → notifications.
+        email, telegram and webhooks are in tweaks → reminders.
       </p>
       {!pushOn && (
         <TextButton variant="ghost" onClick={onSkip} className="self-start">

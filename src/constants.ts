@@ -52,7 +52,8 @@ export const AI_MAX_OUTPUT_TOKENS = 4096;
 export const AI_KEY_CHECK_TIMEOUT_MS = 15_000;
 export const AI_TIMEOUT_ERROR = "The AI provider didn't answer in time. Try again.";
 export const NO_AI_APP_ERROR = "no ai is set up yet. add your own key in the web app.";
-export const NO_AI_ERROR = "no ai is set up yet. add your own key or ollama url in tweaks → ai.";
+export const NO_AI_ERROR =
+  "no ai is set up yet. add your own key or ollama url in tweaks → capy → ai.";
 // model calls per answer so a runaway chain of tools can't cost many times its credit
 export const AGENT_MAX_ROUNDS = 5;
 // how long a delete asked for by capy waits for the user to say yes in a later message
@@ -83,7 +84,7 @@ export const CHECKOUT_STATUS_EXPIRED = "expired";
 // the balance is looked at again at these seconds while the webhook is on its way
 export const CHECKOUT_BALANCE_RECHECK_SECONDS = [0, 3, 6, 10, 15, 25];
 export const OUT_OF_CREDITS_BUY_ERROR =
-  "You're out of capy credits. Buy more in tweaks → credits, or add your own AI key to keep chatting.";
+  "You're out of capy credits. Buy more in tweaks → capy → credits, or add your own AI key to keep chatting.";
 export const CREDITS_PER_MESSAGE = 1;
 export const CREDITS_ADMIN_MAX_CHANGE = 100_000;
 export const CREDITS_NOTE_MAX_LENGTH = 200;
@@ -92,7 +93,7 @@ export const CREDITS_RECENT_DAYS = 30;
 
 export const CREDITS_LOW_LEFT = 10;
 export const OUT_OF_CREDITS_ERROR =
-  "You're out of capy credits. Add your own AI key in tweaks → ai to keep chatting.";
+  "You're out of capy credits. Add your own AI key in tweaks → capy → ai to keep chatting.";
 // The app never says where to buy more: Apple doesn't allow it
 export const OUT_OF_CREDITS_APP_ERROR = "you're out of capy credits";
 // Low once this part of what there was after the last top-up is left

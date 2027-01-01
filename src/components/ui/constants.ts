@@ -27,6 +27,13 @@ export const MODAL_PANELS = {
     animate: { x: 0 },
     transition: { duration: 0.18, ease: "easeOut" },
   },
+  // the left side panel where it has to lie over the list
+  menu: {
+    className: "side-dock fixed flex flex-col outline-none pt-[env(safe-area-inset-top)]",
+    initial: { x: "-100%" },
+    animate: { x: 0 },
+    transition: { duration: 0.2, ease: "easeOut" },
+  },
   drawer: {
     className: "pointer-events-none fixed inset-0 outline-none",
     initial: { opacity: 1 },
@@ -43,6 +50,11 @@ export const MODAL_PANELS = {
 
 export const PANEL_HEADER =
   "flex min-h-11 shrink-0 items-center justify-between gap-2 pt-5 pr-3.5 pb-1 pl-5.5";
+
+export const PANEL_ROWS =
+  "bg-foreground/6 rounded-panel divide-foreground/10 mb-3 flex flex-col divide-y px-3.5";
+export const PANEL_ROW =
+  "font-ui focus-visible:outline-ring flex min-h-12 w-full items-center gap-2.5 text-left text-sm";
 
 export const MENU_SURFACE =
   "bg-background border-border rounded-panel border-frame shadow-raised-sm p-(--menu-inset)";

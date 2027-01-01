@@ -18,6 +18,7 @@ import {
   untilStill,
 } from "./buckets";
 import { enableWebhook, postItem } from "./webhook";
+import { openTweaks, tweaksPanel } from "./settings";
 
 // Deadlines stay ahead of the real clock, so no reminder fires and puts "notified" on a row
 const NOW = new Date("2031-03-07T10:00:00Z");
@@ -156,10 +157,10 @@ export function screenshotTests(spec: string, look: Look) {
     await snap(page, "edit-item");
   });
 
-  test("avatar menu", async ({ page }) => {
+  test("a page in tweaks", async ({ page }) => {
     await openGroceries(page, THEMES[0]);
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await snap(page, "avatar-menu");
+    await openTweaks(page, "look");
+    await snap(page, "tweaks-look");
   });
 
   test("bucket settings", async ({ page }) => {
@@ -170,9 +171,8 @@ export function screenshotTests(spec: string, look: Look) {
 
   test("tweaks", async ({ page }) => {
     await openGroceries(page, THEMES[0]);
-    await page.getByRole("button", { name: "your menu", exact: true }).click();
-    await page.getByRole("button", { name: "tweaks", exact: true }).click();
-    await expect(page.getByRole("dialog", { name: "tweaks" })).toBeVisible();
+    await openTweaks(page);
+    await expect(tweaksPanel(page)).toBeVisible();
     await snap(page, "tweaks");
   });
 

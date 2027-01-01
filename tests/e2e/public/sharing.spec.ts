@@ -28,6 +28,7 @@ import {
   saveSettings,
   settingsDialog,
   switchTab,
+  openTweaks,
 } from "../helpers/settings";
 
 const bracket = (label: string) => new RegExp(`^\\[\\s*${label}\\s*\\]$`);
@@ -74,8 +75,7 @@ async function joinWithCode(page: Page, code: string, username?: string): Promis
     db.prepare("update users set username = ? where email = ?").run(username, email);
     db.close();
   }
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "join a bucket" }).click();
+  await openTweaks(page, "join a bucket");
   await page.getByRole("textbox", { name: "invite code" }).fill(code.toLowerCase());
   await page.getByRole("button", { name: bracket("join") }).click();
   return email;
@@ -203,8 +203,7 @@ async function deleteItem(page: Page, title: string) {
 }
 
 async function openTrash(page: Page): Promise<Locator> {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "trash", exact: true }).click();
+  await openTweaks(page, "trash");
   const sheet = page.getByRole("dialog", { name: "trash" });
   await expect(sheet.getByText("loading...")).not.toBeVisible();
   return sheet;
@@ -251,9 +250,7 @@ test("a shared trash: a member can restore, only the owner can delete forever", 
 });
 
 async function openAccountTab(page: Page) {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "account", exact: true }).click();
+  await openTweaks(page, "account");
 }
 
 test("an owner can't delete their account while they still share a bucket", async ({
@@ -674,8 +671,7 @@ test("people see each other's avatars next to their names, a generated one if ne
 
   await deleteFromMenu(page, title);
   await expect(itemRow(page, title)).toHaveCount(0);
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "trash", exact: true }).click();
+  await openTweaks(page, "trash");
   const trashed = page
     .getByRole("dialog", { name: "trash" })
     .getByRole("region", { name: "items" })

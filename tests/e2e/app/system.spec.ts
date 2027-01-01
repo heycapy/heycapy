@@ -3,14 +3,13 @@ import Database from "better-sqlite3";
 import { authState, specUserEmail } from "../helpers/auth";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { uniqueEmail, uniqueUsername } from "../helpers/login";
+import { openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("system") });
 
 test("the system tab shows the scheduler to admins", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "system", exact: true }).click();
+  await openTweaks(page, "system");
 
   await expect(page.getByRole("status").filter({ hasText: "✓ running" })).toBeVisible();
   await expect(page.getByText("recent errors", { exact: true })).toBeVisible();
@@ -18,9 +17,7 @@ test("the system tab shows the scheduler to admins", async ({ page }) => {
 
 test("admins give a user credits from the system tab", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "system", exact: true }).click();
+  await openTweaks(page, "system");
 
   await page.getByLabel("user email").fill(specUserEmail("system"));
   await page.getByRole("button", { name: "look up" }).click();
@@ -53,9 +50,7 @@ test("admins rename a user and give or take bonus username changes", async ({ pa
   db.close();
 
   await page.goto("/");
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks" }).click();
-  await page.getByRole("button", { name: "system", exact: true }).click();
+  await openTweaks(page, "system");
 
   await page.getByLabel("email to find a username").fill(email.toUpperCase());
   await page.getByRole("button", { name: "[ find ]", exact: true }).click();
