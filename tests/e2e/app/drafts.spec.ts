@@ -108,8 +108,8 @@ test("each bucket keeps its own draft, through a reload", async ({ page }) => {
 test("the form opens at the end of the list, and a click on the list folds it away", async ({
   page,
 }) => {
-  // Narrower than this has no room for the side panel, so the form is in the list
-  await page.setViewportSize({ width: 1100, height: 720 });
+  // A screen as narrow as a phone has no room for the side panel, so the form is in the list
+  await page.setViewportSize({ width: 700, height: 720 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Box"));
   const kept = uniqueName("cat wants a bigger box");
@@ -252,10 +252,10 @@ test("Shift+Enter in the form's title starts a new line, and it grows to 4 lines
   await expect(lines).toHaveText([`${first} …`]);
 });
 
-test("a click on the list only folds the open panel away, it doesn't open what's under it", async ({
+test("a click on the list only folds the open row away, it doesn't open what's under it", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.setViewportSize({ width: 700, height: 800 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Fold"));
   const first = uniqueName("cat's bowl");

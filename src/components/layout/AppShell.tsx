@@ -31,6 +31,7 @@ import { FocusExit } from "./FocusExit";
 import { CheatSheet } from "./CheatSheet";
 import { KeybindsProvider } from "@/components/providers/KeybindsProvider";
 import type { StoredKeybinds } from "@/lib/keybinds/schema";
+import { useItemPanel } from "@/components/buckets/useItemPanel";
 import { useChatDocked } from "@/components/capy/useChatDocked";
 import { cn } from "@/lib/utils";
 import type { ChannelFailure } from "@/lib/notifications/failures";
@@ -104,7 +105,11 @@ export function AppShell({
   const setChatState = useLayoutStore((s) => s.setChatState);
   const { canDock, docked: chatDocked } = useChatDocked();
   const focusMode = useUIStore((s) => s.focusMode);
-  const sideColumn = !focusMode && (chatDocked || (canDock && sidePanel !== null));
+  const itemPanel = useItemPanel();
+  // The item panel moves the list over at any width, so the row being changed stays in sight
+  const sideColumn =
+    (itemPanel && sidePanel === "item") ||
+    (!focusMode && (chatDocked || (canDock && sidePanel !== null)));
 
   useEffect(() => {
     if (focusMode) setChatState("closed");

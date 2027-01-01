@@ -90,7 +90,7 @@ test("left-handed moves the tick box and the add button to the other side and st
 test("left-handed keeps the tick box on its side while an item is edited or added", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.setViewportSize({ width: 700, height: 800 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Hand edit"));
   const title = uniqueName("pay rent");

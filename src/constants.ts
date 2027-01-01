@@ -320,6 +320,7 @@ export const FEEDBACK_LIMIT_SITE_TOTAL = 30;
 export const MOBILE_MEDIA_QUERY = "(max-width: 639px)";
 export const BOTTOM_BAR_MEDIA_QUERY = "(max-width: 767px)";
 export const SIDE_DOCK_MEDIA_QUERY = "(min-width: 1280px)";
+export const ITEM_PANEL_MEDIA_QUERY = "(min-width: 768px)";
 export const SHEET_CLOSE_DRAG_PX = 100;
 export const KEYBOARD_MIN_PX = 80;
 export const SHEET_CLOSE_DRAG_VELOCITY = 500;

@@ -71,7 +71,7 @@ test.describe("items", () => {
   });
 
   test("an item opens in place on click", async ({ page }) => {
-    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.setViewportSize({ width: 700, height: 800 });
     const title = uniqueName("buy oat milk");
     await addItem(page, title);
     await openEditForm(page, title);

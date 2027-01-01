@@ -11,10 +11,10 @@ import {
   uniqueName,
 } from "../helpers/buckets";
 
-// Wider than this and an item opens in the side panel instead (item-panel.spec.ts)
+// Only as narrow as a phone does an item open in the list; wider, it is the side panel (item-panel.spec.ts)
 test.use({
   storageState: authState("inline-edit"),
-  viewport: { width: 1200, height: 720 },
+  viewport: { width: 700, height: 720 },
 });
 
 const editor = (page: Page) => page.getByRole("group", { name: "edit item" });

@@ -229,6 +229,20 @@ test("today uses the panel too, search opens an item inside itself", async ({ pa
   await expect(panel(page)).toBeHidden();
 });
 
+test("in a narrower window the list moves over, so the panel covers no row", async ({ page }) => {
+  const name = uniqueName("a row that has to stay readable beside the panel");
+  await start(page, [name]);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await itemRow(page, name).click();
+  const dialog = page.getByRole("dialog", { name: "edit item" });
+  await expect
+    .poll(async () => {
+      const [row, edge] = [await itemRow(page, name).boundingBox(), await dialog.boundingBox()];
+      return (edge?.x ?? 0) - ((row?.x ?? 0) + (row?.width ?? 0));
+    })
+    .toBeGreaterThanOrEqual(0);
+});
+
 test("making the window smaller saves what was typed, and items then open in the list", async ({
   page,
 }) => {
@@ -236,7 +250,7 @@ test("making the window smaller saves what was typed, and items then open in the
   await start(page, [name]);
   await itemRow(page, name).click();
   await title(page).fill(`${name} typed`);
-  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.setViewportSize({ width: 700, height: 800 });
   await expect(panel(page)).toBeHidden();
   await expect(shownIn(page, `${name} typed`)).toBeVisible();
   await itemRow(page, `${name} typed`).click();

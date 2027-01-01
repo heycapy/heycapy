@@ -1,10 +1,7 @@
-import { SIDE_DOCK_MEDIA_QUERY } from "@/constants";
+import { ITEM_PANEL_MEDIA_QUERY } from "@/constants";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { useUIStore } from "@/store/ui";
 
-// Items open beside the list where there is room for both, and in the list everywhere else
+// Items open beside the list on anything wider than a phone, and in the list on one
 export function useItemPanel(): boolean {
-  const docked = useMediaQuery(SIDE_DOCK_MEDIA_QUERY);
-  const focusMode = useUIStore((s) => s.focusMode);
-  return docked && !focusMode;
+  return useMediaQuery(ITEM_PANEL_MEDIA_QUERY);
 }
