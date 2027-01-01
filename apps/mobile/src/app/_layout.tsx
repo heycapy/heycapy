@@ -4,7 +4,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SessionProvider, useSession } from "@/auth/SessionProvider";
 import { LookProvider } from "@/looks/LookProvider";
 import { FONT_FILES } from "@/theme/fonts";
-import { ThemeProvider, useColors } from "@/theme/ThemeProvider";
+import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 
 export default function RootLayout() {
   return (
@@ -21,7 +21,7 @@ export default function RootLayout() {
 }
 
 function Screens() {
-  const colors = useColors();
+  const { colors, scheme } = useTheme().theme;
   const { session } = useSession();
   const [fontsLoaded, fontsFailed] = useFonts(FONT_FILES);
   // The launch screen stays up until there are screens to show. If the fonts can't load, the app
@@ -32,6 +32,8 @@ function Screens() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
+        // Or the clock turns to the phone's light or dark when a message closes
+        statusBarStyle: scheme === "dark" ? "light" : "dark",
       }}
     >
       <Stack.Protected guard={session !== null}>
