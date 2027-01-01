@@ -13,7 +13,7 @@ import type { FieldEditor } from "./useFieldEditor";
 type FieldsPageProps = { editor: FieldEditor; owned: boolean };
 
 export function FieldsPage({ editor, owned }: FieldsPageProps) {
-  const { fields, removed } = editor;
+  const { fields, removed, saved } = editor;
   const { order, onMove, onDrop } = useArranging(
     fields.map(({ key }) => key),
     async (keys) => editor.move(keys)
@@ -71,8 +71,16 @@ export function FieldsPage({ editor, owned }: FieldsPageProps) {
       {owned && (
         <View style={styles.foot}>
           <TextButton label="add a field" onPress={editor.add} />
+          {saved !== undefined && (
+            <View accessibilityLiveRegion="polite" style={styles.said}>
+              <Icon name="check" color="primarySoftForeground" size={16} />
+              <Text size="small" color="mutedForeground" numberOfLines={1} style={styles.saved}>
+                {saved}
+              </Text>
+            </View>
+          )}
           {removed !== undefined && (
-            <View accessibilityLiveRegion="polite" style={styles.removed}>
+            <View accessibilityLiveRegion="polite" style={styles.said}>
               <Text size="small" color="mutedForeground">
                 field removed
               </Text>
@@ -88,7 +96,8 @@ export function FieldsPage({ editor, owned }: FieldsPageProps) {
 const styles = StyleSheet.create({
   list: { flexGrow: 0, flexShrink: 1 },
   foot: { flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 8 },
-  removed: {
+  saved: { flexShrink: 1 },
+  said: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",

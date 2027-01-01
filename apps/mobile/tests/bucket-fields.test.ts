@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
 import { FIELD_NAME_TAKEN, NO_CHOICES_YET } from "@/bucket-settings/constants";
-import { draftOf, fieldsWith, isChanged, NEW_FIELD } from "@/bucket-settings/field-draft";
+import {
+  draftOf,
+  fieldsWith,
+  isChanged,
+  NEW_FIELD,
+  savedText,
+} from "@/bucket-settings/field-draft";
 
 const amount: FieldDef = {
   key: "amount",
@@ -83,4 +89,10 @@ describe("adding a field", () => {
     expect(isChanged(FIELDS, { ...NEW_FIELD, type: "select" })).toBe(false);
     expect(isChanged(FIELDS, { ...NEW_FIELD, name: "note" })).toBe(true);
   });
+});
+
+it("says what was saved", () => {
+  expect(savedText(FIELDS, { ...NEW_FIELD, name: " note " })).toBe("“note” added");
+  expect(savedText(FIELDS, { ...draftOf(plan), name: "tier" })).toBe("“tier” saved");
+  expect(savedText(FIELDS, { ...draftOf(plan), name: "", inList: true })).toBe("“plan” saved");
 });

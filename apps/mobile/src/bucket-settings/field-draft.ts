@@ -81,3 +81,8 @@ export function isChanged(fields: FieldDef[], draft: FieldDraft): boolean {
   const was = fields.find(({ key }) => key === draft.key);
   return was !== undefined && asText(draftOf(was)) !== asText(draft);
 }
+
+export function savedText(fields: FieldDef[], draft: FieldDraft): string {
+  const name = draft.name.trim() || fields.find(({ key }) => key === draft.key)?.label;
+  return `“${name}” ${draft.key === undefined ? "added" : "saved"}`;
+}

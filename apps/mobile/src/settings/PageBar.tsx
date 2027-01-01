@@ -9,9 +9,11 @@ type PageBarProps = {
   from?: string;
   onBack: () => void;
   onClose: () => void;
+  // For a page whose button does something else than close
+  action?: string;
 };
 
-export function PageBar({ from, onBack, onClose }: PageBarProps) {
+export function PageBar({ from, onBack, onClose, action = "done" }: PageBarProps) {
   return (
     <View style={styles.bar}>
       {from !== undefined && (
@@ -28,7 +30,7 @@ export function PageBar({ from, onBack, onClose }: PageBarProps) {
         </Pressable>
       )}
       <View style={styles.done}>
-        <TextButton label="done" onPress={onClose} />
+        <TextButton label={action} onPress={onClose} />
       </View>
     </View>
   );

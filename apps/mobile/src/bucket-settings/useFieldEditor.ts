@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { FieldDef } from "@heycapy/core/rules/schemas";
-import { draftOf, fieldsWith, isChanged, NEW_FIELD, type FieldDraft } from "./field-draft";
+import {
+  draftOf,
+  fieldsWith,
+  isChanged,
+  NEW_FIELD,
+  savedText,
+  type FieldDraft,
+} from "./field-draft";
+import { NO_FIELD_NAME } from "./constants";
 
 type Removed = { field: FieldDef; place: number };
 
@@ -9,11 +17,13 @@ export function useFieldEditor(fields: FieldDef[], onChange: (fields: FieldDef[]
   const [draft, setDraft] = useState<FieldDraft>();
   const [error, setError] = useState<string>();
   const [removed, setRemoved] = useState<Removed>();
+  const [saved, setSaved] = useState<string>();
 
   function open(next: FieldDraft | undefined) {
     setDraft(next);
     setError(undefined);
     setRemoved(undefined);
+    setSaved(undefined);
   }
 
   // What is wrong, if it can't be left like this
@@ -22,6 +32,18 @@ export function useFieldEditor(fields: FieldDef[], onChange: (fields: FieldDef[]
     const next = fieldsWith(fields, draft);
     if (!next.ok) return next.error;
     onChange(next.fields);
+  }
+
+  function leave(pressedSave = false) {
+    const said = draft && (pressedSave || isChanged(fields, draft));
+    const message = said ? savedText(fields, draft) : undefined;
+    const problem = save();
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    open(undefined);
+    setSaved(message);
   }
 
   // The panel can also be swiped away
@@ -36,18 +58,18 @@ export function useFieldEditor(fields: FieldDef[], onChange: (fields: FieldDef[]
     draft,
     error,
     removed: removed?.field.label,
+    saved,
     add: () => open(NEW_FIELD),
     edit: (field: FieldDef) => open(draftOf(field)),
     set(patch: Partial<FieldDraft>) {
       setDraft((before) => before && { ...before, ...patch });
       setError(undefined);
     },
-    // Says whether it could be left
-    leave(): boolean {
-      const problem = save();
-      if (problem) setError(problem);
-      else open(undefined);
-      return !problem;
+    leave: () => leave(),
+    // Unlike leaving, which drops a new field without a name
+    finish() {
+      if (draft?.key === undefined && draft?.name.trim() === "") setError(NO_FIELD_NAME);
+      else leave(true);
     },
     remove() {
       const place = fields.findIndex(({ key }) => key === draft?.key);
@@ -64,6 +86,7 @@ export function useFieldEditor(fields: FieldDef[], onChange: (fields: FieldDef[]
     },
     move(keys: string[]) {
       setRemoved(undefined);
+      setSaved(undefined);
       onChange([...fields].sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key)));
     },
   };

@@ -106,9 +106,8 @@ export function BucketSettings({
       <PageBar
         from={draft ? "fields" : advanced ? "advanced" : page && bucket.name}
         onBack={back}
-        onClose={() => {
-          if (leave()) onClose();
-        }}
+        onClose={draft ? () => editor.finish() : onClose}
+        action={draft && (draft.key === undefined ? "add" : "save")}
       />
       {page === "fields" && !draft ? (
         // Its rows scroll by themselves, to be dragged further than fits

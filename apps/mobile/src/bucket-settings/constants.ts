@@ -56,6 +56,7 @@ export const FIELD_TYPE_NAMES: Record<FieldType, string> = {
 };
 export const NO_FIELDS =
   "items here have a title and a date. a field adds more, like an amount or a link.";
+export const NO_FIELD_NAME = "give it a name first";
 export const FIELD_NAME_TAKEN = "another field has this name";
 export const NO_CHOICES_YET = "add at least one choice";
 
