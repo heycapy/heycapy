@@ -11,6 +11,8 @@ type EditorExitOptions = {
   canSave?: () => boolean;
   onSave: () => void;
   saveOnOutsideTap: boolean;
+  // In the side panel the list beside it stays in use, and there is no row to fold away
+  inPanel?: boolean;
   onExit: (focusRow: boolean) => void;
 };
 
@@ -21,6 +23,7 @@ export function useEditorExit({
   canSave,
   onSave,
   saveOnOutsideTap,
+  inPanel = false,
   onExit,
 }: EditorExitOptions) {
   const [closing, setClosing] = useState(false);
@@ -28,10 +31,11 @@ export function useEditorExit({
   const closedRef = useRef(false);
   const refocusRef = useRef(false);
 
-  function finish(save: boolean, refocus: boolean) {
-    if (closedRef.current) return;
+  // False when the editor has to stay open
+  function finish(save: boolean, refocus: boolean): boolean {
+    if (closedRef.current) return true;
     if (save) {
-      if (canSave && !canSave()) return;
+      if (canSave && !canSave()) return false;
       const missing = firstMissingRequired(fields, draftRef.current.properties);
       if (missing) {
         setAttempted(true);
@@ -40,16 +44,18 @@ export function useEditorExit({
             ?.querySelector(`[data-field-key="${missing.key}"]`)
             ?.scrollIntoView({ block: "nearest", behavior: smoothScroll() })
         );
-        return;
+        return false;
       }
       onSave();
     }
     closedRef.current = true;
     refocusRef.current = refocus;
-    setClosing(true);
+    if (inPanel) onExit(refocus);
+    else setClosing(true);
+    return true;
   }
 
-  useOutsideTap(rootRef, () => finish(saveOnOutsideTap, false), !closing);
+  useOutsideTap(rootRef, () => finish(saveOnOutsideTap, false), !closing && !inPanel);
 
   // A button that goes away when pressed (a reminder's ×) takes the focus with it, and Escape and
   // Ctrl+Enter only reach the row from inside it

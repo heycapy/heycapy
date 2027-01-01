@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { ItemRow } from "@/components/buckets/ItemRow";
 import { CrossBucketEditor } from "./CrossBucketEditor";
+import { ItemPanel } from "@/components/buckets/ItemPanel";
+import { useItemPanel } from "@/components/buckets/useItemPanel";
 import { useOpenItem } from "@/components/buckets/useOpenItem";
 import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import { itemAssignee } from "@/components/buckets/assignee";
@@ -48,7 +50,10 @@ export function CrossBucketList({
   dueTimeOnly = false,
 }: CrossBucketListProps) {
   const [menu, setMenu] = useState<{ item: Item; at: MenuAt } | null>(null);
-  const { openId, focus, open, close } = useOpenItem();
+  // Search is itself above the page, so what it finds opens inside it
+  const inPanel = useItemPanel() && !boxed;
+  const { openId, focus, open, close } = useOpenItem(inPanel);
+  const openInList = !inPanel && openId !== null;
   const offline = useUIStore((s) => s.offline);
   const framed = useLookParts().listFrame === "framed";
   const statuses = DEFAULT_BUCKET_STATUSES;
@@ -87,33 +92,43 @@ export function CrossBucketList({
 
   const menuItem: ListItem | undefined = menu?.item;
 
+  function editor(item: Item) {
+    const bucket = bucketOf(item);
+    return (
+      bucket && (
+        <CrossBucketEditor
+          key={item.id}
+          item={item}
+          focus={focus}
+          bucket={bucket}
+          color={bucketColor(bucket.index)}
+          inPanel={inPanel}
+          onCommit={(patch) => onPatch(item, patch)}
+          onExit={(focusRow) => close(item.id, focusRow)}
+        />
+      )
+    );
+  }
+
+  const panelItem = inPanel
+    ? sections.flatMap((section) => section.items).find((item) => item.id === openId)
+    : undefined;
+
   function row(item: Item) {
     const bucket = bucketOf(item);
     const readonly = bucket?.readonly === true || offline;
     const color = bucket && bucketColor(bucket.index);
     const assignees = data?.assignees[item.id];
-    if (bucket && openId === item.id) {
-      return (
-        <div key={item.id}>
-          <CrossBucketEditor
-            item={item}
-            focus={focus}
-            bucket={bucket}
-            color={color ?? ""}
-            onCommit={(patch) => onPatch(item, patch)}
-            onExit={(focusRow) => close(item.id, focusRow)}
-          />
-        </div>
-      );
-    }
+    if (openInList && bucket && openId === item.id) return <div key={item.id}>{editor(item)}</div>;
     return (
-      <PressableRow key={item.id} dimmed={openId !== null} onMenu={(at) => setMenu({ item, at })}>
+      <PressableRow key={item.id} dimmed={openInList} onMenu={(at) => setMenu({ item, at })}>
         <ItemRow
           item={item}
           statuses={statuses}
           fields={bucket ? parseFields(bucket.fieldSchema) : []}
           menuOpen={menu?.item.id === item.id}
-          onEditStart={readonly || openId !== null ? undefined : (at) => open(item.id, at)}
+          opened={inPanel && openId === item.id}
+          onEditStart={readonly || openInList ? undefined : (at) => open(item.id, at)}
           onStatusChange={readonly ? undefined : (status) => changeStatus(item, status)}
           reminderBadge={data?.reminderBadges[item.id]}
           assignees={assignees?.map(itemAssignee)}
@@ -165,6 +180,14 @@ export function CrossBucketList({
         ))
       )}
       <PaperRest />
+      {inPanel && (
+        <ItemPanel
+          itemId={panelItem?.id ?? null}
+          bucketName={(panelItem && bucketOf(panelItem)?.name) ?? ""}
+        >
+          {panelItem && editor(panelItem)}
+        </ItemPanel>
+      )}
       {menu && (
         <ItemMenu
           item={menu.item}

@@ -183,10 +183,13 @@ test("on a wide screen the chat stands beside the list, which moves over for it"
   await expect(panel.getByRole("button", { name: "Collapse" })).toHaveCount(0);
 
   await openEditForm(page, title);
-  await expect(editForm(page)).toBeVisible();
+  await expect(input).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(editForm(page)).toBeHidden();
 
+  await page.keyboard.press("Control+;");
+  await page.keyboard.press("c");
+  await expect(input).toBeFocused();
   await page.keyboard.press("Control+;");
   await page.keyboard.press("c");
   await expect(input).toBeHidden();
@@ -230,7 +233,7 @@ test("on a wide screen tweaks stands beside the list like the chat, and the list
 
   await page.getByRole("button", { name: "your menu" }).click();
   await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  const tweaks = page.getByRole("dialog", { name: "tweaks" });
+  const tweaks = page.getByRole("dialog", { name: "tweaks", exact: true });
   await expect
     .poll(async () => {
       const box = await tweaks.boundingBox();
@@ -246,14 +249,15 @@ test("on a wide screen tweaks stands beside the list like the chat, and the list
   await newItemForm(page).locator("textarea").first().fill("half typed");
   await page.keyboard.press("Escape");
   await expect(newItemForm(page)).toBeHidden();
-  await openEditForm(page, title);
-  await expect(editForm(page)).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(editForm(page)).toBeHidden();
   await expect(tweaks).toBeVisible();
-
   await tweaks.getByRole("button", { name: "notifications", exact: true }).click();
   await page.keyboard.press("Escape");
+  await expect(tweaks).toBeHidden();
+
+  await page.getByRole("button", { name: "your menu" }).click();
+  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  await expect(tweaks).toBeVisible();
+  await openEditForm(page, title);
   await expect(tweaks).toBeHidden();
 });
 

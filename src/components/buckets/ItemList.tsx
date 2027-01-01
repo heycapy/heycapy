@@ -10,6 +10,8 @@ import { ItemMenu, type MenuAt } from "./ItemMenu";
 import { InlineItemEditor } from "./InlineItemEditor";
 import { EMPTY, type OpenFocus } from "./constants";
 import { cn } from "@/lib/utils";
+import { ItemPanel } from "./ItemPanel";
+import { useItemPanel } from "./useItemPanel";
 import { useOpenItem } from "./useOpenItem";
 import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import type { ListItem, ReminderBadge } from "@/lib/reminders/status";
@@ -37,6 +39,7 @@ type ItemListProps = {
   fields: FieldDef[];
   color: string;
   bucketId: number;
+  bucketName: string;
   bucketReminders: number[];
   notifyAt: string;
   reminderBadges: Record<ItemId, ReminderBadge>;
@@ -63,6 +66,7 @@ export function ItemList({
   fields,
   color,
   bucketId,
+  bucketName,
   bucketReminders,
   notifyAt,
   reminderBadges,
@@ -76,7 +80,9 @@ export function ItemList({
   onDelete,
 }: ItemListProps) {
   const [menu, setMenu] = useState<{ item: Item; at: MenuAt } | null>(null);
-  const { openId, focus, open, close } = useOpenItem();
+  const inPanel = useItemPanel();
+  const { openId, focus, open, close } = useOpenItem(inPanel);
+  const openInList = !inPanel && openId !== null;
 
   if (loading || items.length === 0) {
     if (adding && !loading) return null;
@@ -120,7 +126,8 @@ export function ItemList({
     statuses,
     fields,
     menuOpen: menu?.item.id === item.id,
-    onEditStart: readonly || openId !== null ? undefined : (at: OpenFocus) => open(item.id, at),
+    opened: inPanel && openId === item.id,
+    onEditStart: readonly || openInList ? undefined : (at: OpenFocus) => open(item.id, at),
     onStatusChange: readonly ? undefined : (s: string) => onStatusChange(item, s),
     reminderBadge: reminderBadges[item.id],
     assignees: assigneesOf(item),
@@ -134,6 +141,8 @@ export function ItemList({
   const editorFor = (item: Item) =>
     openId === item.id ? (
       <InlineItemEditor
+        key={item.id}
+        inPanel={inPanel}
         item={item}
         focus={focus}
         color={color}
@@ -143,11 +152,18 @@ export function ItemList({
         fields={fields}
         bucketReminders={bucketReminders}
         notifyAt={notifyAt}
-        draggable={draggable}
+        draggable={draggable && !inPanel}
         onCommit={(patch) => onPatch(item, patch)}
         onExit={(focusRow) => close(item.id, focusRow)}
       />
     ) : undefined;
+
+  const panelItem = inPanel ? items.find((item) => item.id === openId) : undefined;
+  const panel = inPanel && (
+    <ItemPanel itemId={panelItem?.id ?? null} bucketName={bucketName}>
+      {panelItem && editorFor(panelItem)}
+    </ItemPanel>
+  );
 
   const menuItem: ListItem | undefined = menu?.item;
   const menuElement = menu && (
@@ -169,47 +185,43 @@ export function ItemList({
     />
   );
 
-  if (draggable) {
-    return (
-      <>
-        <Reorder.Group
-          axis="y"
-          values={items}
-          onReorder={onReorder}
-          data-item-list
-          className="m-0 list-none p-0"
-        >
-          {items.map((item) => (
-            <DraggableItem
-              key={item.id}
-              {...rowProps(item)}
-              dimmed={openId !== null}
-              editor={editorFor(item)}
-              orderedItemsRef={orderedItemsRef}
-            />
-          ))}
-        </Reorder.Group>
-        {menuElement}
-      </>
-    );
-  }
-
-  return (
+  const rows = draggable ? (
+    <Reorder.Group
+      axis="y"
+      values={items}
+      onReorder={onReorder}
+      data-item-list
+      className="m-0 list-none p-0"
+    >
+      {items.map((item) => (
+        <DraggableItem
+          key={item.id}
+          {...rowProps(item)}
+          dimmed={openInList}
+          editor={inPanel ? undefined : editorFor(item)}
+          orderedItemsRef={orderedItemsRef}
+        />
+      ))}
+    </Reorder.Group>
+  ) : (
     <div data-item-list>
       {items.map((item) =>
-        openId === item.id ? (
+        openInList && openId === item.id ? (
           <div key={item.id}>{editorFor(item)}</div>
         ) : (
-          <PressableRow
-            key={item.id}
-            dimmed={openId !== null}
-            onMenu={(at) => setMenu({ item, at })}
-          >
+          <PressableRow key={item.id} dimmed={openInList} onMenu={(at) => setMenu({ item, at })}>
             <ItemRow {...rowProps(item)} />
           </PressableRow>
         )
       )}
-      {menuElement}
     </div>
+  );
+
+  return (
+    <>
+      {rows}
+      {menuElement}
+      {panel}
+    </>
   );
 }

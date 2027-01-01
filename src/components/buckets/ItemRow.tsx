@@ -39,6 +39,8 @@ type ItemRowProps = {
   fields?: FieldDef[];
   dragControls?: DragControls;
   menuOpen?: boolean;
+  // Open in the side panel
+  opened?: boolean;
   onEditStart?: (focus: OpenFocus) => void;
   onStatusChange?: (status: string) => Promise<boolean>;
   reminderBadge?: ReminderBadge;
@@ -104,6 +106,7 @@ export function ItemRow({
   fields,
   dragControls,
   menuOpen,
+  opened = false,
   onEditStart,
   onStatusChange,
   reminderBadge,
@@ -210,6 +213,7 @@ export function ItemRow({
         "group/row hand-left:flex-row-reverse flex items-stretch gap-0 px-3 [transition:background-color_1s,opacity_300ms]",
         justAdded && "bg-primary/8",
         highlighted && "bg-primary/15",
+        opened && "bg-muted/50",
         menuOpen && "bg-card [transition:opacity_300ms]",
         (isCompleted || isMissed) && "opacity-45"
       )}
@@ -232,6 +236,7 @@ export function ItemRow({
 
       <button
         data-item-title
+        aria-current={opened || undefined}
         onClick={(e) =>
           onEditStart?.(
             e.target instanceof Element && e.target.closest("[data-item-notes]") ? "notes" : "title"

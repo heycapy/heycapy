@@ -9,6 +9,8 @@ import type { ListItem } from "@/lib/reminders/status";
 import { deadlineValue } from "@heycapy/core/time/editor";
 import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { cn } from "@/lib/utils";
+import { useLayoutStore } from "@/store/layout";
+import { adoptChanges } from "./adopt-changes";
 import { InlineEditorLayout } from "./InlineEditorLayout";
 import { TickBox } from "./TickBox";
 import type { OpenFocus } from "./constants";
@@ -27,6 +29,7 @@ type InlineItemEditorProps = {
   bucketReminders: number[];
   notifyAt: string;
   draggable: boolean;
+  inPanel?: boolean;
   onCommit: (patch: ItemPatch) => void;
   onExit: (focusRow: boolean) => void;
 };
@@ -56,6 +59,7 @@ export function InlineItemEditor({
   bucketReminders,
   notifyAt,
   draggable,
+  inPanel = false,
   onCommit,
   onExit,
 }: InlineItemEditorProps) {
@@ -79,6 +83,7 @@ export function InlineItemEditor({
     fields,
     onSave: flush,
     saveOnOutsideTap: true,
+    inPanel,
     onExit,
   });
 
@@ -98,6 +103,30 @@ export function InlineItemEditor({
       flushFromEffect();
     };
   }, []);
+
+  // In the panel its row stays in use, so it can be ticked or moved meanwhile
+  const adoptFromRow = useEffectEvent((fresh: InlineDraft) => {
+    const adopted = adoptChanges(savedRef.current, draftRef.current, fresh);
+    savedRef.current = fresh;
+    if (adopted) state.update(adopted);
+  });
+
+  useEffect(() => {
+    if (inPanel) adoptFromRow(startingDraft(item));
+  }, [inPanel, item]);
+
+  const saveAndLeave = useEffectEvent(() => exit.finish(true, false));
+
+  useEffect(() => {
+    if (!inPanel) return;
+    const guard = () => saveAndLeave();
+    const { setLeaveGuard } = useLayoutStore.getState();
+    setLeaveGuard(guard);
+    return () => {
+      // The panel opened in its place may have set its own by now
+      if (useLayoutStore.getState().leaveGuard === guard) setLeaveGuard(null);
+    };
+  }, [inPanel]);
 
   return (
     <InlineEditorLayout
@@ -120,6 +149,7 @@ export function InlineItemEditor({
       fields={fields}
       bucketReminders={bucketReminders}
       draggable={draggable}
+      inPanel={inPanel}
       onEnter={() => exit.finish(true, true)}
     />
   );

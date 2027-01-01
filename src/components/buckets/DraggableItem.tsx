@@ -18,6 +18,7 @@ type DraggableItemProps = {
   dimmed?: boolean;
   editor?: ReactNode;
   menuOpen?: boolean;
+  opened?: boolean;
   onEditStart?: (focus: OpenFocus) => void;
   onStatusChange?: (status: string) => Promise<boolean>;
   onMenu: (at: MenuAt) => void;
@@ -37,6 +38,7 @@ export function DraggableItem({
   dimmed,
   editor,
   menuOpen,
+  opened,
   onEditStart,
   onStatusChange,
   onMenu,
@@ -70,6 +72,7 @@ export function DraggableItem({
             fields={fields}
             dragControls={controls}
             menuOpen={menuOpen}
+            opened={opened}
             onEditStart={onEditStart}
             onStatusChange={onStatusChange}
             reminderBadge={reminderBadge}

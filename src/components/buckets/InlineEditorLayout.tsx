@@ -46,6 +46,7 @@ type InlineEditorLayoutProps = {
   fields: FieldDef[];
   bucketReminders: number[];
   draggable: boolean;
+  inPanel?: boolean;
   onEnter: () => void;
 };
 
@@ -66,6 +67,7 @@ export function InlineEditorLayout({
   fields,
   bucketReminders,
   draggable,
+  inPanel = false,
   onEnter,
 }: InlineEditorLayoutProps) {
   const roundTick = useLookParts().tickBox === "round";
@@ -75,9 +77,10 @@ export function InlineEditorLayout({
   const editorClosed = useLayoutStore((s) => s.editorClosed);
 
   useEffect(() => {
+    if (inPanel) return;
     editorOpened();
     return editorClosed;
-  }, [editorOpened, editorClosed]);
+  }, [inPanel, editorOpened, editorClosed]);
 
   const choice: AssigneeChoice = {
     bucketId,
@@ -166,7 +169,10 @@ export function InlineEditorLayout({
         if (!picker.onKeyDown(e)) exit.onKeyDown(e);
       }}
       onClick={() => requestAnimationFrame(exit.keepFocus)}
-      className="bg-muted/20 hand-left:flex-row-reverse flex items-stretch gap-0 px-3 outline-none"
+      className={cn(
+        "hand-left:flex-row-reverse flex items-stretch gap-0 px-3 outline-none",
+        !inPanel && "bg-muted/20"
+      )}
     >
       {draggable && (
         <IconButton
@@ -222,11 +228,11 @@ export function InlineEditorLayout({
         </div>
         {notesStartOpen && notes}
         <motion.div
-          initial={{ height: 0, opacity: 0 }}
+          initial={inPanel ? false : { height: 0, opacity: 0 }}
           animate={exit.closing ? { height: 0, opacity: 0 } : { height: "auto", opacity: 1 }}
           transition={{ duration: INLINE_EDIT_SECONDS }}
           onUpdate={() => {
-            if (!exit.closing) rootRef.current?.scrollIntoView({ block: "nearest" });
+            if (!exit.closing && !inPanel) rootRef.current?.scrollIntoView({ block: "nearest" });
           }}
           onAnimationComplete={() => {
             if (exit.closing) exit.folded();

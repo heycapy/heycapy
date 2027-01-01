@@ -3,7 +3,8 @@ import type { SettingsTab } from "@/components/buckets/BucketSettingsForm";
 
 export type ChatState = "closed" | "open" | "minimized" | "fullscreen";
 
-export type SidePanel = "tweaks" | "trash" | "archive" | "guide" | "whats-new" | "bucket-settings";
+export type SidePanel =
+  "tweaks" | "trash" | "archive" | "guide" | "whats-new" | "bucket-settings" | "item";
 
 type LayoutStore = {
   chatState: ChatState;
@@ -14,6 +15,8 @@ type LayoutStore = {
   closeSidePanel: (panel: SidePanel) => void;
   bucketSettings: { bucketId: number; tab: SettingsTab } | null;
   openBucketSettings: (bucketId: number, tab: SettingsTab) => void;
+  // False when the item already open there can't be left yet
+  openItemPanel: () => boolean;
   leaveGuard: (() => boolean) | null;
   setLeaveGuard: (guard: (() => boolean) | null) => void;
 
@@ -72,6 +75,11 @@ export const useLayoutStore = create<LayoutStore>()((set, get) => {
     openBucketSettings: (bucketId, tab) => {
       if (get().sidePanel !== "bucket-settings" && !mayLeave()) return;
       set({ sidePanel: "bucket-settings", bucketSettings: { bucketId, tab }, chatState: "closed" });
+    },
+    openItemPanel: () => {
+      if (!mayLeave()) return false;
+      set({ sidePanel: "item", chatState: "closed" });
+      return true;
     },
     leaveGuard: null,
     setLeaveGuard: (guard) => set({ leaveGuard: guard }),

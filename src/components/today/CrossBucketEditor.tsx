@@ -11,6 +11,7 @@ type CrossBucketEditorProps = {
   focus: OpenFocus;
   bucket: ItemBucket;
   color: string;
+  inPanel: boolean;
   onCommit: (patch: ItemPatch) => void;
   onExit: (focusRow: boolean) => void;
 };
@@ -21,6 +22,7 @@ export function CrossBucketEditor({
   focus,
   bucket,
   color,
+  inPanel,
   onCommit,
   onExit,
 }: CrossBucketEditorProps) {
@@ -37,6 +39,7 @@ export function CrossBucketEditor({
       bucketReminders={bucket.defaultReminders}
       notifyAt={bucket.notifyAt}
       draggable={false}
+      inPanel={inPanel}
       onCommit={onCommit}
       onExit={onExit}
     />

@@ -11,7 +11,11 @@ import {
   uniqueName,
 } from "../helpers/buckets";
 
-test.use({ storageState: authState("inline-edit") });
+// Wider than this and an item opens in the side panel instead (item-panel.spec.ts)
+test.use({
+  storageState: authState("inline-edit"),
+  viewport: { width: 1200, height: 720 },
+});
 
 const editor = (page: Page) => page.getByRole("group", { name: "edit item" });
 const titleInput = (page: Page) => editor(page).getByRole("combobox", { name: "title" });

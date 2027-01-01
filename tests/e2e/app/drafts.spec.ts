@@ -252,6 +252,7 @@ test("Shift+Enter in the form's title starts a new line, and it grows to 4 lines
 test("a click on the list only folds the open panel away, it doesn't open what's under it", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Fold"));
   const first = uniqueName("cat's bowl");
