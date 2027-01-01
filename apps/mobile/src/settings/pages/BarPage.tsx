@@ -1,48 +1,54 @@
-import { View } from "react-native";
-import { BarButtons } from "@/buckets/BarButtons";
-import { canHide, moveBarButton, showBarButton, sizeBar, useBottomBar } from "@/buckets/bottom-bar";
+import { StyleSheet, View } from "react-native";
+import {
+  canHide,
+  moveBarButton,
+  showBarButton,
+  shownButtons,
+  sizeBar,
+  useBottomBar,
+} from "@/buckets/bottom-bar";
 import {
   ADD_SIZES,
   BAR_BUTTON_NAMES,
   BAR_BUTTONS,
   BUCKET_SIZES,
-  TODAY_LIST,
+  type BarButton,
 } from "@/buckets/constants";
-import { pileColors } from "@/buckets/pile";
 import { Reorder } from "@/components/Reorder";
 import { Segments } from "@/components/Segments";
 import { Text } from "@/components/Text";
-import { useTheme } from "@/theme/ThemeProvider";
+import { SPACE } from "@/theme/constants";
+import { BarPreview } from "../BarPreview";
 import { ROW } from "../row";
 import { SwitchRow } from "../SwitchRow";
 
 const SIZE_WIDTH = 58;
-const SAMPLE = [0, 1, 2].map((id) => ({ id, colorIndex: id }));
 
 export function BarPage() {
-  const { theme } = useTheme();
-  const { order, hidden, sizes } = useBottomBar();
+  const bar = useBottomBar();
+  const { order, hidden, sizes } = bar;
+  const away = order.filter((button) => hidden.includes(button));
+  const showRow = (button: BarButton) => (
+    <SwitchRow
+      label={BAR_BUTTON_NAMES[button]}
+      on={!hidden.includes(button)}
+      onChange={(on) => showBarButton(button, on)}
+    />
+  );
   return (
     <>
-      <View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <BarButtons listName={TODAY_LIST} colors={pileColors(theme, SAMPLE)} canAdd />
-      </View>
+      <BarPreview />
+      <Text size="small" color="mutedForeground" style={styles.caption}>
+        drag to change the order
+      </Text>
       <Reorder
-        ids={BAR_BUTTONS}
-        order={order}
+        ids={BAR_BUTTONS.filter((button) => !hidden.includes(button))}
+        order={shownButtons(bar)}
         labelOf={(button) => BAR_BUTTON_NAMES[button]}
         onMove={moveBarButton}
         renderRow={(button) =>
           canHide(button) ? (
-            <SwitchRow
-              label={BAR_BUTTON_NAMES[button]}
-              on={!hidden.includes(button)}
-              onChange={(on) => showBarButton(button, on)}
-            />
+            showRow(button)
           ) : (
             <View style={ROW.row}>
               <Text numberOfLines={1} style={ROW.label}>
@@ -68,6 +74,16 @@ export function BarPage() {
           )
         }
       />
+      {away.length > 0 && (
+        <View>
+          <Text size="small" color="mutedForeground" style={styles.caption}>
+            not in the bar
+          </Text>
+          {away.map((button) => (
+            <View key={button}>{showRow(button)}</View>
+          ))}
+        </View>
+      )}
     </>
   );
 }
@@ -91,3 +107,5 @@ function Sizes<Size extends string>({ label, options, value, onPick }: SizesProp
     </View>
   );
 }
+
+const styles = StyleSheet.create({ caption: { paddingTop: SPACE.medium } });

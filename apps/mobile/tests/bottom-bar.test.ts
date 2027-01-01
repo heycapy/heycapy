@@ -5,6 +5,7 @@ import {
   moveBarButton,
   readBottomBar,
   showBarButton,
+  shownButtons,
   sizeBar,
 } from "@/buckets/bottom-bar";
 
@@ -30,6 +31,8 @@ describe("arranging the bottom bar", () => {
   });
 
   it("moves a button to a new place and keeps it", () => {
+    showBarButton("search", true);
+    showBarButton("capy", true);
     moveBarButton("add", 0);
     expect(bottomBar().order).toEqual(["add", "lists", "search", "capy"]);
     moveBarButton("lists", 3);
@@ -37,9 +40,21 @@ describe("arranging the bottom bar", () => {
     expect(bottomBar().order).toEqual(["add", "search", "capy", "lists"]);
   });
 
+  it("moves past the buttons that are not in the bar", () => {
+    moveBarButton("add", 0);
+    expect(shownButtons(bottomBar())).toEqual(["add", "lists"]);
+    expect(bottomBar().order).toEqual(["add", "search", "capy", "lists"]);
+    showBarButton("capy", true);
+    expect(shownButtons(bottomBar())).toEqual(["add", "capy", "lists"]);
+    moveBarButton("capy", 2);
+    expect(shownButtons(bottomBar())).toEqual(["add", "lists", "capy"]);
+  });
+
   it("brings a hidden button back where it was", () => {
+    showBarButton("capy", true);
     moveBarButton("capy", 0);
-    const order = ["capy", "lists", "search", "add"];
+    showBarButton("capy", false);
+    const order = ["capy", "search", "lists", "add"];
     showBarButton("capy", true);
     expect(bottomBar()).toEqual({ order, hidden: ["search"], sizes: SIZES });
     showBarButton("capy", false);
@@ -60,7 +75,7 @@ describe("arranging the bottom bar", () => {
     moveBarButton("add", 0);
     showBarButton("search", true);
     expect(bottomBar()).toEqual({
-      order: ["add", "lists", "search", "capy"],
+      order: ["add", "search", "capy", "lists"],
       hidden: ["capy"],
       sizes: { lists: "icon", add: "small" },
     });

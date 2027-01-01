@@ -67,11 +67,18 @@ function save(choice: BottomBarChoice) {
   listeners.forEach((listener) => listener());
 }
 
+export const shownButtons = ({ order, hidden }: BottomBarChoice): BarButton[] =>
+  order.filter((button) => !hidden.includes(button));
+
+// `to` counts only the buttons in the bar. The hidden ones keep their places
 export function moveBarButton(button: BarButton, to: number): void {
-  const { order, ...rest } = bottomBar();
-  const next = order.filter((each) => each !== button);
-  next.splice(to, 0, button);
-  save({ order: next, ...rest });
+  const bar = bottomBar();
+  const shown = shownButtons(bar).filter((each) => each !== button);
+  shown.splice(to, 0, button);
+  const order = bar.order.map((each) =>
+    bar.hidden.includes(each) ? each : (shown.shift() ?? each)
+  );
+  save({ ...bar, order });
 }
 
 export function showBarButton(button: BarButton, shown: boolean): void {
