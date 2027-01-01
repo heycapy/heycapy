@@ -197,7 +197,7 @@ export function BucketsShell({
       <div
         style={{ "--keyboard-inset": `${editing ? keyboardInset : 0}px` } as CSSProperties}
         data-paper={background}
-        className="max-md:scrollbar-hide paper-page:paper-page-sheet paper-page:pb-(--keyboard-inset) flex flex-1 flex-col overflow-y-auto pb-[calc(0.5rem+var(--keyboard-inset))]"
+        className="bg-background max-md:scrollbar-hide paper-page:paper-page-sheet paper-page:pb-(--keyboard-inset) flex flex-1 flex-col overflow-y-auto pb-[calc(0.5rem+var(--keyboard-inset))]"
       >
         {hydrated &&
           (still ? (

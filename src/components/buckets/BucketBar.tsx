@@ -1,5 +1,5 @@
 import type { CSSProperties, RefObject } from "react";
-import { useBottomBar } from "@/components/looks/LookProvider";
+import { useBottomBar, useListBackground } from "@/components/looks/LookProvider";
 import { BAR_ADD, BAR_BUCKET } from "@/constants";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { useLayoutStore } from "@/store/layout";
@@ -44,12 +44,15 @@ export function BucketBar({
   // With nothing wide, the room goes beside the bucket, so the others stay by the thumb
   const spare = barBucket !== BAR_BUCKET.wide && !(canAdd && barAdd === BAR_ADD.wide);
 
+  const background = useListBackground();
+
   if (hidden) return null;
 
   return (
     <div
       style={{ "--keyboard-inset": `${keyboardInset}px` } as CSSProperties}
-      className="bg-background sticky bottom-(--keyboard-inset) z-20 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      data-paper={background}
+      className="bg-background paper-page:paper-page-sheet sticky bottom-(--keyboard-inset) z-20 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <div
         data-testid="add-box"

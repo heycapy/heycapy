@@ -25,7 +25,7 @@ function TweaksButton({ tweaksOpen, onTweaks, unseenRelease }: HeaderProps) {
         aria-describedby={unseenRelease ? newsId : undefined}
         aria-haspopup="dialog"
         aria-expanded={tweaksOpen}
-        className="bg-background h-11 min-w-11 gap-0"
+        className="h-11 min-w-11 gap-0"
       >
         <Icon name="menu" />
         <KeyHint action="tweaks" className="mr-3" />
@@ -54,7 +54,7 @@ function BucketDots() {
     <BarButton
       aria-label="bucket settings"
       onClick={() => requestBucketSettings(place)}
-      className="bg-background h-11 min-w-11 gap-0"
+      className="h-11 min-w-11 gap-0"
     >
       <Icon name="more" />
       <KeyHint action="bucket-settings" className="mr-3" />
@@ -65,7 +65,7 @@ function BucketDots() {
 export function Header(props: HeaderProps) {
   const background = useListBackground();
   return (
-    <div data-paper={background} className="paper-page:paper-header-sheet">
+    <div data-paper={background} className="bg-background paper-page:paper-header-sheet">
       <header className="max-w-column mx-auto flex w-full items-center gap-2 px-3 pt-3 pb-2 sm:px-7">
         <TweaksButton {...props} />
         <div className="ml-auto flex items-center gap-2">

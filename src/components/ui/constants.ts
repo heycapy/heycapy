@@ -6,6 +6,9 @@ export const MODAL_LAYERS = {
 
 export type ModalLayer = keyof typeof MODAL_LAYERS;
 
+// Quick to start and gentle to stop; AppShell moves the list on the same clock
+export const PANEL_MOTION = { duration: 0.16, ease: [0.22, 1, 0.36, 1] } as const;
+
 export const MODAL_PANELS = {
   dialog: {
     className:
@@ -19,20 +22,20 @@ export const MODAL_PANELS = {
       "bg-background border-border dock fixed flex w-[calc(100%-2*var(--dock-inset))] flex-col shadow-edge outline-none sm:w-80",
     initial: { x: "100%" },
     animate: { x: 0 },
-    transition: { duration: 0.2, ease: "easeInOut" },
+    transition: PANEL_MOTION,
   },
   side: {
     className: "side-dock fixed flex flex-col outline-none",
     initial: { x: "100%" },
     animate: { x: 0 },
-    transition: { duration: 0.18, ease: "easeOut" },
+    transition: PANEL_MOTION,
   },
   // the left side panel where it has to lie over the list
   menu: {
     className: "side-dock fixed flex flex-col outline-none pt-[env(safe-area-inset-top)]",
     initial: { x: "-100%" },
     animate: { x: 0 },
-    transition: { duration: 0.2, ease: "easeOut" },
+    transition: PANEL_MOTION,
   },
   drawer: {
     className: "pointer-events-none fixed inset-0 outline-none",

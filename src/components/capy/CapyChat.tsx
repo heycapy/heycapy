@@ -1,3 +1,4 @@
+import { PANEL_MOTION } from "@/components/ui/constants";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -186,7 +187,7 @@ export function CapyChat({ appUrl }: { appUrl: string | null }) {
             key="chat"
             data-capy-chat
             {...panelMotion}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            transition={PANEL_MOTION}
             style={{ ["--footer-h" as string]: `${FOOTER_H}px` }}
             className={panelClassName}
           >

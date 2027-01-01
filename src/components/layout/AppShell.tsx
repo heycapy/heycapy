@@ -31,6 +31,7 @@ import { FocusExit } from "./FocusExit";
 import { CheatSheet } from "./CheatSheet";
 import { KeybindsProvider } from "@/components/providers/KeybindsProvider";
 import type { StoredKeybinds } from "@/lib/keybinds/schema";
+import { useListBackground } from "@/components/looks/LookProvider";
 import { useItemPanel } from "@/components/buckets/useItemPanel";
 import { useChatDocked } from "@/components/capy/useChatDocked";
 import { cn } from "@/lib/utils";
@@ -106,6 +107,7 @@ export function AppShell({
   const { canDock, docked: chatDocked } = useChatDocked();
   const focusMode = useUIStore((s) => s.focusMode);
   const itemPanel = useItemPanel();
+  const background = useListBackground();
   // The item panel moves the list over at any width, so the row being changed stays in sight
   const sideColumn =
     (itemPanel && sidePanel === "item") ||
@@ -188,8 +190,9 @@ export function AppShell({
       <PurchaseReturn onPaid={() => goTo("credits")} />
       <div
         data-side-column={sideColumn ? (tweaksOpen ? "menu" : "side") : undefined}
+        data-paper={background}
         className={cn(
-          "flex min-h-0 flex-1 flex-col transition-[padding] duration-200 ease-out",
+          "paper-page:paper-frame-sheet ease-panel flex min-h-0 flex-1 flex-col transition-[padding] duration-160",
           sideColumn &&
             (tweaksOpen ? "pl-menu-shift" : "hand-left:pr-0 hand-left:pl-side-shift pr-side-shift")
         )}

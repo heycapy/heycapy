@@ -65,6 +65,15 @@
   }
 }
 
+/* The sheet behind the whole column, so the room opening up for a side panel is never bare. Counted
+   from the content box, so its lines don't slide while that room grows */
+@utility paper-frame-sheet {
+  @apply paper-page-sheet;
+  background-attachment: scroll;
+  background-origin: content-box;
+  background-clip: border-box;
+}
+
 @utility paper-sheet {
   background-image: var(--paper);
   background-size: var(--paper-cell) var(--paper-cell);
@@ -153,6 +162,8 @@
   --container-column: 47.5rem;
   --spacing-chat: 27.5rem;
   --spacing-side: 24rem;
+  /* Matches PANEL_EASE, so the list and the panel coming in beside it move as one */
+  --ease-panel: cubic-bezier(0.22, 1, 0.36, 1);
   --spacing-menu: 21rem;
 }
 
