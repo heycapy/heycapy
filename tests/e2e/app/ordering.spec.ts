@@ -1,7 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import { createAndSelectBucket, itemRow, uniqueName } from "../helpers/buckets";
-import { field, openSettings, option, saveSettings } from "../helpers/settings";
+import {
+  choose,
+  closeDialog,
+  openSettings,
+  option,
+  saveSettings,
+  switchRow,
+} from "../helpers/settings";
 import { daysFromNow, enableWebhook, postItem, type Webhook } from "../helpers/webhook";
 
 test.use({ storageState: authState("ordering") });
@@ -37,10 +44,14 @@ async function renderedOrder(page: Page): Promise<string[]> {
 }
 
 async function setSort(page: Page, sort: "deadline" | "created" | "manual", drag = false) {
-  const settings = await openSettings(page);
-  await option(field(settings, "sort by"), sort).click();
-  if (sort === "manual") await option(field(settings, "allow drag"), drag ? "on" : "off").click();
-  await saveSettings(settings);
+  const settings = await openSettings(page, "items");
+  const names = { deadline: "due date", created: "date added", manual: "my own order" };
+  await choose(settings, "sort by", names[sort]);
+  if (sort === "manual")
+    await option(switchRow(settings, "drag to reorder"), drag ? "on" : "off").click();
+  // nothing to save when the bucket is already set this way
+  if (await option(settings, "[ save ]").isVisible()) await saveSettings(settings);
+  else await closeDialog(settings);
 }
 
 test.beforeEach(async ({ page }) => {

@@ -15,7 +15,7 @@ import {
 } from "../helpers/buckets";
 import { login, uniqueEmail } from "../helpers/login";
 import { giveOwnSmtp } from "../helpers/email";
-import { closeDialog, field, openSettings, settingsDialog, switchTab } from "../helpers/settings";
+import { closeDialog, goBack, openPage, openSettings, settingRow } from "../helpers/settings";
 
 test.use({ timezoneId: "Asia/Kolkata" });
 
@@ -93,28 +93,24 @@ test("a bucket shared across timezones says where everyone is", async ({ page, b
   await page.goto(`/?bucket=${bucketId}`);
   await expect(page.getByText("people here are in 2 timezones · India, UK")).toBeVisible();
 
-  await page.getByRole("button", { name: "bucket settings", exact: true }).click();
-  await page.getByRole("button", { name: "members", exact: true }).click();
+  const panel = await openSettings(page, "people");
   const rows = page.getByRole("listitem");
   await expect(rows.nth(0)).toContainText("ownerIndia");
   await expect(rows.nth(1)).toContainText(
     /memberUK · \d{1,2}(:\d\d)?(am|pm) now · \d:\d\d h behind you\[/
   );
 
-  await page.getByRole("button", { name: "notifications", exact: true }).click();
-  await expect(field(settingsDialog(page), "all-day items ring at")).toContainText(
-    "each person gets this on their own clock"
-  );
+  await goBack(panel);
+  await openPage(panel, "reminders");
+  await expect(panel).toContainText("each person gets all-day items on their own clock");
 });
 
 test("a bucket on one clock doesn't mention clocks in its rules", async ({ page }) => {
   await login(page, uniqueEmail("e2e-tz-solo"));
   await createAndSelectBucket(page, uniqueName("solo"));
-  const settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  const remindAt = field(settings, "all-day items ring at");
-  await expect(remindAt).toContainText("for items with a date but no time");
-  await expect(remindAt).not.toContainText("each person gets this on their own clock");
+  const settings = await openSettings(page, "reminders");
+  await expect(settingRow(settings, "all-day items ring at")).toBeVisible();
+  await expect(settings).not.toContainText("on their own clock");
   await closeDialog(settings);
 
   await addItemButton(page).click();

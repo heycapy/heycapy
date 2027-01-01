@@ -17,7 +17,7 @@ import {
   openSearch,
   openToday,
 } from "../helpers/buckets";
-import { field, openSettings, option, saveSettings } from "../helpers/settings";
+import { openSettings, option, saveSettings, switchRow } from "../helpers/settings";
 
 test.use({
   storageState: authState("item-menu"),
@@ -207,8 +207,8 @@ test("the menu of a search result opens on top of search and works", async ({ pa
 test("read-only buckets only offer copy title", async ({ page }) => {
   const title = uniqueName("read me");
   await addItem(page, title);
-  const settings = await openSettings(page);
-  await option(field(settings, "read only"), "on").click();
+  const settings = await openSettings(page, "items");
+  await option(switchRow(settings, "read only"), "on").click();
   await saveSettings(settings);
 
   const menu = await openItemMenu(page, title);

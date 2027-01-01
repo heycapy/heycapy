@@ -9,7 +9,7 @@ import {
   detailChip,
   saveEdit,
 } from "../helpers/buckets";
-import { openSettings, saveSettings, switchTab } from "../helpers/settings";
+import { choose, openSettings, saveSettings } from "../helpers/settings";
 
 test.use({ storageState: authState("reminders") });
 
@@ -116,8 +116,8 @@ test("a typed reminder over 90 days is refused, and three early ones are the lim
 test("new items start with the bucket's default reminders", async ({ page }) => {
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Bills"));
-  const settings = await openSettings(page);
-  await switchTab(settings, "notifications");
+  const settings = await openSettings(page, "reminders");
+  await choose(settings, "early reminder", "choose…");
   await settings.getByRole("button", { name: "[ + add ]", exact: true }).click();
   await settings.getByRole("button", { name: "2 days before", exact: true }).click();
   await saveSettings(settings);

@@ -22,6 +22,8 @@ type ReminderPickerProps = {
   hint?: string;
   disabled?: boolean;
   labelTag?: ReactNode;
+  // for a caller whose own row already says what this is
+  untitled?: boolean;
   onChange: (v: number[]) => void;
 };
 
@@ -31,6 +33,7 @@ export function ReminderPicker({
   hint,
   disabled,
   labelTag,
+  untitled,
   onChange,
 }: ReminderPickerProps) {
   const [adding, setAdding] = useState(false);
@@ -62,15 +65,17 @@ export function ReminderPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <label data-editor-title className={LABEL}>
-          early reminder
-        </label>
-        <span className="flex shrink-0 items-center gap-2">
-          {labelTag}
-          {followsBucket && <span className={MUTED}>bucket default</span>}
-        </span>
-      </div>
+      {!untitled && (
+        <div className="flex items-center justify-between gap-2">
+          <label data-editor-title className={LABEL}>
+            early reminder
+          </label>
+          <span className="flex shrink-0 items-center gap-2">
+            {labelTag}
+            {followsBucket && <span className={MUTED}>bucket default</span>}
+          </span>
+        </div>
+      )}
       {hint && <span className={HINT}>{hint}</span>}
 
       <div className="flex flex-wrap items-center gap-1.5">

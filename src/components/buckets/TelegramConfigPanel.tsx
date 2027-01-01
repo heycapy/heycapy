@@ -11,9 +11,9 @@ import {
 import type { TelegramBotConfig, TelegramDeadlinePreset } from "./constants";
 import { HINT, INPUT, LABEL } from "@/components/layout/settings-constants";
 import { TextButton } from "@/components/ui/TextButton";
-import { OptionButton } from "@/components/ui/OptionButton";
-import { OptionGroup } from "@/components/ui/OptionGroup";
-import { Toggle } from "@/components/ui/Toggle";
+import { SwitchRow } from "@/components/layout/SwitchRow";
+import { MenuRow } from "@/components/ui/MenuRow";
+import { PANEL_ROWS } from "@/components/ui/constants";
 
 type TelegramConfigPanelProps = {
   config: TelegramBotConfig;
@@ -52,20 +52,13 @@ export function TelegramConfigPanel({ config, onChange, disabled }: TelegramConf
     onChange({ ...config, [key]: value });
   }
 
-  function toggleStandardSlot(hhmm: string) {
+  // at least one button has to stay
+  function toggleSlot(hhmm: string) {
     const active = config.timeSlots.includes(hhmm);
     if (active && config.timeSlots.length === 1) return;
-    const next = active
-      ? config.timeSlots.filter((s) => s !== hhmm)
-      : [...config.timeSlots, hhmm].sort();
-    set("timeSlots", next);
-  }
-
-  function removeSlot(hhmm: string) {
-    if (config.timeSlots.length === 1) return;
     set(
       "timeSlots",
-      config.timeSlots.filter((s) => s !== hhmm)
+      active ? config.timeSlots.filter((s) => s !== hhmm) : [...config.timeSlots, hhmm].sort()
     );
   }
 
@@ -94,14 +87,15 @@ export function TelegramConfigPanel({ config, onChange, disabled }: TelegramConf
   }
 
   const customSlots = config.timeSlots.filter((s) => !STANDARD_SLOT_VALUES.has(s));
+  const slots = [
+    ...TELEGRAM_TIME_SLOT_OPTIONS,
+    ...customSlots.map((value) => ({ value, label: formatSlot(value) })),
+  ];
+  const presets = TELEGRAM_DEADLINE_PRESETS.filter((p) => config.deadlinePresets.includes(p.value));
+  const recurring = TELEGRAM_RECURRING_OPTIONS.find((o) => o.value === config.defaultRecurring);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className={cn(HINT, "leading-relaxed")}>
-        configure how this bucket behaves in the telegram bot — set a shortcut alias, choose which
-        deadline buttons appear, and whether to ask about recurring.
-      </div>
-
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <label className={LABEL}>alias</label>
         <input
@@ -118,75 +112,56 @@ export function TelegramConfigPanel({ config, onChange, disabled }: TelegramConf
         <p className={HINT}>
           {config.alias
             ? `type /${config.alias} title in telegram to skip the bucket picker`
-            : "optional — lets you skip the bucket picker with a shortcut"}
+            : "optional, a shortcut that skips the bucket picker"}
         </p>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label className={LABEL}>deadline buttons</label>
-        <p className={HINT}>choose which options appear when adding an item to this bucket</p>
-        <div className="flex flex-wrap gap-1.5">
-          {TELEGRAM_DEADLINE_PRESETS.map(({ value, label }) => {
-            const active = config.deadlinePresets.includes(value);
-            const isLast = active && config.deadlinePresets.length === 1;
-            return (
-              <OptionButton
-                key={value}
-                active={active}
-                onClick={() => togglePreset(value)}
-                disabled={disabled || isLast}
-                title={isLast ? "at least one button required" : undefined}
-              >
-                {label}
-              </OptionButton>
-            );
-          })}
-        </div>
-        <p className={HINT}>
-          {config.deadlinePresets.length} selected — buttons appear in the order above
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label className={LABEL}>time buttons</label>
-        <p className={HINT}>
-          choose which times appear in telegram — toggle hourly presets or add a custom time
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {TELEGRAM_TIME_SLOT_OPTIONS.map(({ value, label }) => {
-            const active = config.timeSlots.includes(value);
-            const isLast = active && config.timeSlots.length === 1;
-            return (
-              <OptionButton
-                key={value}
-                active={active}
-                onClick={() => toggleStandardSlot(value)}
-                disabled={disabled || isLast}
-                title={isLast ? "at least one time required" : undefined}
-              >
-                {label}
-              </OptionButton>
-            );
-          })}
-        </div>
-
-        {customSlots.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {customSlots.map((hhmm) => (
-              <OptionButton
-                key={hhmm}
-                onClick={() => removeSlot(hhmm)}
-                aria-label={`remove ${formatSlot(hhmm)}`}
-                disabled={disabled || config.timeSlots.length === 1}
-              >
-                {formatSlot(hhmm)}
-                <span data-remove> ×</span>
-              </OptionButton>
-            ))}
-          </div>
+      <div className={PANEL_ROWS}>
+        <MenuRow
+          label="deadline buttons"
+          value={presets.map((p) => p.label).join(", ")}
+          disabled={disabled}
+          multi
+          choices={TELEGRAM_DEADLINE_PRESETS.map(({ value, label }) => ({
+            label,
+            picked: config.deadlinePresets.includes(value),
+            onPick: () => togglePreset(value),
+          }))}
+        />
+        <MenuRow
+          label="time buttons"
+          value={`${config.timeSlots.length} picked`}
+          disabled={disabled}
+          multi
+          choices={slots.map(({ value, label }) => ({
+            label,
+            picked: config.timeSlots.includes(value),
+            onPick: () => toggleSlot(value),
+          }))}
+        />
+        <SwitchRow
+          label="ask if it repeats"
+          on={config.showRecurring}
+          onChange={(on) => set("showRecurring", on)}
+          disabled={disabled}
+        />
+        {config.showRecurring && (
+          <MenuRow
+            label="starts on"
+            value={recurring?.label ?? config.defaultRecurring}
+            disabled={disabled}
+            choices={TELEGRAM_RECURRING_OPTIONS.map(({ value, label }) => ({
+              label,
+              picked: config.defaultRecurring === value,
+              onPick: () => set("defaultRecurring", value),
+            }))}
+          />
         )}
+      </div>
 
-        <div className="flex items-center gap-1.5 pt-0.5">
+      <div className="flex flex-col gap-1.5">
+        <label className={LABEL}>another time</label>
+        <div className="flex items-center gap-1.5">
           <input
             type="text"
             value={customInput}
@@ -214,35 +189,6 @@ export function TelegramConfigPanel({ config, onChange, disabled }: TelegramConf
           </TextButton>
         </div>
         {customError && <p className="text-destructive font-ui text-2xs">{customError}</p>}
-        <p className={HINT}>
-          {config.timeSlots.length} time{config.timeSlots.length === 1 ? "" : "s"} configured
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label className={LABEL}>ask &quot;repeats?&quot;</label>
-        <p className={HINT}>
-          after picking a deadline, show a &quot;Repeats?&quot; step — good for subscriptions
-        </p>
-        <Toggle
-          label="ask repeats"
-          value={config.showRecurring}
-          onChange={(value) => set("showRecurring", value)}
-          disabled={disabled}
-        />
-
-        {config.showRecurring && (
-          <div className="flex flex-col gap-1.5 pt-1">
-            <label className={LABEL}>default selection</label>
-            <OptionGroup
-              options={TELEGRAM_RECURRING_OPTIONS}
-              value={config.defaultRecurring}
-              onChange={(value) => set("defaultRecurring", value)}
-              disabled={disabled}
-            />
-            <p className={HINT}>pre-selected in telegram — user can still pick any option</p>
-          </div>
-        )}
       </div>
 
       <TextButton

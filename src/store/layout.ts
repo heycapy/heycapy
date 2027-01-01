@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SettingsTab } from "@/components/buckets/BucketSettingsForm";
+import type { BucketPage } from "@/components/buckets/settings/constants";
 import type { TweaksPage } from "@/components/layout/settings-constants";
 
 export type ChatState = "closed" | "open" | "minimized" | "fullscreen";
@@ -17,8 +17,8 @@ type LayoutStore = {
   // null for the list of pages
   tweaksPage: TweaksPage | null;
   openTweaks: (page: TweaksPage | null) => void;
-  bucketSettings: { bucketId: number; tab: SettingsTab } | null;
-  openBucketSettings: (bucketId: number, tab: SettingsTab) => void;
+  bucketSettings: { bucketId: number; page: BucketPage | null } | null;
+  openBucketSettings: (bucketId: number, page: BucketPage | null) => void;
   // False when the item already open there can't be left yet
   openItemPanel: () => boolean;
   leaveGuard: (() => boolean) | null;
@@ -82,9 +82,13 @@ export const useLayoutStore = create<LayoutStore>()((set, get) => {
       set({ sidePanel: "tweaks", tweaksPage: page, chatState: "closed" });
     },
     bucketSettings: null,
-    openBucketSettings: (bucketId, tab) => {
+    openBucketSettings: (bucketId, page) => {
       if (get().sidePanel !== "bucket-settings" && !mayLeave()) return;
-      set({ sidePanel: "bucket-settings", bucketSettings: { bucketId, tab }, chatState: "closed" });
+      set({
+        sidePanel: "bucket-settings",
+        bucketSettings: { bucketId, page },
+        chatState: "closed",
+      });
     },
     openItemPanel: () => {
       if (!mayLeave()) return false;

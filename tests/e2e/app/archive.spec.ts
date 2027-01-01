@@ -10,22 +10,20 @@ import {
   expectListed,
   startNewBucket,
 } from "../helpers/buckets";
-import { openSettings, option, switchTab, openTweaks } from "../helpers/settings";
+import { openSettings, option, openTweaks } from "../helpers/settings";
 
 test.use({ storageState: authState("archive") });
 test.describe.configure({ mode: "default" });
 
 async function archiveActiveBucket(page: Page): Promise<void> {
   const settings = await openSettings(page);
-  await switchTab(settings, "advanced");
-  await option(settings, "[ archive ]").click();
+  await option(settings, "archive").click();
   await expect(settings).not.toBeVisible();
 }
 
 async function deleteActiveBucket(page: Page): Promise<void> {
   const settings = await openSettings(page);
-  await switchTab(settings, "advanced");
-  await option(settings, "[ delete ]").click();
+  await option(settings, "delete").click();
   await option(settings, "[ confirm ]").click();
   await expect(settings).not.toBeVisible();
 }

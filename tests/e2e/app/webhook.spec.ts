@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import { createAndSelectBucket, itemRow, itemTick, uniqueName } from "../helpers/buckets";
-import { closeDialog, openFromSettings } from "../helpers/settings";
+import { closeDialog, openSettings, option } from "../helpers/settings";
 import { daysFromNow, enableWebhook, postItem, type Webhook } from "../helpers/webhook";
 
 test.use({ storageState: authState("webhook") });
@@ -16,12 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("panel shows the endpoint for this bucket and masks the key", async ({ page }) => {
-  const { settings, dialog } = await openFromSettings(
-    page,
-    "advanced",
-    "[ configure webhook ]",
-    /^webhook /
-  );
+  const dialog = await openSettings(page, "advanced", "add items from other apps");
   await expect(dialog.getByText(webhook.url, { exact: true })).toBeVisible();
   // Masked everywhere, including the curl example
   await expect(dialog.getByText(/^hc_live_•+$/)).toBeVisible();
@@ -35,7 +30,6 @@ test("panel shows the endpoint for this bucket and masks the key", async ({ page
   await expect(dialog.getByText(webhook.key)).toHaveCount(0);
 
   await closeDialog(dialog);
-  await closeDialog(settings);
 });
 
 test("posted item appears in the bucket live, without a reload", async ({ page, request }) => {
@@ -92,10 +86,9 @@ test("validates the payload", async ({ request }) => {
 });
 
 test("archived buckets stop accepting webhook items", async ({ page, request }) => {
-  const settings = await openFromSettings(page, "advanced", "[ configure webhook ]", /^webhook /);
-  await closeDialog(settings.dialog);
-  await settings.settings.getByRole("button", { name: "[ archive ]", exact: true }).click();
-  await expect(settings.settings).not.toBeVisible();
+  const settings = await openSettings(page);
+  await option(settings, "archive").click();
+  await expect(settings).not.toBeVisible();
 
   const res = await postItem(request, webhook, { title: "into the archive" });
   expect(res.status()).toBe(404);

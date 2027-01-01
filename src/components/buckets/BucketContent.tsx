@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { BucketHeading } from "./BucketHeading";
 import { countOpen } from "./bucket-counts";
 import { ItemList } from "./ItemList";
-import type { SettingsTab } from "./BucketSettingsForm";
+import type { BucketPage } from "./settings/constants";
 import { RemindersOffNotice } from "./RemindersOffNotice";
 import { TimezonesNotice } from "./TimezonesNotice";
 import { useBucketItems } from "./useBucketItems";
@@ -80,22 +80,23 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
       : list.orderedItems.filter(
           (i) => typeof assigneeShown === "number" && i.assigneeIds.includes(assigneeShown)
         );
-  const settingsTab = useLayoutStore((s) =>
+  // undefined while shut, null is the list of pages
+  const settingsPage = useLayoutStore((s) =>
     s.sidePanel === "bucket-settings" && s.bucketSettings?.bucketId === bucket.id
-      ? s.bucketSettings.tab
-      : null
+      ? s.bucketSettings.page
+      : undefined
   );
   const openBucketSettings = useLayoutStore((s) => s.openBucketSettings);
   const closeSidePanel = useLayoutStore((s) => s.closeSidePanel);
   const openSettings = useCallback(
-    (tab: SettingsTab) => openBucketSettings(bucket.id, tab),
+    (page: BucketPage | null) => openBucketSettings(bucket.id, page),
     [openBucketSettings, bucket.id]
   );
 
   const settingsOpenRef = useRef(false);
   useEffect(() => {
-    settingsOpenRef.current = settingsTab !== null;
-  }, [settingsTab]);
+    settingsOpenRef.current = settingsPage !== undefined;
+  }, [settingsPage]);
   useEffect(
     () => () => {
       if (settingsOpenRef.current) closeSidePanel("bucket-settings");
@@ -105,7 +106,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
 
   useEffect(() => {
     if (!membersRequested && !settingsRequested) return;
-    openSettings(membersRequested ? "members" : "items");
+    openSettings(membersRequested ? "people" : null);
     clearMembersRequest();
     clearSettingsRequest();
   }, [
@@ -140,7 +141,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
           members={members}
           filter={activeFilter}
           onFilter={setFilter}
-          onOpenMembers={() => openSettings("members")}
+          onOpenMembers={() => openSettings("people")}
         />
       )}
 
@@ -151,7 +152,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
           <RemindersOffNotice
             myChannels={bucket.myChannels}
             hasDatedItems={list.items.some((i) => i.deadline && !isClosedStatus(i.status))}
-            onSetUp={() => openSettings("notifications")}
+            onSetUp={() => openSettings("where reminders go")}
           />
         </>
       )}
@@ -218,10 +219,10 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
         <PaperRest />
       </div>
 
-      <OnceOpen open={settingsTab !== null}>
+      <OnceOpen open={settingsPage !== undefined}>
         <BucketSettings
-          open={settingsTab !== null}
-          initialTab={settingsTab ?? undefined}
+          open={settingsPage !== undefined}
+          initialPage={settingsPage}
           bucket={bucket}
           clocksDiffer={placesOf(members).differ}
           onClose={() => {

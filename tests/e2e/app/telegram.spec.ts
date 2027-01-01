@@ -1,22 +1,44 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import { createAndSelectBucket, createBucket, selectBucket, uniqueName } from "../helpers/buckets";
-import { closeDialog, expectSelected, openFromSettings, option } from "../helpers/settings";
+import {
+  choose,
+  expectSelected,
+  expectValue,
+  menuChoice,
+  openSettings,
+  option,
+  saveSettings,
+  settingRow,
+  switchRow,
+} from "../helpers/settings";
 
 test.use({ storageState: authState("telegram") });
 test.describe.configure({ mode: "default" });
 
-async function openTelegram(page: Page) {
-  return openFromSettings(page, "notifications", "[ configure telegram ]", /^telegram config /);
+async function openTelegram(page: Page): Promise<Locator> {
+  return openSettings(page, "advanced", "telegram buttons");
 }
+
+async function expectPicked(dialog: Locator, menu: string, picked: Record<string, boolean>) {
+  await settingRow(dialog, menu).click();
+  for (const [name, on] of Object.entries(picked))
+    await expect(menuChoice(dialog, menu, name)).toHaveAttribute("aria-checked", String(on));
+  await dialog.page().keyboard.press("Escape");
+}
+
+async function toggle(dialog: Locator, menu: string, ...names: string[]) {
+  await settingRow(dialog, menu).click();
+  for (const name of names) await menuChoice(dialog, menu, name).click();
+  await dialog.page().keyboard.press("Escape");
+}
+
+const DEADLINES = "deadline buttons";
+const TIMES = "time buttons";
+const ASK = "ask if it repeats";
 
 function aliasInput(dialog: Locator): Locator {
   return dialog.getByPlaceholder("e.g. todo, sub, work");
-}
-
-async function saveTelegram(dialog: Locator): Promise<void> {
-  await option(dialog, "[ save ]").click();
-  await expect(dialog).not.toBeVisible();
 }
 
 function uniqueAlias(prefix: string): string {
@@ -32,25 +54,30 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("defaults: common deadline buttons, five time slots, no repeats step", async ({ page }) => {
-  const { dialog } = await openTelegram(page);
+  const dialog = await openTelegram(page);
   await expect(aliasInput(dialog)).toHaveValue("");
 
-  for (const preset of ["today", "tomorrow", "this week", "no deadline"]) {
-    await expectSelected(option(dialog, preset));
-  }
-  for (const preset of ["end of month", "pick date"]) {
-    await expectSelected(option(dialog, preset), false);
-  }
-  for (const slot of ["9am", "12pm", "3pm", "6pm", "9pm"]) {
-    await expectSelected(option(dialog, slot));
-  }
-  await expect(dialog.getByText("5 times configured")).toBeVisible();
-  await expectSelected(option(dialog, "off"));
-  await expectSelected(option(dialog, "on"), false);
+  await expectPicked(dialog, DEADLINES, {
+    today: true,
+    tomorrow: true,
+    "this week": true,
+    "no deadline": true,
+    "end of month": false,
+    "pick date": false,
+  });
+  await expectPicked(dialog, TIMES, {
+    "9am": true,
+    "12pm": true,
+    "3pm": true,
+    "6pm": true,
+    "9pm": true,
+  });
+  await expectValue(dialog, TIMES, "5 picked");
+  await expectSelected(option(switchRow(dialog, ASK), "off"));
 });
 
 test("alias is sanitised to telegram command characters and previewed", async ({ page }) => {
-  const { dialog } = await openTelegram(page);
+  const dialog = await openTelegram(page);
   await aliasInput(dialog).fill("My-Alias 2!");
   await expect(aliasInput(dialog)).toHaveValue("myalias2");
   await expect(
@@ -60,71 +87,67 @@ test("alias is sanitised to telegram command characters and previewed", async ({
 
 test("alias and options persist after save", async ({ page }) => {
   const alias = uniqueAlias("keep");
-  let { dialog, settings } = await openTelegram(page);
+  let dialog = await openTelegram(page);
   await aliasInput(dialog).fill(alias);
-  await option(dialog, "end of month").click();
-  await option(dialog, "on").click();
-  await option(dialog, "monthly").click();
-  await saveTelegram(dialog);
-  await closeDialog(settings);
+  await toggle(dialog, DEADLINES, "end of month");
+  await option(switchRow(dialog, ASK), "on").click();
+  await choose(dialog, "starts on", "monthly");
+  await saveSettings(dialog);
 
-  ({ dialog, settings } = await openTelegram(page));
+  dialog = await openTelegram(page);
   await expect(aliasInput(dialog)).toHaveValue(alias);
-  await expectSelected(option(dialog, "end of month"));
-  await expectSelected(option(dialog, "on"));
-  await expectSelected(option(dialog, "monthly"));
+  await expectPicked(dialog, DEADLINES, { "end of month": true });
+  await expectSelected(option(switchRow(dialog, ASK), "on"));
+  await expectValue(dialog, "starts on", "monthly");
 });
 
 test("rejects an alias that shadows a built-in bot command", async ({ page }) => {
-  const { dialog } = await openTelegram(page);
+  const dialog = await openTelegram(page);
   await aliasInput(dialog).fill("add");
   await option(dialog, "[ save ]").click();
   await expect(
     dialog.getByText("/add is a built-in bot command — pick another alias")
   ).toBeVisible();
-  await expect(dialog).toBeVisible();
+  await expect(aliasInput(dialog)).toHaveValue("add");
 });
 
 test("rejects an alias already used by another bucket", async ({ page }) => {
   const alias = uniqueAlias("dup");
-  let { dialog, settings } = await openTelegram(page);
+  let dialog = await openTelegram(page);
   await aliasInput(dialog).fill(alias);
-  await saveTelegram(dialog);
-  await closeDialog(settings);
+  await saveSettings(dialog);
 
   const other = uniqueName("Other Telegram");
   await createBucket(page, other);
   await selectBucket(page, other);
-  ({ dialog, settings } = await openTelegram(page));
+  dialog = await openTelegram(page);
   await aliasInput(dialog).fill(alias);
   await option(dialog, "[ save ]").click();
   await expect(dialog.getByText(`/${alias} is already used by "${bucketName}"`)).toBeVisible();
 });
 
 test("alias is capped at telegram's 32 character command limit", async ({ page }) => {
-  const { dialog } = await openTelegram(page);
+  const dialog = await openTelegram(page);
   await aliasInput(dialog).fill("a".repeat(40));
   await expect(aliasInput(dialog)).toHaveValue("a".repeat(32));
 });
 
 test("the last remaining deadline button cannot be turned off", async ({ page }) => {
-  const { dialog } = await openTelegram(page);
-  for (const preset of ["today", "tomorrow", "this week"]) {
-    await option(dialog, preset).click();
-  }
-  await expect(dialog.getByText("1 selected")).toBeVisible();
-  await expect(option(dialog, "no deadline")).toBeDisabled();
+  const dialog = await openTelegram(page);
+  await toggle(dialog, DEADLINES, "today", "tomorrow", "this week", "no deadline");
+  await expectValue(dialog, DEADLINES, "no deadline");
+  await expectPicked(dialog, DEADLINES, { "no deadline": true });
 });
 
 test("custom time slots can be added, validated and removed", async ({ page }) => {
-  const { dialog } = await openTelegram(page);
+  const dialog = await openTelegram(page);
   const input = dialog.getByPlaceholder("e.g. 5:30pm or 17:30");
   const add = option(dialog, "add time");
 
   await input.fill("5:30pm");
   await add.click();
-  await expect(dialog.getByRole("button", { name: "remove 5:30pm" })).toBeVisible();
-  await expect(dialog.getByText("6 times configured")).toBeVisible();
+  await expectValue(dialog, TIMES, "6 picked");
+  await expectPicked(dialog, TIMES, { "5:30pm": true });
 
   await input.fill("25:99");
   await add.click();
@@ -134,16 +157,16 @@ test("custom time slots can be added, validated and removed", async ({ page }) =
   await add.click();
   await expect(dialog.getByText("already added")).toBeVisible();
 
-  await dialog.getByRole("button", { name: "remove 5:30pm" }).click();
-  await expect(dialog.getByText("5 times configured")).toBeVisible();
+  await toggle(dialog, TIMES, "5:30pm");
+  await expectValue(dialog, TIMES, "5 picked");
 });
 
 test("reset to defaults restores the default config", async ({ page }) => {
-  const { dialog } = await openTelegram(page);
+  const dialog = await openTelegram(page);
   await aliasInput(dialog).fill("temp");
-  await option(dialog, "pick date").click();
+  await toggle(dialog, DEADLINES, "pick date");
   await option(dialog, "[ reset to defaults ]").click();
 
   await expect(aliasInput(dialog)).toHaveValue("");
-  await expectSelected(option(dialog, "pick date"), false);
+  await expectPicked(dialog, DEADLINES, { "pick date": false });
 });

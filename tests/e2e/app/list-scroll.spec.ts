@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { login, uniqueEmail } from "../helpers/login";
-import { field, openSettings, option, saveSettings } from "../helpers/settings";
+import { choose, openSettings, saveSettings } from "../helpers/settings";
 import {
   inlineEditor,
   openEditForm,
@@ -48,8 +48,8 @@ test("a long list sorted by deadline never makes the page itself taller", async 
   await page.getByRole("button", { name: "tomorrow", exact: true }).click();
   await form.getByRole("button", { name: "add", exact: true }).click();
   await expect(itemRow(page, "renew passport")).toBeVisible();
-  const settings = await openSettings(page);
-  await option(field(settings, "sort by"), "deadline").click();
+  const settings = await openSettings(page, "items");
+  await choose(settings, "sort by", "due date");
   await saveSettings(settings);
   await expect(page.getByText("tomorrow").first()).toBeAttached();
 

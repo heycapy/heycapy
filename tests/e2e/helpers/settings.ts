@@ -4,15 +4,63 @@ export function modal(page: Page, header: RegExp): Locator {
   return page.getByRole("dialog", { name: header });
 }
 
+// Its title follows the page that is open, so it is found by its body
 export function settingsDialog(page: Page): Locator {
-  return page.getByRole("dialog", { name: /^bucket settings / });
+  return page.getByRole("dialog").filter({ has: page.locator("[data-bucket-settings]") });
 }
 
-export async function openSettings(page: Page): Promise<Locator> {
+// Pages are pressed in order, like "advanced" and then "telegram buttons"
+export async function openSettings(page: Page, ...pages: string[]): Promise<Locator> {
   await page.getByRole("button", { name: "bucket settings", exact: true }).click();
   const dialog = settingsDialog(page);
   await expect(dialog).toBeVisible();
+  await openPage(dialog, ...pages);
   return dialog;
+}
+
+export async function openPage(dialog: Locator, ...pages: string[]): Promise<void> {
+  for (const name of pages) {
+    await dialog.locator(`[data-page="${name}"]`).click();
+    await expect(dialog).toHaveAccessibleName(new RegExp(`^${name} `));
+  }
+}
+
+// A setting that shows what is picked and offers the rest in a menu
+export function settingRow(dialog: Locator, label: string): Locator {
+  return dialog
+    .locator('button[aria-haspopup="menu"]')
+    .filter({ has: dialog.page().getByText(label, { exact: true }) });
+}
+
+export function menuChoice(dialog: Locator, label: string, choice: string): Locator {
+  const menu = dialog.getByRole("menu", { name: label, exact: true });
+  return menu
+    .getByRole("menuitemradio", { name: choice, exact: true })
+    .or(menu.getByRole("menuitemcheckbox", { name: choice, exact: true }));
+}
+
+export async function choose(dialog: Locator, label: string, choice: string): Promise<void> {
+  await settingRow(dialog, label).click();
+  await menuChoice(dialog, label, choice).click();
+}
+
+export async function expectValue(
+  dialog: Locator,
+  label: string,
+  value: string | RegExp
+): Promise<void> {
+  await expect(settingRow(dialog, label).locator("[data-value]")).toHaveText(value);
+}
+
+// Rows still following tweaks say so under their label
+export async function expectFromTweaks(dialog: Locator, label: string, following = true) {
+  await expect(settingRow(dialog, label).getByText("as set in tweaks")).toHaveCount(
+    following ? 1 : 0
+  );
+}
+
+export function switchRow(dialog: Locator, label: string): Locator {
+  return optionGroup(dialog, label);
 }
 
 // The panel keeps its place while its title follows the page that is open
@@ -50,10 +98,6 @@ export async function closeDialog(dialog: Locator): Promise<void> {
   await expect(dialog).not.toBeVisible();
 }
 
-export async function switchTab(dialog: Locator, tab: "items" | "notifications" | "advanced") {
-  await dialog.getByRole("button", { name: tab, exact: true }).click();
-}
-
 // Label + hint + control wrapper, past the row a label shares with its "from tweaks" tag
 export function field(dialog: Locator, label: string): Locator {
   return dialog
@@ -76,20 +120,6 @@ export async function expectSelected(button: Locator, selected = true): Promise<
 
 export function nameInput(dialog: Locator): Locator {
   return dialog.getByLabel("name", { exact: true });
-}
-
-export async function openFromSettings(
-  page: Page,
-  tab: "notifications" | "advanced",
-  button: string,
-  header: RegExp
-): Promise<{ settings: Locator; dialog: Locator }> {
-  const settings = await openSettings(page);
-  await switchTab(settings, tab);
-  await option(settings, button).click();
-  const dialog = modal(page, header);
-  await expect(dialog).toBeVisible();
-  return { settings, dialog };
 }
 
 // From the reminders page in tweaks, or from a channel opened there

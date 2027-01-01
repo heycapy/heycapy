@@ -1,12 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import {
-  expectSelected,
-  field,
+  expectValue,
+  menuChoice,
   openSettings,
-  option,
   saveSettings,
-  switchTab,
+  settingRow,
 } from "../helpers/settings";
 import {
   activeBucketTitle,
@@ -22,28 +21,29 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-async function reminderButtons(page: Page) {
-  const dialog = await openSettings(page);
-  await switchTab(dialog, "notifications");
-  return { dialog, buttons: field(dialog, "remind me again in") };
+const BUTTONS = "remind me again in";
+
+async function expectButtons(dialog: Locator, picked: Record<string, boolean>) {
+  await settingRow(dialog, BUTTONS).click();
+  for (const [name, on] of Object.entries(picked))
+    await expect(menuChoice(dialog, BUTTONS, name)).toHaveAttribute("aria-checked", String(on));
+  await dialog.page().keyboard.press("Escape");
 }
 
 test("reminder buttons default to 1 hour + tomorrow and are saved per bucket", async ({ page }) => {
   await createAndSelectBucket(page, uniqueName("Buttons"));
-  const { dialog, buttons } = await reminderButtons(page);
-  await expectSelected(option(buttons, "15 min"), false);
-  await expectSelected(option(buttons, "30 min"), false);
-  await expectSelected(option(buttons, "1 hour"));
-  await expectSelected(option(buttons, "tomorrow"));
+  const dialog = await openSettings(page, "reminders");
+  await expectButtons(dialog, { "15 min": false, "30 min": false, "1 hour": true, tomorrow: true });
 
-  await option(buttons, "15 min").click();
-  await option(buttons, "tomorrow").click();
+  await settingRow(dialog, BUTTONS).click();
+  await menuChoice(dialog, BUTTONS, "15 min").click();
+  await menuChoice(dialog, BUTTONS, "tomorrow").click();
+  await page.keyboard.press("Escape");
+  await expectValue(dialog, BUTTONS, "1 hour, 15 min");
   await saveSettings(dialog);
 
-  const reopened = await reminderButtons(page);
-  await expectSelected(option(reopened.buttons, "15 min"));
-  await expectSelected(option(reopened.buttons, "1 hour"));
-  await expectSelected(option(reopened.buttons, "tomorrow"), false);
+  const reopened = await openSettings(page, "reminders");
+  await expectButtons(reopened, { "15 min": true, "1 hour": true, tomorrow: false });
 });
 
 test("a notification link opens its item's bucket", async ({ page }) => {

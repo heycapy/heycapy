@@ -1,15 +1,10 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
-import { closeDialog, openFromSettings, settingsDialog } from "./settings";
+import { closeDialog, openSettings, settingsDialog } from "./settings";
 
 export type Webhook = { url: string; key: string };
 
 export async function enableWebhook(page: Page): Promise<Webhook> {
-  const { settings, dialog } = await openFromSettings(
-    page,
-    "advanced",
-    "[ configure webhook ]",
-    /^webhook /
-  );
+  const dialog = await openSettings(page, "advanced", "add items from other apps");
   await dialog.getByRole("button", { name: /rotate key/ }).click();
   const keyEl = dialog.locator("code").filter({ hasText: /^hc_live_[A-Za-z0-9_-]+$/ });
   await expect(keyEl).toBeVisible();
@@ -21,7 +16,6 @@ export async function enableWebhook(page: Page): Promise<Webhook> {
       .textContent()) ?? "";
 
   await closeDialog(dialog);
-  await closeDialog(settings);
   await expect(settingsDialog(page)).not.toBeVisible();
   return { url, key };
 }

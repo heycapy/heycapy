@@ -4,12 +4,11 @@ import { addItem, createAndSelectBucket, itemRow, uniqueName } from "../helpers/
 import {
   closeDialog,
   expectSelected,
-  field,
   openSettings,
   option,
   saveSettings,
   settingsDialog,
-  switchTab,
+  switchRow,
 } from "../helpers/settings";
 import { daysFromNow, enableWebhook, postItem } from "../helpers/webhook";
 
@@ -21,10 +20,8 @@ function notice(page: Page) {
 }
 
 async function setEmailChannel(page: Page, on: boolean): Promise<void> {
-  const settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  const email = option(field(settings, "channels"), "email");
-  if ((await email.getAttribute("aria-pressed")) !== String(on)) await email.click();
+  const settings = await openSettings(page, "advanced", "where reminders go");
+  await option(switchRow(settings, "email"), on ? "on" : "off").click();
   await saveSettings(settings);
 }
 
@@ -41,9 +38,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("a new blank bucket starts with the user's working channels", async ({ page }) => {
-  const settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await expectSelected(option(field(settings, "channels"), "email"));
+  const settings = await openSettings(page, "advanced", "where reminders go");
+  await expectSelected(option(switchRow(settings, "email"), "on"));
   await closeDialog(settings);
 });
 
@@ -61,8 +57,7 @@ test("notice appears when dated items have no working channel, and set up fixes 
 
   await notice(page).getByRole("button", { name: "[ set up ]", exact: true }).click();
   const settings = settingsDialog(page);
-  await expect(field(settings, "channels")).toBeVisible();
-  await option(field(settings, "channels"), "email").click();
+  await option(switchRow(settings, "email"), "on").click();
   await saveSettings(settings);
 
   await expect(notice(page)).toHaveCount(0);

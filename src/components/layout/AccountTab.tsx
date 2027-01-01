@@ -167,7 +167,7 @@ export function AccountTab({
             {sharedBuckets.length > 0 && (
               <p className={cn(HINT, "leading-relaxed")}>
                 you still own {sharedBuckets.map((bucket) => bucket.name).join(", ")}, shared with
-                other people. make someone else the owner (bucket settings → members), delete{" "}
+                other people. make someone else the owner (bucket settings → people), delete{" "}
                 {sharedBuckets.length === 1 ? "it" : "them"}, or remove everyone before you delete
                 your account.
               </p>

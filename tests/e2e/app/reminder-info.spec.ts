@@ -10,7 +10,7 @@ import {
   openReminderDetails,
   uniqueName,
 } from "../helpers/buckets";
-import { field, openSettings, option, saveSettings, switchTab } from "../helpers/settings";
+import { openSettings, option, saveSettings, switchRow } from "../helpers/settings";
 import { daysFromNow, enableWebhook, postItem } from "../helpers/webhook";
 
 test.use({ storageState: authState("reminder-info") });
@@ -52,9 +52,8 @@ test("an upcoming reminder shows in the item menu, which opens its details", asy
 });
 
 test("a bucket without a working channel says so in the item menu", async ({ page }) => {
-  const settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await option(field(settings, "channels"), "email").click();
+  const settings = await openSettings(page, "advanced", "where reminders go");
+  await option(switchRow(settings, "email"), "off").click();
   await saveSettings(settings);
 
   const title = uniqueName("renew passport");

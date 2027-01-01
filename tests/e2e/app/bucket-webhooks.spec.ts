@@ -6,13 +6,12 @@ import { createAndSelectBucket, selectBucket, uniqueName } from "../helpers/buck
 import {
   closeDialog,
   expectSelected,
-  field,
   openSettings,
   option,
   saveSettings,
-  switchTab,
   openNotificationSection,
   openTweaks,
+  switchRow,
 } from "../helpers/settings";
 
 test.use({ storageState: authState("bucket-webhooks") });
@@ -43,35 +42,27 @@ test("webhooks on by default reach buckets that follow tweaks, and each bucket c
   await page.goto("/");
   await createAndSelectBucket(page, older);
 
-  let settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await expect(field(settings, "channels")).toContainText(
-    "discord, slack or your own server: tweaks"
-  );
+  const openChannels = () => openSettings(page, "advanced", "where reminders go");
+  let settings = await openChannels();
+  await expect(settings).toContainText("discord, slack or your own server: tweaks");
   await closeDialog(settings);
 
   await addWebhookInTweaks(page, "team chat", "https://discord.com/api/webhooks/1/abc");
   await page.goto("/");
   await selectBucket(page, older);
 
-  settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  const teamChat = option(field(settings, "channels"), "team chat");
-  await expectSelected(teamChat);
-  await teamChat.click();
-  await expect(
-    field(settings, "channels").getByRole("button", { name: "use tweaks" })
-  ).toBeVisible();
+  settings = await openChannels();
+  await expectSelected(option(switchRow(settings, "team chat"), "on"));
+  await option(switchRow(settings, "team chat"), "off").click();
+  await expect(settings.getByRole("button", { name: "use tweaks" })).toBeVisible();
   await saveSettings(settings);
 
-  settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await expectSelected(option(field(settings, "channels"), "team chat"), false);
+  settings = await openChannels();
+  await expectSelected(option(switchRow(settings, "team chat"), "off"));
   await closeDialog(settings);
 
   await createAndSelectBucket(page, uniqueName("Fresh"));
-  settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await expectSelected(option(field(settings, "channels"), "team chat"));
+  settings = await openChannels();
+  await expectSelected(option(switchRow(settings, "team chat"), "on"));
   await closeDialog(settings);
 });

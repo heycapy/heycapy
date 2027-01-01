@@ -17,6 +17,7 @@ import {
   expectSelected,
   openTweaks,
   tweaksPanel,
+  switchRow,
 } from "../helpers/settings";
 import { enableWebhook, postItem } from "../helpers/webhook";
 import { touchSwipe } from "../helpers/touch";
@@ -157,8 +158,8 @@ test("a read-only bucket's tick box can't be pressed", async ({ page }) => {
   await createAndSelectBucket(page, uniqueName("Read only"));
   const title = uniqueName("read me");
   await addItem(page, title);
-  const settings = await openSettings(page);
-  await option(field(settings, "read only"), "on").click();
+  const settings = await openSettings(page, "items");
+  await option(switchRow(settings, "read only"), "on").click();
   await saveSettings(settings);
 
   await expect(itemTick(page, title)).toBeDisabled();

@@ -2,13 +2,16 @@ import { test, expect, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import { createAndSelectBucket, uniqueName, selectBucket } from "../helpers/buckets";
 import {
-  expectSelected,
+  choose,
+  expectFromTweaks,
+  expectValue,
   field,
+  goBack,
+  openPage,
   openSettings,
+  openTweaks,
   option,
   saveSettings,
-  switchTab,
-  openTweaks,
 } from "../helpers/settings";
 
 test.use({ storageState: authState("bucket-defaults") });
@@ -22,6 +25,8 @@ async function openDefaults(page: Page) {
   await expect(box).toBeVisible();
   return box;
 }
+
+const REPEAT = "repeat until it's done";
 
 async function saveTweaks(page: Page) {
   await page.getByRole("button", { name: "[ save ]", exact: true }).click();
@@ -38,49 +43,39 @@ test("a new bucket starts on the defaults from tweaks and shows they come from t
   await saveTweaks(page);
 
   await createAndSelectBucket(page, uniqueName("Defaults"));
-  const settings = await openSettings(page);
-  await switchTab(settings, "notifications");
+  const settings = await openSettings(page, "reminders");
 
-  await expect(
-    settings.getByRole("button", { name: "remove reminder 1 day before" })
-  ).toBeVisible();
-  await expectSelected(option(field(settings, "repeat until it's done"), "every day"));
-  for (const label of [
-    "channels",
-    "all-day items ring at",
-    "repeat until it's done",
-    "tell me when it's overdue",
-  ]) {
-    await expect(field(settings, label).getByText("from tweaks", { exact: true })).toBeVisible();
-  }
+  await expectValue(settings, "early reminder", "1 set");
+  await expectValue(settings, REPEAT, "every day");
+  for (const label of [REPEAT, "all-day items ring at", "tell me when it's overdue"])
+    await expectFromTweaks(settings, label);
+  await goBack(settings);
+  await openPage(settings, "advanced", "where reminders go");
+  await expect(settings.getByText("from tweaks", { exact: true })).toBeVisible();
 });
 
-test("changing a setting in the bucket makes it the bucket's own, use tweaks puts it back", async ({
+test("changing a setting in the bucket makes it the bucket's own, and it can go back", async ({
   page,
 }) => {
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Own"));
-  let settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  const repeat = field(settings, "repeat until it's done");
-  await option(repeat, "no").click();
-  await expect(repeat.getByRole("button", { name: "use tweaks", exact: true })).toBeVisible();
-  await expect(field(settings, "all-day items ring at").getByText("from tweaks")).toBeVisible();
+  let settings = await openSettings(page, "reminders");
+  await choose(settings, REPEAT, "no");
+  await expectValue(settings, REPEAT, "no");
+  await expectFromTweaks(settings, "all-day items ring at");
+  await expectFromTweaks(settings, REPEAT, false);
   await saveSettings(settings);
 
-  settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await expectSelected(option(field(settings, "repeat until it's done"), "no"));
-  await field(settings, "repeat until it's done")
-    .getByRole("button", { name: "use tweaks" })
-    .click();
-  await expectSelected(option(field(settings, "repeat until it's done"), "every day"));
+  settings = await openSettings(page, "reminders");
+  await expectValue(settings, REPEAT, "no");
+  await choose(settings, REPEAT, "as set in tweaks");
+  await expectValue(settings, REPEAT, "every day");
+  await expectFromTweaks(settings, REPEAT);
   await saveSettings(settings);
 
-  settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await expect(field(settings, "repeat until it's done").getByText("from tweaks")).toBeVisible();
-  await expectSelected(option(field(settings, "repeat until it's done"), "every day"));
+  settings = await openSettings(page, "reminders");
+  await expectValue(settings, REPEAT, "every day");
+  await expectFromTweaks(settings, REPEAT);
 });
 
 test("changing tweaks changes the buckets that follow it", async ({ page }) => {
@@ -94,7 +89,7 @@ test("changing tweaks changes the buckets that follow it", async ({ page }) => {
 
   await page.goto("/");
   await selectBucket(page, name);
-  const settings = await openSettings(page);
-  await switchTab(settings, "notifications");
-  await expectSelected(option(field(settings, "repeat until it's done"), "no"));
+  const settings = await openSettings(page, "reminders");
+  await expectValue(settings, REPEAT, "no");
+  await expectFromTweaks(settings, REPEAT);
 });

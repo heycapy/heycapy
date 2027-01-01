@@ -146,8 +146,7 @@ test("an open members tab shows a member's new username", async ({ page, browser
   db.close();
 
   await page.goto(`/?bucket=${bucketId}`);
-  const settings = await openSettings(page);
-  await settings.getByRole("button", { name: "members", exact: true }).click();
+  const settings = await openSettings(page, "people");
   const rows = settings.getByRole("listitem");
   await expect(rows.nth(1)).toContainText(before);
 

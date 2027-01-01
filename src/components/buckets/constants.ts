@@ -76,12 +76,6 @@ export const LONG_PRESS_SLOP = 8;
 
 export const BUCKET_PALETTE = ["var(--p1)", "var(--p2)", "var(--p3)", "var(--p4)", "var(--p5)"];
 
-export const SORT_OPTIONS: { value: SortBy; label: string }[] = [
-  { value: "deadline", label: "deadline" },
-  { value: "created_at", label: "created" },
-  { value: "manual", label: "manual" },
-];
-
 export const MEDIUM_OPTIONS: { value: NotificationMedium; label: string }[] = [
   { value: "email", label: "email" },
   { value: "push", label: "push" },
@@ -152,33 +146,22 @@ export const FIELD_INPUT =
 export const RECURRENCE_MODE_OPTIONS: { value: RecurrenceMode; label: string; hint: string }[] = [
   {
     value: "wait",
-    label: "wait for me",
+    label: "wait until done",
     hint: "the next one appears when you complete this one — for bills and to-dos you still owe",
   },
   {
     value: "moveOn",
-    label: "move on if missed",
+    label: "skip if missed",
     hint: "when the next date arrives, an unfinished one is marked missed — for habits",
   },
   {
     value: "afterCompletion",
-    label: "after completion",
+    label: "count from done",
     hint: "the next date counts from when you complete it — e.g. water plants 3 days after",
   },
 ];
 
 export const HINTS_DEBOUNCE_MS = 300;
-
-export const LOCKED_CONTROLS = [
-  "opacity-60",
-  "[&_*]:cursor-not-allowed",
-  "[&_:disabled]:opacity-100!",
-  "[&_button[aria-pressed=false]]:text-muted-foreground!",
-  "[&_button[aria-pressed=false]]:shadow-none!",
-  "[&_button[aria-pressed=false]]:border-border!",
-  "[&_[data-variant]]:hidden",
-  "[&_[data-remove]]:hidden",
-].join(" ");
 
 // One shared empty list, so a hook returning "nobody yet" keeps the same reference between renders
 export const NO_MEMBERS: BucketMember[] = [];

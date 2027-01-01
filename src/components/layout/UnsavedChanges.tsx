@@ -3,11 +3,13 @@ import { TextButton } from "@/components/ui/TextButton";
 
 type SaveBarProps = {
   pending: boolean;
+  // something typed can't be saved as it is
+  invalid?: boolean;
   onSave: () => void;
   onDiscard: () => void;
 };
 
-export function SaveBar({ pending, onSave, onDiscard }: SaveBarProps) {
+export function SaveBar({ pending, invalid, onSave, onDiscard }: SaveBarProps) {
   return (
     <div className="border-border bg-background border-t-frame flex items-center justify-between gap-2 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
       <span className="text-muted-foreground font-ui text-xs">unsaved changes</span>
@@ -15,7 +17,7 @@ export function SaveBar({ pending, onSave, onDiscard }: SaveBarProps) {
         <TextButton onClick={onDiscard} disabled={pending}>
           discard
         </TextButton>
-        <TextButton onClick={onSave} disabled={pending} variant="primary">
+        <TextButton onClick={onSave} disabled={pending || invalid} variant="primary">
           {pending ? "saving..." : "save"}
         </TextButton>
       </div>

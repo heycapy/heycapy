@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { MODAL_PANEL_SELECTOR } from "./constants";
 
 // A small panel under (or, near the bottom of the screen, above) its trigger, kept on screen
-export function usePopover(size: { width: number; height: number }) {
+type PopoverSize = {
+  width: number;
+  height: number;
+  // lines up with the trigger's right edge, for a trigger as wide as its row
+  alignEnd?: boolean;
+};
+
+export function usePopover(size: PopoverSize) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const [mounted, setMounted] = useState(false);
@@ -61,7 +68,7 @@ export function usePopover(size: { width: number; height: number }) {
     if (typing instanceof HTMLTextAreaElement || typing instanceof HTMLInputElement) typing.blur();
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    let left = rect.left;
+    let left = size.alignEnd ? rect.right - size.width : rect.left;
     let top = rect.bottom + 6;
     if (left + size.width > window.innerWidth - 8) left = window.innerWidth - size.width - 8;
     if (top + size.height > window.innerHeight - 8) top = rect.top - size.height - 6;

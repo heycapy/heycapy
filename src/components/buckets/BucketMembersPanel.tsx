@@ -2,7 +2,6 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { TextButton } from "@/components/ui/TextButton";
 import {
-  leaveBucketAction,
   listMembersAction,
   removeMemberAction,
   transferOwnershipAction,
@@ -18,7 +17,7 @@ import { ConfirmRow } from "@/components/layout/ConfirmRow";
 import { useUIStore } from "@/store/ui";
 import { InviteSection } from "./InviteSection";
 
-type Confirming = { userId: number; action: "remove" | "owner" } | "leave" | null;
+type Confirming = { userId: number; action: "remove" | "owner" } | null;
 
 function whereTheyAre(member: BucketMember, you: BucketMember | undefined, now: Date): string {
   if (!member.place) return "timezone not set";
@@ -29,13 +28,7 @@ function whereTheyAre(member: BucketMember, you: BucketMember | undefined, now: 
     .join(" · ");
 }
 
-export function BucketMembersPanel({
-  bucket,
-  onLeft,
-}: {
-  bucket: ViewerBucket;
-  onLeft: () => void;
-}) {
+export function BucketMembersPanel({ bucket }: { bucket: ViewerBucket }) {
   const router = useRouter();
   const refreshTick = useUIStore((s) => s.refreshTick);
   const [members, setMembers] = useState<BucketMember[] | null>(null);
@@ -82,27 +75,11 @@ export function BucketMembersPanel({
     });
   }
 
-  function leave() {
-    setError("");
-    startTransition(async () => {
-      const result = await leaveBucketAction(bucket.id);
-      if (!result.ok) {
-        setError(result.error);
-        setConfirming(null);
-        return;
-      }
-      router.refresh();
-      onLeft();
-    });
-  }
-
   const now = new Date();
   const you = members?.find((m) => m.isYou);
   const showZones = members !== null && placesOf(members).differ;
   const confirmingFor = (userId: number) =>
-    confirming !== null && confirming !== "leave" && confirming.userId === userId
-      ? confirming.action
-      : null;
+    confirming?.userId === userId ? confirming.action : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -175,29 +152,7 @@ export function BucketMembersPanel({
         </p>
       )}
 
-      {bucket.isOwner ? (
-        <InviteSection bucketId={bucket.id} />
-      ) : (
-        <div className="border-border flex flex-col gap-2 border-t pt-4">
-          {confirming === "leave" ? (
-            <ConfirmRow
-              text="leave? you'll lose access"
-              disabled={pending}
-              onConfirm={leave}
-              onCancel={() => setConfirming(null)}
-            />
-          ) : (
-            <TextButton
-              variant="destructive"
-              onClick={() => setConfirming("leave")}
-              disabled={pending}
-              className="w-fit"
-            >
-              leave bucket
-            </TextButton>
-          )}
-        </div>
-      )}
+      {bucket.isOwner && <InviteSection bucketId={bucket.id} />}
     </div>
   );
 }

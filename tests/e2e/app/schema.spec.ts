@@ -12,22 +12,23 @@ import {
   detailChip,
 } from "../helpers/buckets";
 import {
+  choose,
   closeDialog,
   expectSelected,
-  field,
-  openFromSettings,
+  expectValue,
+  goBack,
+  openPage,
   openSettings,
   option,
-  optionGroup,
   saveSettings,
-  switchTab,
+  switchRow,
 } from "../helpers/settings";
 
 test.use({ storageState: authState("schema") });
 test.describe.configure({ mode: "default" });
 
-async function openSchema(page: Page) {
-  return openFromSettings(page, "advanced", "[ configure schema ]", /^schema /);
+async function openSchema(page: Page): Promise<Locator> {
+  return openSettings(page, "fields");
 }
 
 function fieldRows(schema: Locator): Locator {
@@ -41,11 +42,6 @@ async function addField(schema: Locator, name: string): Promise<Locator> {
   return row;
 }
 
-async function saveSchema(schema: Locator): Promise<void> {
-  await schema.getByRole("button", { name: "[ save schema ]", exact: true }).click();
-  await expect(schema).not.toBeVisible();
-}
-
 function itemDialog(page: Page): Locator {
   return itemForm(page);
 }
@@ -56,22 +52,20 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("starts with no fields", async ({ page }) => {
-  const { dialog: schema } = await openSchema(page);
+  const schema = await openSchema(page);
   await expect(schema.getByText(/^no fields defined/)).toBeVisible();
   await expect(fieldRows(schema)).toHaveCount(0);
 });
 
 test("a saved field persists and shows up in the item dialog and list", async ({ page }) => {
-  let { dialog: schema, settings } = await openSchema(page);
+  let schema = await openSchema(page);
   await addField(schema, "Where");
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
 
-  ({ dialog: schema, settings } = await openSchema(page));
+  schema = await openSchema(page);
   await expect(fieldRows(schema)).toHaveCount(1);
   await expect(fieldRows(schema).first().getByPlaceholder("field name")).toHaveValue("Where");
   await closeDialog(schema);
-  await closeDialog(settings);
 
   const title = uniqueName("meeting");
   await page.getByRole("button", { name: "add item", exact: true }).click();
@@ -87,10 +81,9 @@ test("a saved field persists and shows up in the item dialog and list", async ({
 });
 
 test("a renamed field keeps its values, and its old name can be used again", async ({ page }) => {
-  let { dialog: schema, settings } = await openSchema(page);
+  let schema = await openSchema(page);
   await addField(schema, "Amount");
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
 
   const title = uniqueName("netflix");
   await page.getByRole("button", { name: "add item", exact: true }).click();
@@ -102,11 +95,10 @@ test("a renamed field keeps its values, and its old name can be used again", asy
   await expect(dialog).not.toBeVisible();
   await expect(itemRow(page, title)).toContainText("499");
 
-  ({ dialog: schema, settings } = await openSchema(page));
+  schema = await openSchema(page);
   await fieldRows(schema).first().getByPlaceholder("field name").fill("Price");
   await addField(schema, "Amount");
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
   await page.reload();
   await expect(itemRow(page, title)).toContainText("499");
 
@@ -118,9 +110,9 @@ test("a renamed field keeps its values, and its old name can be used again", asy
 });
 
 test("a field without a name blocks saving", async ({ page }) => {
-  const { dialog: schema } = await openSchema(page);
+  const schema = await openSchema(page);
   await schema.getByRole("button", { name: "add field" }).click();
-  await schema.getByRole("button", { name: "[ save schema ]", exact: true }).click();
+  await option(schema, "[ save ]").click();
 
   await expect(schema.getByText("field name is required")).toBeVisible();
   await expect(schema).toBeVisible();
@@ -130,21 +122,20 @@ test("a field without a name blocks saving", async ({ page }) => {
 });
 
 test("removing a field drops it from the schema", async ({ page }) => {
-  let { dialog: schema, settings } = await openSchema(page);
+  let schema = await openSchema(page);
   await addField(schema, "Keep");
   await addField(schema, "Drop");
   await fieldRows(schema).last().getByRole("button", { name: "remove field" }).click();
   await expect(fieldRows(schema)).toHaveCount(1);
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
 
-  ({ dialog: schema, settings } = await openSchema(page));
+  schema = await openSchema(page);
   await expect(fieldRows(schema)).toHaveCount(1);
   await expect(fieldRows(schema).first().getByPlaceholder("field name")).toHaveValue("Keep");
 });
 
 test("fields can be reordered with up and down", async ({ page }) => {
-  let { dialog: schema, settings } = await openSchema(page);
+  let schema = await openSchema(page);
   await addField(schema, "First");
   await addField(schema, "Second");
 
@@ -152,21 +143,19 @@ test("fields can be reordered with up and down", async ({ page }) => {
   await expect(firstRow.getByRole("button", { name: "[ up ]", exact: true })).toBeDisabled();
   await firstRow.getByRole("button", { name: "[ down ]", exact: true }).click();
   await expect(fieldRows(schema).first().getByPlaceholder("field name")).toHaveValue("Second");
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
 
-  ({ dialog: schema, settings } = await openSchema(page));
+  schema = await openSchema(page);
   await expect(fieldRows(schema).first().getByPlaceholder("field name")).toHaveValue("Second");
   await expect(fieldRows(schema).last().getByPlaceholder("field name")).toHaveValue("First");
 });
 
 test("a required field must be filled before adding an item", async ({ page }) => {
-  const { dialog: schema, settings } = await openSchema(page);
+  const schema = await openSchema(page);
   const row = await addField(schema, "Amount");
   await option(row, "required").click();
   await expectSelected(option(row, "required"));
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
 
   const title = uniqueName("missing amount");
   await page.getByRole("button", { name: "add item", exact: true }).click();
@@ -183,42 +172,34 @@ test("a required field must be filled before adding an item", async ({ page }) =
   await expect(dialog).not.toBeVisible();
 });
 
-test("saving the schema keeps notification triggers set in settings", async ({ page }) => {
-  const settingsDialog = await openSettings(page);
-  await switchTab(settingsDialog, "notifications");
-  await option(field(settingsDialog, "notify on arrival"), "on").click();
-  await option(field(settingsDialog, "tell me when it's overdue"), "on").click();
-  await option(
-    optionGroup(field(settingsDialog, "tell me when it's overdue"), "then repeat every"),
-    "4 hours"
-  ).click();
-  await saveSettings(settingsDialog);
+test("saving fields keeps notification triggers set in settings", async ({ page }) => {
+  const settings = await openSettings(page, "reminders");
+  await choose(settings, "tell me when it's overdue", "yes");
+  await choose(settings, "then every", "4 hours");
+  await goBack(settings);
+  await openPage(settings, "advanced", "add items from other apps");
+  await option(switchRow(settings, "tell me when one arrives"), "on").click();
+  await saveSettings(settings);
 
-  const { dialog: schema, settings } = await openSchema(page);
+  const schema = await openSchema(page);
   await addField(schema, "Note");
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
 
-  const reopened = await openSettings(page);
-  await switchTab(reopened, "notifications");
-  await expectSelected(option(field(reopened, "notify on arrival"), "on"));
-  await expectSelected(option(field(reopened, "tell me when it's overdue"), "on"));
-  await expectSelected(
-    option(
-      optionGroup(field(reopened, "tell me when it's overdue"), "then repeat every"),
-      "4 hours"
-    )
-  );
+  const reopened = await openSettings(page, "reminders");
+  await expectValue(reopened, "tell me when it's overdue", "yes");
+  await expectValue(reopened, "then every", "4 hours");
+  await goBack(reopened);
+  await openPage(reopened, "advanced", "add items from other apps");
+  await expectSelected(option(switchRow(reopened, "tell me when one arrives"), "on"));
 });
 
 test("new fields can be added to a bucket that already has items", async ({ page }) => {
   const title = uniqueName("existing item");
   await addItem(page, title);
 
-  const { dialog: schema, settings } = await openSchema(page);
+  const schema = await openSchema(page);
   await addField(schema, "Priority");
-  await saveSchema(schema);
-  await closeDialog(settings);
+  await saveSettings(schema);
 
   await openEditForm(page, title);
   await openDetail(editForm(page), "Priority");

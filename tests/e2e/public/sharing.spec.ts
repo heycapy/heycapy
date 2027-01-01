@@ -22,13 +22,16 @@ import { giveOwnSmtp } from "../helpers/email";
 import {
   closeDialog,
   expectSelected,
-  field,
   openSettings as openSettingsDialog,
   option,
   saveSettings,
   settingsDialog,
-  switchTab,
   openTweaks,
+  goBack,
+  openPage,
+  settingRow,
+  switchRow,
+  nameInput,
 } from "../helpers/settings";
 
 const bracket = (label: string) => new RegExp(`^\\[\\s*${label}\\s*\\]$`);
@@ -51,7 +54,13 @@ async function openSettings(page: Page) {
 
 async function openMembers(page: Page) {
   await openSettings(page);
-  await page.getByRole("button", { name: "members", exact: true }).click();
+  await page.locator('[data-page="people"]').click();
+}
+
+// Leaving sits on the first page of bucket settings, under the other pages
+async function leaveRow(page: Page) {
+  await goBack(settingsDialog(page));
+  return page.getByRole("button", { name: "leave bucket", exact: true });
 }
 
 async function ownerWithInvite(page: Page, bucketName: string) {
@@ -103,9 +112,8 @@ test("an owner invites with a code, the friend joins from the menu and sees who 
 
   await openMembers(friend);
   await expect(friend.getByText("people in this bucket (2/5)")).toBeVisible();
-  await expect(friend.getByRole("button", { name: bracket("leave bucket") })).toBeVisible();
   await expect(friend.getByRole("button", { name: bracket("create invite") })).toHaveCount(0);
-  await expect(friend.getByRole("button", { name: "advanced", exact: true })).toHaveCount(0);
+  await expect(await leaveRow(friend)).toBeVisible();
   await expect(friend.getByRole("textbox", { name: "name" })).toHaveCount(0);
 
   await page.reload();
@@ -128,7 +136,7 @@ test("a member can leave a bucket", async ({ page, browser }) => {
   await joinWithCode(friend, code);
   await friend.waitForURL(/\/\?bucket=\d+$/);
   await openMembers(friend);
-  await friend.getByRole("button", { name: bracket("leave bucket") }).click();
+  await (await leaveRow(friend)).click();
   await friend.getByRole("button", { name: bracket("confirm") }).click();
 
   await expect(friend.getByText("no buckets yet.")).toBeVisible();
@@ -157,27 +165,26 @@ test("a member sees the bucket's rules and changes only where their own reminder
   const friend = await browser.newPage();
   await joinWithCode(friend, code);
   await friend.waitForURL(`/?bucket=${bucketId}`);
-  const dialog = await openSettingsDialog(friend);
-  await expect(dialog.getByRole("note")).toContainText("view only");
-  await expect(dialog.getByRole("group", { name: "set by the owner" })).toBeVisible();
-  await expect(field(dialog, "sort by").getByRole("button").first()).toBeDisabled();
-  await expect(dialog.getByRole("button", { name: "[ save ]", exact: true })).toHaveCount(0);
-  await expect(dialog.getByRole("button", { name: "advanced", exact: true })).toHaveCount(0);
+  const dialog = await openSettingsDialog(friend, "items");
+  await expect(dialog).toContainText("set by the owner");
+  await expect(dialog.getByRole("group")).toHaveCount(0);
+  await expect(settingRow(dialog, "sort by")).toHaveCount(0);
+  await expect(option(dialog, "[ save ]")).toHaveCount(0);
 
-  await switchTab(dialog, "notifications");
-  await expect(field(dialog, "all-day items ring at").getByRole("textbox")).toBeDisabled();
-  await expect(dialog.getByRole("button", { name: bracket("configure telegram") })).toHaveCount(0);
-  const channels = field(dialog, "channels");
-  await expect(channels).toContainText("where your reminders from this bucket go");
+  await goBack(dialog);
+  await expect(nameInput(dialog)).toHaveCount(0);
+  await openPage(dialog, "advanced");
+  await expect(dialog.locator('[data-page="telegram buttons"]')).toHaveCount(0);
+  await openPage(dialog, "where reminders go");
+  await expect(dialog).toContainText("where your reminders from this bucket go");
   // Joining starts them on the channels that work for them
-  await expectSelected(option(channels, "email"));
-  await expectSelected(option(channels, "telegram"), false);
-  await option(channels, "telegram").click();
+  await expectSelected(option(switchRow(dialog, "email"), "on"));
+  await expectSelected(option(switchRow(dialog, "telegram"), "off"));
+  await option(switchRow(dialog, "telegram"), "on").click();
   await saveSettings(dialog);
 
-  const reopened = await openSettingsDialog(friend);
-  await switchTab(reopened, "notifications");
-  await expectSelected(option(field(reopened, "channels"), "telegram"));
+  const reopened = await openSettingsDialog(friend, "advanced", "where reminders go");
+  await expectSelected(option(switchRow(reopened, "telegram"), "on"));
   await closeDialog(reopened);
   expect(JSON.parse(channelsOf(bucketId, false))).toMatchObject({ medium: ["email", "telegram"] });
   expect(channelsOf(bucketId, true)).toBe(ownerChannels);
@@ -271,7 +278,7 @@ test("an owner can't delete their account while they still share a bucket", asyn
   await expect(page.getByRole("button", { name: /delete account/ })).toBeDisabled();
 
   await openMembers(friend);
-  await friend.getByRole("button", { name: bracket("leave bucket") }).click();
+  await (await leaveRow(friend)).click();
   await friend.getByRole("button", { name: bracket("confirm") }).click();
   await expect(friend.getByText("no buckets yet.")).toBeVisible();
 
@@ -296,16 +303,17 @@ test("an owner hands the bucket to a member, then can leave it", async ({ page, 
   await expect(page.getByText("make them the owner? you stay in as a member")).toBeVisible();
   await page.getByRole("button", { name: bracket("confirm") }).click();
 
-  await expect(page.getByRole("button", { name: bracket("leave bucket") })).toBeVisible();
   await expect(page.getByRole("button", { name: bracket("create invite") })).toHaveCount(0);
   await expect(page.getByRole("button", { name: bracket("make owner") })).toHaveCount(0);
+  const leave = await leaveRow(page);
+  await expect(leave).toBeVisible();
 
   // The new owner's open page catches up on its own
   await openMembers(friend);
   await expect(friend.getByRole("button", { name: bracket("create invite") })).toBeVisible();
   await expect(friend.getByRole("button", { name: bracket("remove") })).toBeVisible();
 
-  await page.getByRole("button", { name: bracket("leave bucket") }).click();
+  await leave.click();
   await page.getByRole("button", { name: bracket("confirm") }).click();
   await expect(page.getByText(bucketName)).toHaveCount(0);
   await openAccountTab(page);

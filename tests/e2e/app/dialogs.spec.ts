@@ -1,7 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import { createAndSelectBucket, uniqueName, openSearch, bucketSwitcher } from "../helpers/buckets";
-import { openSettings, switchTab, openTweaks, goBack } from "../helpers/settings";
+import { openSettings, settingRow, openTweaks, goBack } from "../helpers/settings";
 
 test.use({ storageState: authState("dialogs") });
 
@@ -91,20 +91,16 @@ test("the sign out question closes on escape and leaves tweaks open", async ({ p
   await expect(signOut).toBeFocused();
 });
 
-test("escape closes the schema editor first, then bucket settings", async ({ page }) => {
+test("escape closes an open menu first, then bucket settings", async ({ page }) => {
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Dialogs"));
-  await openSettings(page);
-  const settings = page.getByRole("dialog", { name: /^bucket settings / });
-  await switchTab(settings, "advanced");
-  await settings.getByRole("button", { name: "[ configure schema ]" }).click();
+  const settings = await openSettings(page, "items");
+  await expectFocusInside(page, settings);
 
-  const schema = page.getByRole("dialog", { name: /^schema / });
-  await expect(schema).toBeVisible();
-  await expectFocusInside(page, schema);
-
+  await settingRow(settings, "sort by").click();
+  await expect(settings.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(schema).toBeHidden();
+  await expect(settings.getByRole("menu")).toHaveCount(0);
   await expect(settings).toBeVisible();
 
   await page.keyboard.press("Escape");

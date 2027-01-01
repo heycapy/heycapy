@@ -6,7 +6,11 @@ type FollowTagProps = {
 
 export function FollowTag({ following, onUseTweaks, disabled }: FollowTagProps) {
   if (following) {
-    return <span className="text-muted-foreground font-ui text-2xs">from tweaks</span>;
+    return (
+      <span className="text-muted-foreground font-ui text-2xs shrink-0 whitespace-nowrap">
+        from tweaks
+      </span>
+    );
   }
   return (
     <button

@@ -1,8 +1,14 @@
 import { daysToDisplayStr } from "@heycapy/core/time/duration";
-import type { RepeatMode, SortBy } from "./constants";
+import {
+  DEFAULT_TELEGRAM_BOT_CONFIG,
+  type RepeatMode,
+  type SortBy,
+  type TelegramBotConfig,
+} from "./constants";
 import type { buckets } from "@/lib/db/schema";
 import {
   FOLLOWABLE_SETTINGS,
+  type FieldDef,
   type FollowableSetting,
   type RecurrenceMode,
 } from "@heycapy/core/rules/schemas";
@@ -72,6 +78,23 @@ function parseFieldSchema(raw: unknown): Record<string, unknown> {
   }
 }
 
+export function savedFields(raw: unknown): FieldDef[] {
+  const { fields } = parseFieldSchema(raw);
+  return Array.isArray(fields) ? (fields as FieldDef[]) : [];
+}
+
+export function savedTelegramConfig(raw: string | null): TelegramBotConfig {
+  const config = {
+    ...DEFAULT_TELEGRAM_BOT_CONFIG,
+    ...parseJson<Partial<TelegramBotConfig>>(raw, {}),
+  };
+  // older buckets saved the times as plain hours
+  const timeSlots = (config.timeSlots as (string | number)[]).map((s) =>
+    typeof s === "number" ? `${String(s).padStart(2, "0")}:00` : s
+  );
+  return { ...config, timeSlots };
+}
+
 // Also accepts the legacy snake_case keys older buckets were saved with
 export function parseBucketSettings(bucket: BucketRow): BucketSettingsValues {
   const ir = parseJson<RawItemsRules>(bucket.itemsRules, {});
@@ -110,6 +133,7 @@ export function savedSettingsKey(bucket: BucketRow & { myChannels: string }): st
     bucket.itemsRules,
     bucket.notificationsRules,
     bucket.fieldSchema,
+    bucket.telegramConfig,
     bucket.myChannels,
   ]);
 }

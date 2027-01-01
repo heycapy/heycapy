@@ -1,16 +1,19 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import {
+  choose,
   closeDialog,
   expectSelected,
-  field,
-  modal,
+  expectValue,
+  goBack,
+  menuChoice,
   nameInput,
+  openPage,
   openSettings,
   option,
-  optionGroup,
   saveSettings,
-  switchTab,
+  settingRow,
+  switchRow,
 } from "../helpers/settings";
 import {
   activeBucketTitle,
@@ -31,7 +34,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test.describe("settings modal", () => {
+test.describe("bucket settings panel", () => {
   let bucketName: string;
 
   test.beforeEach(async ({ page }) => {
@@ -39,17 +42,15 @@ test.describe("settings modal", () => {
     await createAndSelectBucket(page, bucketName);
   });
 
-  test("opens on the items tab with the bucket name in the header", async ({ page }) => {
+  test("opens on the list of pages with the bucket name in the header", async ({ page }) => {
     const dialog = await openSettings(page);
     await expect(dialog.getByText(`bucket settings ${bucketName}`)).toBeVisible();
     await expect(nameInput(dialog)).toHaveValue(bucketName);
-    await expect(field(dialog, "sort by")).toBeVisible();
-    await expect(field(dialog, "show completed")).toBeVisible();
-    await expect(field(dialog, "read only")).toBeVisible();
-    await expect(field(dialog, "default deadline offset")).toBeVisible();
+    for (const name of ["items", "fields", "reminders", "people", "advanced"])
+      await expect(dialog.locator(`[data-page="${name}"]`)).toBeVisible();
   });
 
-  test("X button closes the modal", async ({ page }) => {
+  test("X button closes the panel", async ({ page }) => {
     const dialog = await openSettings(page);
     await closeDialog(dialog);
   });
@@ -71,57 +72,65 @@ test.describe("settings modal", () => {
     await expect(dialog).not.toBeVisible();
   });
 
-  test("closing without saving discards changes", async ({ page }) => {
+  test("closing with a change asks first, and discarding drops it", async ({ page }) => {
     let dialog = await openSettings(page);
     await nameInput(dialog).fill("unsaved name");
-    await option(field(dialog, "sort by"), "manual").click();
-    await option(field(dialog, "read only"), "on").click();
-    await closeDialog(dialog);
+    await openPage(dialog, "items");
+    await choose(dialog, "sort by", "my own order");
+    await option(switchRow(dialog, "read only"), "on").click();
+
+    await option(dialog, "[ x ]").click();
+    const warning = page.getByRole("alertdialog", { name: "unsaved changes" });
+    await option(warning, "[ keep editing ]").click();
+    await expect(warning).toBeHidden();
+    await expectValue(dialog, "sort by", "my own order");
+
+    await option(dialog, "[ x ]").click();
+    await option(warning, "[ discard ]").click();
+    await expect(dialog).not.toBeVisible();
 
     await expect(activeBucketTitle(page)).toHaveText(bucketName);
     dialog = await openSettings(page);
     await expect(nameInput(dialog)).toHaveValue(bucketName);
-    await expectSelected(option(field(dialog, "sort by"), "created"));
-    await expectSelected(option(field(dialog, "read only"), "off"));
-    await expect(field(dialog, "allow drag")).not.toBeVisible();
+    await openPage(dialog, "items");
+    await expectValue(dialog, "sort by", "date added");
+    await expectSelected(option(switchRow(dialog, "read only"), "off"));
+    await expect(switchRow(dialog, "drag to reorder")).not.toBeVisible();
   });
 
-  test("tabs switch between items, notifications and advanced", async ({ page }) => {
-    const dialog = await openSettings(page);
+  test("a page opens from the list and back returns to it", async ({ page }) => {
+    const dialog = await openSettings(page, "items");
+    await expect(settingRow(dialog, "sort by")).toBeVisible();
+    await expect(nameInput(dialog)).toHaveCount(0);
 
-    await switchTab(dialog, "notifications");
-    await expect(field(dialog, "channels")).toBeVisible();
-    await expect(field(dialog, "sort by")).not.toBeVisible();
-
-    await switchTab(dialog, "advanced");
-    await expect(dialog.getByText("danger zone", { exact: true })).toBeVisible();
-    await expect(field(dialog, "channels")).not.toBeVisible();
-
-    await switchTab(dialog, "items");
-    await expect(field(dialog, "sort by")).toBeVisible();
-    await expect(dialog.getByText("danger zone", { exact: true })).not.toBeVisible();
+    await goBack(dialog);
+    await expect(nameInput(dialog)).toBeVisible();
+    await expect(dialog.locator('[data-page="items"]')).toBeFocused();
   });
 
-  test("save button is shown on items and notifications, hidden on advanced", async ({ page }) => {
+  test("the save bar shows only once something changed, and stays across pages", async ({
+    page,
+  }) => {
     const dialog = await openSettings(page);
     const save = option(dialog, "[ save ]");
+    await expect(save).toHaveCount(0);
+
+    await openPage(dialog, "items");
+    await option(switchRow(dialog, "read only"), "on").click();
     await expect(save).toBeVisible();
 
-    await switchTab(dialog, "notifications");
+    await goBack(dialog);
     await expect(save).toBeVisible();
-
-    await switchTab(dialog, "advanced");
-    await expect(save).not.toBeVisible();
+    await option(dialog, "[ discard ]").click();
+    await expect(save).toHaveCount(0);
   });
 
-  test("reopening resets to the items tab", async ({ page }) => {
-    let dialog = await openSettings(page);
-    await switchTab(dialog, "advanced");
+  test("reopening starts at the list of pages", async ({ page }) => {
+    let dialog = await openSettings(page, "advanced");
     await closeDialog(dialog);
 
     dialog = await openSettings(page);
-    await expect(field(dialog, "sort by")).toBeVisible();
-    await expect(dialog.getByText("danger zone", { exact: true })).not.toBeVisible();
+    await expect(nameInput(dialog)).toBeVisible();
   });
 });
 
@@ -223,78 +232,76 @@ test.describe("items settings", () => {
     await createAndSelectBucket(page, uniqueName("Items Settings"));
   });
 
-  test("defaults: sort by created, show completed on, read only off", async ({ page }) => {
-    const dialog = await openSettings(page);
-    await expectSelected(option(field(dialog, "sort by"), "created"));
-    await expectSelected(option(field(dialog, "show completed"), "on"));
-    await expectSelected(option(field(dialog, "read only"), "off"));
-    await expect(dialog.getByPlaceholder("e.g. 7 days, 2 weeks")).toHaveValue("");
+  const openItems = (page: Page) => openSettings(page, "items");
+
+  test("defaults: sort by date added, show done items on, read only off", async ({ page }) => {
+    const dialog = await openItems(page);
+    await expectValue(dialog, "sort by", "date added");
+    await expectSelected(option(switchRow(dialog, "show done items"), "on"));
+    await expectSelected(option(switchRow(dialog, "read only"), "off"));
+    await expectValue(dialog, "new items are due", "no date");
   });
 
-  test("sort by is single-select", async ({ page }) => {
-    const dialog = await openSettings(page);
-    const sortBy = field(dialog, "sort by");
+  test("sort by is single-select, and escape closes only its menu", async ({ page }) => {
+    const dialog = await openItems(page);
+    await choose(dialog, "sort by", "due date");
+    await expectValue(dialog, "sort by", "due date");
 
-    await option(sortBy, "deadline").click();
-    await expectSelected(option(sortBy, "deadline"));
-    await expectSelected(option(sortBy, "created"), false);
-    await expectSelected(option(sortBy, "manual"), false);
+    await settingRow(dialog, "sort by").click();
+    await expect(menuChoice(dialog, "sort by", "due date")).toHaveAttribute("aria-checked", "true");
+    await expect(menuChoice(dialog, "sort by", "date added")).toHaveAttribute(
+      "aria-checked",
+      "false"
+    );
+    await page.keyboard.press("Escape");
+    await expect(dialog.getByRole("menu")).toHaveCount(0);
+    await expect(settingRow(dialog, "sort by")).toBeFocused();
   });
 
-  test("allow drag only appears for manual sort", async ({ page }) => {
-    const dialog = await openSettings(page);
-    const sortBy = field(dialog, "sort by");
-    await expect(field(dialog, "allow drag")).not.toBeVisible();
+  test("drag to reorder only appears for my own order", async ({ page }) => {
+    const dialog = await openItems(page);
+    await expect(switchRow(dialog, "drag to reorder")).not.toBeVisible();
 
-    await option(sortBy, "manual").click();
-    await expect(field(dialog, "allow drag")).toBeVisible();
+    await choose(dialog, "sort by", "my own order");
+    await expect(switchRow(dialog, "drag to reorder")).toBeVisible();
 
-    await option(sortBy, "deadline").click();
-    await expect(field(dialog, "allow drag")).not.toBeVisible();
-
-    await option(sortBy, "created").click();
-    await expect(field(dialog, "allow drag")).not.toBeVisible();
+    await choose(dialog, "sort by", "due date");
+    await expect(switchRow(dialog, "drag to reorder")).not.toBeVisible();
   });
 
-  test("manual sort with drag enabled persists", async ({ page }) => {
-    let dialog = await openSettings(page);
-    await option(field(dialog, "sort by"), "manual").click();
-    await option(field(dialog, "allow drag"), "on").click();
+  test("my own order with drag enabled persists", async ({ page }) => {
+    let dialog = await openItems(page);
+    await choose(dialog, "sort by", "my own order");
+    await option(switchRow(dialog, "drag to reorder"), "on").click();
     await saveSettings(dialog);
 
     await page.reload();
-    dialog = await openSettings(page);
-    await expectSelected(option(field(dialog, "sort by"), "manual"));
-    await expectSelected(option(field(dialog, "allow drag"), "on"));
+    dialog = await openItems(page);
+    await expectValue(dialog, "sort by", "my own order");
+    await expectSelected(option(switchRow(dialog, "drag to reorder"), "on"));
   });
 
-  test("repeating items default to wait for me, and each mode explains itself", async ({
-    page,
-  }) => {
-    const dialog = await openSettings(page);
-    const repeating = field(dialog, "repeating items");
-    await expectSelected(option(repeating, "wait for me"));
-    await expect(
-      repeating.getByText(/the next one appears when you complete this one/)
-    ).toBeVisible();
+  test("repeating items default to waiting, and each mode explains itself", async ({ page }) => {
+    const dialog = await openItems(page);
+    await expectValue(dialog, "repeating items", "wait until done");
+    await expect(dialog.getByText(/a repeating item stays until you tick it/)).toBeVisible();
 
-    await option(repeating, "move on if missed").click();
-    await expectSelected(option(repeating, "move on if missed"));
-    await expectSelected(option(repeating, "wait for me"), false);
-    await expect(repeating.getByText(/an unfinished one is marked missed/)).toBeVisible();
+    await choose(dialog, "repeating items", "skip if missed");
+    await expectValue(dialog, "repeating items", "skip if missed");
+    await expect(dialog.getByText(/it's marked missed/)).toBeVisible();
   });
 
   test("repeating items mode persists", async ({ page }) => {
-    let dialog = await openSettings(page);
-    await option(field(dialog, "repeating items"), "after completion").click();
+    let dialog = await openItems(page);
+    await choose(dialog, "repeating items", "count from done");
     await saveSettings(dialog);
 
     await page.reload();
-    dialog = await openSettings(page);
-    await expectSelected(option(field(dialog, "repeating items"), "after completion"));
+    dialog = await openItems(page);
+    await expectValue(dialog, "repeating items", "count from done");
   });
 
-  test("show completed off hides completed items from the list", async ({ page }) => {
+  test("show done items off hides completed items from the list", async ({ page }) => {
     const active = uniqueName("still to do");
     const done = uniqueName("already done");
     await addItem(page, active);
@@ -302,16 +309,16 @@ test.describe("items settings", () => {
     await itemTick(page, done).click();
     await expect(itemTick(page, done)).toBeChecked();
 
-    let dialog = await openSettings(page);
-    await option(field(dialog, "show completed"), "off").click();
+    let dialog = await openItems(page);
+    await option(switchRow(dialog, "show done items"), "off").click();
     await saveSettings(dialog);
 
     await expect(itemRow(page, done)).not.toBeVisible();
     await expect(itemRow(page, active)).toBeVisible();
 
-    dialog = await openSettings(page);
-    await expectSelected(option(field(dialog, "show completed"), "off"));
-    await option(field(dialog, "show completed"), "on").click();
+    dialog = await openItems(page);
+    await expectSelected(option(switchRow(dialog, "show done items"), "off"));
+    await option(switchRow(dialog, "show done items"), "on").click();
     await saveSettings(dialog);
 
     await expect(itemRow(page, done)).toBeVisible();
@@ -322,118 +329,130 @@ test.describe("items settings", () => {
     const title = uniqueName("locked item");
     await addItem(page, title);
 
-    let dialog = await openSettings(page);
-    await option(field(dialog, "read only"), "on").click();
+    let dialog = await openItems(page);
+    await option(switchRow(dialog, "read only"), "on").click();
     await saveSettings(dialog);
 
     await expect(page.getByRole("button", { name: "add item", exact: true })).toBeHidden();
     await itemRow(page, title).click();
     await expect(page.getByText("edit item", { exact: true })).not.toBeVisible();
 
-    dialog = await openSettings(page);
-    await expectSelected(option(field(dialog, "read only"), "on"));
-    await option(field(dialog, "read only"), "off").click();
+    dialog = await openItems(page);
+    await expectSelected(option(switchRow(dialog, "read only"), "on"));
+    await option(switchRow(dialog, "read only"), "off").click();
     await saveSettings(dialog);
 
     await expect(page.getByRole("button", { name: "add item", exact: true })).toBeVisible();
   });
 
-  test("default deadline offset previews valid input and flags invalid input", async ({ page }) => {
-    const dialog = await openSettings(page);
-    const offset = field(dialog, "default deadline offset");
-    const input = offset.getByPlaceholder("e.g. 7 days, 2 weeks");
+  test("a due date of your own previews valid input and flags invalid input", async ({ page }) => {
+    const dialog = await openItems(page);
+    await choose(dialog, "new items are due", "another…");
+    const input = dialog.getByPlaceholder("e.g. 7 days, 2 weeks");
 
     await input.fill("nonsense");
-    await expect(offset.getByText("unrecognized format", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("unrecognized format", { exact: true })).toBeVisible();
 
     await input.fill("3 days");
-    await expect(offset.getByText("unrecognized format", { exact: true })).not.toBeVisible();
-    await expect(offset.getByText(/→/)).toBeVisible();
+    await expect(dialog.getByText("unrecognized format", { exact: true })).not.toBeVisible();
+    await expect(dialog.getByText(/→/)).toBeVisible();
   });
 
-  test("default deadline offset persists and is normalised", async ({ page }) => {
-    let dialog = await openSettings(page);
+  test("when new items are due persists and is normalised", async ({ page }) => {
+    let dialog = await openItems(page);
+    await choose(dialog, "new items are due", "another…");
     await dialog.getByPlaceholder("e.g. 7 days, 2 weeks").fill("14 days");
     await saveSettings(dialog);
 
-    dialog = await openSettings(page);
-    await expect(dialog.getByPlaceholder("e.g. 7 days, 2 weeks")).toHaveValue("2 weeks");
+    dialog = await openItems(page);
+    await expectValue(dialog, "new items are due", "in 2 weeks");
 
-    await dialog.getByPlaceholder("e.g. 7 days, 2 weeks").fill("");
+    await choose(dialog, "new items are due", "another…");
+    await dialog.getByPlaceholder("e.g. 7 days, 2 weeks").fill("10 days");
     await saveSettings(dialog);
 
-    dialog = await openSettings(page);
-    await expect(dialog.getByPlaceholder("e.g. 7 days, 2 weeks")).toHaveValue("");
+    dialog = await openItems(page);
+    await expect(dialog.getByPlaceholder("e.g. 7 days, 2 weeks")).toHaveValue("10 days");
+    await choose(dialog, "new items are due", "no date");
+    await saveSettings(dialog);
+
+    dialog = await openItems(page);
+    await expectValue(dialog, "new items are due", "no date");
   });
 });
 
-test.describe("notifications settings", () => {
+test.describe("reminder settings", () => {
   let dialog: Locator;
 
   test.beforeEach(async ({ page }) => {
     await createAndSelectBucket(page, uniqueName("Notifs Test"));
-    dialog = await openSettings(page);
-    await switchTab(dialog, "notifications");
-    await expect(field(dialog, "channels")).toBeVisible();
+    dialog = await openSettings(page, "reminders");
   });
 
-  async function reopenOnNotifications(page: Page): Promise<Locator> {
-    const reopened = await openSettings(page);
-    await switchTab(reopened, "notifications");
-    return reopened;
+  async function toChannels(panel: Locator) {
+    await goBack(panel);
+    await openPage(panel, "advanced", "where reminders go");
   }
 
+  async function toArrivals(panel: Locator) {
+    await goBack(panel);
+    await openPage(panel, "advanced", "add items from other apps");
+  }
+
+  const channel = (panel: Locator, name: string, state: "on" | "off") =>
+    option(switchRow(panel, name), state);
+
   test("defaults: the user's working channel, repeat once, triggers off", async () => {
-    const channels = field(dialog, "channels");
-    await expectSelected(option(channels, "email"));
-    await expectSelected(option(channels, "ntfy"), false);
-    await expectSelected(option(channels, "telegram"), false);
-    await expectSelected(option(field(dialog, "repeat until it's done"), "no"));
-    await expectSelected(option(field(dialog, "notify on arrival"), "off"));
-    await expectSelected(option(field(dialog, "tell me when it's overdue"), "off"));
+    await expectValue(dialog, "repeat until it's done", /\bno$/);
+    await expectValue(dialog, "tell me when it's overdue", /\bno$/);
+
+    await toArrivals(dialog);
+    await expectSelected(channel(dialog, "tell me when one arrives", "off"));
+    await goBack(dialog);
+    await openPage(dialog, "where reminders go");
+    await expectSelected(channel(dialog, "email", "on"));
+    await expectSelected(channel(dialog, "ntfy", "off"));
+    await expectSelected(channel(dialog, "telegram", "off"));
   });
 
-  test("channels are multi-select and toggle off on second click", async () => {
-    const channels = field(dialog, "channels");
+  test("more than one channel can be on, and each turns off on its own", async () => {
+    await toChannels(dialog);
+    await channel(dialog, "ntfy", "on").click();
+    await expectSelected(channel(dialog, "ntfy", "on"));
+    await expectSelected(channel(dialog, "email", "on"));
+    await expectSelected(channel(dialog, "telegram", "off"));
 
-    await option(channels, "ntfy").click();
-    await expectSelected(option(channels, "ntfy"));
-    await expectSelected(option(channels, "email"));
-    await expectSelected(option(channels, "telegram"), false);
-
-    await option(channels, "email").click();
-    await expectSelected(option(channels, "email"), false);
-    await expectSelected(option(channels, "ntfy"));
+    await channel(dialog, "email", "off").click();
+    await expectSelected(channel(dialog, "email", "off"));
+    await expectSelected(channel(dialog, "ntfy", "on"));
   });
 
-  test("deadline repeat is single-select", async () => {
-    const repeat = field(dialog, "repeat until it's done");
+  test("repeat until done is single-select", async () => {
+    await choose(dialog, "repeat until it's done", "every day");
+    await expectValue(dialog, "repeat until it's done", "every day");
 
-    await option(repeat, "every day").click();
-    await expectSelected(option(repeat, "every day"));
-    await expectSelected(option(repeat, "no"), false);
-
-    await option(repeat, "no").click();
-    await expectSelected(option(repeat, "no"));
-    await expectSelected(option(repeat, "every day"), false);
+    await choose(dialog, "repeat until it's done", "no");
+    await expectValue(dialog, "repeat until it's done", "no");
   });
 
-  test("default reminders start at the deadline and can be added and removed", async () => {
+  test("early reminders start empty and can be added and removed", async () => {
+    await choose(dialog, "early reminder", "choose…");
     const chips = dialog.getByRole("button", { name: /^remove reminder / });
     await expect(chips).toHaveCount(0);
-    await expect(dialog.getByText("only when due", { exact: true })).toBeVisible();
 
     await dialog.getByRole("button", { name: "[ + add ]", exact: true }).click();
     await dialog.getByRole("button", { name: "1 day before", exact: true }).click();
     await expect(chips).toHaveText(["1 day before ×"]);
+    await expectValue(dialog, "early reminder", "1 set");
 
     await dialog.getByRole("button", { name: "remove reminder 1 day before" }).click();
     await expect(chips).toHaveCount(0);
+    await expectValue(dialog, "early reminder", "only when due");
   });
 
-  test("remind at accepts 12h and 24h formats and rejects invalid times", async () => {
-    const notifyAt = field(dialog, "all-day items ring at");
-    const input = notifyAt.getByRole("textbox");
+  test("all-day time accepts 12h and 24h formats and rejects invalid times", async () => {
+    await choose(dialog, "all-day items ring at", "another time…");
+    const input = dialog.getByPlaceholder("e.g. 9 am, 2:30 pm, 14:00");
 
     await input.fill("14:30");
     await input.blur();
@@ -445,128 +464,87 @@ test.describe("notifications settings", () => {
 
     await input.fill("25:00");
     await input.blur();
-    await expect(notifyAt.getByText("unrecognized format", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("unrecognized format", { exact: true })).toBeVisible();
   });
 
-  test("notify when overdue reveals repeat frequencies only while on", async () => {
-    const overdue = field(dialog, "tell me when it's overdue");
-    await expect(overdue.getByText(/^then repeat every/)).not.toBeVisible();
+  test("overdue choices show only while it is on", async () => {
+    await expect(settingRow(dialog, "then every")).not.toBeVisible();
 
-    await option(overdue, "on").click();
-    await expect(overdue.getByText(/^then repeat every/)).toBeVisible();
-    for (const freq of ["15 min", "30 min", "1 hour", "2 hours", "4 hours", "8 hours"]) {
-      await expect(option(optionGroup(overdue, "then repeat every"), freq)).toBeVisible();
-    }
+    await choose(dialog, "tell me when it's overdue", "yes");
+    await settingRow(dialog, "then every").click();
+    for (const freq of ["15 min", "30 min", "1 hour", "2 hours", "4 hours", "8 hours"])
+      await expect(menuChoice(dialog, "then every", freq)).toBeVisible();
+    await menuChoice(dialog, "then every", "4 hours").click();
+    await expectValue(dialog, "then every", "4 hours");
 
-    await option(overdue, "off").click();
-    await expect(overdue.getByText(/^then repeat every/)).not.toBeVisible();
+    await choose(dialog, "then every", "just once");
+    await expectValue(dialog, "then every", "just once");
+
+    await choose(dialog, "tell me when it's overdue", "no");
+    await expect(settingRow(dialog, "then every")).not.toBeVisible();
   });
 
-  test("overdue repeat frequency is single-select and deselects on second click", async () => {
-    const overdue = field(dialog, "tell me when it's overdue");
-    await option(overdue, "on").click();
-
-    await option(optionGroup(overdue, "then repeat every"), "1 hour").click();
-    await expectSelected(option(optionGroup(overdue, "then repeat every"), "1 hour"));
-
-    await option(optionGroup(overdue, "then repeat every"), "4 hours").click();
-    await expectSelected(option(optionGroup(overdue, "then repeat every"), "4 hours"));
-    await expectSelected(option(optionGroup(overdue, "then repeat every"), "1 hour"), false);
-
-    await option(optionGroup(overdue, "then repeat every"), "4 hours").click();
-    await expectSelected(option(optionGroup(overdue, "then repeat every"), "4 hours"), false);
-  });
-
-  test("all notification settings persist after save and reload", async ({ page }) => {
-    await option(field(dialog, "channels"), "telegram").click();
+  test("all reminder settings persist after save and reload", async ({ page }) => {
+    await choose(dialog, "early reminder", "choose…");
     await dialog.getByRole("button", { name: "[ + add ]", exact: true }).click();
     await dialog.getByRole("textbox", { name: "custom reminder amount" }).fill("3");
     await dialog.getByRole("button", { name: "add custom reminder" }).click();
-    const notifyAt = field(dialog, "all-day items ring at").getByRole("textbox");
+    await choose(dialog, "all-day items ring at", "another time…");
+    const notifyAt = dialog.getByPlaceholder("e.g. 9 am, 2:30 pm, 14:00");
     await notifyAt.fill("8:15 am");
     await notifyAt.blur();
-    await option(field(dialog, "repeat until it's done"), "every day").click();
-    await option(field(dialog, "notify on arrival"), "on").click();
-    await option(field(dialog, "tell me when it's overdue"), "on").click();
-    await option(
-      optionGroup(field(dialog, "tell me when it's overdue"), "then repeat every"),
-      "2 hours"
-    ).click();
+    await choose(dialog, "repeat until it's done", "every day");
+    await choose(dialog, "tell me when it's overdue", "yes");
+    await choose(dialog, "then every", "2 hours");
+    await toArrivals(dialog);
+    await channel(dialog, "tell me when one arrives", "on").click();
+    await goBack(dialog);
+    await openPage(dialog, "where reminders go");
+    await channel(dialog, "telegram", "on").click();
     await saveSettings(dialog);
 
     await page.reload();
-    const reopened = await reopenOnNotifications(page);
-    await expectSelected(option(field(reopened, "channels"), "email"));
-    await expectSelected(option(field(reopened, "channels"), "telegram"));
-    await expectSelected(option(field(reopened, "channels"), "ntfy"), false);
-    await expect(reopened.getByRole("button", { name: /^remove reminder / })).toHaveText([
-      "3 hours before ×",
-    ]);
-    await expect(field(reopened, "all-day items ring at").getByRole("textbox")).toHaveValue(
-      "8:15 am"
-    );
-    await expectSelected(option(field(reopened, "repeat until it's done"), "every day"));
-    await expectSelected(option(field(reopened, "notify on arrival"), "on"));
-    await expectSelected(option(field(reopened, "tell me when it's overdue"), "on"));
-    await expectSelected(
-      option(
-        optionGroup(field(reopened, "tell me when it's overdue"), "then repeat every"),
-        "2 hours"
-      )
-    );
+    const reopened = await openSettings(page, "reminders");
+    await expectValue(reopened, "early reminder", "1 set");
+    await expectValue(reopened, "all-day items ring at", "8:15am");
+    await expectValue(reopened, "repeat until it's done", "every day");
+    await expectValue(reopened, "tell me when it's overdue", "yes");
+    await expectValue(reopened, "then every", "2 hours");
+    await toArrivals(reopened);
+    await expectSelected(channel(reopened, "tell me when one arrives", "on"));
+    await goBack(reopened);
+    await openPage(reopened, "where reminders go");
+    await expectSelected(channel(reopened, "email", "on"));
+    await expectSelected(channel(reopened, "telegram", "on"));
+    await expectSelected(channel(reopened, "ntfy", "off"));
   });
 
   test("first overdue alert defaults to 1 hour and the choice persists", async ({ page }) => {
-    await option(field(dialog, "tell me when it's overdue"), "on").click();
-    const firstAlert = optionGroup(field(dialog, "tell me when it's overdue"), "first alert");
-    await expectSelected(option(firstAlert, "1 hour"));
-
-    await option(firstAlert, "30 min").click();
-    await expectSelected(option(firstAlert, "30 min"));
-    await expectSelected(option(firstAlert, "1 hour"), false);
+    await choose(dialog, "tell me when it's overdue", "yes");
+    await expectValue(dialog, "first alert after", "1 hour");
+    await choose(dialog, "first alert after", "30 min");
     await saveSettings(dialog);
 
-    const reopened = await reopenOnNotifications(page);
-    await expectSelected(
-      option(optionGroup(field(reopened, "tell me when it's overdue"), "first alert"), "30 min")
-    );
+    const reopened = await openSettings(page, "reminders");
+    await expectValue(reopened, "first alert after", "30 min");
   });
 
   test("turning overdue off clears the saved repeat frequency", async ({ page }) => {
-    await option(field(dialog, "tell me when it's overdue"), "on").click();
-    await option(
-      optionGroup(field(dialog, "tell me when it's overdue"), "then repeat every"),
-      "2 hours"
-    ).click();
+    await choose(dialog, "tell me when it's overdue", "yes");
+    await choose(dialog, "then every", "2 hours");
     await saveSettings(dialog);
 
-    let reopened = await reopenOnNotifications(page);
-    await option(field(reopened, "tell me when it's overdue"), "off").click();
+    let reopened = await openSettings(page, "reminders");
+    await choose(reopened, "tell me when it's overdue", "no");
     await saveSettings(reopened);
 
-    reopened = await reopenOnNotifications(page);
-    await option(field(reopened, "tell me when it's overdue"), "on").click();
-    await expectSelected(
-      option(
-        optionGroup(field(reopened, "tell me when it's overdue"), "then repeat every"),
-        "2 hours"
-      ),
-      false
-    );
-  });
-
-  test("configure telegram opens its dialog on top of settings", async ({ page }) => {
-    await option(dialog, "[ configure telegram ]").click();
-    const telegram = modal(page, /^telegram config /);
-    await expect(telegram).toBeVisible();
-
-    await option(telegram, "[ x ]").click();
-    await expect(telegram).not.toBeVisible();
-    await expect(dialog).toBeVisible();
+    reopened = await openSettings(page, "reminders");
+    await choose(reopened, "tell me when it's overdue", "yes");
+    await expectValue(reopened, "then every", "just once");
   });
 });
 
-test.describe("advanced settings", () => {
+test.describe("advanced settings and removing", () => {
   let bucketName: string;
   let dialog: Locator;
 
@@ -574,31 +552,21 @@ test.describe("advanced settings", () => {
     bucketName = uniqueName("Advanced Test");
     await createAndSelectBucket(page, bucketName);
     dialog = await openSettings(page);
-    await switchTab(dialog, "advanced");
   });
 
-  test("configure schema opens its dialog on top of settings", async ({ page }) => {
-    await option(dialog, "[ configure schema ]").click();
-    const schema = modal(page, /^schema /);
-    await expect(schema).toBeVisible();
-
-    await option(schema, "[ x ]").click();
-    await expect(schema).not.toBeVisible();
-    await expect(dialog).toBeVisible();
-  });
-
-  test("configure webhook opens its dialog on top of settings", async ({ page }) => {
-    await option(dialog, "[ configure webhook ]").click();
-    const webhook = modal(page, /^webhook /);
-    await expect(webhook).toBeVisible();
-
-    await option(webhook, "[ x ]").click();
-    await expect(webhook).not.toBeVisible();
-    await expect(dialog).toBeVisible();
+  test("advanced pages open in the panel and go back to advanced", async () => {
+    await openPage(dialog, "advanced");
+    for (const name of ["where reminders go", "telegram buttons", "add items from other apps"]) {
+      await openPage(dialog, name);
+      await goBack(dialog);
+      await expect(dialog).toHaveAccessibleName(/^advanced /);
+    }
+    await goBack(dialog);
+    await expect(nameInput(dialog)).toBeVisible();
   });
 
   test("archive removes the bucket from the tab list", async ({ page }) => {
-    await option(dialog, "[ archive ]").click();
+    await option(dialog, "archive").click();
     await expect(dialog).not.toBeVisible();
     await expectListed(page, bucketName, false);
 
@@ -607,9 +575,9 @@ test.describe("advanced settings", () => {
   });
 
   test("delete asks for confirmation, confirm removes the bucket", async ({ page }) => {
-    await option(dialog, "[ delete ]").click();
-    await expect(dialog.getByText("sure?", { exact: true })).toBeVisible();
-    await expect(option(dialog, "[ delete ]")).not.toBeVisible();
+    await option(dialog, "delete").click();
+    await expect(dialog.getByText(/^delete this bucket\?/)).toBeVisible();
+    await expect(option(dialog, "delete")).not.toBeVisible();
 
     await option(dialog, "[ confirm ]").click();
     await expect(dialog).not.toBeVisible();
@@ -619,26 +587,25 @@ test.describe("advanced settings", () => {
     await expectListed(page, bucketName, false);
   });
 
-  test("delete cancel restores the delete button and keeps the bucket", async ({ page }) => {
-    await option(dialog, "[ delete ]").click();
+  test("delete cancel restores the delete row and keeps the bucket", async ({ page }) => {
+    await option(dialog, "delete").click();
     await option(dialog, "[ cancel ]").click();
 
-    await expect(dialog.getByText("sure?", { exact: true })).not.toBeVisible();
+    await expect(dialog.getByText(/^delete this bucket\?/)).not.toBeVisible();
     await expect(option(dialog, "[ confirm ]")).not.toBeVisible();
-    await expect(option(dialog, "[ delete ]")).toBeVisible();
+    await expect(option(dialog, "delete")).toBeVisible();
 
     await closeDialog(dialog);
     await expectListed(page, bucketName);
   });
 
   test("delete confirmation is reset when settings are reopened", async ({ page }) => {
-    await option(dialog, "[ delete ]").click();
-    await expect(dialog.getByText("sure?", { exact: true })).toBeVisible();
+    await option(dialog, "delete").click();
+    await expect(dialog.getByText(/^delete this bucket\?/)).toBeVisible();
     await closeDialog(dialog);
 
     const reopened = await openSettings(page);
-    await switchTab(reopened, "advanced");
-    await expect(option(reopened, "[ delete ]")).toBeVisible();
-    await expect(reopened.getByText("sure?", { exact: true })).not.toBeVisible();
+    await expect(option(reopened, "delete")).toBeVisible();
+    await expect(reopened.getByText(/^delete this bucket\?/)).not.toBeVisible();
   });
 });
