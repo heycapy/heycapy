@@ -98,7 +98,7 @@ export function sqliteStorage({ open, newId }: SqliteStorageOptions): PhoneStora
         )
       ),
 
-    applyPage: (page, userId, schema) =>
+    applyPage: (page, userId, schema, settles = []) =>
       write(async (db) => {
         const { puts, deletes } = applyPage(await readRecords(db), page, userId);
         await db.runAsync("DELETE FROM records WHERE key IN (SELECT value FROM json_each(?))", [
@@ -109,6 +109,7 @@ export function sqliteStorage({ open, newId }: SqliteStorageOptions): PhoneStora
            SELECT json_extract(value, '$.key'), value FROM json_each(?)`,
           [JSON.stringify(puts)]
         );
+        await removeFromQueue(db, settles);
         await writeMeta(db, META.cursor, page.cursor);
         await writeMeta(db, META.schema, schema);
         await writeMeta(db, META.userId, userId);

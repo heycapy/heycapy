@@ -48,11 +48,18 @@ async function ownedBy(storage: SyncStorage, userId: number) {
   await storage.wipe();
 }
 
-async function push(storage: SyncStorage, transport: Transport, rejected: Rejection[]) {
+// Resolves with what the server took. Those stay queued until the pull brings their rows, and if it
+// fails they are sent again and skipped as duplicates
+async function push(
+  storage: SyncStorage,
+  transport: Transport,
+  rejected: Rejection[]
+): Promise<number[]> {
+  const taken = new Set<number>();
   for (;;) {
     const deviceId = await storage.deviceId();
-    const batch = nextBatch(await storage.queue());
-    if (batch.length === 0) return;
+    const batch = nextBatch((await storage.queue()).filter((e) => !taken.has(e.seq)));
+    if (batch.length === 0) return [...taken];
     const firstSent = new Set(await storage.markSent(batch.map((e) => e.seq)));
 
     const body = await call(transport, "/api/v1/sync/push", {
@@ -67,7 +74,8 @@ async function push(storage: SyncStorage, transport: Transport, rejected: Reject
     if (!Array.isArray(results)) throw new Stop("retry");
 
     const bySeq = new Map(batch.map((e) => [e.seq, e]));
-    const done: number[] = [];
+    const refusedSeqs: number[] = [];
+    let answered = 0;
     const refused: Rejection[] = [];
     // The server can't have a change that was never sent: this copy of the database is older than
     // what the device sent since (restored from a backup), and its numbers were used before
@@ -79,23 +87,33 @@ async function push(storage: SyncStorage, transport: Transport, rejected: Reject
         misnumbered.push(r.seq);
         continue;
       }
-      done.push(r.seq);
-      if (r.result === "rejected") refused.push({ mutation: entry.mutation, reason: r.reason });
+      answered++;
+      if (r.result === "rejected") {
+        refusedSeqs.push(r.seq);
+        refused.push({ mutation: entry.mutation, reason: r.reason });
+      } else taken.add(r.seq);
     }
-    if (done.length === 0 && misnumbered.length === 0) throw new Stop("retry");
-    const records = refused.length > 0 ? await storage.records() : [];
-    await storage.settle(
-      done,
-      refused.map((r) => ({ ...r, title: rejectionTitle(records, r.mutation) }))
-    );
-    rejected.push(...refused);
-    if (misnumbered.length > 0) await storage.renewDevice(misnumbered);
+    if (answered === 0 && misnumbered.length === 0) throw new Stop("retry");
+    if (refused.length > 0) {
+      const records = await storage.records();
+      await storage.settle(
+        refusedSeqs,
+        refused.map((r) => ({ ...r, title: rejectionTitle(records, r.mutation) }))
+      );
+      rejected.push(...refused);
+    }
+    if (misnumbered.length > 0) {
+      // Sent again under a new id, what the server took would be applied twice
+      await storage.settle([...taken], []);
+      taken.clear();
+      await storage.renewDevice(misnumbered);
+    }
   }
 }
 
 type PullBody = { reset: true } | (PullPage & { schema: number });
 
-async function pull(storage: SyncStorage, transport: Transport, userId: number) {
+async function pull(storage: SyncStorage, transport: Transport, userId: number, taken: number[]) {
   for (;;) {
     const cursor = await storage.cursor();
     const body = (await call(
@@ -113,7 +131,7 @@ async function pull(storage: SyncStorage, transport: Transport, userId: number) 
       await storage.resetRecords(body.schema);
       continue;
     }
-    await storage.applyPage(body, userId, body.schema);
+    await storage.applyPage(body, userId, body.schema, body.more ? [] : taken);
     if (!body.more) return;
   }
 }
@@ -127,8 +145,8 @@ export async function syncOnce(
   const rejected: Rejection[] = [];
   try {
     await ownedBy(storage, userId);
-    await push(storage, transport, rejected);
-    await pull(storage, transport, userId);
+    const taken = await push(storage, transport, rejected);
+    await pull(storage, transport, userId, taken);
     return { status: "ok", rejected };
   } catch (error) {
     if (error instanceof Stop) return { status: error.status, rejected };

@@ -164,14 +164,16 @@ describe("ticking on the phone", () => {
 
   it("never unticks the first while a second is ticked during its sync", async () => {
     const server = world();
-    const { store, storage, statuses, tick } = phone(server);
+    const { store, statuses, tick } = phone(server);
     await store.refresh();
     const seen: string[] = [];
     stop = store.subscribe(() => seen.push(statuses()[0] ?? "gone"));
 
     const release = server.hold();
     await tick(1);
-    await vi.waitFor(async () => expect(await storage.queue()).toEqual([]), { interval: 2 });
+    await vi.waitFor(() => expect(server.rows.get(id(1))?.data.status).toBe("completed"), {
+      interval: 2,
+    });
     await tick(2);
     expect(statuses()).toEqual(["completed", "completed"]);
     release();
@@ -184,11 +186,13 @@ describe("ticking on the phone", () => {
 
   it("an undo during the sync of its tick wins", async () => {
     const server = world();
-    const { store, storage, statuses, tick } = phone(server);
+    const { store, statuses, tick } = phone(server);
     await store.refresh();
     const release = server.hold();
     await tick(1);
-    await vi.waitFor(async () => expect(await storage.queue()).toEqual([]), { interval: 2 });
+    await vi.waitFor(() => expect(server.rows.get(id(1))?.data.status).toBe("completed"), {
+      interval: 2,
+    });
     await tick(1, "active");
     expect(statuses()).toEqual(["active", "active"]);
     release();

@@ -13,7 +13,7 @@ import {
 } from "./constants";
 import { applyPage } from "@heycapy/core/sync/apply";
 import type { PullPage } from "@heycapy/core/sync/wire";
-import type { StoredRecord } from "@heycapy/core/sync/types";
+import type { QueueEntry, StoredRecord } from "@heycapy/core/sync/types";
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -102,10 +102,32 @@ export function readRecords(): Promise<StoredRecord[]> {
   );
 }
 
-// The page and the new cursor commit together: a crash between them would replay or skip changes
-export function applyPullPage(page: PullPage, userId: number, schema: number): Promise<void> {
+// Read in one transaction: a sync between two reads would leave a change out of both
+export function readSnapshot() {
+  return withDatabase(async (db) => {
+    const transaction = db.transaction([RECORDS_STORE, META_STORE, QUEUE_STORE]);
+    const meta = transaction.objectStore(META_STORE);
+    const [records, queue, cursor, userId] = await Promise.all([
+      requestResult<StoredRecord[]>(transaction.objectStore(RECORDS_STORE).getAll()),
+      requestResult<QueueEntry[]>(transaction.objectStore(QUEUE_STORE).getAll()),
+      requestResult<number | undefined>(meta.get(META_CURSOR)),
+      requestResult<number | undefined>(meta.get(META_USER_ID)),
+    ]);
+    return { records, queue, cursor, userId };
+  });
+}
+
+// The page, the new cursor and the entries it settles commit together: a crash between them would
+// replay or skip changes
+export function applyPullPage(
+  page: PullPage,
+  userId: number,
+  schema: number,
+  settles: number[] = []
+): Promise<void> {
   return withDatabase((db) => {
-    const transaction = db.transaction([RECORDS_STORE, META_STORE], "readwrite");
+    const transaction = db.transaction([RECORDS_STORE, META_STORE, QUEUE_STORE], "readwrite");
+    for (const seq of settles) transaction.objectStore(QUEUE_STORE).delete(seq);
     const records = transaction.objectStore(RECORDS_STORE);
     const meta = transaction.objectStore(META_STORE);
     // Reading, deciding and writing in one transaction: nothing can change the rows in between

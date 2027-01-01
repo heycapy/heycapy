@@ -6,7 +6,7 @@ import { META_CURSOR, META_DEVICE_ID, META_SCHEMA } from "@/lib/sync/client/cons
 
 import { enqueue, readQueue } from "@/lib/sync/client/queue";
 import { readRejections } from "@/lib/sync/client/rejections";
-import { applyPullPage, readMeta, readRecords } from "@/lib/sync/client/store";
+import { applyPullPage, readMeta, readRecords, readSnapshot } from "@/lib/sync/client/store";
 import type { PullPage, PullRecord } from "@heycapy/core/sync/wire";
 import type { NewMutation } from "@heycapy/core/sync/types";
 import { SYNC_PROTOCOL_HEADER } from "@heycapy/core/sync/constants";
@@ -76,6 +76,75 @@ describe("syncOnce", () => {
     expect(await readQueue()).toEqual([]);
     expect(await readMeta(META_CURSOR)).toBe(7);
     expect(await readMeta(META_DEVICE_ID)).toBe(calls[0].body?.deviceId);
+  });
+
+  it("a sent change is always on the device, queued or as its row", async () => {
+    await enqueue(create(A));
+    const row: PullRecord = {
+      entity: "item",
+      id: A,
+      rev: 2,
+      data: { id: A, bucketId: 1 } as Extract<PullRecord, { entity: "item" }>["data"],
+    };
+    const queuedDuringPull: number[] = [];
+    const { transport } = scripted(async (c) => {
+      if (c.body) return applied(c);
+      queuedDuringPull.push((await readSnapshot()).queue.length);
+      return json({ ...empty(7), records: [row], more: queuedDuringPull.length === 1 });
+    });
+    expect((await syncOnce(indexedDbStorage, transport, ME)).status).toBe("ok");
+    expect(queuedDuringPull).toEqual([1, 1]);
+    const { queue, records } = await readSnapshot();
+    expect(queue).toEqual([]);
+    expect(records.map((r) => r.key)).toEqual([`item:${A}`]);
+  });
+
+  it("keeps what the server took until a pull works, and sends each change once per round", async () => {
+    await enqueue(create(A));
+    const cut = scripted((c) => (c.body ? applied(c) : json({}, 500)));
+    expect((await syncOnce(indexedDbStorage, cut.transport, ME)).status).toBe("retry");
+    expect(cut.calls.filter((c) => c.body)).toHaveLength(1);
+    expect(await readQueue()).toHaveLength(1);
+
+    const back = scripted((c) =>
+      c.body ? json({ results: [{ seq: 1, result: "duplicate" }] }) : json(empty(7))
+    );
+    expect((await syncOnce(indexedDbStorage, back.transport, ME)).status).toBe("ok");
+    expect(back.calls.filter((c) => c.body)).toHaveLength(1);
+    expect(await readQueue()).toEqual([]);
+  });
+
+  it("a refusal is kept even when the pull after it fails", async () => {
+    await enqueue(create(A));
+    const { transport } = scripted((c) =>
+      c.body ? json({ results: [{ seq: 1, result: "rejected", reason: "no" }] }) : json({}, 500)
+    );
+    await syncOnce(indexedDbStorage, transport, ME);
+    expect(await readQueue()).toEqual([]);
+    expect(await readRejections()).toMatchObject([{ reason: "no" }]);
+  });
+
+  it("what the server took isn't sent again under a new device id", async () => {
+    await enqueue(create(A));
+    await enqueue(create(B));
+    let pushes = 0;
+    const { transport, calls } = scripted((c) => {
+      if (!c.body) return json({}, 500);
+      pushes++;
+      return pushes === 1
+        ? json({
+            results: [
+              { seq: 1, result: "duplicate" },
+              { seq: 2, result: "applied" },
+            ],
+          })
+        : applied(c);
+    });
+    await syncOnce(indexedDbStorage, transport, ME);
+    await syncOnce(indexedDbStorage, transport, ME);
+    const sent = calls.flatMap((c) => (c.body ? [c.body] : []));
+    expect(sent.map((p) => p.mutations.map((m) => m.seq))).toEqual([[1, 2], [1], [1]]);
+    expect(sent[2].deviceId).toBe(sent[1].deviceId);
   });
 
   it("uses the same device id on every round", async () => {

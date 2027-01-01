@@ -131,6 +131,15 @@ export function describeSyncStorage(name: string, open: () => SyncStorage | Prom
         expect(await storage.owner()).toBe(USER);
       });
 
+      it("takes the entries it settles out of the queue, and no others", async () => {
+        await storage.enqueue(create(A));
+        await storage.enqueue(create(B));
+        const [first] = await storage.queue();
+        await storage.applyPage(page(4, [bucket, item("a")]), USER, 1, [first.seq]);
+        expect((await storage.queue()).map((e) => e.mutation.id)).toEqual([B]);
+        expect(await storage.records()).toHaveLength(2);
+      });
+
       it("starts from cursor 0 with no schema and no owner", async () => {
         expect(await storage.cursor()).toBe(0);
         expect(await storage.schema()).toBeUndefined();

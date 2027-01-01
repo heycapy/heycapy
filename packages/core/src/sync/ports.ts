@@ -13,8 +13,9 @@ export type SyncStorage = {
   cursor(): Promise<number>;
   schema(): Promise<number | undefined>;
   records(): Promise<StoredRecord[]>;
-  // The rows the page changes and the new cursor commit together, or not at all
-  applyPage(page: PullPage, userId: number, schema: number): Promise<void>;
+  // The rows the page changes, the new cursor and the queue entries it `settles` commit together, or
+  // not at all: a change never leaves the queue before its row is here
+  applyPage(page: PullPage, userId: number, schema: number, settles?: number[]): Promise<void>;
   // A download from cursor 0: the cache goes, the queue stays
   resetRecords(schema?: number): Promise<void>;
   queue(): Promise<QueueEntry[]>;

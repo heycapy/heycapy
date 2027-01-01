@@ -8,11 +8,9 @@ import { useUIStore } from "@/store/ui";
 import { reach } from "@/hooks/connectivity";
 import { browserTimezone } from "@heycapy/core/time/editor";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
-import { META_CURSOR, META_USER_ID } from "@/lib/sync/client/constants";
-import { readQueue } from "@/lib/sync/client/queue";
 import { listBucketItems } from "@heycapy/core/items/list";
 import { localBadges, withServerBadges } from "@/lib/sync/client/read";
-import { readMeta, readRecords } from "@/lib/sync/client/store";
+import { readSnapshot } from "@/lib/sync/client/store";
 import { queueMutation, subscribeToChanges, syncNow } from "@/hooks/useSync";
 import type { ItemPatch } from "@heycapy/core/items/edit-draft";
 import { offerUndoDelete } from "./undoDelete";
@@ -46,12 +44,7 @@ export function useBucketItems(bucketId: number, itemsRules: string, showComplet
   // Null when nothing has been downloaded yet: the list is not empty, it is not here yet
   const read = useCallback(async (): Promise<Loaded | null> => {
     try {
-      const [records, cursor, queue, userId] = await Promise.all([
-        readRecords(),
-        readMeta<number>(META_CURSOR),
-        readQueue(),
-        readMeta<number>(META_USER_ID),
-      ]);
+      const { records, cursor, queue, userId } = await readSnapshot();
       if (cursor === undefined || userId === undefined) return null;
       const list = listBucketItems(records, bucketId, sortBy, {
         queue,
