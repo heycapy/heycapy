@@ -45,7 +45,10 @@ test("a long list sorted by deadline never makes the page itself taller", async 
   const form = newItemForm(page);
   await form.locator("textarea").first().fill("renew passport");
   await openDetail(form, "date");
-  await page.getByRole("button", { name: "tomorrow", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "pick a date" })
+    .getByRole("button", { name: "tomorrow", exact: true })
+    .click();
   await form.getByRole("button", { name: "add", exact: true }).click();
   await expect(itemRow(page, "renew passport")).toBeVisible();
   const settings = await openSettings(page, "items");

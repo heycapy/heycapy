@@ -8,6 +8,7 @@ import {
   openDetail,
   detailChip,
   saveEdit,
+  closeNewItem,
 } from "../helpers/buckets";
 import { choose, openSettings, saveSettings } from "../helpers/settings";
 
@@ -26,13 +27,13 @@ test("an item can have several reminders, added from presets or typed, and remov
   await page.getByRole("button", { name: "add item", exact: true }).click();
   const dialog = itemForm(page);
   await dialog.locator("textarea").first().fill(title);
-  await expect(detailChip(dialog, "early reminder")).toHaveAccessibleName("early reminder");
+  await expect(detailChip(dialog, "early reminder")).toHaveCount(0);
   await openDetail(dialog, "date");
   await page.getByRole("button", { name: String(morning.getDate()), exact: true }).click();
   await openDetail(dialog, "early reminder");
 
   await expect(dialog.getByText("bucket default", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("only when due", { exact: true })).toBeVisible();
+  await expect(detailChip(dialog, "early reminder")).toContainText("only when due");
 
   await dialog.getByRole("button", { name: "[ + add ]", exact: true }).click();
   await dialog.getByRole("button", { name: "1 hour before", exact: true }).click();
@@ -49,7 +50,7 @@ test("an item can have several reminders, added from presets or typed, and remov
   const chips = dialog.getByRole("button", { name: /^remove reminder / });
   await expect(chips).toHaveText(["3 days before ×", "1 hour before ×"]);
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await closeNewItem(page);
 
   await openEditForm(page, title);
   await openDetail(dialog, "early reminder");

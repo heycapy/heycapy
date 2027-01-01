@@ -8,6 +8,7 @@ import {
   uniqueName,
   openDetail,
   saveEdit,
+  closeNewItem,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("time-picker") });
@@ -34,7 +35,7 @@ test("a time can be picked from the grid or typed, and is saved", async ({ page 
   await picker.getByRole("button", { name: "done", exact: true }).click();
   await expect(dialog.getByRole("button", { name: "time: 4:30 pm" })).toBeVisible();
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  await closeNewItem(page);
   await expect(itemRow(page, title)).toContainText("4:30 pm");
 
   await openEditForm(page, title);
@@ -80,7 +81,7 @@ test("a date without a time shows as all day, and a time can be taken off again"
   await expect(picker).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "time: all day" })).toBeVisible();
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  await closeNewItem(page);
   await expect(itemRow(page, title)).not.toContainText("9:00 am");
 
   await openEditForm(page, title);

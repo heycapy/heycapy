@@ -202,7 +202,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
         <ItemList
           loading={list.loading}
           items={shownItems}
-          adding={!inPanel && !!composer}
+          adding={!!composer}
           composer={inPanel ? composer : undefined}
           emptyText={
             activeFilter === "all"

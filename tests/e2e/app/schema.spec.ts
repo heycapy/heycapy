@@ -8,8 +8,7 @@ import {
   itemForm,
   itemRow,
   uniqueName,
-  openDetail,
-  detailChip,
+  closeNewItem,
 } from "../helpers/buckets";
 import {
   choose,
@@ -71,10 +70,9 @@ test("a saved field persists and shows up in the item dialog and list", async ({
   await page.getByRole("button", { name: "add item", exact: true }).click();
   const dialog = itemDialog(page);
   await dialog.locator("textarea").first().fill(title);
-  await openDetail(dialog, "Where");
   await dialog.getByPlaceholder("Where").fill("office");
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await closeNewItem(page);
 
   await expect(itemRow(page, title)).toBeVisible();
   await expect(itemRow(page, title)).toContainText("office");
@@ -89,10 +87,9 @@ test("a renamed field keeps its values, and its old name can be used again", asy
   await page.getByRole("button", { name: "add item", exact: true }).click();
   const dialog = itemDialog(page);
   await dialog.locator("textarea").first().fill(title);
-  await openDetail(dialog, "Amount");
   await dialog.getByPlaceholder("Amount").fill("499");
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await closeNewItem(page);
   await expect(itemRow(page, title)).toContainText("499");
 
   schema = await openSchema(page);
@@ -103,9 +100,7 @@ test("a renamed field keeps its values, and its old name can be used again", asy
   await expect(itemRow(page, title)).toContainText("499");
 
   await openEditForm(page, title);
-  await openDetail(editForm(page), "Price");
   await expect(editForm(page).getByPlaceholder("Price")).toHaveValue("499");
-  await openDetail(editForm(page), "Amount");
   await expect(editForm(page).getByPlaceholder("Amount")).toHaveValue("");
 });
 
@@ -162,14 +157,11 @@ test("a required field must be filled before adding an item", async ({ page }) =
   const dialog = itemDialog(page);
   await dialog.locator("textarea").first().fill(title);
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(detailChip(dialog, "Amount")).toHaveClass(/text-destructive/);
-  await expect(dialog).toBeVisible();
-
-  await openDetail(dialog, "Amount");
   await expect(dialog.getByText("Amount is required")).toBeVisible();
+  await expect(dialog).toBeVisible();
   await dialog.getByPlaceholder("Amount").fill("12");
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await closeNewItem(page);
 });
 
 test("saving fields keeps notification triggers set in settings", async ({ page }) => {
@@ -202,6 +194,5 @@ test("new fields can be added to a bucket that already has items", async ({ page
   await saveSettings(schema);
 
   await openEditForm(page, title);
-  await openDetail(editForm(page), "Priority");
   await expect(editForm(page).getByPlaceholder("Priority")).toBeVisible();
 });

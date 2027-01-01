@@ -97,8 +97,21 @@ export async function addItem(page: Page, title: string): Promise<void> {
   await expect(form).toBeVisible();
   await form.locator("textarea").first().fill(title);
   await form.getByRole("button", { name: "add", exact: true }).click();
-  await expect(form).not.toBeVisible();
+  await closeNewItem(page);
   await expect(itemRow(page, title)).toBeVisible();
+}
+
+// In the side panel the form empties and stays for the next one; in the list it folds away
+export async function closeNewItem(page: Page): Promise<void> {
+  const form = newItemForm(page);
+  await expect
+    .poll(async () => {
+      if (!(await form.isVisible())) return true;
+      return (await form.locator("textarea").first().inputValue()) === "";
+    })
+    .toBe(true);
+  if (await form.isVisible()) await page.keyboard.press("Escape");
+  await expect(form).not.toBeVisible();
 }
 
 export function newItemForm(page: Page) {
@@ -250,6 +263,6 @@ export async function addMonthlyItemDueToday(page: Page, title: string): Promise
     "true"
   );
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await closeNewItem(page);
   await expect(itemRow(page, title)).toBeVisible();
 }

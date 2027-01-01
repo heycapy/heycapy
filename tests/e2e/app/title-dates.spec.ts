@@ -7,6 +7,7 @@ import {
   newItemForm,
   openDetail,
   uniqueName,
+  closeNewItem,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("title-dates") });
@@ -29,7 +30,7 @@ test("a date typed in the title fills the date and time, and the words leave the
   await expect(form.locator("textarea").first()).toHaveValue(`${title} by friday 9pm`);
 
   await form.getByRole("button", { name: "add", exact: true }).click();
-  await expect(form).toBeHidden();
+  await closeNewItem(page);
   const row = page.getByRole("button", { name: new RegExp(`^${title}`) });
   await expect(row).toBeVisible();
   await expect(row).toContainText("9:00 pm");
@@ -57,6 +58,6 @@ test("deleting the typed words gives the date back, and a date picked by hand wi
   await title.fill("call mum tomorrow");
   await expect(detailChip(form, "date")).toHaveAccessibleName("date: Oct 20");
   await form.getByRole("button", { name: "add", exact: true }).click();
-  await expect(form).toBeHidden();
+  await closeNewItem(page);
   await expect(page.getByRole("button", { name: /^call mum tomorrow/ })).toBeVisible();
 });

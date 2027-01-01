@@ -12,6 +12,7 @@ import {
   uniqueName,
   openDetail,
   detailChip,
+  closeNewItem,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("drafts") });
@@ -62,7 +63,7 @@ test("a date and notes picked in the form stay with the draft until it is added"
   await expect(detailChip(form, "date")).toHaveAccessibleName(/^date: Oct 20$/);
   await expect(form.getByRole("textbox", { name: "notes" })).toHaveValue("bring the carrier");
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(form).toBeHidden();
+  await closeNewItem(page);
   await expect(itemRow(page, title)).toContainText("20/10/26");
 
   await openEditForm(page, title);
@@ -107,6 +108,8 @@ test("each bucket keeps its own draft, through a reload", async ({ page }) => {
 test("the form opens at the end of the list, and a click on the list folds it away", async ({
   page,
 }) => {
+  // Narrower than this has no room for the side panel, so the form is in the list
+  await page.setViewportSize({ width: 1100, height: 720 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Box"));
   const kept = uniqueName("cat wants a bigger box");
@@ -179,7 +182,7 @@ test("editing opens from the keyboard, and closing gives focus back to the row",
   await page.keyboard.press("Enter");
   const edit = editForm(page);
   await expect(edit.locator("textarea").first()).toHaveValue(title);
-  await expect(detailChip(edit, "repeat")).toBeVisible();
+  await expect(detailChip(edit, "date")).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(edit).toBeHidden();
@@ -194,14 +197,14 @@ test("Ctrl/Cmd+Enter adds or saves from any field of the form", async ({ page })
   await form.locator("textarea").first().fill(title);
   await detailChip(form, "date").focus();
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(form).toBeHidden();
+  await closeNewItem(page);
   await expect(itemRow(page, title)).toBeVisible();
   await expect(page.locator("[data-just-added]")).toHaveCount(1);
 
   await openEditForm(page, title);
   const edit = editForm(page);
   await edit.locator("textarea").first().fill(`${title} today`);
-  await detailChip(edit, "repeat").focus();
+  await detailChip(edit, "date").focus();
   await page.keyboard.press("ControlOrMeta+Enter");
   await expect(edit).toBeHidden();
   await expect(itemRow(page, `${title} today`)).toBeVisible();
@@ -210,7 +213,7 @@ test("Ctrl/Cmd+Enter adds or saves from any field of the form", async ({ page })
   await addItemButton(page).click();
   await form.locator("textarea").first().fill(once);
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(form).toBeHidden();
+  await closeNewItem(page);
   await expect(itemRow(page, once)).toHaveCount(1);
 });
 
@@ -242,7 +245,7 @@ test("Shift+Enter in the form's title starts a new line, and it grows to 4 lines
   expect(await title.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(form).toBeHidden();
+  await closeNewItem(page);
   const row = page.getByRole("button", { name: new RegExp(first) });
   await expect(row).toBeVisible();
   const lines = row.locator("span.block.truncate");

@@ -245,10 +245,11 @@ test("on a wide screen tweaks stands beside the list like the chat, and the list
     .toBeGreaterThanOrEqual(tweaksRight);
 
   await addItemButton(page).click();
+  await expect(tweaks).toBeHidden();
   await newItemForm(page).locator("textarea").first().fill("half typed");
   await page.keyboard.press("Escape");
   await expect(newItemForm(page)).toBeHidden();
-  await expect(tweaks).toBeVisible();
+  await openTweaks(page);
   await pressRows(tweaks, "reminders");
   await page.keyboard.press("Escape");
   await expect(tweaks).toBeHidden();

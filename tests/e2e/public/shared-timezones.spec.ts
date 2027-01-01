@@ -21,7 +21,10 @@ test.use({ timezoneId: "Asia/Kolkata" });
 
 async function pickTomorrowAtNine(page: Page, form: Locator) {
   await openDetail(form, "date");
-  await page.getByRole("button", { name: "tomorrow", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "pick a date" })
+    .getByRole("button", { name: "tomorrow", exact: true })
+    .click();
   await form.getByRole("button", { name: /^time: / }).click();
   const picker = page.getByRole("dialog", { name: "pick a time" });
   await picker

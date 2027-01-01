@@ -12,6 +12,7 @@ import {
   addMonthlyItemDueToday,
   selectBucket,
   startNewBucket,
+  closeNewItem,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("recurring") });
@@ -81,7 +82,7 @@ test("any repeat can end, after a while or on a day of its own", async ({ page }
     "repeat: every day until 12 jun 2031"
   );
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await closeNewItem(page);
 
   await openEditForm(page, title);
   await openDetail(dialog, "repeat");
@@ -157,7 +158,7 @@ test("a birthdays bucket repeats every year, and takes a passed date as the next
   await page.getByRole("button", { name: "15", exact: true }).click();
   await expect(detailChip(dialog, "repeat")).toContainText(/year/);
   await dialog.getByRole("button", { name: "add", exact: true }).click();
-  await expect(dialog).not.toBeVisible();
+  await closeNewItem(page);
 
   await expect(itemRow(page, title)).toContainText("↺ yearly");
   await expect(itemRow(page, title)).not.toContainText(/late|overdue|ago/);

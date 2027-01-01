@@ -34,7 +34,7 @@ export function PanelDetails({ input, panelState, onEditorClosed }: PanelDetails
       <div className="mt-5 mb-3 flex flex-wrap items-center gap-1.5">
         {!hasDate &&
           input.quickDates?.map(({ label, pick }) => (
-            <OptionButton key={label} soft aria-pressed={undefined} onClick={pick}>
+            <OptionButton key={label} pill aria-pressed={undefined} onClick={pick}>
               {label}
             </OptionButton>
           ))}

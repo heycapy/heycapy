@@ -102,7 +102,7 @@ test("#1 priority and a # inside a word stay plain text", async ({ page }) => {
 });
 
 test("near the bottom of the screen the list opens above the title", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 440 });
+  await page.setViewportSize({ width: 1100, height: 440 });
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Hash"));
   for (let i = 1; i <= 6; i++) await addItem(page, uniqueName(`row ${i}`));
@@ -158,6 +158,7 @@ test("desktop shows cancel and add, and cancel drops the new row", async ({ page
 });
 
 test("a set chip has an x that clears it and leaves the cursor on the chip", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 720 });
   await openNewItem(page);
   await title(page).pressSequentially("water plants #tom");
   await page.keyboard.press("Enter");

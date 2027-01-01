@@ -3,6 +3,7 @@ import { authState } from "../helpers/auth";
 import {
   addItem,
   addItemButton,
+  newItemForm,
   createAndSelectBucket,
   inlineEditor,
   itemRow,
@@ -35,7 +36,7 @@ test("an item opens beside the list, which stays where it is and stays in use", 
   const before = await itemRow(page, second).boundingBox();
 
   await itemRow(page, first).click();
-  await expect(panel(page)).toContainText(/Panel/);
+  await expect(panel(page)).toContainText("edit item");
   await expect(title(page)).toBeFocused();
   await expect(itemRow(page, first)).toHaveAttribute("aria-current", "true");
   expect((await itemRow(page, second).boundingBox())?.y).toBe(before?.y);
@@ -141,17 +142,61 @@ test("repeat opens under its row, saves with the rest, and delete can be undone"
   await expect(shownIn(page, name)).toBeVisible();
 });
 
-test("without a date repeat and reminders wait for one", async ({ page }) => {
+test("repeat and reminders appear once there is a date", async ({ page }) => {
   const name = uniqueName("someday");
   await start(page, [name]);
   await itemRow(page, name).click();
   const repeat = inlineEditor(page).getByRole("button", { name: /^repeat/ });
-  await expect(repeat).toContainText("pick a date first");
-  await repeat.press("Enter");
-  await expect(repeat).toHaveAttribute("aria-expanded", "false");
-  await inlineEditor(page).getByRole("button", { name: "date", exact: true }).click();
-  await page.getByRole("button", { name: "tomorrow", exact: true }).click();
+  const reminder = inlineEditor(page).getByRole("button", { name: /^early reminder/ });
+  await expect(repeat).toHaveCount(0);
+  await expect(reminder).toHaveCount(0);
+  await inlineEditor(page).getByRole("button", { name: "tomorrow", exact: true }).click();
   await expect(repeat).toContainText("never");
+  await expect(reminder).toBeVisible();
+});
+
+const newTitle = (page: Page) => newItemForm(page).getByRole("combobox", { name: "title" });
+
+test("the panel stays for the next item, and keeps what was typed when closed", async ({
+  page,
+}) => {
+  await start(page, []);
+  const [first, second] = [uniqueName("first"), uniqueName("second")];
+  await addItemButton(page).click();
+  const form = newItemForm(page);
+  await newTitle(page).fill(first);
+  await page.keyboard.press("Enter");
+  await expect(itemRow(page, first)).toBeVisible();
+  await expect(newTitle(page)).toHaveValue("");
+  await expect(newTitle(page)).toBeFocused();
+
+  await newTitle(page).fill(second);
+  await expect(newTitle(page)).toHaveValue(second);
+  await page
+    .getByRole("dialog", { name: "new item" })
+    .getByRole("button", { name: "[ x ]" })
+    .click();
+  await expect(form).toBeHidden();
+  await expect(itemRow(page, second)).toHaveCount(0);
+  await addItemButton(page).click();
+  await expect(newTitle(page)).toHaveValue(second);
+});
+
+test("opening a row takes the panel over from a new item, and back again", async ({ page }) => {
+  const name = uniqueName("existing");
+  await start(page, [name]);
+  await addItemButton(page).click();
+  await newTitle(page).fill("half typed");
+
+  await itemRow(page, name).click();
+  await expect(inlineEditor(page)).toBeVisible();
+  await expect(newItemForm(page)).toHaveCount(0);
+  await expect(title(page)).toHaveValue(name);
+
+  await addItemButton(page).click();
+  await expect(newItemForm(page)).toBeVisible();
+  await expect(inlineEditor(page)).toHaveCount(0);
+  await expect(newTitle(page)).toHaveValue("half typed");
 });
 
 test("today uses the panel too, search opens an item inside itself", async ({ page }) => {

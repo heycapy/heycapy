@@ -49,7 +49,10 @@ export function PanelFields({ fields, picked, onChange, onClear, onEnter }: Pane
             <div
               className={cn(
                 "min-w-0 flex-1",
-                beside && "[&_input]:border-transparent [&_input]:text-right [&_input]:text-sm"
+                beside && "[&_input]:border-transparent [&_input]:text-right [&_input]:text-sm",
+                // the currency sign stays with its number
+                chip.field.type === "currency" &&
+                  "[&_input]:field-sizing-content [&_input]:w-auto [&_input]:min-w-16 [&_input]:flex-none [&>div>div]:justify-end"
               )}
             >
               <FieldInput
