@@ -99,6 +99,23 @@ it("names a near day and dates a far one", () => {
 });
 
 describe("moving a new item to another bucket", () => {
+  const USUAL = { due: "2026-12-30", usualRepeat: null };
+  const YEARLY = { enabled: true, frequency: "yearly", interval: 1, endDate: null } as const;
+  const WEEKLY = { ...YEARLY, frequency: "weekly" } as const;
+
+  it("takes over the new bucket's usual repeat, unless one was picked", () => {
+    const birthdays = { due: "2026-12-30", usualRepeat: YEARLY };
+    for (const duePicked of [true, false]) {
+      const plain = draft({ due: "2026-12-28", duePicked });
+      const moved = withBucketChanged(plain, [you], [you], birthdays, NOON);
+      expect(moved.recurring).toEqual(YEARLY);
+      expect(withBucketChanged(moved, [you], [you], USUAL, NOON).recurring).toBeNull();
+
+      const picked = { ...plain, recurring: WEEKLY, repeatPicked: true };
+      expect(withBucketChanged(picked, [you], [you], birthdays, NOON).recurring).toEqual(WEEKLY);
+    }
+  });
+
   it("keeps what was typed, and starts people and fields again", () => {
     const before = draft({
       title: "call",
@@ -109,7 +126,7 @@ describe("moving a new item to another bucket", () => {
       assigned: [1],
       properties: { price: 3 },
     });
-    expect(withBucketChanged(before, people, [you], "2026-12-30", NOON)).toEqual({
+    expect(withBucketChanged(before, people, [you], USUAL, NOON)).toEqual({
       ...before,
       assigned: null,
       properties: {},
@@ -122,7 +139,7 @@ describe("moving a new item to another bucket", () => {
         withTitle(draft({ due: "2026-12-27" }), title, ZONE, NOON),
         [you],
         [you],
-        "2026-12-30",
+        USUAL,
         NOON
       );
     expect(moved("call").due).toBe("2026-12-30");
@@ -134,7 +151,7 @@ describe("moving a new item to another bucket", () => {
     // 5 pm in London
     const theirs = withTitle(draft({ assigned: [2] }), "call friday 5pm", sam.timezone, NOON);
     expect(theirs.due).toBe("2027-01-01T17:00:00.000Z");
-    const moved = withBucketChanged(theirs, people, [you], "2026-12-30", NOON);
+    const moved = withBucketChanged(theirs, people, [you], USUAL, NOON);
     expect(moved.due).toBe("2027-01-01T11:30:00.000Z");
   });
 });

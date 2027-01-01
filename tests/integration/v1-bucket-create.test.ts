@@ -55,14 +55,14 @@ describe("making a bucket from the app", () => {
 
   it("refuses a name that is empty, too long or already used", async () => {
     const me = await person();
-    await make(me, { name: "Home", kind: "blank" });
+    await make(me, { name: "Home", kind: "work" });
     const refusals = [
       ["  ", /required/],
       ["a".repeat(BUCKET_NAME_MAX_LENGTH + 1), /too long/],
       ["home", DUPLICATE_BUCKET_NAME_ERROR],
     ] as const;
     for (const [name, reason] of refusals) {
-      const refused = await make(me, { name, kind: "blank" });
+      const refused = await make(me, { name, kind: "work" });
       expect(refused.status).toBe(400);
       expect(((await refused.json()) as { error: string }).error).toMatch(reason);
     }
@@ -71,13 +71,13 @@ describe("making a bucket from the app", () => {
 
   it("needs a sign-in, a name and a kind the app offers", async () => {
     const me = await person();
-    expect((await make(me, { name: "garden", kind: "blank" }, "nope")).status).toBe(401);
+    expect((await make(me, { name: "garden", kind: "work" }, "nope")).status).toBe(401);
     for (const body of [
       {},
       { name: "garden" },
-      { name: 5, kind: "blank" },
+      { name: 5, kind: "work" },
       { name: "garden", kind: "CI/CD Monitor" },
-      { name: "garden", kind: "blank", userId: 1 },
+      { name: "garden", kind: "work", userId: 1 },
     ]) {
       expect((await make(me, body)).status).toBe(400);
     }

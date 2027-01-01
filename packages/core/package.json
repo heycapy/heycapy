@@ -45,6 +45,7 @@
     "./items/repeat-label": "./src/items/repeat-label.ts",
     "./items/repeat-choices": "./src/items/repeat-choices.ts",
     "./items/title-date": "./src/items/title-date.ts",
+    "./items/usual-repeat": "./src/items/usual-repeat.ts",
     "./items/urgent-time": "./src/items/urgent-time.ts",
     "./items/patch-rules": "./src/items/patch-rules.ts",
     "./people/avatar": "./src/people/avatar.ts",

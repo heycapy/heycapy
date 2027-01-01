@@ -14,9 +14,10 @@ import {
   parseNumber,
   withDue,
   withRepeat,
+  type Draft,
 } from "@/item-form/draft";
 import { assignedIds, clockFor, peopleIn, toggled } from "@/item-form/people";
-import { withAssigned, withTitle } from "@/item-form/title";
+import { withAssigned, withPickedDue, withPickedRepeat, withTitle } from "@/item-form/title";
 import {
   allDay,
   asDate,
@@ -69,6 +70,7 @@ describe("buildItem", () => {
     notes: " ",
     due: "",
     recurring: null,
+    usualRepeat: null,
     reminders: null,
     urgent: false,
     urgentTime: null,
@@ -392,5 +394,37 @@ describe("a date typed in the title", () => {
     const typed = { ...type("water plants tomorrow", noDate), recurring: daily };
     expect(type("water plants friday", typed).recurring).toEqual(daily);
     expect(type("water plants", typed)).toMatchObject({ due: "", recurring: null });
+  });
+});
+
+describe("a bucket whose items repeat every year", () => {
+  const birthdays = bucket([], '{"defaultRepeat":"yearly"}');
+  const yearly = { enabled: true, frequency: "yearly", interval: 1, endDate: null };
+  const build = (draft: Draft) => buildItem(birthdays, { ...draft, title: "mira" }, [], ID, NOON);
+
+  it("starts a new item with it, and gets it back after a typed one is deleted", () => {
+    const draft = newDraft(birthdays);
+    expect(draft.recurring).toEqual(yearly);
+    const typed = withTitle(draft, "mira every week", ZONE, NOON);
+    expect(typed.recurring).toMatchObject({ frequency: "weekly" });
+    expect(withTitle(typed, "mira", ZONE, NOON).recurring).toEqual(yearly);
+  });
+
+  it("gets it back with a new date, but not once it was taken off", () => {
+    const noDate = withPickedDue(newDraft(birthdays), "", ZONE);
+    expect(noDate.recurring).toBeNull();
+    expect(withPickedDue(noDate, "2027-03-14", ZONE).recurring).toEqual(yearly);
+    const once = withPickedRepeat(newDraft(birthdays), null, ZONE, NOON);
+    expect(withPickedDue(once, "2027-03-14", ZONE).recurring).toBeNull();
+  });
+
+  it("saves a date that has passed as the next one, and keeps it when it doesn't repeat", () => {
+    const passed = withPickedDue(newDraft(birthdays), "1995-03-14", ZONE);
+    expect(build(passed)).toMatchObject({
+      mutation: { deadline: "2027-03-14", recurring: { frequency: "yearly", anchorDay: 14 } },
+    });
+    expect(build({ ...passed, recurring: null })).toMatchObject({
+      mutation: { deadline: "1995-03-14" },
+    });
   });
 });

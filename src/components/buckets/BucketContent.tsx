@@ -188,6 +188,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
         {adding && members.length > 0 && (
           <NewItemEditor
             bucketId={bucket.id}
+            itemsRules={bucket.itemsRules}
             color={accentColor}
             members={members}
             statuses={statuses}

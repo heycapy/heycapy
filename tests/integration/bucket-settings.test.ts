@@ -60,6 +60,19 @@ describe("saving bucket settings", () => {
     expect(rules.repeat).toBe("daily");
   });
 
+  it("keeps the usual repeat of a birthdays bucket, which the dialog does not show", async () => {
+    const { bucketId } = await seedWorkBucket();
+    const itemsRules = JSON.stringify({ sortBy: "manual", defaultRepeat: "yearly" });
+    await db.update(buckets).set({ itemsRules }).where(eq(buckets.id, bucketId));
+    expect(await saveFromDialog(bucketId)).toEqual({ ok: true });
+
+    const bucket = await db.query.buckets.findFirst({ where: eq(buckets.id, bucketId) });
+    expect(JSON.parse(bucket?.itemsRules ?? "{}")).toMatchObject({
+      sortBy: "deadline",
+      defaultRepeat: "yearly",
+    });
+  });
+
   it("keeps reminders out of quiet hours after a save", async () => {
     const { userId, bucketId } = await seedWorkBucket();
     // Inside the 18:00–09:00 quiet hours

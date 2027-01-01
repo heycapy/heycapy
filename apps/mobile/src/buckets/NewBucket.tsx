@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BUCKET_KINDS, type BucketKind } from "@heycapy/core/buckets/new";
+import { BUCKET_KINDS, DEFAULT_BUCKET_KIND, type BucketKind } from "@heycapy/core/buckets/new";
 import { BUCKET_NAME_MAX_LENGTH } from "@/bucket-settings/constants";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
@@ -18,7 +18,7 @@ export function NewBucket({
   const call = useServerCall();
   const { refresh } = useSync();
   const [name, setName] = useState("");
-  const [kind, setKind] = useState<BucketKind>("blank");
+  const [kind, setKind] = useState<BucketKind>(DEFAULT_BUCKET_KIND);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const ready = name.trim() !== "";

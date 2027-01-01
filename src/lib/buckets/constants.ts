@@ -42,9 +42,8 @@ export const INVITE_GONE = "That invite is already used or gone.";
 
 // The built-in template behind each kind the app offers
 export const KIND_TEMPLATES: Record<BucketKind, string> = {
-  blank: "Blank",
   reminders: "Reminders",
   subscriptions: "Subscriptions",
-  todo: "Todo",
   work: "Work",
+  birthdays: "Birthdays",
 };

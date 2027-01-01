@@ -4,10 +4,10 @@ import { KIND_HINTS } from "@/buckets/constants";
 import { newBucketCall } from "@/buckets/new-bucket";
 
 it("sends the name without the spaces around it, and the kind", () => {
-  expect(newBucketCall({ name: " garden ", kind: "todo" })).toMatchObject({
+  expect(newBucketCall({ name: " garden ", kind: "birthdays" })).toMatchObject({
     path: "buckets",
     method: "POST",
-    body: { name: "garden", kind: "todo" },
+    body: { name: "garden", kind: "birthdays" },
   });
 });
 

@@ -10,7 +10,7 @@ import { parseClock } from "@heycapy/core/time/zoned";
 import { BUCKET_NAME_MAX_LENGTH, DUPLICATE_BUCKET_NAME_ERROR } from "@/constants";
 import { getMemberChannels } from "@/lib/notifications/channels";
 import { defaultChannels, getNotificationDefaults } from "@/lib/notifications/defaults";
-import { parseNotificationRules } from "@heycapy/core/rules/parse";
+import { parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
 import {
   BucketSchema,
   FOLLOWABLE_SETTINGS,
@@ -147,7 +147,7 @@ function writeChannels(
   return changes > 0;
 }
 
-// Saves what the settings dialog shows. Quiet hours and the bucket's fields aren't in it and are kept
+// Saves what the settings dialog shows. Quiet hours, the usual repeat and the bucket's fields aren't in it and are kept
 export async function saveBucketSettings(
   userId: number,
   bucketId: number,
@@ -175,6 +175,7 @@ export async function saveBucketSettings(
     return { ok: false, error: DUPLICATE_BUCKET_NAME_ERROR };
   }
 
+  const { defaultRepeat } = parseItemsRules(bucket.itemsRules);
   const storedRules = parseStored(bucket.notificationsRules);
   const storedSchema = parseStored(bucket.fieldSchema);
   const triggers = notificationTriggers && {
@@ -209,7 +210,7 @@ export async function saveBucketSettings(
     tx.update(buckets)
       .set({
         name,
-        itemsRules: JSON.stringify(itemsRules),
+        itemsRules: JSON.stringify({ ...itemsRules, ...(defaultRepeat && { defaultRepeat }) }),
         notificationsRules: JSON.stringify({
           ...rules,
           ...followed.notifications,

@@ -19,6 +19,7 @@ export function draftOf(item: SyncedItem, people: Person[]): Draft {
     duePicked: true,
     dueBefore: null,
     recurring: recurring?.enabled ? recurring : null,
+    usualRepeat: null,
     repeatPicked: true,
     repeatTyped: false,
     reminders: item.reminderOffsets,

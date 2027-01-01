@@ -75,6 +75,11 @@ export function buildSystemPrompt(
             if (items.defaultDeadlineOffsetDays) {
               tags.push(`default deadline: ${items.defaultDeadlineOffsetDays}d from today`);
             }
+            if (items.defaultRepeat) {
+              tags.push(
+                `items repeat ${items.defaultRepeat}: add them with that repeat, on the next date it falls on`
+              );
+            }
             const { medium, webhooks } = memberChannels(b.myChannels);
             const channels =
               webhooks.length > 0 ? [...medium, `${webhooks.length} webhook`] : medium;

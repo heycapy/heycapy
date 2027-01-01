@@ -149,6 +149,30 @@ const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
     } satisfies BucketSchema),
   },
   {
+    name: "Birthdays",
+    description: "Comes back every year. Notifies a week before and on the day.",
+    rulesJson: JSON.stringify({
+      notifications: {
+        notifyAt: "09:00",
+        defaultReminders: [10080, 0],
+      },
+      items: {
+        sortBy: "deadline",
+        drag: false,
+        readonly: false,
+        showCompleted: true,
+        defaultDeadlineOffsetDays: null,
+        recurrenceMode: "moveOn",
+        defaultRepeat: "yearly",
+      },
+      personality: { toneOverride: null },
+    }),
+    fieldSchemaJson: JSON.stringify({
+      fields: [],
+      notifyWhenOverdue: false,
+    } satisfies BucketSchema),
+  },
+  {
     name: "CI/CD Monitor",
     description: "Track deployments and pipeline runs. Notifies on arrival and when overdue.",
     rulesJson: JSON.stringify({

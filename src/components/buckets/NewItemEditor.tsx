@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { notify } from "@/components/ui/notify";
 import type { BucketMember } from "@/lib/buckets/members";
 import type { InlineDraft } from "@heycapy/core/items/edit-draft";
+import { onComingDate, usualRepeat } from "@heycapy/core/items/usual-repeat";
 import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { EMPTY_DRAFT, isEmptyDraft, useDraftStore, type ItemDraft } from "@/store/drafts";
 import { useUIStore } from "@/store/ui";
@@ -18,6 +19,7 @@ import { useInlineDraft } from "./useInlineDraft";
 
 type NewItemEditorProps = {
   bucketId: number;
+  itemsRules: string;
   color: string;
   members: BucketMember[];
   statuses: StatusDef[];
@@ -36,6 +38,7 @@ function sameIds(a: number[], b: number[]) {
 
 export function NewItemEditor({
   bucketId,
+  itemsRules,
   color,
   members,
   statuses,
@@ -59,7 +62,7 @@ export function NewItemEditor({
     title: stored.title,
     description: stored.description ?? "",
     deadline: stored.deadline ?? defaultDeadline,
-    recurring: stored.recurring,
+    recurring: stored.recurring ?? usualRepeat(itemsRules),
     status: stored.status ?? defaultStatus,
     reminders: stored.reminders,
     urgent: stored.urgent ?? false,
@@ -73,7 +76,7 @@ export function NewItemEditor({
       title: next.title,
       description: next.description,
       deadline: datePicked || next.deadline !== initial.deadline ? next.deadline : null,
-      recurring: next.recurring,
+      recurring: next.recurring === initial.recurring ? stored.recurring : next.recurring,
       reminders: next.reminders,
       urgent: next.urgent,
       assigneeIds: sameIds(next.assigneeIds, everyone) ? null : next.assigneeIds,
@@ -93,6 +96,12 @@ export function NewItemEditor({
     const restore = { ...EMPTY_DRAFT, ...toStored(sent, true) };
     clearDraft(bucketId);
     const id = newItemId();
+    const due = onComingDate(
+      { deadline: sent.deadline, recurring: sent.deadline ? sent.recurring : null },
+      itemsRules,
+      clock.zone,
+      new Date()
+    );
     void (async () => {
       try {
         await queueMutation({
@@ -100,9 +109,9 @@ export function NewItemEditor({
           id,
           bucketId,
           title: titleToAdd(sent.title).trim(),
-          deadline: sent.deadline || null,
+          deadline: due.deadline || null,
           status: stored.status ?? defaultStatus,
-          recurring: sent.recurring,
+          recurring: due.recurring,
           properties: Object.keys(sent.properties).length > 0 ? sent.properties : null,
           reminders: sent.reminders,
           urgent: sent.urgent || undefined,

@@ -10,11 +10,10 @@ export const NO_BUCKETS = "no buckets yet";
 export const CHANGE_FAILED = "couldn't keep that on this phone · check that it has free space";
 export const NEW_BUCKET = "new bucket";
 export const KIND_HINTS: Record<BucketKind, string> = {
-  blank: "starts empty",
   reminders: "sorted by when it's due",
   subscriptions: "amount and plan · reminds 3 days before",
-  todo: "your own order, with a priority",
   work: "reminds a day before · quiet after 6 pm",
+  birthdays: "every year · reminds a week before and on the day",
 };
 export const OWN_ORDER = "sort by your own order?";
 export const USE_OWN_ORDER = "Use my own order";

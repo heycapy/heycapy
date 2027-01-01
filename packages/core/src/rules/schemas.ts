@@ -64,6 +64,8 @@ export const NotificationDefaults = z.object({
 
 export type NotificationDefaults = z.infer<typeof NotificationDefaults>;
 
+export const REPEAT_FREQUENCIES = ["daily", "weekly", "monthly", "yearly"] as const;
+
 export const ItemsRules = z.object({
   sortBy: z._default(z.enum(["deadline", "created_at", "manual"]), "deadline"),
   drag: z._default(z.boolean(), false),
@@ -72,6 +74,8 @@ export const ItemsRules = z.object({
   defaultDeadlineOffsetDays: z._default(z.nullable(z.int().check(z.nonnegative())), null),
   // How a repeating item's next occurrence comes about
   recurrenceMode: z._default(z.enum(["wait", "moveOn", "afterCompletion"]), "wait"),
+  // Filled in for a new item, like every year for a birthday
+  defaultRepeat: z.optional(z.enum(REPEAT_FREQUENCIES)),
 });
 
 export const McpRules = z.object({
@@ -91,7 +95,7 @@ export const PersonalityRules = z.object({
 
 export const RecurringConfig = z.object({
   enabled: z._default(z.boolean(), false),
-  frequency: z.enum(["daily", "weekly", "monthly", "yearly"]),
+  frequency: z.enum(REPEAT_FREQUENCIES),
   interval: z._default(z.int().check(z.positive()), 1),
   endDate: z._default(z.nullable(z.iso.date()), null),
   // Day of month a monthly/yearly series was set on, so short months don't shift it

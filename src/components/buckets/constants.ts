@@ -41,6 +41,7 @@ export const TEMPLATE_ICONS: Record<string, IconName> = {
   Reminders: "bell",
   Todo: "list",
   Work: "briefcase",
+  Birthdays: "calendar",
   "CI/CD Monitor": "chart",
 };
 

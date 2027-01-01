@@ -10,6 +10,7 @@ import {
   detailChip,
   saveEdit,
   addMonthlyItemDueToday,
+  selectBucket,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("recurring") });
@@ -134,4 +135,47 @@ test("repeating on the last day moves the date to the month's last day", async (
   await expect(itemRow(page, title)).toContainText(rowLabel);
   await expect(itemRow(page, title)).toContainText("↺ monthly, last day");
   await expect(itemRow(page, title)).not.toContainText("next");
+});
+
+test("a birthdays bucket repeats every year, and takes a passed date as the next one", async ({
+  page,
+}) => {
+  const name = uniqueName("Friends");
+  await page
+    .getByRole("button", { name: /new bucket|add bucket/i })
+    .first()
+    .click();
+  await page.getByRole("button", { name: /^Birthdays/ }).click();
+  await page.getByPlaceholder(/bucket name/i).fill(name);
+  await page.getByRole("button", { name: "[ create bucket ]", exact: true }).click();
+  await selectBucket(page, name);
+
+  const title = uniqueName("mira");
+  await page.getByRole("button", { name: "add item", exact: true }).click();
+  const dialog = itemForm(page);
+  await dialog.locator("textarea").first().fill(title);
+  await openDetail(dialog, "date");
+  await page.getByRole("button", { name: "previous month" }).click();
+  await page.getByRole("button", { name: "15", exact: true }).click();
+  await expect(detailChip(dialog, "repeat")).toContainText(/year/);
+  await dialog.getByRole("button", { name: "add", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+
+  await expect(itemRow(page, title)).toContainText("↺ yearly");
+  await expect(itemRow(page, title)).not.toContainText(/late|overdue|ago/);
+  const lastMonth = new Date();
+  lastMonth.setDate(15);
+  lastMonth.setMonth(lastMonth.getMonth() - 1);
+  const next = new Date(lastMonth.getFullYear() + 1, lastMonth.getMonth(), 15);
+  const saved = await page.evaluate(async (wanted) => {
+    const response = await fetch("/api/v1/sync/pull?cursor=0&limit=1000", {
+      headers: { "x-sync-protocol": "1" },
+    });
+    const body = (await response.json()) as {
+      records: { entity: string; data: { title?: string; deadline?: string } }[];
+    };
+    return body.records.find((r) => r.entity === "item" && r.data.title === wanted)?.data.deadline;
+  }, title);
+  expect(new Date(saved ?? 0).getFullYear()).toBe(next.getFullYear());
+  expect(new Date(saved ?? 0).getMonth()).toBe(next.getMonth());
 });

@@ -23,7 +23,7 @@ function withFirstDay(due: When, { weekdays }: RecurringConfig, zone: string, no
 export function withTitle(draft: Draft, title: string, zone: string, now: Date): Draft {
   const repeat = draft.repeatPicked ? null : findTitleRepeat(title);
   const date = draft.duePicked ? null : findTitleDate(repeat?.dated ?? title, now, zone);
-  const recurring = repeat?.config ?? (draft.repeatTyped ? null : draft.recurring);
+  const recurring = repeat?.config ?? (draft.repeatTyped ? draft.usualRepeat : draft.recurring);
   const before = draft.dueBefore ?? draft.due;
   const start = repeat && !draft.duePicked ? withFirstDay(before, repeat.config, zone, now) : null;
   const typed = date?.deadline ?? start;
@@ -50,7 +50,14 @@ export function withPickedDue(draft: Draft, due: When, zone: string): Draft {
           repeatTyped: false,
         }
       : draft;
-  return { ...settled, duePicked: true, dueBefore: null, ...withDue(settled, due, zone) };
+  // Taking the date off took the bucket's own repeat with it
+  const recurring = !settled.due && !settled.repeatPicked ? settled.usualRepeat : settled.recurring;
+  return {
+    ...settled,
+    duePicked: true,
+    dueBefore: null,
+    ...withDue({ due: settled.due, recurring }, due, zone),
+  };
 }
 
 export function withPickedRepeat(
@@ -74,7 +81,13 @@ export function withPickedRepeat(
 export function withFreshDay(draft: Draft, due: When, zone: string, now: Date): Draft {
   if (draft.duePicked) return draft;
   const recurring = draft.repeatPicked ? draft.recurring : null;
-  const fresh = { ...draft, due, dueBefore: null, recurring: null, repeatTyped: false };
+  const fresh = {
+    ...draft,
+    due,
+    dueBefore: null,
+    recurring: draft.usualRepeat,
+    repeatTyped: false,
+  };
   const repeated = recurring ? withPickedRepeat(fresh, recurring, zone, now) : fresh;
   return withTitle(repeated, draft.title, zone, now);
 }
@@ -98,20 +111,27 @@ export const withAssigned = (draft: Draft, people: Person[], assigned: Assigned,
   );
 
 // People and fields belong to a bucket, so those start again in the next one
-// `due` is the new bucket's usual date, for a draft that has none of its own
+// `usual` is the new bucket's date and repeat, for a draft that has none of its own
 export function withBucketChanged(
   draft: Draft,
   people: Person[],
   next: Person[],
-  due: When,
+  usual: Pick<Draft, "due" | "usualRepeat">,
   now: Date
 ): Draft {
   const zone = clockFor(next, null);
   const moved = onClock(
-    { ...draft, assigned: null, properties: {} },
+    {
+      ...draft,
+      assigned: null,
+      properties: {},
+      usualRepeat: usual.usualRepeat,
+      recurring:
+        draft.repeatPicked || draft.repeatTyped || !draft.due ? draft.recurring : usual.usualRepeat,
+    },
     clockFor(people, draft.assigned),
     zone,
     now
   );
-  return withFreshDay(moved, due, zone, now);
+  return withFreshDay(moved, usual.due, zone, now);
 }

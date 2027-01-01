@@ -2,6 +2,7 @@ import type { SyncedBucket } from "@heycapy/core/buckets/list";
 import { defaultDeadline } from "@heycapy/core/items/default-deadline";
 import { pickRepeat, repeatFrom } from "@heycapy/core/items/edit-draft";
 import { propertiesError } from "@heycapy/core/items/properties";
+import { onComingDate, usualRepeat } from "@heycapy/core/items/usual-repeat";
 import { findTitleDate } from "@heycapy/core/items/title-date";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import type { FieldDef, RecurringConfig } from "@heycapy/core/rules/schemas";
@@ -9,7 +10,7 @@ import type { NewMutation } from "@heycapy/core/sync/types";
 import { browserTimezone, deadlineDate, timeOfDeadline } from "@heycapy/core/time/editor";
 import { localDateString } from "@heycapy/core/time/zoned";
 import { TITLE_MISSING } from "./constants";
-import { assignedIds, otherClock, type Assigned, type Person } from "./people";
+import { assignedIds, clockFor, otherClock, type Assigned, type Person } from "./people";
 import { findTitleRepeat } from "./typed-repeat";
 import type { Minutes, When } from "./when";
 
@@ -21,6 +22,8 @@ export type Draft = {
   // While the due date comes from the title: what it was before
   dueBefore: When | null;
   recurring: RecurringConfig | null;
+  // The bucket's own, until one is picked or typed
+  usualRepeat: RecurringConfig | null;
   repeatPicked: boolean;
   // While the repeat comes from the title
   repeatTyped: boolean;
@@ -41,7 +44,8 @@ export const newDraft = (bucket: SyncedBucket, dueToday = false): Draft => ({
     localDateString(new Date(), browserTimezone()),
   duePicked: false,
   dueBefore: null,
-  recurring: null,
+  recurring: usualRepeat(bucket.itemsRules),
+  usualRepeat: usualRepeat(bucket.itemsRules),
   repeatPicked: false,
   repeatTyped: false,
   reminders: null,
@@ -104,13 +108,25 @@ export function titleOf({ title, dueBefore, repeatTyped }: Draft): string {
 type Built = { ok: true; mutation: NewMutation } | { ok: false; error: string };
 
 // The same checks the server makes, so a mistake shows while the form is still open
-export function buildItem(bucket: SyncedBucket, draft: Draft, people: Person[], id: string): Built {
+export function buildItem(
+  bucket: SyncedBucket,
+  draft: Draft,
+  people: Person[],
+  id: string,
+  now = new Date()
+): Built {
   const title = titleOf(draft);
   if (!title) return { ok: false, error: TITLE_MISSING };
   const filled = filledIn(draft.properties);
   const properties = Object.keys(filled).length > 0 ? filled : null;
   const error = propertiesError(bucket.fieldSchema, properties);
   if (error) return { ok: false, error };
+  const { deadline, recurring } = onComingDate(
+    { deadline: draft.due, recurring: draft.recurring },
+    bucket.itemsRules,
+    clockFor(people, draft.assigned),
+    now
+  );
   return {
     ok: true,
     mutation: {
@@ -118,8 +134,8 @@ export function buildItem(bucket: SyncedBucket, draft: Draft, people: Person[], 
       id,
       bucketId: bucket.id,
       title,
-      deadline: draft.due || null,
-      recurring: draft.recurring ?? undefined,
+      deadline: deadline || null,
+      recurring: recurring ?? undefined,
       reminders: draft.reminders ?? undefined,
       // Left out when off, as older servers refuse it
       urgent: draft.urgent || undefined,

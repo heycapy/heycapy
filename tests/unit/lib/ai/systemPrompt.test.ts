@@ -31,6 +31,16 @@ it("tells the assistant a bucket is read-only even without a default deadline", 
   expect(prompt).toContain('- "Feed" (id: 1) [readonly]');
 });
 
+it("tells the assistant that a birthdays bucket repeats every year", () => {
+  const prompt = buildSystemPrompt(
+    null,
+    [{ id: 1, name: "Birthdays", icon: null, itemsRules: '{"defaultRepeat":"yearly"}' }],
+    "a@heycapy.test",
+    new Date("2026-03-10T12:00:00Z")
+  );
+  expect(prompt).toContain("[items repeat yearly: add them with that repeat");
+});
+
 afterEach(() => vi.unstubAllEnvs());
 
 it.each([
