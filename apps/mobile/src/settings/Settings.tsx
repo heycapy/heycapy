@@ -6,17 +6,17 @@ import { Text } from "@/components/Text";
 import { useLookParts } from "@/looks/LookProvider";
 import { SPACE } from "@/theme/constants";
 import { AccountProvider } from "./AccountProvider";
-import type { Page } from "./constants";
+import { CHANNELS_PAGE, type Page } from "./constants";
 import { LegalLinks } from "./LegalLinks";
 import { PageBar } from "./PageBar";
 import { PageList } from "./PageList";
 import { isAccountPage, isChannelPage, pageBefore } from "./pages-order";
 import { AccountPage } from "./pages/AccountPage";
-import { AdvancedPage } from "./pages/AdvancedPage";
 import { AppPage } from "./pages/AppPage";
 import { AppsPage } from "./pages/AppsPage";
 import { BarPage } from "./pages/BarPage";
 import { CapyPage } from "./pages/CapyPage";
+import { ChannelsPage } from "./pages/ChannelsPage";
 import { DeletePage } from "./pages/DeletePage";
 import { EmailPage } from "./pages/EmailPage";
 import { FeedbackPage } from "./pages/FeedbackPage";
@@ -39,7 +39,7 @@ const CONTENT: Record<Page, ComponentType<PageProps>> = {
   reminders: RemindersPage,
   capy: CapyPage,
   account: AccountPage,
-  advanced: AdvancedPage,
+  [CHANNELS_PAGE]: ChannelsPage,
   "what's new": WhatsNewPage,
   feedback: FeedbackPage,
   picture: PicturePage,
@@ -66,7 +66,7 @@ export function Settings({ page, onPage, onClose }: SettingsProps) {
 
   const before = page && pageBefore(page);
   const ofAccount = page === "account" || (page && isAccountPage(page));
-  const ofChannels = page === "advanced" || (page && isChannelPage(page));
+  const ofChannels = page === CHANNELS_PAGE || (page && isChannelPage(page));
   const Provider = ofAccount ? AccountProvider : ofChannels ? ChannelsProvider : Fragment;
 
   // The picture has its own, with a button next to it, and an app starts with its name

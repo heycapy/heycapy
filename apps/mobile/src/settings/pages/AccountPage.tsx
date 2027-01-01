@@ -1,11 +1,8 @@
-import { useState } from "react";
-import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { useSession } from "@/auth/SessionProvider";
 import { Face } from "@/components/Face";
 import { Loading } from "@/components/Loading";
 import { Text } from "@/components/Text";
-import { UNSENT_WARNING } from "@/sync/constants";
-import { useSync } from "@/sync/SyncProvider";
 import { useLoadedAccount } from "../AccountProvider";
 import { NO_TIMEZONE, PICTURE_SIZE } from "../constants";
 import { DownloadData } from "../DownloadData";
@@ -19,24 +16,7 @@ import { UsernameRow } from "../UsernameRow";
 
 export function AccountPage({ onPage }: PageProps) {
   const { session } = useSession();
-  const { signOut, countUnsent } = useSync();
   const { account, error, retry, rename, signOutDevice } = useLoadedAccount();
-  const [leaving, setLeaving] = useState(false);
-
-  function leave() {
-    if (leaving) return;
-    setLeaving(true);
-    void signOut().finally(() => setLeaving(false));
-  }
-
-  async function askToLeave() {
-    const unsent = await countUnsent();
-    if (unsent === 0) return leave();
-    Alert.alert(UNSENT_WARNING.title, UNSENT_WARNING.message(unsent), [
-      { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: leave },
-    ]);
-  }
 
   return (
     <>
@@ -68,15 +48,6 @@ export function AccountPage({ onPage }: PageProps) {
             onPress={() => onPage("timezone")}
           />
         )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy: leaving }}
-          disabled={leaving}
-          onPress={() => void askToLeave()}
-          style={({ pressed }) => [ROW.row, pressed && ROW.pressed]}
-        >
-          <Text color="destructive">{leaving ? "signing out" : "sign out"}</Text>
-        </Pressable>
       </Rows>
       {account && (
         <View style={styles.devices}>

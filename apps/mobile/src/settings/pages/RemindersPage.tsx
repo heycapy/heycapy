@@ -9,16 +9,24 @@ import { REMINDERS_BLOCKED, REMINDERS_FAILED } from "@/reminders/constants";
 import { useReminders } from "@/reminders/RemindersProvider";
 import { UrgentNote } from "@/reminders/UrgentNote";
 import { SPACE } from "@/theme/constants";
-import { ALL_DAY_AT, ALL_DAY_NOTE, REPEAT_NAMES, USUAL_REMINDERS } from "../constants";
+import {
+  ALL_DAY_AT,
+  ALL_DAY_NOTE,
+  CHANNELS_PAGE,
+  REPEAT_NAMES,
+  USUAL_REMINDERS,
+} from "../constants";
 import { MenuRow } from "../MenuRow";
 import { namedChoices } from "../named-choices";
+import { OpenRow } from "../OpenRow";
 import { QuietHoursRows } from "../QuietHoursRows";
 import { Rows } from "../Rows";
+import type { PageProps } from "../Settings";
 import { SwitchRow } from "../SwitchRow";
 import { TimeRow } from "../TimeRow";
 import { useReminderSettings } from "../useReminderSettings";
 
-export function RemindersPage() {
+export function RemindersPage({ onPage }: PageProps) {
   const { choice, allowed, failed, turnOn, turnOff } = useReminders();
   const { settings, change } = useReminderSettings();
   const { defaultReminders: reminders, notifyAt, repeat, notifyWhenOverdue } = settings ?? {};
@@ -103,6 +111,7 @@ export function RemindersPage() {
           </Text>
         </View>
       )}
+      <OpenRow label={CHANNELS_PAGE} onPress={() => onPage(CHANNELS_PAGE)} />
     </>
   );
 }

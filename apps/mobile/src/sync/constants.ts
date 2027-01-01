@@ -49,6 +49,10 @@ export const offlineNote = (waiting: number) =>
     ? `not connected right now. ${changes(waiting)} ${waiting === 1 ? "is" : "are"} saved on this phone and will be sent when you're back.`
     : "not connected right now. everything still works, and is sent when you're back.";
 
+export const SIGN_OUT_QUESTION = {
+  title: "Sign out?",
+  message: "Your items stay in your account.",
+};
 export const UNSENT_WARNING = {
   title: "Sign out and lose changes?",
   message: (count: number) =>

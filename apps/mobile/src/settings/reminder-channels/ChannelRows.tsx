@@ -1,6 +1,4 @@
-import { StyleSheet, View } from "react-native";
 import { Loading } from "@/components/Loading";
-import { Text } from "@/components/Text";
 import { CHANNEL_PAGES, type Page } from "../constants";
 import { LoadProblem } from "../LoadProblem";
 import { OpenRow } from "../OpenRow";
@@ -13,10 +11,7 @@ export function ChannelRows({ onPage }: { onPage: (page: Page) => void }) {
   const { setup, error, reload, turn } = useLoadedChannels();
   const summary = setup && channelSummary(setup);
   return (
-    <View style={styles.channels}>
-      <Text accessibilityRole="header" size="small" color="mutedForeground">
-        also send my reminders to
-      </Text>
+    <>
       {!setup && !error && <Loading />}
       {error && <LoadProblem error={error} onRetry={() => void reload()} />}
       {setup && (
@@ -40,8 +35,6 @@ export function ChannelRows({ onPage }: { onPage: (page: Page) => void }) {
           )}
         </Rows>
       )}
-    </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create({ channels: { gap: 4 } });

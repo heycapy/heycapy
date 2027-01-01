@@ -37,7 +37,7 @@ const app = {
   on: true,
 };
 
-describe("what the advanced page says about each channel", () => {
+describe("what the channels page says about each channel", () => {
   it("is what to do first, then whether it's on", () => {
     expect(channelSummary(SETUP)).toEqual({
       telegram: "connect",
@@ -90,8 +90,9 @@ it("says where an app is without the secret part of its address", () => {
   expect(appPlace({ ...app, chat: "discord" })).toBe("discord");
 });
 
-it("goes back from an app to the apps, and from a channel to advanced", () => {
+it("goes back from an app to the apps, and from a channel to the channels, then reminders", () => {
   expect(pageBefore("app")).toBe("other apps");
-  expect(pageBefore("telegram")).toBe("advanced");
-  expect(pageBefore("advanced")).toBeUndefined();
+  expect(pageBefore("telegram")).toBe("also remind me by");
+  expect(pageBefore("also remind me by")).toBe("reminders");
+  expect(pageBefore("reminders")).toBeUndefined();
 });

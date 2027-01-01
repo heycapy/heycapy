@@ -3,23 +3,26 @@ import type { NotificationDefaults } from "@heycapy/core/rules/schemas";
 
 type Line = { text: string; emoji: string };
 
-export const PAGES = [
-  "general",
-  "look",
-  "bottom bar",
-  "reminders",
-  "capy",
-  "account",
-  "advanced",
-  "what's new",
-  "feedback",
+// In the order of the first page, which has the account above them and signing out below
+export const PAGE_GROUPS = [
+  ["look", "bottom bar", "general"],
+  ["reminders", "capy"],
+  ["what's new", "feedback"],
 ] as const;
+export type ListedPage = (typeof PAGE_GROUPS)[number][number];
+// Opened from the reminders page
+export const CHANNELS_PAGE = "also remind me by";
 // Opened from the account page
 export const ACCOUNT_PAGES = ["picture", "timezone", "delete account"] as const;
-// Opened from the advanced page, "app" is one of the other apps
+// Opened from the channels page, "app" is one of the other apps
 export const CHANNEL_PAGES = ["telegram", "ntfy", "email", "other apps"] as const;
 export type Page =
-  (typeof PAGES)[number] | (typeof ACCOUNT_PAGES)[number] | (typeof CHANNEL_PAGES)[number] | "app";
+  | ListedPage
+  | "account"
+  | typeof CHANNELS_PAGE
+  | (typeof ACCOUNT_PAGES)[number]
+  | (typeof CHANNEL_PAGES)[number]
+  | "app";
 
 // The list the app starts on
 export const START_LISTS = ["today", "last used"] as const;
@@ -75,6 +78,7 @@ export const FEEDBACK_SENT = "got it. thanks.";
 export const NOT_SIGNED_OUT = "that device wasn't signed out";
 
 export const PICTURE_SIZE = 32;
+export const OWN_PICTURE_SIZE = 48;
 export const NO_TIMEZONE = "not set";
 export const NO_PLACE = "no place matches";
 export const DELETE_WARNING =
