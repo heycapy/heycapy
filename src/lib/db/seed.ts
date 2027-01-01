@@ -168,7 +168,7 @@ const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
       personality: { toneOverride: null },
     }),
     fieldSchemaJson: JSON.stringify({
-      fields: [],
+      fields: [{ key: "date_of_birth", label: "Date of birth", type: "date", showInRow: true }],
       notifyWhenOverdue: false,
     } satisfies BucketSchema),
   },

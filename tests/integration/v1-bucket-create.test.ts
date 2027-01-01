@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { BUCKET_KINDS } from "@heycapy/core/buckets/new";
+import { parseFields } from "@heycapy/core/rules/parse";
 import { POST } from "@/app/api/v1/buckets/route";
 import { BUCKET_NAME_MAX_LENGTH, DUPLICATE_BUCKET_NAME_ERROR } from "@/constants";
 import { issueApiToken } from "@/lib/auth/api-tokens";
@@ -52,6 +53,18 @@ describe("making a bucket from the app", () => {
       expect(ids).toContain(`bucket ${bucketId}`);
     }
   );
+
+  it.each([
+    ["reminders", []],
+    ["subscriptions", ["Amount", "Plan", "Website", "Auto-renew"]],
+    ["work", ["Priority", "Project", "Notes"]],
+    ["birthdays", ["Date of birth"]],
+  ] as const)("gives a %s one the fields it is for", async (kind, labels) => {
+    const me = await person();
+    await make(me, { name: "garden", kind });
+    const [bucket] = await mine(me);
+    expect(parseFields(bucket.fieldSchema).map(({ label }) => label)).toEqual(labels);
+  });
 
   it("refuses a name that is empty, too long or already used", async () => {
     const me = await person();

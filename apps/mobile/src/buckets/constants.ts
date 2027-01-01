@@ -11,9 +11,9 @@ export const CHANGE_FAILED = "couldn't keep that on this phone · check that it 
 export const NEW_BUCKET = "new bucket";
 export const KIND_HINTS: Record<BucketKind, string> = {
   reminders: "sorted by when it's due",
-  subscriptions: "amount and plan · reminds 3 days before",
-  work: "reminds a day before · quiet after 6 pm",
-  birthdays: "every year · reminds a week before and on the day",
+  subscriptions: "amount, plan and website · reminds 3 days before",
+  work: "priority, project and notes · reminds a day before, quiet after 6 pm",
+  birthdays: "date of birth · every year, reminds a week before and on the day",
 };
 export const OWN_ORDER = "sort by your own order?";
 export const USE_OWN_ORDER = "Use my own order";
