@@ -1,6 +1,7 @@
 import { CAPY_NAME } from "@/constants";
 import { TextButton } from "@/components/ui/TextButton";
 import { CloseButton } from "@/components/ui/CloseButton";
+import { PANEL_HEADER } from "@/components/ui/constants";
 import { HEADER_H } from "./chatTypes";
 import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/ui/IconButton";
@@ -8,6 +9,7 @@ import { IconButton } from "@/components/ui/IconButton";
 type Props = {
   fullscreen: boolean;
   minimized: boolean;
+  docked?: boolean;
   onClose: () => void;
   closeHidden?: boolean;
   onMinimize?: () => void;
@@ -21,6 +23,7 @@ type Props = {
 export function CapyChatHeader({
   fullscreen,
   minimized,
+  docked = false,
   onClose,
   closeHidden,
   onMinimize,
@@ -32,8 +35,11 @@ export function CapyChatHeader({
 }: Props) {
   return (
     <div
-      style={{ height: HEADER_H }}
-      className="border-border bg-card border-b-frame flex items-center gap-1 px-2 select-none"
+      style={docked ? undefined : { height: HEADER_H }}
+      className={cn(
+        "select-none",
+        docked ? PANEL_HEADER : "border-border bg-card border-b-frame flex items-center gap-1 px-2"
+      )}
     >
       {fullscreen && onToggleSidebar && (
         <IconButton
@@ -45,7 +51,14 @@ export function CapyChatHeader({
         />
       )}
 
-      <span className="font-display flex-1 truncate pl-1 text-xs">{CAPY_NAME}</span>
+      <span
+        className={cn(
+          "flex-1 truncate",
+          docked ? "font-ui text-xl font-semibold" : "font-display pl-1 text-xs"
+        )}
+      >
+        {CAPY_NAME}
+      </span>
 
       {!fullscreen && (
         <TextButton icon="clock" variant="ghost" onClick={() => onHistoryOpen()} className="px-1">

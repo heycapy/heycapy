@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, type ReactNode, type RefObject } from "react";
 import { motion } from "framer-motion";
 import { MOBILE_MEDIA_QUERY } from "@/constants";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -9,23 +9,16 @@ import { DoneButton } from "@/components/ui/DoneButton";
 import { SubmitKeyHint } from "@/components/ui/KeyHint";
 import { TextButton } from "@/components/ui/TextButton";
 import { IconButton } from "@/components/ui/IconButton";
-import { TimeField } from "@/components/ui/TimeField";
 import type { BucketMember } from "@/lib/buckets/members";
 import { useLayoutStore } from "@/store/layout";
 import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { cn } from "@/lib/utils";
-import { assigneeLabel, mentionAssignees } from "./assignee";
-import { fieldChips } from "./fieldChipText";
 import { InlineNotes } from "./InlineNotes";
 import { InlineTitle } from "./InlineTitle";
-import { buildDetails, type DetailsInput } from "./detailRegistry";
 import { DetailStrip } from "./DetailStrip";
-import { ItemAssigneeField, type AssigneeChoice } from "./ItemAssigneeField";
-import { ItemDateChip } from "./ItemDateChip";
 import { ItemDetails } from "./ItemDetails";
-import { ItemTimeHints } from "./ItemTimeHints";
 import { INLINE_EDIT_SECONDS, type OpenFocus } from "./constants";
-import { useHashPicker } from "./useHashPicker";
+import { useEditorDetails } from "./useEditorDetails";
 import type { InlineDraftState } from "./useInlineDraft";
 import type { useEditorExit } from "./useEditorExit";
 
@@ -46,7 +39,6 @@ type InlineEditorLayoutProps = {
   fields: FieldDef[];
   bucketReminders: number[];
   draggable: boolean;
-  inPanel?: boolean;
   onEnter: () => void;
 };
 
@@ -67,88 +59,31 @@ export function InlineEditorLayout({
   fields,
   bucketReminders,
   draggable,
-  inPanel = false,
   onEnter,
 }: InlineEditorLayoutProps) {
   const roundTick = useLookParts().tickBox === "round";
   const phone = useMediaQuery(MOBILE_MEDIA_QUERY);
-  const { draft, draftRef, update, clock, time, datePart } = state;
+  const { draft, draftRef, update } = state;
   const editorOpened = useLayoutStore((s) => s.editorOpened);
   const editorClosed = useLayoutStore((s) => s.editorClosed);
 
   useEffect(() => {
-    if (inPanel) return;
     editorOpened();
     return editorClosed;
-  }, [inPanel, editorOpened, editorClosed]);
+  }, [editorOpened, editorClosed]);
 
-  const choice: AssigneeChoice = {
+  const { detailsInput, picker, mention, titleRef, submit } = useEditorDetails({
+    state,
+    exit,
+    saveDisabled,
+    withStatus,
     bucketId,
     members,
-    value: draft.assigneeIds,
-    onChange: state.changeAssignees,
-  };
-  const shared = members.length > 1;
-  const assigneeName = shared ? assigneeLabel(members, draft.assigneeIds) : "everyone";
-  const mention = shared
-    ? {
-        members,
-        onPick: (userId: number | null) =>
-          state.changeAssignees(mentionAssignees(members, draftRef.current.assigneeIds, userId)),
-      }
-    : undefined;
-  const titleRef = useRef<HTMLTextAreaElement>(null);
-  const detailsInput: DetailsInput = {
-    dateSlot: (
-      <>
-        <ItemDateChip value={datePart} zone={clock.zone} onChange={state.pickDay} />
-        {datePart && <TimeField value={time} onChange={state.pickClock} allowAllDay />}
-      </>
-    ),
-    datePart,
-    clock: shared && (
-      <ItemTimeHints
-        choice={choice}
-        deadline={draft.deadline}
-        clock={clock}
-        reminders={draft.reminders ?? bucketReminders}
-        onPickClock={state.pickZone}
-      />
-    ),
-    withStatus,
-    status: draft.status,
     statuses,
-    recurring: draft.recurring,
-    reminders: draft.reminders,
-    bucketReminders,
-    assignee: shared
-      ? {
-          label: assigneeName,
-          set: assigneeName !== "everyone",
-          field: <ItemAssigneeField choice={choice} />,
-          clear: () => state.changeAssignees(members.map((m) => m.userId)),
-        }
-      : undefined,
-    fieldChips: fieldChips(fields, draft.properties, exit.attempted),
-    onFieldChange: state.setProperty,
-    onFieldClear: state.clearProperty,
-    onStatusChange: (status) => update({ ...draft, status }),
-    onRecurringChange: state.changeRepeat,
-    onRemindersChange: (reminders) => update({ ...draft, reminders }),
-    urgent: draft.urgent,
-    onUrgentChange: state.changeUrgent,
-  };
-  const picker = useHashPicker({
-    entries: buildDetails(detailsInput),
-    datePart,
-    zone: clock.zone,
     fields,
-    draftRef,
-    titleRef,
-    pickDay: state.pickDay,
-    pickClock: state.pickClock,
+    bucketReminders,
+    onEnter,
   });
-  const submit = () => picker.submit(onEnter, !!saveDisabled);
   const notes = (
     <InlineNotes
       value={draft.description}
@@ -169,10 +104,7 @@ export function InlineEditorLayout({
         if (!picker.onKeyDown(e)) exit.onKeyDown(e);
       }}
       onClick={() => requestAnimationFrame(exit.keepFocus)}
-      className={cn(
-        "hand-left:flex-row-reverse flex items-stretch gap-0 px-3 outline-none",
-        !inPanel && "bg-muted/20"
-      )}
+      className="bg-muted/20 hand-left:flex-row-reverse flex items-stretch gap-0 px-3 outline-none"
     >
       {draggable && (
         <IconButton
@@ -228,11 +160,11 @@ export function InlineEditorLayout({
         </div>
         {notesStartOpen && notes}
         <motion.div
-          initial={inPanel ? false : { height: 0, opacity: 0 }}
+          initial={{ height: 0, opacity: 0 }}
           animate={exit.closing ? { height: 0, opacity: 0 } : { height: "auto", opacity: 1 }}
           transition={{ duration: INLINE_EDIT_SECONDS }}
           onUpdate={() => {
-            if (!exit.closing && !inPanel) rootRef.current?.scrollIntoView({ block: "nearest" });
+            if (!exit.closing) rootRef.current?.scrollIntoView({ block: "nearest" });
           }}
           onAnimationComplete={() => {
             if (exit.closing) exit.folded();

@@ -38,8 +38,7 @@ type ItemListProps = {
   statuses: StatusDef[];
   fields: FieldDef[];
   color: string;
-  bucketId: number;
-  bucketName: string;
+  bucket: { id: number; name: string; index: number };
   bucketReminders: number[];
   notifyAt: string;
   reminderBadges: Record<ItemId, ReminderBadge>;
@@ -65,8 +64,7 @@ export function ItemList({
   statuses,
   fields,
   color,
-  bucketId,
-  bucketName,
+  bucket,
   bucketReminders,
   notifyAt,
   reminderBadges,
@@ -142,11 +140,11 @@ export function ItemList({
     openId === item.id ? (
       <InlineItemEditor
         key={item.id}
-        inPanel={inPanel}
+        onDelete={inPanel ? () => onDelete(item.id) : undefined}
         item={item}
         focus={focus}
         color={color}
-        bucketId={bucketId}
+        bucketId={bucket.id}
         members={members}
         statuses={statuses}
         fields={fields}
@@ -160,7 +158,7 @@ export function ItemList({
 
   const panelItem = inPanel ? items.find((item) => item.id === openId) : undefined;
   const panel = inPanel && (
-    <ItemPanel itemId={panelItem?.id ?? null} bucketName={bucketName}>
+    <ItemPanel itemId={panelItem?.id ?? null} bucket={bucket}>
       {panelItem && editorFor(panelItem)}
     </ItemPanel>
   );

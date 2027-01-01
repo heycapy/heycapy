@@ -185,8 +185,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
           statuses={statuses}
           fields={fields}
           color={accentColor}
-          bucketId={bucket.id}
-          bucketName={bucketName}
+          bucket={{ id: bucket.id, name: bucketName, index: bucket.colorIndex }}
           bucketReminders={bucketReminders}
           notifyAt={notifyAt}
           reminderBadges={list.reminderBadges}

@@ -114,6 +114,7 @@
 @theme {
   --container-column: 47.5rem;
   --spacing-chat: 27.5rem;
+  --spacing-side: 24rem;
 }
 
 /* What a look changes. Pages before login pin data-look="original" so they keep these under any look */
@@ -342,6 +343,20 @@
 [data-hand="left"][data-look="original"] {
   --dock-border: 0 var(--frame-width) 0 0;
   --edge-shadow: 4px 0 0 var(--border);
+}
+
+@utility side-dock {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--spacing-side);
+  background-color: var(--card);
+  overflow: hidden;
+}
+
+[data-hand="left"] .side-dock {
+  right: auto;
+  left: 0;
 }
 
 @utility rail {
@@ -1439,11 +1454,11 @@ body {
 
 /* with a panel docked on the right, toasts stay centred over the list instead of the window */
 body:has([data-side-column]) [data-sonner-toaster][data-x-position="center"] {
-  left: calc(50% - (var(--spacing-chat) + var(--dock-inset)) / 2);
+  left: calc(50% - var(--spacing-side) / 2);
 }
 
 [data-hand="left"] body:has([data-side-column]) [data-sonner-toaster][data-x-position="center"] {
-  left: calc(50% + (var(--spacing-chat) + var(--dock-inset)) / 2);
+  left: calc(50% + var(--spacing-side) / 2);
 }
 
 /* sonner pauses a toast's timer while the stack is hovered or touched; its countdown line follows */

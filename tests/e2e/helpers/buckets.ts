@@ -109,9 +109,9 @@ export function inlineEditor(page: Page) {
   return page.getByRole("group", { name: "edit item", exact: true });
 }
 
-// An item opens in place in its bucket's list, and in the drawer from Today and search
+// An item opens in a panel beside the list, or in its own row where there is no room for one
 export function editForm(page: Page) {
-  return page.getByRole("dialog", { name: "edit item", exact: true }).or(inlineEditor(page));
+  return inlineEditor(page);
 }
 
 // A new item is a row at the end of the list, the same editor as an open item

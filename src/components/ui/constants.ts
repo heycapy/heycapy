@@ -22,8 +22,7 @@ export const MODAL_PANELS = {
     transition: { duration: 0.2, ease: "easeInOut" },
   },
   side: {
-    className:
-      "bg-background border-border dock fixed flex w-chat flex-col shadow-(--side-shadow) outline-none",
+    className: "side-dock fixed flex flex-col outline-none",
     initial: { x: "100%" },
     animate: { x: 0 },
     transition: { duration: 0.18, ease: "easeOut" },
@@ -41,6 +40,9 @@ export const MODAL_PANELS = {
     transition: { duration: 0.12 },
   },
 } as const;
+
+export const PANEL_HEADER =
+  "flex min-h-11 shrink-0 items-center justify-between gap-2 pt-5 pr-3.5 pb-1 pl-5.5";
 
 export const MENU_SURFACE =
   "bg-background border-border rounded-panel border-frame shadow-raised-sm p-(--menu-inset)";

@@ -57,7 +57,9 @@ test("an item can have several reminders, added from presets or typed, and remov
   await expect(detailChip(dialog, "early reminder")).toHaveAccessibleName("early reminder: 2 set");
   await dialog.getByRole("button", { name: "remove reminder 3 days before" }).click();
   await dialog.getByRole("button", { name: "remove reminder 1 hour before" }).click();
-  await expect(dialog.getByText("only when due", { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByText("only when due", { exact: true }).filter({ visible: true })
+  ).toHaveCount(1);
 
   const none = dialog
     .locator("[data-detail-editor]")

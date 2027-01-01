@@ -126,7 +126,7 @@ test("the form opens at the end of the list, and a click on the list folds it aw
   await expect(form).toBeHidden();
   await expect(editForm(page)).toBeHidden();
   await openEditForm(page, kept);
-  await expect(detailChip(editForm(page), "status")).toBeVisible();
+  await expect(detailChip(editForm(page), "repeat")).toBeVisible();
   await page.keyboard.press("Escape");
 
   await addItemButton(page).click();
@@ -166,7 +166,7 @@ test("the item added last is marked for a few seconds", async ({ page }) => {
   await expect(marked).toHaveCount(0, { timeout: 6000 });
 });
 
-test("editing opens in place from the keyboard, and closing gives focus back to the row", async ({
+test("editing opens from the keyboard, and closing gives focus back to the row", async ({
   page,
 }) => {
   await page.goto("/");
@@ -179,7 +179,7 @@ test("editing opens in place from the keyboard, and closing gives focus back to 
   await page.keyboard.press("Enter");
   const edit = editForm(page);
   await expect(edit.locator("textarea").first()).toHaveValue(title);
-  await expect(detailChip(edit, "status")).toBeVisible();
+  await expect(detailChip(edit, "repeat")).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(edit).toBeHidden();
@@ -201,7 +201,7 @@ test("Ctrl/Cmd+Enter adds or saves from any field of the form", async ({ page })
   await openEditForm(page, title);
   const edit = editForm(page);
   await edit.locator("textarea").first().fill(`${title} today`);
-  await detailChip(edit, "status").focus();
+  await detailChip(edit, "repeat").focus();
   await page.keyboard.press("ControlOrMeta+Enter");
   await expect(edit).toBeHidden();
   await expect(itemRow(page, `${title} today`)).toBeVisible();

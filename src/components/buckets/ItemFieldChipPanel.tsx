@@ -32,7 +32,10 @@ export function ItemFieldChipPanel({
         onDone();
       }}
     >
-      <label className={cn(LABEL, invalid && "text-destructive")}>
+      <label
+        data-editor-title={invalid ? undefined : true}
+        className={cn(LABEL, invalid && "text-destructive")}
+      >
         {field.label}
         {field.validation?.required && (
           <span aria-hidden className="text-destructive ml-0.5 after:content-['*']" />

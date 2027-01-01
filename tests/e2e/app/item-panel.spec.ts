@@ -17,7 +17,7 @@ import { daysFromNow, enableWebhook, postItem } from "../helpers/webhook";
 
 test.use({ storageState: authState("item-panel"), viewport: { width: 1440, height: 900 } });
 
-const panel = (page: Page) => page.getByRole("dialog", { name: /^edit item/ });
+const panel = (page: Page) => page.getByRole("dialog", { name: "edit item", exact: true });
 const title = (page: Page) => inlineEditor(page).getByRole("combobox", { name: "title" });
 const shownIn = (page: Page, name: string) => page.locator("main").getByText(name, { exact: true });
 
@@ -35,7 +35,7 @@ test("an item opens beside the list, which stays where it is and stays in use", 
   const before = await itemRow(page, second).boundingBox();
 
   await itemRow(page, first).click();
-  await expect(panel(page)).toContainText("edit item");
+  await expect(panel(page)).toContainText(/Panel/);
   await expect(title(page)).toBeFocused();
   await expect(itemRow(page, first)).toHaveAttribute("aria-current", "true");
   expect((await itemRow(page, second).boundingBox())?.y).toBe(before?.y);
@@ -56,7 +56,7 @@ test("an item opens beside the list, which stays where it is and stays in use", 
   await expect(shownIn(page, changed)).toBeVisible();
 });
 
-test("x saves, escape and cancel don't, and the row has the focus again", async ({ page }) => {
+test("x saves, escape doesn't, and the row has the focus again", async ({ page }) => {
   const name = uniqueName("keep");
   await start(page, [name]);
 
@@ -66,12 +66,6 @@ test("x saves, escape and cancel don't, and the row has the focus again", async 
   await expect(panel(page)).toBeHidden();
   await expect(shownIn(page, name)).toBeVisible();
   await expect(itemRow(page, name)).toBeFocused();
-
-  await page.keyboard.press("Enter");
-  await title(page).fill(`${name} no`);
-  await inlineEditor(page).getByRole("button", { name: "cancel" }).click();
-  await expect(panel(page)).toBeHidden();
-  await expect(shownIn(page, name)).toBeVisible();
 
   await itemRow(page, name).click();
   await title(page).fill(`${name} yes`);
@@ -111,13 +105,53 @@ test("the panel shows what its row was just changed to, and goes with a deleted 
   await menu.getByRole("button", { name: /^due tomorrow / }).click();
   await expect(inlineEditor(page).getByRole("button", { name: /^time/ })).toBeVisible();
   await expect(title(page)).toHaveValue(`${name} typed`);
-  await itemTick(page, name).first().click();
-  await expect(inlineEditor(page).getByRole("button", { name: "status: completed" })).toBeVisible();
+  await itemTick(page, name).click();
+  await expect(itemTick(page, name)).toBeChecked();
   await expect(title(page)).toHaveValue(`${name} typed`);
 
   await (await openItemMenu(page, name)).getByRole("button", { name: "delete" }).click();
   await expect(panel(page)).toBeHidden();
   await expect(column).toHaveCount(0);
+});
+
+test("repeat opens under its row, saves with the rest, and delete can be undone", async ({
+  page,
+}) => {
+  await start(page, []);
+  const name = uniqueName("bills");
+  const webhook = await enableWebhook(page);
+  await postItem(page.request, webhook, { title: name, deadline: daysFromNow(2) });
+  await itemRow(page, name).click();
+  const repeat = inlineEditor(page).getByRole("button", { name: /^repeat/ });
+  await expect(repeat).toContainText("never");
+  await repeat.click();
+  await inlineEditor(page).getByRole("button", { name: "every day", exact: true }).click();
+  await expect(repeat).toContainText("every day");
+  await title(page).click();
+  await page.keyboard.press("Enter");
+  await expect(panel(page)).toBeHidden();
+  await expect(itemRow(page, name)).toContainText(/daily|every day/);
+
+  await itemRow(page, name).click();
+  await title(page).fill(`${name} gone`);
+  await inlineEditor(page).getByRole("button", { name: "delete", exact: true }).click();
+  await expect(panel(page)).toBeHidden();
+  await expect(shownIn(page, name)).toBeHidden();
+  await page.getByRole("button", { name: "undo" }).click();
+  await expect(shownIn(page, name)).toBeVisible();
+});
+
+test("without a date repeat and reminders wait for one", async ({ page }) => {
+  const name = uniqueName("someday");
+  await start(page, [name]);
+  await itemRow(page, name).click();
+  const repeat = inlineEditor(page).getByRole("button", { name: /^repeat/ });
+  await expect(repeat).toContainText("pick a date first");
+  await repeat.press("Enter");
+  await expect(repeat).toHaveAttribute("aria-expanded", "false");
+  await inlineEditor(page).getByRole("button", { name: "date", exact: true }).click();
+  await page.getByRole("button", { name: "tomorrow", exact: true }).click();
+  await expect(repeat).toContainText("never");
 });
 
 test("today uses the panel too, search opens an item inside itself", async ({ page }) => {
@@ -134,6 +168,14 @@ test("today uses the panel too, search opens an item inside itself", async ({ pa
   await page.keyboard.press("ControlOrMeta+Enter");
   await expect(panel(page)).toBeHidden();
   await expect(shownIn(page, `${name} today`)).toBeVisible();
+
+  await itemRow(page, `${name} today`).click();
+  await panel(page)
+    .getByRole("button", { name: /^Panel/ })
+    .click();
+  await expect(panel(page)).toBeHidden();
+  await expect(page.getByRole("heading", { name: /^Panel/ })).toBeVisible();
+  await openToday(page);
 
   const search = await openSearch(page);
   await search.getByRole("textbox", { name: "search all items" }).fill(name);

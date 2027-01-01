@@ -174,7 +174,7 @@ test("someone with a removed theme gets gruvbox dark", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "gruvbox-dark-2");
 });
 
-test("in the original look a docked panel keeps its line on the edge that faces the list, for either hand", async ({
+test("a docked panel stands flat against the edge of the window, for either hand", async ({
   page,
 }) => {
   const openTweaks = async () => {
@@ -189,15 +189,18 @@ test("in the original look a docked panel keeps its line on the edge that faces 
   setHand("right");
   await page.goto("/");
   await createBucket(page, uniqueName("look"));
+  const edges = async (panel: Awaited<ReturnType<typeof openTweaks>>) => {
+    const box = await panel.boundingBox();
+    return [box?.x, box?.y, (box?.x ?? 0) + (box?.width ?? 0), box?.height];
+  };
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   const rightHanded = await openTweaks();
-  await expect(rightHanded).toHaveCSS("border-left-width", "2px");
-  await expect(rightHanded).toHaveCSS("border-right-width", "0px");
+  await expect.poll(() => edges(rightHanded)).toEqual([width - 384, 0, width, height]);
 
   setHand("left");
   await page.reload();
   const leftHanded = await openTweaks();
-  await expect(leftHanded).toHaveCSS("border-left-width", "0px");
-  await expect(leftHanded).toHaveCSS("border-right-width", "2px");
+  await expect.poll(() => edges(leftHanded)).toEqual([0, 0, 384, height]);
 });
 
 test("pages before login keep the original look under any account look", async ({ page }) => {

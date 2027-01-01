@@ -14,11 +14,12 @@ const PANEL = { width: 252, height: 352 };
 
 type ItemDateChipProps = {
   value: string;
+  plain?: boolean;
   zone: string;
   onChange: (date: string) => void;
 };
 
-export function ItemDateChip({ value, zone, onChange }: ItemDateChipProps) {
+export function ItemDateChip({ value, plain, zone, onChange }: ItemDateChipProps) {
   const { open, setOpen, toggle, pos, positioning, portalTarget, triggerRef, popoverRef } =
     usePopover(PANEL);
 
@@ -72,6 +73,7 @@ export function ItemDateChip({ value, zone, onChange }: ItemDateChipProps) {
     <>
       <DetailChip
         ref={triggerRef}
+        plain={plain}
         name="date"
         icon="calendar"
         label={value ? formatDisplay(value) : "date"}

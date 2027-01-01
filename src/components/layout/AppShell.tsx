@@ -207,8 +207,7 @@ export function AppShell({
         data-side-column={sideColumn || undefined}
         className={cn(
           "flex min-h-0 flex-1 flex-col transition-[padding] duration-200 ease-out",
-          sideColumn &&
-            "hand-left:pr-0 hand-left:pl-[calc(var(--spacing-chat)+var(--dock-inset))] pr-[calc(var(--spacing-chat)+var(--dock-inset))]"
+          sideColumn && "hand-left:pr-0 hand-left:pl-side pr-side"
         )}
       >
         {!focusMode && (

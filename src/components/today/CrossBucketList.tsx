@@ -102,7 +102,7 @@ export function CrossBucketList({
           focus={focus}
           bucket={bucket}
           color={bucketColor(bucket.index)}
-          inPanel={inPanel}
+          onDelete={inPanel ? () => void deleteItem(item) : undefined}
           onCommit={(patch) => onPatch(item, patch)}
           onExit={(focusRow) => close(item.id, focusRow)}
         />
@@ -183,7 +183,8 @@ export function CrossBucketList({
       {inPanel && (
         <ItemPanel
           itemId={panelItem?.id ?? null}
-          bucketName={(panelItem && bucketOf(panelItem)?.name) ?? ""}
+          bucket={(panelItem && bucketOf(panelItem)) ?? null}
+          linked
         >
           {panelItem && editor(panelItem)}
         </ItemPanel>

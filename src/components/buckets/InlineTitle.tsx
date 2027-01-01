@@ -23,6 +23,7 @@ import {
   type MentionMember,
   type MentionOption,
 } from "@/lib/items/mention";
+import { cn } from "@/lib/utils";
 import { HASH_LIST_MAX_PX, HASH_LIST_ROW_PX } from "./constants";
 import { EditorDrawer } from "./EditorDrawer";
 import { HashList, hashOptionId } from "./HashList";
@@ -36,6 +37,8 @@ export type HashPicker = {
 
 type InlineTitleProps = {
   value: string;
+  // The heading of the side panel instead of a row in the list
+  large?: boolean;
   autoFocus: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   mention?: { members: MentionMember[]; onPick: (userId: number | null) => void };
@@ -46,6 +49,7 @@ type InlineTitleProps = {
 
 export function InlineTitle({
   value,
+  large = false,
   autoFocus,
   inputRef: ref,
   mention,
@@ -178,7 +182,10 @@ export function InlineTitle({
         onCompositionStart={() => setComposing(true)}
         onCompositionEnd={() => setComposing(false)}
         onKeyDown={onKeyDown}
-        className="block max-h-[4lh] w-full resize-none bg-transparent p-0 text-base outline-none sm:text-sm"
+        className={cn(
+          "block max-h-[4lh] w-full resize-none bg-transparent p-0 outline-none",
+          large ? "font-ui text-xl font-semibold" : "text-base sm:text-sm"
+        )}
       />
       {listOpen && (
         <div className="pt-2">

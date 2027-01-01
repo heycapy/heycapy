@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useLayoutStore } from "@/store/layout";
 import { adoptChanges } from "./adopt-changes";
 import { InlineEditorLayout } from "./InlineEditorLayout";
+import { PanelEditorLayout } from "./PanelEditorLayout";
 import { TickBox } from "./TickBox";
 import type { OpenFocus } from "./constants";
 import { useEditorExit } from "./useEditorExit";
@@ -29,7 +30,8 @@ type InlineItemEditorProps = {
   bucketReminders: number[];
   notifyAt: string;
   draggable: boolean;
-  inPanel?: boolean;
+  // Set in the side panel, where there is no row to delete it from
+  onDelete?: () => void;
   onCommit: (patch: ItemPatch) => void;
   onExit: (focusRow: boolean) => void;
 };
@@ -59,10 +61,11 @@ export function InlineItemEditor({
   bucketReminders,
   notifyAt,
   draggable,
-  inPanel = false,
+  onDelete,
   onCommit,
   onExit,
 }: InlineItemEditorProps) {
+  const inPanel = onDelete !== undefined;
   const done = item.status === ITEM_STATUS.completed;
   const rootRef = useRef<HTMLDivElement>(null);
   const [initial] = useState(() => startingDraft(item));
@@ -128,6 +131,29 @@ export function InlineItemEditor({
     };
   }, [inPanel]);
 
+  const onEnter = () => exit.finish(true, true);
+
+  if (onDelete) {
+    return (
+      <PanelEditorLayout
+        rootRef={rootRef}
+        state={state}
+        exit={exit}
+        focus={focus}
+        bucketId={bucketId}
+        members={members}
+        statuses={statuses}
+        fields={fields}
+        bucketReminders={bucketReminders}
+        onEnter={onEnter}
+        onDelete={() => {
+          exit.finish(false, false);
+          onDelete();
+        }}
+      />
+    );
+  }
+
   return (
     <InlineEditorLayout
       label="edit item"
@@ -149,8 +175,7 @@ export function InlineItemEditor({
       fields={fields}
       bucketReminders={bucketReminders}
       draggable={draggable}
-      inPanel={inPanel}
-      onEnter={() => exit.finish(true, true)}
+      onEnter={onEnter}
     />
   );
 }

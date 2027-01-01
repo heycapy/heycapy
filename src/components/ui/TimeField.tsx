@@ -27,6 +27,7 @@ type TimeFieldProps = {
   onChange: (value: TimeValue) => void;
   disabled?: boolean;
   allowAllDay?: boolean;
+  plain?: boolean;
 };
 
 function Cell({
@@ -56,7 +57,13 @@ function Cell({
   );
 }
 
-export function TimeField({ value, onChange, disabled, allowAllDay = false }: TimeFieldProps) {
+export function TimeField({
+  value,
+  onChange,
+  disabled,
+  allowAllDay = false,
+  plain = false,
+}: TimeFieldProps) {
   const { hour, min, ampm } = value;
   const { open, setOpen, toggle, pos, positioning, portalTarget, triggerRef, popoverRef } =
     usePopover(PANEL);
@@ -191,12 +198,17 @@ export function TimeField({ value, onChange, disabled, allowAllDay = false }: Ti
         ref={triggerRef}
         active={open}
         pill
+        plain={plain}
         aria-pressed={undefined}
         aria-expanded={open}
         onClick={() => !disabled && toggle()}
         disabled={disabled}
         aria-label={`time: ${display}`}
-        className={cn("inline-flex items-center gap-1.5", !allDay && !open && "text-foreground")}
+        className={cn(
+          "inline-flex items-center",
+          plain ? "gap-2" : "gap-1.5",
+          !allDay && !open && (plain ? "text-primary hover:text-primary" : "text-foreground")
+        )}
       >
         <Icon name="clock" className="shrink-0" />
         <span>{display}</span>

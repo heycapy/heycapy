@@ -15,6 +15,7 @@ import {
   MODAL_PANEL_SELECTOR,
   POPOVER_SELECTOR,
   HANDLES_ESCAPE_SELECTOR,
+  PANEL_HEADER,
   type ModalLayer,
   type ModalVariant,
 } from "./constants";
@@ -149,7 +150,18 @@ type ModalHeaderProps = {
 
 export function ModalHeader({ title, context, onClose, plain }: ModalHeaderProps) {
   const { panelHeader } = useLookParts();
-  const inverted = !plain && panelHeader === "inverted";
+  if (plain) {
+    return (
+      <div className={PANEL_HEADER}>
+        <ModalTitle className="font-ui flex-1 text-xl font-semibold">
+          {title}
+          {context && <span className="text-muted-foreground text-sm font-normal"> {context}</span>}
+        </ModalTitle>
+        <CloseButton type="button" onClick={onClose} />
+      </div>
+    );
+  }
+  const inverted = panelHeader === "inverted";
   return (
     <div
       className={cn(
@@ -159,7 +171,7 @@ export function ModalHeader({ title, context, onClose, plain }: ModalHeaderProps
           : "bg-card border-border border-b-frame min-h-10 pr-2 pl-3"
       )}
     >
-      <ModalTitle className={cn(plain && "text-2xs")}>
+      <ModalTitle>
         {title}
         {context && <span className="text-muted-foreground"> {context}</span>}
       </ModalTitle>

@@ -83,11 +83,11 @@ export function CapyChat({ appUrl }: { appUrl: string | null }) {
   // Grows up out of the capy that was tapped: right above the bottom bar (never over
   // it), or the floating one elsewhere
   const panelClassName = cn(
-    "border-border bg-background flex flex-col fixed z-50 origin-bottom-right hand-left:origin-bottom-left",
+    "flex flex-col fixed z-50 origin-bottom-right hand-left:origin-bottom-left",
     docked
-      ? "dock w-chat shadow-(--side-shadow)"
+      ? "side-dock"
       : cn(
-          "rounded-panel border-frame shadow-raised-lg overflow-hidden",
+          "border-border bg-background rounded-panel border-frame shadow-raised-lg overflow-hidden",
           chatState === "fullscreen"
             ? "inset-2"
             : bottomBarShown
@@ -191,6 +191,7 @@ export function CapyChat({ appUrl }: { appUrl: string | null }) {
             className={panelClassName}
           >
             <CapyChatHeader
+              docked={docked}
               fullscreen={chatState === "fullscreen"}
               minimized={chatState === "minimized"}
               onClose={() => setChatState("closed")}

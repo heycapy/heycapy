@@ -213,7 +213,7 @@ export function ItemRow({
         "group/row hand-left:flex-row-reverse flex items-stretch gap-0 px-3 [transition:background-color_1s,opacity_300ms]",
         justAdded && "bg-primary/8",
         highlighted && "bg-primary/15",
-        opened && "bg-muted/50",
+        opened && "bg-muted/50 rounded-panel",
         menuOpen && "bg-card [transition:opacity_300ms]",
         (isCompleted || isMissed) && "opacity-45"
       )}

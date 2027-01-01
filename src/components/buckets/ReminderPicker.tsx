@@ -63,7 +63,9 @@ export function ReminderPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <label className={LABEL}>early reminder</label>
+        <label data-editor-title className={LABEL}>
+          early reminder
+        </label>
         <span className="flex shrink-0 items-center gap-2">
           {labelTag}
           {followsBucket && <span className={MUTED}>bucket default</span>}
@@ -87,7 +89,11 @@ export function ReminderPicker({
             </OptionButton>
           );
         })}
-        {!none && early.length === 0 && <span className={MUTED}>only when due</span>}
+        {!none && early.length === 0 && (
+          <span data-editor-title className={MUTED}>
+            only when due
+          </span>
+        )}
         <OptionButton
           soft
           active={none}
