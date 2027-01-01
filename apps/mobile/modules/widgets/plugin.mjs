@@ -102,7 +102,7 @@ export default function withWidgets(config) {
         IPHONEOS_DEPLOYMENT_TARGET: "17.0",
         MARKETING_VERSION: `"${config.version}"`,
         SWIFT_VERSION: "5.0",
-        TARGETED_DEVICE_FAMILY: '"1,2"',
+        TARGETED_DEVICE_FAMILY: '"1"',
       });
     }
     return mod;
