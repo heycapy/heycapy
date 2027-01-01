@@ -8,53 +8,66 @@ import {
 import { Reorder, useDragControls } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
-  TAB_DROP_SPRING,
-  TAB_HOLD_MS,
-  TAB_HOLD_SLOP_PX,
-  TAB_LIFT_SCALE,
-  TAB_LIFT_VIBRATE_MS,
-  TAB_SLIDE,
+  ROW_DROP_SPRING,
+  ROW_HOLD_MS,
+  ROW_HOLD_SLOP_PX,
+  ROW_LIFT_SCALE,
+  ROW_LIFT_VIBRATE_MS,
+  ROW_SLIDE,
 } from "./constants";
 
-type ReorderTabProps = {
+type ReorderRowProps = {
   id: number;
   color: string;
-  onDragStart: () => void;
+  onLift: () => void;
+  onRelease: () => void;
   onDragEnd: () => void;
   children: ReactNode;
 };
 
-export function ReorderTab({ id, color, onDragStart, onDragEnd, children }: ReorderTabProps) {
+export function ReorderRow({ id, color, onLift, onRelease, onDragEnd, children }: ReorderRowProps) {
   const controls = useDragControls();
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const [lifted, setLifted] = useState(false);
+  const moved = useRef(false);
 
   function cancelHold() {
     if (hold.current) clearTimeout(hold.current.timer);
     hold.current = null;
   }
 
+  // A row held but not moved never gets a drag end
+  function release() {
+    window.removeEventListener("pointerup", release);
+    window.removeEventListener("pointercancel", release);
+    setLifted(false);
+    onRelease();
+  }
+
   function onPointerDown(e: ReactPointerEvent) {
     if (e.button !== 0) return;
     const press = e.nativeEvent;
     cancelHold();
+    moved.current = false;
     hold.current = {
       x: e.clientX,
       y: e.clientY,
       timer: setTimeout(() => {
         hold.current = null;
         setLifted(true);
-        navigator.vibrate?.(TAB_LIFT_VIBRATE_MS);
-        window.addEventListener("pointerup", () => setLifted(false), { once: true });
-        onDragStart();
+        moved.current = true;
+        navigator.vibrate?.(ROW_LIFT_VIBRATE_MS);
+        window.addEventListener("pointerup", release);
+        window.addEventListener("pointercancel", release);
+        onLift();
         controls.start(press);
-      }, TAB_HOLD_MS),
+      }, ROW_HOLD_MS),
     };
   }
 
   function onPointerMove(e: ReactPointerEvent) {
     const start = hold.current;
-    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAB_HOLD_SLOP_PX)
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > ROW_HOLD_SLOP_PX)
       cancelHold();
   }
 
@@ -65,24 +78,23 @@ export function ReorderTab({ id, color, onDragStart, onDragEnd, children }: Reor
       dragListener={false}
       dragControls={controls}
       dragMomentum={false}
-      dragTransition={TAB_DROP_SPRING}
-      transition={TAB_SLIDE}
-      onDragEnd={() => {
-        setLifted(false);
-        onDragEnd();
-      }}
+      dragTransition={ROW_DROP_SPRING}
+      transition={ROW_SLIDE}
+      onDragEnd={onDragEnd}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={cancelHold}
       onPointerCancel={cancelHold}
+      // Letting go of a moved row would otherwise open it; a click from the keyboard has no detail
+      onClickCapture={(e) => moved.current && e.detail > 0 && e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
-      animate={{ scale: lifted ? TAB_LIFT_SCALE : 1 }}
+      animate={{ scale: lifted ? ROW_LIFT_SCALE : 1 }}
       data-lifted={lifted || undefined}
-      style={{ "--tab-color": color } as CSSProperties}
+      style={{ "--row-color": color } as CSSProperties}
       className={cn(
         "bg-background relative flex shrink-0 select-none [-webkit-touch-callout:none]",
         lifted &&
-          "rounded-control z-10 cursor-grabbing bg-(--lift-bg) shadow-(--lift-shadow) outline-2 -outline-offset-2 outline-(--tab-color) [outline-style:var(--lift-outline)]"
+          "rounded-control z-10 cursor-grabbing bg-(--lift-bg) shadow-(--lift-shadow) outline-2 -outline-offset-2 outline-(--row-color) [outline-style:var(--lift-outline)]"
       )}
     >
       {children}

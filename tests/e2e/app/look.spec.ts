@@ -32,42 +32,42 @@ test.afterAll(() => {
 });
 
 test("the page carries the look saved on the account, icons included", async ({ page }) => {
-  const searchIcon = page.getByRole("button", { name: "search" }).locator("svg");
+  const menuIcon = page.getByRole("button", { name: "your menu" }).locator("svg");
 
   setLook("original");
   await page.goto("/");
   await createBucket(page, uniqueName("look"));
   await expect(page.locator("html")).toHaveAttribute("data-look", "original");
-  await expect(searchIcon).toHaveAttribute("width", String(ICON_SETS.pixel.size));
+  await expect(menuIcon).toHaveAttribute("width", String(ICON_SETS.pixel.size));
 
   setLook("modern");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-look", "modern");
-  await expect(searchIcon).toHaveAttribute("width", String(ICON_SETS.line.size));
+  await expect(menuIcon).toHaveAttribute("width", String(ICON_SETS.line.size));
 });
 
 test("keyboard focus shows the look's ring", async ({ page }) => {
-  const search = page.getByRole("button", { name: "search" });
+  const menu = page.getByRole("button", { name: "your menu" });
   const outline = () =>
-    search.evaluate((el) => {
+    menu.evaluate((el) => {
       const style = getComputedStyle(el);
       return [style.outlineStyle, style.outlineWidth];
     });
 
   setLook("original");
   await page.goto("/");
-  await search.focus();
+  await menu.focus();
   expect(await outline()).toEqual(["auto", "1px"]);
 
   setLook("modern");
   await page.reload();
-  await search.focus();
+  await menu.focus();
   expect(await outline()).toEqual(["solid", "2px"]);
 });
 
 test("the look is picked in tweaks and stays picked", async ({ page }) => {
   const html = page.locator("html");
-  const searchIcon = page.getByRole("button", { name: "search" }).locator("svg");
+  const menuIcon = page.getByRole("button", { name: "your menu" }).locator("svg");
 
   setLook("original");
   await page.goto("/");
@@ -77,7 +77,7 @@ test("the look is picked in tweaks and stays picked", async ({ page }) => {
 
   await tweaks.getByRole("button", { name: "modern", exact: true }).click();
   await expect(html).toHaveAttribute("data-look", "modern");
-  await expect(searchIcon).toHaveAttribute("width", String(ICON_SETS.line.size));
+  await expect(menuIcon).toHaveAttribute("width", String(ICON_SETS.line.size));
   await expect(tweaks.getByRole("button", { name: "modern", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true"
@@ -90,7 +90,7 @@ test("the look is picked in tweaks and stays picked", async ({ page }) => {
   await page.getByRole("button", { name: "tweaks", exact: true }).click();
   await tweaks.getByRole("button", { name: "original", exact: true }).click();
   await expect(html).toHaveAttribute("data-look", "original");
-  await expect(searchIcon).toHaveAttribute("width", String(ICON_SETS.pixel.size));
+  await expect(menuIcon).toHaveAttribute("width", String(ICON_SETS.pixel.size));
 });
 
 test("themes are picked from a dark and a light tab", async ({ page }) => {

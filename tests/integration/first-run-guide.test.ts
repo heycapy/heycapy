@@ -14,7 +14,6 @@ import {
 import { createOtp } from "@/lib/auth/otp";
 import { verifyOtpAction } from "@/app/(auth)/login/actions";
 import {
-  hideGuideAction,
   markGuideSeenAction,
   openedGuideTaskAction,
   pickedThemeAction,
@@ -82,21 +81,6 @@ describe("getting started", () => {
     expect(guide.tasks.some((t) => t.done)).toBe(false);
     expect(creditBalance(userId)).toBe(CREDITS_FREE_GRANT);
     expect(guide.paysCredits).toBe(true);
-    expect(guide.hidden).toBe(false);
-  });
-
-  it("the guide can be taken out of the header and put back, only by its owner", async () => {
-    const { userId } = await signUp();
-    const other = await signUp();
-    session.userId = userId;
-
-    await hideGuideAction(true);
-    expect((await syncGuide(userId)).hidden).toBe(true);
-    expect((await syncGuide(other.userId)).hidden).toBe(false);
-
-    await hideGuideAction(false);
-    expect((await syncGuide(userId)).hidden).toBe(false);
-    await expect(hideGuideAction("yes" as unknown as boolean)).rejects.toThrow();
   });
 
   it("the guide opens once for a new account, older accounts never get it", async () => {

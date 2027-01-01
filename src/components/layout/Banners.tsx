@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-// The app shell owns the banners, the page decides where they sit (under the bucket tabs)
+// The app shell owns the banners, the page decides where they sit (under the top buttons)
 const BannersContext = createContext<ReactNode>(null);
 
 export function BannersProvider({

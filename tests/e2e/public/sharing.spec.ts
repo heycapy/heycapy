@@ -14,6 +14,8 @@ import {
   openDetail,
   openItemMenu,
   saveEdit,
+  openSearch,
+  openToday,
 } from "../helpers/buckets";
 import { login, uniqueEmail, uniqueUsername } from "../helpers/login";
 import { giveOwnSmtp } from "../helpers/email";
@@ -423,7 +425,7 @@ test("a shared item's assignees can be changed when it's edited from today or se
   addDueItem(bucketId, friendEmail, title);
 
   await page.goto("/");
-  await page.getByRole("button", { name: "today", exact: true }).click();
+  await openToday(page);
   await itemRow(page, title).click();
   const fromToday = editForm(page);
   await assignOnly(fromToday, sam);
@@ -433,9 +435,8 @@ test("a shared item's assignees can be changed when it's edited from today or se
   await page.goto(`/?bucket=${bucketId}`);
   await expect(itemRow(page, title)).toContainText(sam);
 
-  await page.getByRole("button", { name: "today", exact: true }).click();
-  await page.getByRole("button", { name: "search", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "search" });
+  await openToday(page);
+  const search = await openSearch(page);
   await search.getByRole("textbox", { name: "search all items" }).fill(title);
   await search.getByRole("button", { name: title }).click();
   const fromSearch = editForm(page);
@@ -475,14 +476,13 @@ test("today and search show who a shared item is for, like the bucket does", asy
   await expect(itemRow(page, forMe)).toContainText("you");
   await expect(itemRow(page, forBoth)).toContainText(`you, ${sam}`);
 
-  await page.getByRole("button", { name: "today", exact: true }).click();
+  await openToday(page);
   const today = page.getByRole("region", { name: "overdue" });
   await expect(today.getByRole("button", { name: forSam })).toContainText(sam);
   await expect(today.getByRole("button", { name: forMe })).toContainText("you");
   await expect(today.getByRole("button", { name: forBoth })).toContainText(`you, ${sam}`);
 
-  await page.getByRole("button", { name: "search", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "search" });
+  const search = await openSearch(page);
   await search.getByRole("textbox", { name: "search all items" }).fill(String(stamp));
   await expect(search.getByRole("button", { name: forSam })).toContainText(sam);
   await expect(search.getByRole("button", { name: forMe })).toContainText("you");

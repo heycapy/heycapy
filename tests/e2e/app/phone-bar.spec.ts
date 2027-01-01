@@ -12,6 +12,7 @@ import {
   openItemMenu,
   uniqueName,
   untilStill,
+  openSearch,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("phone-bar"), hasTouch: true });
@@ -68,8 +69,7 @@ test("search opens as a drawer with the box at the bottom, results above it", as
   await form.getByRole("button", { name: "add", exact: true }).tap();
   await expect(form).toBeHidden();
 
-  await page.getByRole("button", { name: "search", exact: true }).tap();
-  const search = page.getByRole("dialog", { name: "search" });
+  const search = await openSearch(page);
   const box = search.getByRole("textbox", { name: "search all items" });
   await expect(box).toBeFocused();
   await box.fill(title);
@@ -92,7 +92,7 @@ test("search opens as a drawer with the box at the bottom, results above it", as
   await page.touchscreen.tap(195, 60);
   await expect(search).toHaveCount(0);
 
-  await page.getByRole("button", { name: "search", exact: true }).tap();
+  await openSearch(page);
   await expect(search).toBeVisible();
   const heading = search.getByRole("heading", { name: "search every bucket" });
   await untilStill(page, heading);
@@ -177,14 +177,6 @@ test("on a wide screen the chat stands beside the list, which moves over for it"
     })
     .toBeLessThanOrEqual(chatLeft);
   await expect.poll(listCentre).toBeLessThan(centredAlone - 100);
-  const topLine = (selector: string, from: string) =>
-    page.evaluate(
-      ([sel, start]) => document.querySelector(start)?.closest(sel)?.getBoundingClientRect().top,
-      [selector, from]
-    );
-  expect(await topLine(".border-t-frame", '[placeholder="ask capy..."]')).toBe(
-    await topLine(".sticky", '[data-testid="add-box"]')
-  );
   await expect(panel.getByRole("button", { name: "Collapse" })).toHaveCount(0);
 
   await openEditForm(page, title);

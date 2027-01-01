@@ -29,7 +29,7 @@ export function FirstRunDoneStep({ look, theme, hand, pushOn }: FirstRunDoneStep
         ))}
       </dl>
       <p className={`${HINT} max-sm:hidden`}>
-        more settings: open your menu at the top right, then tweaks.
+        more settings: open your menu at the top left, then tweaks.
       </p>
     </div>
   );

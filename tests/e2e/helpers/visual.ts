@@ -8,11 +8,12 @@ import { E2E_DATABASE_FILE } from "./env";
 import { openSettings } from "./settings";
 import {
   addItem,
-  bucketTab,
+  bucketSwitcher,
   createBucket,
   itemMenu,
   itemTick,
   newItemForm,
+  openSearch,
   selectBucket,
   untilStill,
 } from "./buckets";
@@ -28,7 +29,9 @@ const THEMES = ["gruvbox-dark-2", "capy", "terminal"];
 
 async function seed(page: Page) {
   await page.goto("/");
-  if (await bucketTab(page, WORK).isVisible()) return;
+  const start = page.getByRole("button", { name: "[ new bucket ]" });
+  await expect(bucketSwitcher(page).or(start)).toBeVisible();
+  if (await bucketSwitcher(page).isVisible()) return;
   await createBucket(page, GROCERIES);
   await selectBucket(page, GROCERIES);
   const webhook = await enableWebhook(page);
@@ -57,12 +60,7 @@ async function openGroceries(page: Page, theme: string) {
   await selectBucket(page, GROCERIES);
 }
 
-// The tabs scroll the open one into view when they mount, and where that stops depends on when the fonts arrive
 async function snap(page: Page, name: string) {
-  await page
-    .getByRole("navigation", { name: "buckets" })
-    .locator(".scrollbar-hide")
-    .evaluateAll((strips) => strips.forEach((strip) => (strip.scrollLeft = 0)));
   await expect(page).toHaveScreenshot(`${name}.png`, {
     mask: [page.locator(`svg[viewBox="0 0 16 16"]`)],
     stylePath: HIDE_PLACEHOLDERS,
@@ -180,7 +178,7 @@ export function screenshotTests(spec: string, look: Look) {
 
   test("search", async ({ page }) => {
     await openGroceries(page, THEMES[0]);
-    await page.getByRole("button", { name: "search", exact: true }).click();
+    await openSearch(page);
     await page.getByRole("textbox", { name: "search all items" }).fill("pa");
     await snap(page, "search");
   });

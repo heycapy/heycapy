@@ -79,6 +79,7 @@ export const ICON_NAMES = [
   "logout",
   "map",
   "megaphone",
+  "menu",
   "message",
   "mic",
   "minus",

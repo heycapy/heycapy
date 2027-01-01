@@ -19,6 +19,7 @@ import { EyeOff } from "pixelarticons/react/EyeOff.js";
 import { Logout } from "pixelarticons/react/Logout.js";
 import { Map as MapIcon } from "pixelarticons/react/Map.js";
 import { Megaphone } from "pixelarticons/react/Megaphone.js";
+import { Menu } from "pixelarticons/react/Menu.js";
 import { Message } from "pixelarticons/react/Message.js";
 import { Mic } from "pixelarticons/react/Mic.js";
 import { Minus } from "pixelarticons/react/Minus.js";
@@ -69,6 +70,7 @@ export const PIXEL_ICON_SET: IconSet = {
     logout: Logout,
     map: MapIcon,
     megaphone: Megaphone,
+    menu: Menu,
     message: Message,
     mic: Mic,
     minus: Minus,

@@ -5,10 +5,7 @@ export function uniqueName(prefix: string): string {
 }
 
 export async function openNewBucketModal(page: Page): Promise<void> {
-  await page
-    .getByRole("button", { name: /new bucket|add bucket/i })
-    .first()
-    .click();
+  await startNewBucket(page);
   await page.getByRole("button", { name: /^Blank/ }).click();
   await expect(page.getByPlaceholder(/bucket name/i)).toBeVisible();
 }
@@ -18,13 +15,13 @@ export async function createBucket(page: Page, name: string): Promise<void> {
   await page.getByPlaceholder(/bucket name/i).fill(name);
   await page.getByRole("button", { name: "[ create bucket ]", exact: true }).click();
   await expect(page.getByPlaceholder(/bucket name/i)).not.toBeVisible();
-  await expect(bucketTab(page, name)).toBeVisible();
+  await expect(activeBucketTitle(page)).toHaveText(name);
 }
 
 export async function selectBucket(page: Page, name: string): Promise<void> {
-  await bucketTab(page, name).click();
+  await openBuckets(page);
+  await bucketRow(page, name).click();
   await expect(activeBucketTitle(page)).toHaveText(name);
-  await expect(page.locator("main h2")).toHaveText(name);
 }
 
 export async function createAndSelectBucket(page: Page, name: string): Promise<void> {
@@ -32,12 +29,66 @@ export async function createAndSelectBucket(page: Page, name: string): Promise<v
   await selectBucket(page, name);
 }
 
-export function bucketTab(page: Page, name: string) {
-  return page.getByRole("button", { name, exact: true });
+export function bucketSwitcher(page: Page) {
+  return page.getByRole("button", { name: /, switch bucket$/ });
+}
+
+export function bucketList(page: Page) {
+  return page.getByRole("navigation", { name: "buckets" });
+}
+
+export async function openBuckets(page: Page): Promise<Locator> {
+  const list = bucketList(page);
+  if (!(await list.isVisible())) await bucketSwitcher(page).click();
+  await expect(list).toBeVisible();
+  return list;
+}
+
+export async function closeBuckets(page: Page): Promise<void> {
+  await page.keyboard.press("Escape");
+  await expect(bucketList(page)).toBeHidden();
+}
+
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Its name goes on with the counts, "bills, 3 open, 1 late"
+export function bucketRow(page: Page, name: string) {
+  return bucketList(page).getByRole("button", { name: new RegExp(`^${literal(name)}(,|$)`) });
+}
+
+export async function expectListed(page: Page, name: string, listed = true): Promise<void> {
+  const none = page.getByText("no buckets yet.");
+  await expect(bucketSwitcher(page).or(none)).toBeVisible();
+  if (!listed && (await none.isVisible())) return;
+  await openBuckets(page);
+  await expect(bucketRow(page, name)).toHaveCount(listed ? 1 : 0);
+  await closeBuckets(page);
+}
+
+export async function openToday(page: Page): Promise<void> {
+  await openBuckets(page);
+  await bucketRow(page, "today").click();
+  await expect(activeBucketTitle(page)).toHaveText("today");
+}
+
+export async function openSearch(page: Page): Promise<Locator> {
+  await openBuckets(page);
+  await bucketRow(page, "search").click();
+  const search = page.getByRole("dialog", { name: "search" });
+  await expect(search).toBeVisible();
+  return search;
+}
+
+// Without any bucket the page itself has the button, and no list
+export async function startNewBucket(page: Page): Promise<void> {
+  const create = page.getByRole("button", { name: /new bucket/ });
+  await expect(create.or(bucketSwitcher(page)).first()).toBeVisible();
+  if (!(await create.isVisible())) await openBuckets(page);
+  await create.click();
 }
 
 export function activeBucketTitle(page: Page) {
-  return page.locator('nav[aria-label="buckets"] [aria-current="page"]');
+  return page.locator("main h2");
 }
 
 export async function addItem(page: Page, title: string): Promise<void> {

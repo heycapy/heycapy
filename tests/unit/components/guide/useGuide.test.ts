@@ -8,7 +8,6 @@ vi.mock("@/app/(app)/actions", () => ({ getGuideAction: vi.fn(), hideGuideAction
 const guide: GuideState = {
   tasks: GUIDE_TASKS.map((task) => ({ ...task, done: false, earned: 0 })),
   paysCredits: true,
-  hidden: false,
   seen: true,
 };
 

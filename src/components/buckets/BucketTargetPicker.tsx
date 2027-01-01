@@ -60,7 +60,11 @@ export function BucketTargetPicker({
   }, [open]);
 
   return (
-    <span ref={rootRef} className="relative shrink-0" data-handles-escape={open || undefined}>
+    <span
+      ref={rootRef}
+      className={cn("relative", heading ? "shrink-0" : "min-w-0 shrink")}
+      data-handles-escape={open || undefined}
+    >
       <button
         type="button"
         aria-haspopup="true"
@@ -89,6 +93,7 @@ export function BucketTargetPicker({
           </>
         ) : (
           <>
+            {!heading && <span className="text-muted-foreground shrink-0">to</span>}
             {bucket && <Dot bucket={bucket} />}
             <span className="truncate">{nameOf(bucket)}</span>
           </>

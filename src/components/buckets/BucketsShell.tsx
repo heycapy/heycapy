@@ -10,8 +10,8 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "framer-motion";
 import { BucketContent, type BucketView } from "./BucketContent";
-import { BucketTabs } from "./BucketTabs";
-import { BucketsFooter } from "./BucketsFooter";
+import { BucketBar } from "./BucketBar";
+import { useBucketOrder } from "./useBucketOrder";
 import { BucketTargetPicker } from "./BucketTargetPicker";
 import { TodayView } from "@/components/today/TodayView";
 import { Banners } from "@/components/layout/Banners";
@@ -46,6 +46,7 @@ export function BucketsShell({
   lastBucketId = null,
 }: BucketsShellProps) {
   const buckets = rawBuckets.filter((b, i, arr) => arr.findIndex((x) => x.id === b.id) === i);
+  const order = useBucketOrder(buckets.map((b) => b.id));
   const setBottomBarShown = useLayoutStore((s) => s.setBottomBarShown);
   const activeBucketId = useUIStore((s) => s.activeBucketId);
   const setActiveBucketId = useUIStore((s) => s.setActiveBucketId);
@@ -153,9 +154,9 @@ export function BucketsShell({
   const todayTarget =
     writableBuckets.find((b) => b.id === todayAddId) ??
     (writable(activeBucket) ? activeBucket : writableBuckets[0]);
-  const footerBucket = todayOpen ? (todayTarget ?? null) : activeBucket;
+  const addTo = todayOpen ? todayTarget : activeBucket;
   // Today lists from the server, so an item added there offline would not show until it syncs
-  const canAddItem = !(offline && todayOpen) && footerBucket !== null && writable(footerBucket);
+  const canAddItem = !(offline && todayOpen) && addTo !== undefined && writable(addTo);
 
   const view = todayOpen ? (
     <TodayView seed={seed} onSeedUsed={dropSeed} />
@@ -191,10 +192,7 @@ export function BucketsShell({
           />
         </div>
       ) : (
-        <>
-          <BucketTabs buckets={buckets} activeId={activeId} todayOpen={todayOpen} />
-          <Banners />
-        </>
+        <Banners />
       )}
       <div
         style={{ "--keyboard-inset": `${editing ? keyboardInset : 0}px` } as CSSProperties}
@@ -228,20 +226,17 @@ export function BucketsShell({
           ))}
       </div>
 
-      <BucketsFooter
-        bucket={footerBucket}
-        targets={
-          todayOpen
-            ? {
-                buckets: writableBuckets,
-                onPick: (id) => {
-                  setTodayAddId(id);
-                },
-              }
+      <BucketBar
+        buckets={buckets}
+        active={todayOpen ? null : activeBucket}
+        order={order}
+        target={
+          todayOpen && todayTarget
+            ? { bucket: todayTarget, buckets: writableBuckets, onPick: setTodayAddId }
             : undefined
         }
-        color={accentColor}
         canAdd={canAddItem}
+        addOnly={focusMode}
         hidden={editing}
         buttonRef={addButtonRef}
         onAdd={startAdding}

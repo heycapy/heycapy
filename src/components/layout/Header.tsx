@@ -1,10 +1,12 @@
-import { CAPY_NAME } from "@/constants";
 import { Icon } from "@/components/ui/Icon";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TextButton } from "@/components/ui/TextButton";
 import { KeyHint } from "@/components/ui/KeyHint";
+import { BarButton } from "@/components/ui/BarButton";
+import { currentPlace } from "@/lib/keybinds/navigate";
 import { useLayoutStore } from "@/store/layout";
+import { useUIStore } from "@/store/ui";
 import { logoutAction, logoutEverywhereAction } from "@/app/(app)/actions";
 import { clearSignedInState } from "@/store/signedOut";
 import { useUnsentChanges } from "@/hooks/useUnsentChanges";
@@ -28,7 +30,6 @@ type HeaderProps = {
   unseenRelease: boolean;
   onGuideOpen: () => void;
   guideProgress: string;
-  guideUnfinished: boolean;
 };
 
 type LogoutScope = "here" | "everywhere";
@@ -121,13 +122,14 @@ function GlobalMenu({
   const [open, setOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState<LogoutScope | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const newsId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState({ top: 0, left: 0 });
 
   function toggle() {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setPos({ top: rect.bottom + 6, left: rect.right });
+    setPos({ top: rect.bottom + 6, left: rect.left });
     setOpen((v) => !v);
   }
 
@@ -141,19 +143,25 @@ function GlobalMenu({
   return (
     <>
       <div ref={containerRef} className="relative">
-        <button
+        <BarButton
           ref={triggerRef}
-          type="button"
           onClick={toggle}
           aria-label="your menu"
+          aria-describedby={unseenRelease ? newsId : undefined}
           aria-haspopup="menu"
           aria-expanded={open}
-          className="flex p-1.5"
+          className="size-11"
         >
-          <span role="img" aria-label="your avatar" className="flex">
-            <PersonAvatar userId={userId} avatar={avatar} size={32} />
-          </span>
-        </button>
+          <Icon name="menu" />
+        </BarButton>
+        {unseenRelease && (
+          <>
+            <NewDot className="pointer-events-none absolute top-0.5 right-0.5 size-2.5" />
+            <span id={newsId} hidden>
+              something new
+            </span>
+          </>
+        )}
       </div>
 
       {confirmLogout && (
@@ -179,11 +187,13 @@ function GlobalMenu({
               style={{
                 top: pos.top,
                 left: pos.left,
-                transform: "translateX(-100%)",
               }}
             >
-              <div className="text-muted-foreground font-ui max-w-64 truncate px-3 pt-0.5 pb-1.5 text-xs">
-                {email}
+              <div className="text-muted-foreground font-ui flex max-w-72 items-center gap-2.5 px-3 pt-1.5 pb-2 text-xs">
+                <span role="img" aria-label="your avatar" className="flex shrink-0">
+                  <PersonAvatar userId={userId} avatar={avatar} size={32} />
+                </span>
+                <span className="truncate">{email}</span>
               </div>
               <MenuSeparator className="mt-0" />
               <MenuItem onClick={() => pick(onSettings)} className="gap-2.5 py-2">
@@ -249,20 +259,23 @@ function GlobalMenu({
   );
 }
 
-function ChatButton() {
-  const chatOpen = useLayoutStore((s) => s.chatState !== "closed");
-  const setChatState = useLayoutStore((s) => s.setChatState);
+// Nothing to show on today, which isn't a bucket
+function BucketDots() {
+  const order = useLayoutStore((s) => s.bucketOrder);
+  const activeBucketId = useUIStore((s) => s.activeBucketId);
+  const todayOpen = useUIStore((s) => s.todayOpen);
+  const requestBucketSettings = useUIStore((s) => s.requestBucketSettings);
+  const place = currentPlace(order, activeBucketId, todayOpen);
+  if (place === "today") return null;
   return (
-    <TextButton
-      variant="ghost"
-      aria-label="chat with capy"
-      aria-expanded={chatOpen}
-      onClick={() => setChatState(chatOpen ? "closed" : "open")}
-      className={cn("max-w-32", chatOpen && "text-foreground")}
+    <BarButton
+      aria-label="bucket settings"
+      onClick={() => requestBucketSettings(place)}
+      className="h-11 min-w-11 gap-0"
     >
-      {CAPY_NAME}
-      <KeyHint action="capy" />
-    </TextButton>
+      <Icon name="more" />
+      <KeyHint action="bucket-settings" className="mr-3" />
+    </BarButton>
   );
 }
 
@@ -279,29 +292,9 @@ export function Header({
   unseenRelease,
   onGuideOpen,
   guideProgress,
-  guideUnfinished,
 }: HeaderProps) {
   return (
-    <header className="max-w-column mx-auto flex w-full items-center justify-end gap-1 px-3 pt-2">
-      {guideUnfinished && (
-        <TextButton
-          variant="ghost"
-          onClick={onGuideOpen}
-          aria-label={`getting started ${guideProgress}`}
-        >
-          <Icon name="map" className="mr-1.5" />
-          <span className="hidden sm:inline">getting started&nbsp;</span>
-          {guideProgress}
-        </TextButton>
-      )}
-      {unseenRelease && (
-        <TextButton variant="ghost" onClick={onWhatsNewOpen}>
-          <NewDot className="mr-1.5" />
-          what&apos;s new
-        </TextButton>
-      )}
-      <SyncChip />
-      <ChatButton />
+    <header className="max-w-column mx-auto flex w-full items-center gap-2 px-3 pt-3 pb-2 sm:px-7">
       <GlobalMenu
         email={email}
         userId={userId}
@@ -316,6 +309,10 @@ export function Header({
         onGuide={onGuideOpen}
         guideProgress={guideProgress}
       />
+      <div className="ml-auto flex items-center gap-2">
+        <SyncChip />
+        <BucketDots />
+      </div>
     </header>
   );
 }

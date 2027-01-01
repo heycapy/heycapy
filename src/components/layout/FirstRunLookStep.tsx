@@ -18,7 +18,7 @@ export function FirstRunLookStep({ look, onPick, onKeepDefault }: FirstRunLookSt
     <>
       <div className="flex flex-col gap-1">
         <h2 className={LABEL}>pick a look</h2>
-        <p className={HINT}>how tabs, buttons and icons are drawn.</p>
+        <p className={HINT}>how buttons, boxes and icons are drawn.</p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {options.map(({ value, label }) => (

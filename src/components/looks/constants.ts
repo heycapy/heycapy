@@ -26,7 +26,6 @@ export type LookParts = {
   listFrame: "framed" | "bare";
   optionButton: "raised" | "flat";
   toggle: "buttons" | "switch";
-  bucketTab: "underline" | "pill";
   footer: "bar" | "floating";
 };
 
@@ -39,7 +38,6 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     listFrame: "bare",
     optionButton: "raised",
     toggle: "buttons",
-    bucketTab: "underline",
     footer: "bar",
   },
   modern: {
@@ -50,7 +48,6 @@ export const LOOK_PARTS: Record<Look, LookParts> = {
     listFrame: "bare",
     optionButton: "flat",
     toggle: "switch",
-    bucketTab: "pill",
     footer: "floating",
   },
 };

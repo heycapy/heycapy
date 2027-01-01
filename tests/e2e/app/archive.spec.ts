@@ -2,12 +2,13 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import {
   addItem,
-  bucketTab,
   createAndSelectBucket,
   createBucket,
   itemRow,
   selectBucket,
   uniqueName,
+  expectListed,
+  startNewBucket,
 } from "../helpers/buckets";
 import { openSettings, option, switchTab } from "../helpers/settings";
 
@@ -58,7 +59,7 @@ test.describe("archived buckets", () => {
     await createAndSelectBucket(page, name);
     await addItem(page, item);
     await archiveActiveBucket(page);
-    await expect(bucketTab(page, name)).not.toBeVisible();
+    await expectListed(page, name, false);
 
     const sheet = await openSheet(page, "archived");
     const row = sheetRow(sheet, name);
@@ -69,7 +70,7 @@ test.describe("archived buckets", () => {
     await expect(row).not.toBeVisible();
 
     await page.reload();
-    await expect(bucketTab(page, name)).toBeVisible();
+    await expectListed(page, name);
     await selectBucket(page, name);
     await expect(itemRow(page, item)).toBeVisible();
   });
@@ -95,10 +96,7 @@ test.describe("archived buckets", () => {
     await createAndSelectBucket(page, name);
     await archiveActiveBucket(page);
 
-    await page
-      .getByRole("button", { name: /new bucket|add bucket/i })
-      .first()
-      .click();
+    await startNewBucket(page);
     await page.getByRole("button", { name: /^Blank/ }).click();
     await page.getByPlaceholder(/bucket name/i).fill(name);
     await page.getByRole("button", { name: "[ create bucket ]", exact: true }).click();
@@ -119,7 +117,7 @@ test.describe("trash", () => {
     await expect(row).not.toBeVisible();
 
     await page.reload();
-    await expect(bucketTab(page, name)).toBeVisible();
+    await expectListed(page, name);
   });
 
   test("restoring is refused when a live bucket already has the name", async ({ page }) => {
@@ -159,7 +157,7 @@ test.describe("trash", () => {
     await page.reload();
     sheet = await openSheet(page, "trash");
     await expect(sheetRow(sheet, name)).not.toBeVisible();
-    await expect(bucketTab(page, name)).not.toBeVisible();
+    await expectListed(page, name, false);
   });
 
   test("a deleted name can be reused", async ({ page }) => {
@@ -167,6 +165,6 @@ test.describe("trash", () => {
     await createAndSelectBucket(page, name);
     await deleteActiveBucket(page);
     await createBucket(page, name);
-    await expect(bucketTab(page, name)).toBeVisible();
+    await expectListed(page, name);
   });
 });

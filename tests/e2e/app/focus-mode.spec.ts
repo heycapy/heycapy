@@ -3,10 +3,11 @@ import { authState } from "../helpers/auth";
 import {
   addItemButton,
   addItem,
-  bucketTab,
+  bucketSwitcher,
   createAndSelectBucket,
   itemRow,
   uniqueName,
+  expectListed,
 } from "../helpers/buckets";
 import { field, option } from "../helpers/settings";
 
@@ -47,7 +48,7 @@ test("focus mode from tweaks keeps only the bucket name, the items and the add b
   await expect(exitFocus(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "your menu", exact: true })).toBeHidden();
   await expect(page.getByRole("button", { name: "chat with capy" })).toBeHidden();
-  await expect(bucketTab(page, "search")).toBeHidden();
+  await expect(bucketSwitcher(page)).toBeHidden();
   await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
   await expect(page.getByRole("button", { name: `${second}, change bucket` })).toBeVisible();
   await expect(itemRow(page, secondItem)).toBeVisible();
@@ -74,7 +75,7 @@ test("the bucket name switches bucket in focus mode, and focus mode survives a r
 
   await exitFocus(page).click();
   await expect(exitFocus(page)).toBeHidden();
-  await expect(bucketTab(page, first)).toBeVisible();
+  await expectListed(page, first);
   await expect(page.getByRole("button", { name: "your menu", exact: true })).toBeVisible();
 });
 
@@ -110,7 +111,7 @@ test("the prefix then f turns focus mode on and off", async ({ page }) => {
   await page.keyboard.press("Control+;");
   await page.keyboard.press("f");
   await expect(exitFocus(page)).toBeHidden();
-  await expect(bucketTab(page, second)).toBeVisible();
+  await expectListed(page, second);
 });
 
 test.describe("on a phone", () => {

@@ -4,11 +4,10 @@ import { useState } from "react";
 import { DAY_MS } from "@/lib/account/constants";
 
 import { cn } from "@/lib/utils";
-import { PlaceTab } from "@/components/buckets/BucketTabs";
 import { TickBox } from "@/components/buckets/TickBox";
 import { ItemDue } from "@/components/buckets/ItemDue";
 import { Icon } from "@/components/ui/Icon";
-import { TextButton } from "@/components/ui/TextButton";
+import { BarButton } from "@/components/ui/BarButton";
 import { LookProvider, useLookParts } from "./LookProvider";
 import { LOOK_PREVIEW_BUCKET, LOOK_PREVIEW_ITEMS, type Look } from "./constants";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
@@ -23,30 +22,26 @@ export function LookPreview({ look }: { look: Look }) {
       className="bg-card text-foreground font-ui rounded-panel overflow-hidden pb-1 text-left"
     >
       <LookProvider look={look}>
-        <PreviewTabs />
+        <PreviewTop />
         <PreviewList />
-        <PreviewAddBar />
+        <PreviewBar />
       </LookProvider>
     </div>
   );
 }
 
-function PreviewTabs() {
+function PreviewTop() {
   return (
-    <div className="border-border border-b-frame flex">
-      <TextButton variant="ghost" className="shrink-0 py-0 pr-3 pl-3">
-        <Icon name="search" />
-      </TextButton>
-      <span className="bg-border h-4 w-px shrink-0 self-center" />
-      <PlaceTab active={false} color="var(--foreground)" onSelect={() => {}}>
-        <span className="flex items-center gap-1.5">
-          <Icon name="clock" />
-          today
-        </span>
-      </PlaceTab>
-      <PlaceTab active color={PREVIEW_COLOR} onSelect={() => {}}>
-        {LOOK_PREVIEW_BUCKET}
-      </PlaceTab>
+    <div className="px-3 pt-3 pb-1">
+      <div className="mb-2 flex justify-between">
+        <BarButton className="size-9">
+          <Icon name="menu" />
+        </BarButton>
+        <BarButton className="size-9">
+          <Icon name="more" />
+        </BarButton>
+      </div>
+      <p className="truncate text-xl font-semibold">{LOOK_PREVIEW_BUCKET}</p>
     </div>
   );
 }
@@ -82,16 +77,20 @@ function PreviewList() {
   );
 }
 
-function PreviewAddBar() {
-  const floating = useLookParts().footer === "floating";
+function PreviewBar() {
   return (
-    <div className={cn("mt-3 flex px-2.5 py-1", !floating && "border-border border-t-frame")}>
-      <div
-        data-testid="preview-add"
-        className="bg-primary text-primary-foreground hand-left:mr-auto hand-left:ml-0 ml-auto flex size-12 shrink-0 items-center justify-center rounded-(--chip-radius)"
-      >
+    <div className="hand-left:flex-row-reverse mt-2 flex gap-2 px-3 py-2">
+      <BarButton className="h-10 min-w-0 shrink px-3">
+        <span
+          className="size-2.5 shrink-0 rounded-(--dot-radius)"
+          style={{ backgroundColor: PREVIEW_COLOR }}
+        />
+        <span className="truncate">{LOOK_PREVIEW_BUCKET}</span>
+      </BarButton>
+      <BarButton strong data-testid="preview-add" className="h-10 flex-1 px-3 font-medium">
         <Icon name="plus" />
-      </div>
+        add item
+      </BarButton>
     </div>
   );
 }

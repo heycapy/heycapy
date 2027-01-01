@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
-import { createAndSelectBucket, uniqueName } from "../helpers/buckets";
+import { createAndSelectBucket, uniqueName, selectBucket } from "../helpers/buckets";
 import {
   expectSelected,
   field,
@@ -94,7 +94,7 @@ test("changing tweaks changes the buckets that follow it", async ({ page }) => {
   await saveTweaks(page);
 
   await page.goto("/");
-  await page.getByRole("button", { name, exact: true }).click();
+  await selectBucket(page, name);
   const settings = await openSettings(page);
   await switchTab(settings, "notifications");
   await expectSelected(option(field(settings, "repeat until it's done"), "no"));

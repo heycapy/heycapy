@@ -2,7 +2,7 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 import Database from "better-sqlite3";
 import { E2E_DATABASE_FILE } from "../helpers/env";
 import { login, uniqueEmail } from "../helpers/login";
-import { activeBucketTitle, addItem, newItemForm } from "../helpers/buckets";
+import { activeBucketTitle, addItem, newItemForm, openToday } from "../helpers/buckets";
 import { NOTIFY_MS } from "@/components/ui/constants";
 import { E2E_STARTER_EMAIL_PREFIX, GUIDE_TASKS } from "@/lib/guide/constants";
 import { FIRST_RUN_STEPS, FIRST_RUN_THEME_IDS } from "@/components/layout/settings-constants";
@@ -23,9 +23,9 @@ function yourMenu(page: Page) {
 }
 
 function guideItem(page: Page, done = /\d+/, total = TOTAL) {
-  return page
-    .getByRole("button", { name: new RegExp(`^getting started ${done.source}/${total}$`) })
-    .and(page.locator("button:not(header button)"));
+  return page.getByRole("button", {
+    name: new RegExp(`^getting started ${done.source}/${total}$`),
+  });
 }
 
 async function openGuide(page: Page, total = TOTAL) {
@@ -132,7 +132,7 @@ function resetLookPicked(email: string) {
   db.close();
 }
 
-test("on a wide screen the guide waits behind its header button, and stays shut after a reload", async ({
+test("on a wide screen the guide waits in the menu, and stays shut after a reload", async ({
   page,
 }) => {
   const email = await newAccount(page);
@@ -141,9 +141,6 @@ test("on a wide screen the guide waits behind its header button, and stays shut 
   await expect(guidePanel(page)).toBeHidden();
   // marked seen even though it never opened, so a phone later doesn't open it either
   await expect.poll(() => userFlag(email, "guide_seen")).toBe(true);
-  await expect(
-    page.getByRole("banner").getByRole("button", { name: /^getting started / })
-  ).toBeVisible();
 
   await page.reload();
   await expect(activeBucketTitle(page)).toHaveText("reminders");
@@ -250,30 +247,6 @@ test("a new account starts on reminders, and a done task ticks and pays", async 
   await expect(task(page, "send a test email from your own email account")).toContainText("+5");
 });
 
-test("the guide's header button can go, the guide stays in the menu", async ({ page }) => {
-  await signUp(page);
-  const inHeader = page.getByRole("banner").getByRole("button", { name: /^getting started / });
-  await expect(inHeader).toBeVisible();
-
-  await openGuide(page);
-  // hideGuideAction(true): the dot hides before it's saved, and a reload would drop the save
-  const saved = page.waitForResponse(
-    (r) => r.request().headers()["next-action"] !== undefined && r.request().postData() === "[true]"
-  );
-  await guidePanel(page).getByRole("button", { name: "[ hide from header ]" }).click();
-  await saved;
-  await guidePanel(page).getByRole("button", { name: "[ x ]" }).click();
-  await expect(inHeader).toHaveCount(0);
-
-  await page.reload();
-  await expect(activeBucketTitle(page)).toHaveText("reminders");
-  await expect(inHeader).toHaveCount(0);
-  await openGuide(page);
-  await guidePanel(page).getByRole("button", { name: "[ show in header ]" }).click();
-  await guidePanel(page).getByRole("button", { name: "[ x ]" }).click();
-  await expect(inHeader).toBeVisible();
-});
-
 test("a hint takes you to the place the task is done", async ({ page }) => {
   await signUp(page);
 
@@ -298,7 +271,7 @@ test("a hint takes you to the place the task is done", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "[ create invite ]" })).toBeHidden();
 
-  await page.getByRole("button", { name: "today", exact: true }).click();
+  await openToday(page);
   await openGuide(page);
   await task(page, "add a reminder").getByRole("button", { name: "[ hint ]" }).click();
   await expect(guidePanel(page)).toBeHidden();
@@ -533,7 +506,7 @@ test("done after push is on shows what was picked and where to find more setting
   await expect(picker.getByText("modern", { exact: true })).toBeVisible();
   await expect(picker.getByText("right-handed", { exact: true })).toBeVisible();
   await expect(picker.getByText("on for this device")).toBeVisible();
-  await expect(picker).toContainText("open your menu at the top right, then tweaks");
+  await expect(picker).toContainText("open your menu at the top left, then tweaks");
   await expect(page.getByRole("dialog", { name: "tweaks" })).toBeHidden();
 
   await action(picker, "start").click();

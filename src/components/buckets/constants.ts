@@ -54,7 +54,7 @@ export const DEFAULT_BUCKET_STATUSES: StatusDef[] = [
 
 export const ITEM_HIGHLIGHT_MS = 3000;
 export const JUST_ADDED_MS = 4000;
-export const TAB_HOLD_MS = 350;
+export const ROW_HOLD_MS = 350;
 export const TICK_SAVE_FAILED = "couldn't save that, try again";
 // scale keyframes: the round box dips and overshoots, the pixel fill grows past its size
 export const TICK_POP: { box: number[]; fill: number[]; duration: number } = {
@@ -62,11 +62,11 @@ export const TICK_POP: { box: number[]; fill: number[]; duration: number } = {
   fill: [0, 1.3, 1],
   duration: 0.3,
 };
-export const TAB_HOLD_SLOP_PX = 6;
-export const TAB_LIFT_SCALE = 1.06;
-export const TAB_LIFT_VIBRATE_MS = 15;
-export const TAB_DROP_SPRING = { bounceStiffness: 1400, bounceDamping: 75 } as const;
-export const TAB_SLIDE = { duration: 0.12, ease: "easeOut" } as const;
+export const ROW_HOLD_SLOP_PX = 6;
+export const ROW_LIFT_SCALE = 1.06;
+export const ROW_LIFT_VIBRATE_MS = 15;
+export const ROW_DROP_SPRING = { bounceStiffness: 1400, bounceDamping: 75 } as const;
+export const ROW_SLIDE = { duration: 0.12, ease: "easeOut" } as const;
 export const MENU_GAP = 6;
 export const SCREEN_MARGIN = 8;
 export const UNDO_DELETE_MS = 6000;

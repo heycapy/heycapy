@@ -107,7 +107,7 @@ export function AppShell({
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [releaseUnseen, setReleaseUnseen] = useState(unseenRelease);
   const [pickingLook, setPickingLook] = useState(!lookPicked);
-  const { guide, refresh: refreshGuide, setHidden: setGuideHidden } = useGuide(guideFromServer);
+  const { guide, refresh: refreshGuide } = useGuide(guideFromServer);
   const guideDone = guide.tasks.filter((task) => task.done).length;
   const cheatSheetOpen = useLayoutStore((s) => s.cheatSheetOpen);
   useTickWhenOpen(guide, "open_tweaks", sidePanel === "tweaks");
@@ -184,7 +184,7 @@ export function AppShell({
 
   useEffect(() => {
     if (guideFromServer.seen || pickingLook) return;
-    // The guide opens by itself only on a phone; elsewhere it waits behind the header button
+    // The guide opens by itself only on a phone; elsewhere it waits in the menu
     if (window.matchMedia(MOBILE_MEDIA_QUERY).matches) openSidePanel("guide");
     void markGuideSeenAction();
   }, [guideFromServer.seen, pickingLook, openSidePanel]);
@@ -225,7 +225,6 @@ export function AppShell({
             unseenRelease={releaseUnseen}
             onGuideOpen={openGuide}
             guideProgress={`${guideDone}/${guide.tasks.length}`}
-            guideUnfinished={guideDone < guide.tasks.length && !guide.hidden}
           />
         )}
         <main className="max-md:scrollbar-hide relative flex flex-1 flex-col overflow-y-auto">
@@ -270,7 +269,6 @@ export function AppShell({
           guide={guide}
           onClose={() => closeSidePanel("guide")}
           onHint={showHint}
-          onHiddenChange={setGuideHidden}
         />
       </OnceOpen>
       <SearchDrawer />

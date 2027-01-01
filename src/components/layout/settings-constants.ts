@@ -346,7 +346,7 @@ export const BUCKET_SORT_OPTIONS: { value: BucketSort; label: string }[] = [
 ];
 
 export const BUCKET_SORT_HINTS: Record<BucketSort, string> = {
-  [BUCKET_SORT.custom]: "drag the tabs yourself",
+  [BUCKET_SORT.custom]: "hold a bucket in the list and drag it",
   [BUCKET_SORT.alpha]: "by name, new buckets slot in by themselves",
   [BUCKET_SORT.oldest]: "the order you made them, newest at the end",
 };
@@ -387,7 +387,7 @@ export const FIRST_RUN_THEME_IDS: readonly string[] = [
 
 export const LOOK_BLURB: Record<Look, string> = {
   original: "pixel icons and [bracketed] buttons",
-  modern: "line icons, pill tabs and a floating add bar",
+  modern: "line icons and rounded buttons",
 };
 
 export const TONE_OPTIONS: { value: UserTone; label: string }[] = [

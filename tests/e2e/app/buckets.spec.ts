@@ -6,7 +6,6 @@ import {
   openEditForm,
   activeBucketTitle,
   addItem,
-  bucketTab,
   createAndSelectBucket,
   createBucket,
   itemRow,
@@ -15,6 +14,7 @@ import {
   selectBucket,
   serverState,
   uniqueName,
+  expectListed,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("buckets") });
@@ -28,7 +28,7 @@ test.describe("buckets", () => {
   test("creates a new bucket", async ({ page }) => {
     const name = uniqueName("E2E Bucket");
     await createBucket(page, name);
-    await expect(bucketTab(page, name)).toBeVisible();
+    await expectListed(page, name);
   });
 
   test("newly created bucket is selected automatically", async ({ page }) => {

@@ -1,9 +1,9 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
 import {
+  startNewBucket,
   addItem,
   addItemButton,
-  bucketTab,
   createAndSelectBucket,
   inlineEditor,
   itemRow,
@@ -200,9 +200,9 @@ test("with reduce motion a bucket switch swaps the list without a blank or a fad
     };
     new MutationObserver(check).observe(document.body, { subtree: true, childList: true });
   });
-  await bucketTab(page, second).click();
+  await selectBucket(page, second);
   await expect(itemRow(page, milk)).toBeVisible();
-  await bucketTab(page, first).click();
+  await selectBucket(page, first);
   await expect(itemRow(page, cat)).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { glitches: string[] }).glitches)).toEqual(
     []
@@ -242,12 +242,12 @@ test("with reduce motion drawers and dialogs open and close without animating", 
   await expectAfterReload(page, "reduce");
   await watchAnimations(page);
 
-  const drawers = [
-    page.getByRole("button", { name: "bucket settings", exact: true }),
-    page.getByRole("button", { name: /new bucket|add bucket/i }).first(),
+  const openers = [
+    () => page.getByRole("button", { name: "bucket settings", exact: true }).click(),
+    () => startNewBucket(page),
   ];
-  for (const opener of drawers) {
-    await opener.click();
+  for (const open of openers) {
+    await open();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);

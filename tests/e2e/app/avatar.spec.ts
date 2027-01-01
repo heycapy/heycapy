@@ -33,9 +33,14 @@ async function drag(page: Page, canvas: Locator, from: [number, number], to: [nu
   await page.mouse.up();
 }
 
-// by its label, not its role: an open modal hides the header from the accessibility tree
-function header(page: Page) {
-  return page.locator('header [aria-label="your avatar"]');
+// Yours is at the top of your menu, which stays open beside tweaks
+async function menuAvatar(page: Page): Promise<Locator> {
+  const avatar = page.locator('[aria-label="your avatar"]');
+  if (!(await avatar.isVisible())) {
+    await page.getByRole("button", { name: "your menu", exact: true }).click();
+  }
+  await expect(avatar).toBeVisible();
+  return avatar;
 }
 
 function pixels(canvas: Locator) {
@@ -48,7 +53,7 @@ test("drawing with drag, mirror, fill and undo, then saving keeps the avatar", a
   const hint = page.getByTestId("avatar-hint");
   await expect(save).toBeDisabled();
   await expect(hint).toHaveText(/this one was made for you/);
-  await expect(pixels(canvas)).toHaveCount(await header(page).locator("rect").count());
+  await expect(pixels(canvas)).toHaveCount(await (await menuAvatar(page)).locator("rect").count());
 
   await page.getByRole("button", { name: "[ clear ]" }).click();
   await expect(pixels(canvas)).toHaveCount(0);
@@ -96,12 +101,12 @@ test("removing the avatar goes back to the generated one, and undo brings the dr
 }) => {
   const canvas = await openAvatarEditor(page);
   await expect(canvas.locator("rect.fill-avatar-8")).toHaveCount(1);
-  const drawn = await header(page).innerHTML();
+  const drawn = await (await menuAvatar(page)).innerHTML();
 
   await page.getByRole("button", { name: "[ remove avatar ]" }).click();
   await page.getByRole("button", { name: "[ cancel ]" }).click();
   await expect(canvas.locator("rect.fill-avatar-8")).toHaveCount(1);
-  await expect(header(page).locator("rect.fill-avatar-8")).toHaveCount(1);
+  await expect((await menuAvatar(page)).locator("rect.fill-avatar-8")).toHaveCount(1);
 
   await page.getByRole("button", { name: "[ remove avatar ]" }).click();
   await expect(
@@ -113,8 +118,8 @@ test("removing the avatar goes back to the generated one, and undo brings the dr
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "[ remove avatar ]" })).toHaveCount(0);
   await expect(page.getByTestId("avatar-hint")).toHaveText(/this one was made for you/);
-  await expect.poll(() => header(page).innerHTML()).not.toBe(drawn);
-  await expect(pixels(canvas)).toHaveCount(await header(page).locator("rect").count());
+  await expect.poll(async () => (await menuAvatar(page)).innerHTML()).not.toBe(drawn);
+  await expect(pixels(canvas)).toHaveCount(await (await menuAvatar(page)).locator("rect").count());
 
   await page.getByRole("button", { name: "[ undo ]" }).click();
   await expect(canvas.locator("rect.fill-avatar-8")).toHaveCount(1);
@@ -122,7 +127,9 @@ test("removing the avatar goes back to the generated one, and undo brings the dr
 
   const reopened = await openAvatarEditor(page);
   await expect(page.getByTestId("avatar-hint")).toHaveText(/this one was made for you/);
-  await expect(pixels(reopened)).toHaveCount(await header(page).locator("rect").count());
+  await expect(pixels(reopened)).toHaveCount(
+    await (await menuAvatar(page)).locator("rect").count()
+  );
 });
 
 test("saving an empty drawing goes back to the generated one too", async ({ page }) => {
@@ -174,7 +181,7 @@ test("closing tweaks with an unsaved drawing asks first, and switching tabs keep
   await close.click();
   await warning.getByRole("button", { name: "[ save ]" }).click();
   await expect(page.getByRole("dialog", { name: "tweaks" })).toHaveCount(0);
-  await expect(header(page).locator('rect.fill-avatar-b[width="16"]')).toHaveCount(1);
+  await expect((await menuAvatar(page)).locator('rect.fill-avatar-b[width="16"]')).toHaveCount(1);
 });
 
 test("picking a preset draws it on the canvas, undo takes it back, and it saves like a drawing", async ({
@@ -195,6 +202,8 @@ test("picking a preset draws it on the canvas, undo takes it back, and it saves 
   await drag(page, canvas, [0, 15], [15, 15]);
   await page.getByRole("button", { name: "[ save avatar ]" }).click();
   await expect(page.getByRole("status").filter({ hasText: "saved." })).toBeVisible();
-  await expect(header(page).locator("rect.fill-avatar-b").first()).toBeVisible();
-  await expect(header(page).locator('rect.fill-avatar-8[y="15"][width="16"]')).toHaveCount(1);
+  await expect((await menuAvatar(page)).locator("rect.fill-avatar-b").first()).toBeVisible();
+  await expect(
+    (await menuAvatar(page)).locator('rect.fill-avatar-8[y="15"][width="16"]')
+  ).toHaveCount(1);
 });

@@ -6,17 +6,18 @@ import { SPRITES, SPRITE_SIZE, type SpriteId } from "./sprites";
 type SpriteProps = {
   id: SpriteId;
   size?: number;
+  still?: boolean;
   className?: string;
 };
 
-export function Sprite({ id, size = SPRITE_SIZE, className }: SpriteProps) {
+export function Sprite({ id, size = SPRITE_SIZE, still = false, className }: SpriteProps) {
   const { src, frameW, frameH, frameCount, fps } = SPRITES[id];
 
   const scale = size / frameW;
   const displayW = size;
   const displayH = Math.round(frameH * scale);
   const totalSheetW = frameW * frameCount * scale;
-  const animated = frameCount > 1;
+  const animated = !still && frameCount > 1;
 
   return (
     <div

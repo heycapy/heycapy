@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { notify } from "@/components/ui/notify";
-import { getGuideAction, hideGuideAction } from "@/app/(app)/actions";
+import { getGuideAction } from "@/app/(app)/actions";
 import type { GuideState } from "@/lib/guide/guide";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { HTTPS_ONLY_TASKS, KEYBOARD_ONLY_TASKS } from "./constants";
@@ -52,13 +52,5 @@ export function useGuide(fromServer: GuideState) {
     setGuide(await getGuideAction());
   }
 
-  function setHidden(hidden: boolean) {
-    setGuide((current) => ({ ...current, hidden }));
-    hideGuideAction(hidden).catch(() => {
-      setGuide((current) => ({ ...current, hidden: !hidden }));
-      notify.error("couldn't save that, try again");
-    });
-  }
-
-  return { guide: doableTasks(guide, secure, keyboard), refresh, setHidden };
+  return { guide: doableTasks(guide, secure, keyboard), refresh };
 }

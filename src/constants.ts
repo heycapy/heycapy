@@ -307,10 +307,10 @@ export const SHEET_CLOSE_DRAG_PX = 100;
 export const KEYBOARD_MIN_PX = 80;
 export const SHEET_CLOSE_DRAG_VELOCITY = 500;
 
-export const FOOTER_H = 50;
+export const FOOTER_H = 68;
 
-// Toasts sit just above the add bar so they never cover it or the tabs
-export const TOAST_BOTTOM_OFFSET = 66;
+// Toasts sit just above the bottom bar so they never cover it
+export const TOAST_BOTTOM_OFFSET = 80;
 export const TOAST_PHONE_BOTTOM_OFFSET = 88;
 // a tall drawer pushes toasts up, but never closer to the top than this
 export const TOAST_PHONE_TOP_ROOM = 96;

@@ -20,7 +20,7 @@ export function cheatSheetRows(bindings: KeyBindings, isMac = false): CheatSheet
     if (action.id === "bucket-1") {
       const first = BUCKET_NUMBERS[0];
       const last = BUCKET_NUMBERS[BUCKET_NUMBERS.length - 1];
-      rows.push({ label: "bucket by tab order", key: `${first}-${last}` });
+      rows.push({ label: "bucket by its place in the list", key: `${first}-${last}` });
     }
   }
   rows.push({ label: "add or save an item", key: submitKeys(isMac, true) });

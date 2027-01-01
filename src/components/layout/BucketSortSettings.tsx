@@ -21,7 +21,7 @@ export function BucketSortSettings() {
       />
       <span className={HINT}>{BUCKET_SORT_HINTS[sort]}. only you see this order</span>
       <span className={HINT}>
-        dragging a tab on a to z or oldest first switches you to custom, from the order you see
+        dragging a bucket on a to z or oldest first switches you to custom, from the order you see
       </span>
     </div>
   );

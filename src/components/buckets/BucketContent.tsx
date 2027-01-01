@@ -2,6 +2,8 @@ import dynamic from "next/dynamic";
 import { parseFields, parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { BucketHeading } from "./BucketHeading";
+import { countOpen } from "./bucket-counts";
 import { ItemList } from "./ItemList";
 import type { SettingsTab } from "./BucketSettingsForm";
 import { RemindersOffNotice } from "./RemindersOffNotice";
@@ -122,7 +124,16 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
 
   return (
     <div className="flex flex-[1_0_auto] flex-col">
-      <h2 className="sr-only">{bucketName}</h2>
+      {focusMode ? (
+        <h2 className="sr-only">{bucketName}</h2>
+      ) : (
+        <BucketHeading
+          title={bucketName}
+          count={
+            list.loading ? null : countOpen(list.items.filter((i) => !isClosedStatus(i.status)))
+          }
+        />
+      )}
 
       {showMembers && (
         <MembersBar

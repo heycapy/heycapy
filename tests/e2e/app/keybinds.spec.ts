@@ -6,6 +6,7 @@ import {
   newItemForm,
   selectBucket,
   uniqueName,
+  bucketSwitcher,
 } from "../helpers/buckets";
 import { settingsDialog } from "../helpers/settings";
 
@@ -17,10 +18,6 @@ const PREFIX = "Control+;";
 async function prefixThen(page: Page, key: string) {
   await page.keyboard.press(PREFIX);
   await page.keyboard.press(key);
-}
-
-function todayTab(page: Page) {
-  return page.getByRole("button", { name: "today", exact: true });
 }
 
 async function twoBuckets(page: Page) {
@@ -43,18 +40,18 @@ test("the prefix then h / l / t / a number moves between today and the buckets",
   await prefixThen(page, "h");
   await expect(activeBucketTitle(page)).toHaveText(first);
   await prefixThen(page, "t");
-  await expect(todayTab(page)).toHaveAttribute("aria-current", "page");
+  await expect(activeBucketTitle(page)).toHaveText("today");
   await prefixThen(page, "h");
   await expect(activeBucketTitle(page)).toHaveText(second);
 
   await prefixThen(page, "1");
-  const firstTab = await activeBucketTitle(page).innerText();
+  const firstName = await bucketSwitcher(page).innerText();
   await prefixThen(page, "2");
-  const secondTab = await activeBucketTitle(page).innerText();
-  expect(secondTab).not.toBe(firstTab);
+  const secondName = await bucketSwitcher(page).innerText();
+  expect(secondName).not.toBe(firstName);
   await prefixThen(page, "1");
   await prefixThen(page, "l");
-  await expect(activeBucketTitle(page)).toHaveText(secondTab);
+  await expect(activeBucketTitle(page)).toHaveText(secondName);
 });
 
 test("the prefix opens search, tweaks and the bucket's settings", async ({ page }) => {
@@ -94,10 +91,10 @@ test("a key typed in a field is text, but the prefix still works from it", async
   await expect(title).toBeFocused();
   await page.keyboard.type("tah");
   await expect(title).toHaveValue("tah");
-  await expect(todayTab(page)).not.toHaveAttribute("aria-current");
+  await expect(activeBucketTitle(page)).not.toHaveText("today");
 
   await prefixThen(page, "t");
-  await expect(todayTab(page)).toHaveAttribute("aria-current", "page");
+  await expect(activeBucketTitle(page)).toHaveText("today");
 });
 
 test("a key without the prefix does nothing, and the prefix gives up after a moment", async ({
@@ -159,7 +156,7 @@ test("the prefix then ? lists every shortcut, and the same keys close it", async
   await expect(sheet).toContainText("Press Ctrl+; then a key");
   for (const label of [
     "add item",
-    "bucket by tab order",
+    "bucket by its place in the list",
     "toggle capy",
     "close whatever is open",
   ]) {

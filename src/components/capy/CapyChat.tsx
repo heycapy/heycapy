@@ -80,8 +80,8 @@ export function CapyChat({ appUrl }: { appUrl: string | null }) {
   const below = bottomBarShown ? FOOTER_H : 0;
   const bodyH = Math.min(CHAT_MAX_H, screenH - CHAT_TOP_GAP - below) - HEADER_H;
 
-  // Grows up out of the capy that was tapped: right above the footer's square (never over the
-  // add box), or the floating one elsewhere
+  // Grows up out of the capy that was tapped: right above the bottom bar (never over
+  // it), or the floating one elsewhere
   const panelClassName = cn(
     "border-border bg-background flex flex-col fixed z-50 origin-bottom-right hand-left:origin-bottom-left",
     docked
@@ -91,7 +91,7 @@ export function CapyChat({ appUrl }: { appUrl: string | null }) {
           chatState === "fullscreen"
             ? "inset-2"
             : bottomBarShown
-              ? "right-[max(1rem,calc((100vw-var(--container-column))/2+1rem))] bottom-[calc(var(--footer-h)+0.5rem)] w-chat hand-left:right-auto hand-left:left-[max(1rem,calc((100vw-var(--container-column))/2+1rem))]"
+              ? "right-[max(1.75rem,calc((100vw-var(--container-column))/2+1.75rem))] bottom-[calc(var(--footer-h)+0.5rem)] w-chat hand-left:right-auto hand-left:left-[max(1.75rem,calc((100vw-var(--container-column))/2+1.75rem))]"
               : "right-6 bottom-6 w-chat hand-left:right-auto hand-left:left-6"
         )
   );

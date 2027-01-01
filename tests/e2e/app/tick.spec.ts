@@ -7,6 +7,7 @@ import {
   itemTick,
   serverState,
   uniqueName,
+  openToday,
 } from "../helpers/buckets";
 import { field, openSettings, option, saveSettings, expectSelected } from "../helpers/settings";
 import { enableWebhook, postItem } from "../helpers/webhook";
@@ -164,7 +165,7 @@ test("ticking an item in today takes it off the list", async ({ page }) => {
   const title = uniqueName("call bank");
   const today = new Date().toLocaleDateString("en-CA");
   expect((await postItem(page.request, webhook, { title, deadline: today })).status()).toBe(201);
-  await page.getByRole("button", { name: "today", exact: true }).click();
+  await openToday(page);
 
   const region = page.getByRole("region", { name: "today" });
   await region.getByRole("checkbox", { name: title, exact: true }).click();

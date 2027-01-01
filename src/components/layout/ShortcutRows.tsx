@@ -108,7 +108,7 @@ export function ShortcutRows({ stored, editing, setEditing, commit }: ShortcutRo
           );
         })}
         <li>
-          <KeyRow label="bucket by tab order" keyLabel="1-9">
+          <KeyRow label="bucket by its place in the list" keyLabel="1-9">
             fixed
           </KeyRow>
         </li>

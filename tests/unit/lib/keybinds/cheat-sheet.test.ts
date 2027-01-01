@@ -7,10 +7,13 @@ describe("cheatSheetRows", () => {
     const rows = cheatSheetRows(defaultBindings());
     const buckets = rows.filter((r) => r.label.startsWith("bucket"));
     expect(buckets).toContainEqual({
-      label: "bucket by tab order",
+      label: "bucket by its place in the list",
       key: "1-9",
     });
-    expect(buckets.map((r) => r.label)).toEqual(["bucket by tab order", "bucket settings"]);
+    expect(buckets.map((r) => r.label)).toEqual([
+      "bucket by its place in the list",
+      "bucket settings",
+    ]);
     expect(rows.map((r) => r.label)).toContain("add item");
     expect(rows.map((r) => r.label)).toContain("cheat sheet");
   });

@@ -7,6 +7,9 @@ import {
   newItemForm,
   openBucketOnPhone,
   uniqueName,
+  openBuckets,
+  closeBuckets,
+  addItemButton,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("keybind-settings") });
@@ -183,7 +186,7 @@ test("the shortcuts are always listed, and a key can be recorded or cancelled", 
   await createAndSelectBucket(await goHome(page), uniqueName("Rebind"));
   const tweaks = await openTweaks(page);
   await expect(tweaks.getByRole("button", { name: "change keys" })).toHaveCount(0);
-  await expect(tweaks.getByText("bucket by tab order")).toBeVisible();
+  await expect(tweaks.getByText("bucket by its place in the list")).toBeVisible();
   await expect(tweaks.getByRole("button", { name: "reset all keys" })).toHaveAttribute(
     "aria-disabled",
     "true"
@@ -243,10 +246,14 @@ test("key hints on buttons shows the keys on buttons, and hides them again", asy
   await expect(tweaks).toBeHidden();
 
   await page.reload();
-  const tabs = page.getByRole("navigation", { name: "buckets" });
-  for (const key of ["/", "t", "1", "s"]) {
-    await expect(tabs.locator("kbd", { hasText: key }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "bucket settings" }).locator("kbd")).toHaveText(
+    "s"
+  );
+  const list = await openBuckets(page);
+  for (const key of ["/", "t", "1"]) {
+    await expect(list.locator("kbd", { hasText: key }).first()).toBeVisible();
   }
+  await closeBuckets(page);
   await expect(page.getByRole("button", { name: "chat with capy" }).locator("kbd")).toHaveText("c");
   await expect(hint("a")).toBeVisible();
 
@@ -268,9 +275,10 @@ test.describe("on a touchscreen without a mouse or trackpad", () => {
     setAccount("original", '{"hints":true}');
     try {
       await page.reload();
-      const tabs = page.getByRole("navigation", { name: "buckets" });
-      await expect(tabs.locator("kbd")).not.toHaveCount(0);
-      for (const hint of await tabs.locator("kbd").all()) await expect(hint).toBeHidden();
+      const list = await openBuckets(page);
+      await expect(list.locator("kbd")).not.toHaveCount(0);
+      for (const hint of await list.locator("kbd").all()) await expect(hint).toBeHidden();
+      await closeBuckets(page);
 
       await page.getByRole("button", { name: "your menu", exact: true }).tap();
       await page.getByRole("button", { name: "tweaks", exact: true }).tap();
@@ -283,14 +291,12 @@ test.describe("on a touchscreen without a mouse or trackpad", () => {
   });
 });
 
-test("capy is a plain button with its key in the modern look too", async ({ page }) => {
+test("capy shows its key in the modern look too", async ({ page }) => {
   setAccount("modern", '{"hints":true}');
   try {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-look", "modern");
     const capy = page.getByRole("button", { name: "chat with capy" });
-    await expect(capy).toContainText("capy");
-    await expect(capy.locator("svg")).toHaveCount(0);
     await expect(capy.locator("kbd")).toHaveText("c");
   } finally {
     setAccount("original", "{}");
@@ -313,7 +319,7 @@ test("the keys that add or save an item show on the add buttons when hints are o
   setAccount("original", '{"hints":true}');
   try {
     await page.reload();
-    await expect(page.getByTestId("add-box").locator("kbd")).toHaveText("a");
+    await expect(addItemButton(page).locator("kbd")).toHaveText("a");
     await pressChord(page, "Control+;", "a", newItemForm(page));
     await expect(newItemForm(page).locator("kbd", { hasText: /^Ctrl\+Enter$/ })).toBeVisible();
     await page.keyboard.press("Escape");

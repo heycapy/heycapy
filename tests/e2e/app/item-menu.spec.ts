@@ -14,6 +14,8 @@ import {
   uniqueName,
   openDetail,
   saveEdit,
+  openSearch,
+  openToday,
 } from "../helpers/buckets";
 import { field, openSettings, option, saveSettings } from "../helpers/settings";
 
@@ -134,7 +136,7 @@ test("works in today, and moving out of today takes the item off the list", asyn
   await addItem(page, title);
   await (await openItemMenu(page, title)).getByRole("button", { name: /^due today / }).click();
 
-  await page.getByRole("button", { name: "today", exact: true }).click();
+  await openToday(page);
   const today = page.getByRole("region", { name: "today" });
   await expect(today.getByRole("button", { name: title })).toBeVisible();
   await today.getByRole("button", { name: title }).click({ button: "right" });
@@ -170,7 +172,7 @@ test("done from the menu in today takes the item off the list and completes it",
   await addItem(page, title);
   await (await openItemMenu(page, title)).getByRole("button", { name: /^due today / }).click();
 
-  await page.getByRole("button", { name: "today", exact: true }).click();
+  await openToday(page);
   const today = page.getByRole("region", { name: "today" });
   await today.getByRole("button", { name: title }).click({ button: "right" });
   await itemMenu(page, title).getByRole("button", { name: "done", exact: true }).click();
@@ -184,8 +186,7 @@ test("the menu of a search result opens on top of search and works", async ({ pa
   const title = uniqueName("find the charger");
   await addItem(page, title);
 
-  await page.getByRole("button", { name: "search", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "search" });
+  const search = await openSearch(page);
   await search.getByRole("textbox", { name: "search all items" }).fill(title);
   const row = search.getByRole("button", { name: title });
   await row.hover();

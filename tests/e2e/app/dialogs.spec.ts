@@ -1,6 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { authState } from "../helpers/auth";
-import { createAndSelectBucket, uniqueName } from "../helpers/buckets";
+import { createAndSelectBucket, uniqueName, openSearch, bucketSwitcher } from "../helpers/buckets";
 import { openSettings, switchTab } from "../helpers/settings";
 
 test.use({ storageState: authState("dialogs") });
@@ -94,19 +94,16 @@ test("escape closes the schema editor first, then bucket settings", async ({ pag
 test("search keeps the page behind it still", async ({ page }) => {
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Dialogs"));
+  const search = await openSearch(page);
   await makePageScrollable(page);
-  const opener = page.getByRole("button", { name: "search", exact: true });
-  await opener.click();
-  const search = page.getByRole("dialog", { name: "search" });
   await expect(search.getByRole("textbox", { name: "search all items" })).toBeFocused();
-  await expectModal(page, search, opener);
+  await expectModal(page, search, bucketSwitcher(page));
 });
 
 test("a click above the search drawer closes it", async ({ page }) => {
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Dialogs"));
-  await page.getByRole("button", { name: "search", exact: true }).click();
-  const search = page.getByRole("dialog", { name: "search" });
+  const search = await openSearch(page);
   await expect(search.getByRole("textbox", { name: "search all items" })).toBeFocused();
   // Radix lets clicks reach the modal one frame after it appears, too soon for a person to notice
   await expect(page.locator("[data-modal-panel]")).toHaveCSS("pointer-events", "auto");

@@ -15,13 +15,13 @@ import {
 import {
   activeBucketTitle,
   addItem,
-  bucketTab,
   createAndSelectBucket,
   createBucket,
   itemRow,
   itemTick,
   selectBucket,
   uniqueName,
+  expectListed,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("settings") });
@@ -139,8 +139,8 @@ test.describe("rename bucket", () => {
     await nameInput(dialog).fill(newName);
     await saveSettings(dialog);
 
-    await expect(bucketTab(page, newName)).toBeVisible();
-    await expect(bucketTab(page, bucketName)).not.toBeVisible();
+    await expectListed(page, newName);
+    await expectListed(page, bucketName, false);
     await expect(activeBucketTitle(page)).toHaveText(newName);
   });
 
@@ -151,8 +151,8 @@ test.describe("rename bucket", () => {
     await saveSettings(dialog);
 
     await page.reload();
-    await expect(bucketTab(page, newName)).toBeVisible();
-    await expect(bucketTab(page, bucketName)).not.toBeVisible();
+    await expectListed(page, newName);
+    await expectListed(page, bucketName, false);
   });
 
   test("trims surrounding whitespace from the new name", async ({ page }) => {
@@ -600,10 +600,10 @@ test.describe("advanced settings", () => {
   test("archive removes the bucket from the tab list", async ({ page }) => {
     await option(dialog, "[ archive ]").click();
     await expect(dialog).not.toBeVisible();
-    await expect(bucketTab(page, bucketName)).not.toBeVisible();
+    await expectListed(page, bucketName, false);
 
     await page.reload();
-    await expect(bucketTab(page, bucketName)).not.toBeVisible();
+    await expectListed(page, bucketName, false);
   });
 
   test("delete asks for confirmation, confirm removes the bucket", async ({ page }) => {
@@ -613,10 +613,10 @@ test.describe("advanced settings", () => {
 
     await option(dialog, "[ confirm ]").click();
     await expect(dialog).not.toBeVisible();
-    await expect(bucketTab(page, bucketName)).not.toBeVisible();
+    await expectListed(page, bucketName, false);
 
     await page.reload();
-    await expect(bucketTab(page, bucketName)).not.toBeVisible();
+    await expectListed(page, bucketName, false);
   });
 
   test("delete cancel restores the delete button and keeps the bucket", async ({ page }) => {
@@ -628,7 +628,7 @@ test.describe("advanced settings", () => {
     await expect(option(dialog, "[ delete ]")).toBeVisible();
 
     await closeDialog(dialog);
-    await expect(bucketTab(page, bucketName)).toBeVisible();
+    await expectListed(page, bucketName);
   });
 
   test("delete confirmation is reset when settings are reopened", async ({ page }) => {

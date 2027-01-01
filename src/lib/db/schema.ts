@@ -44,7 +44,7 @@ export const users = sqliteTable("users", {
   lastSeenRelease: text("last_seen_release"),
   // Bumped by "log out everywhere", sessions issued under an older version stop working
   sessionVersion: integer("session_version").notNull().default(1),
-  // Takes the getting started button out of the header, the guide stays in the menu
+  // No longer used: the guide had a button in the header that could be hidden
   guideHidden: integer("guide_hidden", { mode: "boolean" }).notNull().default(false),
   // Accounts made before the guide opened by itself count as seen; signup sets it to false
   guideSeen: integer("guide_seen", { mode: "boolean" }).notNull().default(true),

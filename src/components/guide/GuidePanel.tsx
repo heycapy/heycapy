@@ -12,10 +12,9 @@ type GuidePanelProps = {
   guide: GuideState;
   onClose: () => void;
   onHint: (task: GuideTask) => void;
-  onHiddenChange: (hidden: boolean) => void;
 };
 
-export function GuidePanel({ open, guide, onClose, onHint, onHiddenChange }: GuidePanelProps) {
+export function GuidePanel({ open, guide, onClose, onHint }: GuidePanelProps) {
   const doneCount = guide.tasks.filter((task) => task.done).length;
   const earned = guide.tasks.reduce((sum, task) => sum + task.earned, 0);
   const total = guide.tasks.reduce((sum, task) => sum + task.credits, 0);
@@ -83,16 +82,6 @@ export function GuidePanel({ open, guide, onClose, onHint, onHiddenChange }: Gui
           );
         })}
       </ul>
-      {doneCount < guide.tasks.length && (
-        <div className="font-ui text-2xs flex items-center justify-between gap-3 border-t px-4 py-2">
-          <p className="text-muted-foreground">
-            {guide.hidden ? "only in your menu for now" : "it stays in your menu"}
-          </p>
-          <TextButton onClick={() => onHiddenChange(!guide.hidden)} className="shrink-0">
-            {guide.hidden ? "show in header" : "hide from header"}
-          </TextButton>
-        </div>
-      )}
     </SidePanel>
   );
 }

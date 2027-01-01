@@ -44,7 +44,7 @@ test("on a phone the add button opens the new item in the list, the same row as 
   await expect(add).toBeDisabled();
 
   await title.fill("cat wants more treats");
-  await page.touchscreen.tap(10, 10);
+  await page.touchscreen.tap(195, 30);
   await expect(addForm).toBeHidden();
 
   await addItemButton(page).tap();

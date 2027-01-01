@@ -11,6 +11,7 @@ import {
   saveEdit,
   addMonthlyItemDueToday,
   selectBucket,
+  startNewBucket,
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("recurring") });
@@ -141,10 +142,7 @@ test("a birthdays bucket repeats every year, and takes a passed date as the next
   page,
 }) => {
   const name = uniqueName("Friends");
-  await page
-    .getByRole("button", { name: /new bucket|add bucket/i })
-    .first()
-    .click();
+  await startNewBucket(page);
   await page.getByRole("button", { name: /^Birthdays/ }).click();
   await page.getByPlaceholder(/bucket name/i).fill(name);
   await page.getByRole("button", { name: "[ create bucket ]", exact: true }).click();

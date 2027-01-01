@@ -27,7 +27,6 @@ export type GuideTask = {
 export type GuideState = {
   tasks: GuideTask[];
   paysCredits: boolean;
-  hidden: boolean;
   seen: boolean;
 };
 
@@ -157,7 +156,7 @@ export async function syncGuide(userId: number): Promise<GuideState> {
   }
 
   const user = await db.query.users.findFirst({
-    columns: { guideHidden: true, guideSeen: true },
+    columns: { guideSeen: true },
     where: eq(users.id, userId),
   });
   const earned = isHosted() ? guideRewards(userId) : new Map<string, number>();
@@ -171,15 +170,10 @@ export async function syncGuide(userId: number): Promise<GuideState> {
       earned: earned.get(task.key) ?? 0,
     })),
     paysCredits: isHosted(),
-    hidden: user?.guideHidden ?? false,
     seen: user?.guideSeen ?? true,
   };
 }
 
 export async function markGuideSeen(userId: number): Promise<void> {
   await db.update(users).set({ guideSeen: true }).where(eq(users.id, userId));
-}
-
-export async function setGuideHidden(userId: number, hidden: boolean): Promise<void> {
-  await db.update(users).set({ guideHidden: hidden }).where(eq(users.id, userId));
 }
