@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { notify } from "@/components/ui/notify";
 import type { BucketMember } from "@/lib/buckets/members";
 import type { InlineDraft } from "@heycapy/core/items/edit-draft";
@@ -8,10 +8,12 @@ import { onComingDate, usualRepeat } from "@heycapy/core/items/usual-repeat";
 import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { EMPTY_DRAFT, isEmptyDraft, useDraftStore, type ItemDraft } from "@/store/drafts";
 import { useUIStore } from "@/store/ui";
+import { useLayoutStore } from "@/store/layout";
 import { queueMutation } from "@/hooks/useSync";
 import { newItemId } from "@/lib/items/item-id";
 import { resolveAssignees } from "./assignee";
 import { InlineEditorLayout } from "./InlineEditorLayout";
+import { PanelEditorLayout } from "./PanelEditorLayout";
 import { TickBox } from "./TickBox";
 import { useEditorExit } from "./useEditorExit";
 import { useTitleDate } from "./useTitleDate";
@@ -30,6 +32,8 @@ type NewItemEditorProps = {
   defaultDeadline: string;
   defaultStatus: string;
   onExit: (focusRow: boolean) => void;
+  // Set in the side panel, which stays for the next one once an item is added
+  onAdded?: () => void;
 };
 
 function sameIds(a: number[], b: number[]) {
@@ -49,7 +53,10 @@ export function NewItemEditor({
   defaultDeadline,
   defaultStatus,
   onExit,
+  onAdded,
 }: NewItemEditorProps) {
+  const inPanel = onAdded !== undefined;
+  const addedRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const updateDraft = useDraftStore((s) => s.updateDraft);
   const clearDraft = useDraftStore((s) => s.clearDraft);
@@ -92,6 +99,7 @@ export function NewItemEditor({
   const blank = !draft.title.trim();
 
   function add() {
+    addedRef.current = true;
     const sent = draftRef.current;
     const restore = { ...EMPTY_DRAFT, ...toStored(sent, true) };
     clearDraft(bucketId);
@@ -135,8 +143,45 @@ export function NewItemEditor({
     canSave: () => !!draftRef.current.title.trim(),
     onSave: add,
     saveOnOutsideTap: false,
-    onExit,
+    inPanel,
+    onExit: (focusRow) => (addedRef.current && onAdded ? onAdded() : onExit(focusRow)),
   });
+
+  // Something else opening in the panel closes this; what was typed stays as a draft
+  const leave = useEffectEvent(() => {
+    onExit(false);
+    return true;
+  });
+
+  useEffect(() => {
+    if (!inPanel) return;
+    const guard = () => leave();
+    const { setLeaveGuard } = useLayoutStore.getState();
+    setLeaveGuard(guard);
+    return () => {
+      if (useLayoutStore.getState().leaveGuard === guard) setLeaveGuard(null);
+    };
+  }, [inPanel]);
+
+  if (inPanel) {
+    return (
+      <PanelEditorLayout
+        label="new item"
+        rootRef={rootRef}
+        state={state}
+        exit={exit}
+        focus="title"
+        saveLabel="add"
+        saveDisabled={blank}
+        bucketId={bucketId}
+        members={members}
+        statuses={statuses}
+        fields={fields}
+        bucketReminders={bucketReminders}
+        onEnter={() => exit.finish(true, true)}
+      />
+    );
+  }
 
   return (
     <InlineEditorLayout

@@ -128,3 +128,5 @@ export const DRAWER_MOTION = {
 
 export const MENU_ROW_WIDTH = 220;
 export const MENU_CHOICE_HEIGHT = 44;
+
+export const REVEAL_SECONDS = 0.16;

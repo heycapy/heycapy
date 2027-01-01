@@ -27,7 +27,6 @@ type TimeFieldProps = {
   onChange: (value: TimeValue) => void;
   disabled?: boolean;
   allowAllDay?: boolean;
-  plain?: boolean;
 };
 
 function Cell({
@@ -62,7 +61,6 @@ export function TimeField({
   onChange,
   disabled,
   allowAllDay = false,
-  plain = false,
 }: TimeFieldProps) {
   const { hour, min, ampm } = value;
   const { open, setOpen, toggle, pos, positioning, portalTarget, triggerRef, popoverRef } =
@@ -198,7 +196,6 @@ export function TimeField({
         ref={triggerRef}
         active={open}
         pill
-        plain={plain}
         aria-pressed={undefined}
         aria-expanded={open}
         onClick={() => !disabled && toggle()}
@@ -206,8 +203,8 @@ export function TimeField({
         aria-label={`time: ${display}`}
         className={cn(
           "inline-flex items-center",
-          plain ? "gap-2" : "gap-1.5",
-          !allDay && !open && (plain ? "text-primary hover:text-primary" : "text-foreground")
+          "gap-1.5",
+          !allDay && !open && "text-foreground"
         )}
       >
         <Icon name="clock" className="shrink-0" />

@@ -8,8 +8,6 @@ interface OptionButtonProps extends ComponentProps<"button"> {
   active?: boolean;
   pill?: boolean;
   soft?: boolean;
-  // Text with an icon, no shape around it
-  plain?: boolean;
   // One part of a bar of choices
   segment?: boolean;
 }
@@ -18,7 +16,6 @@ export function OptionButton({
   active = false,
   pill = false,
   soft = false,
-  plain = false,
   segment = false,
   className,
   ...props
@@ -35,20 +32,6 @@ export function OptionButton({
           active
             ? "bg-background text-foreground font-medium"
             : "text-muted-foreground hover:text-foreground",
-          className
-        )}
-        {...props}
-      />
-    );
-  }
-  if (plain) {
-    return (
-      <button
-        type="button"
-        aria-pressed={active}
-        className={cn(
-          "font-ui text-muted-foreground hover:text-foreground rounded-control inline-flex min-h-11 items-center gap-2 text-sm transition-colors disabled:opacity-40",
-          active && "text-foreground",
           className
         )}
         {...props}

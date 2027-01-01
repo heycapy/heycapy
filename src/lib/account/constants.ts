@@ -488,7 +488,7 @@ export const DEFAULT_APPEARANCE = {
   barBucket: BAR_BUCKET.name,
   barAdd: BAR_ADD.wide,
   barSearch: false,
-  barCapy: false,
+  barCapy: true,
   hand: HAND.right,
   bucketSort: BUCKET_SORT.custom,
 } as const;

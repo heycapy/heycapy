@@ -1,6 +1,5 @@
 import { test, expect } from "@playwright/test";
 import { authState } from "../helpers/auth";
-import { showCapyOnPhones } from "../helpers/bottom-bar";
 import {
   openEditForm,
   addItem,
@@ -18,8 +17,6 @@ import {
 import { openTweaks, tweaksPanel, pressRows, openSettings } from "../helpers/settings";
 
 test.use({ storageState: authState("phone-bar"), hasTouch: true });
-
-test.beforeAll(() => showCapyOnPhones("phone-bar"));
 
 test("capy in the bottom bar opens the chat as a drawer on phones", async ({ page }) => {
   await openBucketOnPhone(page, uniqueName("Capy"));
@@ -180,7 +177,8 @@ test("on a wide screen the chat stands beside the list, which moves over for it"
       return (box?.x ?? 0) + (box?.width ?? 0);
     })
     .toBeLessThanOrEqual(chatLeft);
-  await expect.poll(listCentre).toBeLessThan(centredAlone - 100);
+  // only as far as it has to, which on this width is less than half the chat
+  await expect.poll(listCentre).toBeLessThan(centredAlone - 20);
   await expect(panel.getByRole("button", { name: "Collapse" })).toHaveCount(0);
 
   await openEditForm(page, title);
@@ -259,6 +257,21 @@ test("on a wide screen tweaks stands beside the list like the chat, and the list
   await expect(tweaks).toBeVisible();
   await openEditForm(page, title);
   await expect(tweaks).toBeHidden();
+});
+
+test("a panel that fits in the spare room beside the list moves nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("/");
+  await createAndSelectBucket(page, uniqueName("Still"));
+  const addBox = page.getByTestId("add-box");
+  const before = await addBox.boundingBox();
+
+  await openSettings(page);
+  await expect(page.locator("[data-side-column]")).toHaveCount(1);
+  expect(await addBox.boundingBox()).toEqual(before);
+  await openTweaks(page);
+  await expect(page.locator('[data-side-column="menu"]')).toHaveCount(1);
+  expect(await addBox.boundingBox()).toEqual(before);
 });
 
 test("one panel at the side at a time: the chat, tweaks, bucket settings", async ({ page }) => {

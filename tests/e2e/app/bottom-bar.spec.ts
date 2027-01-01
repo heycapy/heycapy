@@ -86,7 +86,9 @@ test("the bucket and add item change their size at once, and stay that way", asy
   await expect(newItemForm(page)).toBeVisible();
 });
 
-test("search and capy come into the bar on a phone when they are turned on", async ({ page }) => {
+test("search comes into the bar when turned on, capy leaves it everywhere when turned off", async ({
+  page,
+}) => {
   await start(page);
   const search = bar(page).getByRole("button", { name: "search", exact: true });
   const capy = bar(page).getByRole("button", { name: "chat with capy" });
@@ -94,11 +96,8 @@ test("search and capy come into the bar on a phone when they are turned on", asy
   await expect(search).toBeHidden();
 
   await page.setViewportSize(PHONE);
-  await expect(capy).toBeHidden();
-  await pick(page, async (tweaks) => {
-    await turn(tweaks, "search in the bar", "on");
-    await turn(tweaks, "capy on a phone", "on");
-  });
+  await expect(capy).toBeVisible();
+  await pick(page, (tweaks) => turn(tweaks, "search in the bar", "on"));
   await expect(capy).toBeVisible();
   await expectInside(page);
   await openToday(page);
@@ -123,8 +122,10 @@ test("search and capy come into the bar on a phone when they are turned on", asy
 
   await page.reload();
   await expect(search).toBeVisible();
-  await pick(page, (tweaks) => turn(tweaks, "capy on a phone", "off"));
+  await pick(page, (tweaks) => turn(tweaks, "capy in the bar", "off"));
   await expect(capy).toBeHidden();
   await page.setViewportSize(WIDE);
+  await expect(capy).toBeHidden();
+  await pick(page, (tweaks) => turn(tweaks, "capy in the bar", "on"));
   await expect(capy).toBeVisible();
 });

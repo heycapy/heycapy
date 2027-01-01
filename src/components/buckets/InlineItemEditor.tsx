@@ -136,6 +136,8 @@ export function InlineItemEditor({
   if (onDelete) {
     return (
       <PanelEditorLayout
+        label="edit item"
+        saveLabel="save"
         rootRef={rootRef}
         state={state}
         exit={exit}

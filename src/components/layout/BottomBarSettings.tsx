@@ -7,7 +7,7 @@ import type { BottomBar } from "@/components/looks/constants";
 import { setBottomBarAction } from "@/app/(app)/actions";
 import { cn } from "@/lib/utils";
 import { BottomBarPreview } from "./BottomBarPreview";
-import { BAR_ADD_OPTIONS, BAR_BUCKET_OPTIONS, GROUP_LABEL, HINT } from "./settings-constants";
+import { BAR_ADD_OPTIONS, BAR_BUCKET_OPTIONS, GROUP_LABEL } from "./settings-constants";
 import { SwitchRow } from "./SwitchRow";
 import { useSaveSetting } from "./useSaveSetting";
 
@@ -39,21 +39,19 @@ export function BottomBarSettings() {
           onChange={(barAdd) => change({ barAdd })}
         />
       </div>
-      <div className="flex flex-col gap-1.5">
-        <div className={cn(PANEL_ROWS, "mb-0")}>
-          <SwitchRow
-            label="search"
-            name="search in the bar"
-            on={bar.barSearch}
-            onChange={(barSearch) => change({ barSearch })}
-          />
-          <SwitchRow
-            label="capy on a phone"
-            on={bar.barCapy}
-            onChange={(barCapy) => change({ barCapy })}
-          />
-        </div>
-        <span className={HINT}>on a computer capy is always in the bar</span>
+      <div className={cn(PANEL_ROWS, "mb-0")}>
+        <SwitchRow
+          label="search"
+          name="search in the bar"
+          on={bar.barSearch}
+          onChange={(barSearch) => change({ barSearch })}
+        />
+        <SwitchRow
+          label="capy"
+          name="capy in the bar"
+          on={bar.barCapy}
+          onChange={(barCapy) => change({ barCapy })}
+        />
       </div>
     </div>
   );

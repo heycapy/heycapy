@@ -24,6 +24,8 @@ export type FieldChip = {
 
 export type DetailsInput = {
   dateSlot: ReactNode;
+  // The days offered before there is a date, where there is room to show them
+  quickDates?: { label: string; pick: () => void }[];
   datePart: string;
   clock?: ReactNode;
   withStatus: boolean;

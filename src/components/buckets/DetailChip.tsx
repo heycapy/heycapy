@@ -21,7 +21,6 @@ type DetailChipProps = {
   hint?: string;
   invalid?: boolean;
   fieldKey?: string;
-  plain?: boolean;
   ref?: Ref<HTMLButtonElement>;
   onClick: () => void;
   onClear?: () => void;
@@ -40,7 +39,6 @@ export function DetailChip({
   hint,
   invalid,
   fieldKey,
-  plain = false,
   ref,
   onClick,
   onClear,
@@ -58,7 +56,6 @@ export function DetailChip({
         data-field-key={fieldKey}
         active={open}
         pill
-        plain={plain}
         aria-pressed={pressed}
         aria-expanded={pressed === undefined ? open : undefined}
         aria-label={set && pressed === undefined ? `${name}: ${label}` : name}
@@ -66,9 +63,9 @@ export function DetailChip({
         aria-describedby={hint ? hintId : undefined}
         className={cn(
           "inline-flex max-w-full items-center",
-          plain ? "gap-2" : "gap-1.5",
-          set && !open && (plain ? "text-primary hover:text-primary" : "text-foreground"),
-          pressed && !plain && "border-primary/40 bg-primary/10 text-primary hover:text-primary",
+          "gap-1.5",
+          set && !open && "text-foreground",
+          pressed && "border-primary/40 bg-primary/10 text-primary hover:text-primary",
           invalid && "border-destructive text-destructive",
           hint && !open && "opacity-50"
         )}

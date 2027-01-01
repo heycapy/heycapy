@@ -51,10 +51,11 @@ export function SearchButton(props: ComponentProps<"button">) {
 
 export function CapyButton({ className, ...props }: ComponentProps<"button">) {
   const { barCapy } = useBottomBar();
+  if (!barCapy) return null;
   return (
     <BarButton
       aria-label="chat with capy"
-      className={cn("h-12 min-w-12 gap-0", !barCapy && "max-sm:hidden", className)}
+      className={cn("h-12 min-w-12 gap-0", className)}
       {...props}
     >
       <Sprite id="capy-idle-blink" size={32} still />

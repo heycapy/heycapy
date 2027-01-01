@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { TimeField } from "@/components/ui/TimeField";
+import { dateShortcuts } from "@heycapy/core/items/edit-draft";
 import type { BucketMember } from "@/lib/buckets/members";
 import type { FieldDef, StatusDef } from "@heycapy/core/rules/schemas";
 import { assigneeLabel, mentionAssignees } from "./assignee";
@@ -17,8 +18,6 @@ type EditorDetailsOptions = {
   exit: ReturnType<typeof useEditorExit>;
   saveDisabled?: boolean;
   withStatus: boolean;
-  // The date and time as text instead of chips
-  plain?: boolean;
   bucketId: number;
   members: BucketMember[];
   statuses: StatusDef[];
@@ -33,7 +32,6 @@ export function useEditorDetails({
   exit,
   saveDisabled,
   withStatus,
-  plain,
   bucketId,
   members,
   statuses,
@@ -61,12 +59,14 @@ export function useEditorDetails({
   const detailsInput: DetailsInput = {
     dateSlot: (
       <>
-        <ItemDateChip plain={plain} value={datePart} zone={clock.zone} onChange={state.pickDay} />
-        {datePart && (
-          <TimeField plain={plain} value={time} onChange={state.pickClock} allowAllDay />
-        )}
+        <ItemDateChip value={datePart} zone={clock.zone} onChange={state.pickDay} />
+        {datePart && <TimeField value={time} onChange={state.pickClock} allowAllDay />}
       </>
     ),
+    quickDates: dateShortcuts(new Date(), clock.zone).map(({ label, value }) => ({
+      label,
+      pick: () => state.pickDay(value),
+    })),
     datePart,
     clock: shared && (
       <ItemTimeHints

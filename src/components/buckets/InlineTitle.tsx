@@ -39,6 +39,7 @@ type InlineTitleProps = {
   value: string;
   // The heading of the side panel instead of a row in the list
   large?: boolean;
+  placeholder?: string;
   autoFocus: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   mention?: { members: MentionMember[]; onPick: (userId: number | null) => void };
@@ -50,6 +51,7 @@ type InlineTitleProps = {
 export function InlineTitle({
   value,
   large = false,
+  placeholder,
   autoFocus,
   inputRef: ref,
   mention,
@@ -165,6 +167,7 @@ export function InlineTitle({
         ref={ref}
         rows={1}
         value={value}
+        placeholder={placeholder}
         maxLength={ITEM_TITLE_MAX_LENGTH}
         aria-label="title"
         role={hash ? "combobox" : undefined}
@@ -184,7 +187,9 @@ export function InlineTitle({
         onKeyDown={onKeyDown}
         className={cn(
           "block max-h-[4lh] w-full resize-none bg-transparent p-0 outline-none",
-          large ? "font-ui text-xl font-semibold" : "text-base sm:text-sm"
+          large
+            ? "font-ui placeholder:text-muted-foreground/60 text-xl font-semibold"
+            : "text-base sm:text-sm"
         )}
       />
       {listOpen && (

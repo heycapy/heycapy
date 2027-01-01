@@ -35,7 +35,7 @@ export function InlineNotes({ value, large = false, autoFocus, onChange }: Inlin
         rows={1}
         value={value}
         maxLength={ITEM_DESCRIPTION_MAX_LENGTH}
-        placeholder="notes"
+        placeholder={large ? "add notes" : "notes"}
         aria-label="notes"
         onChange={(e) => onChange(e.target.value)}
         className={cn(

@@ -185,7 +185,8 @@ export function AppShell({
         data-side-column={sideColumn ? (tweaksOpen ? "menu" : "side") : undefined}
         className={cn(
           "flex min-h-0 flex-1 flex-col transition-[padding] duration-200 ease-out",
-          sideColumn && (tweaksOpen ? "pl-menu" : "hand-left:pr-0 hand-left:pl-side pr-side")
+          sideColumn &&
+            (tweaksOpen ? "pl-menu-shift" : "hand-left:pr-0 hand-left:pl-side-shift pr-side-shift")
         )}
       >
         {!focusMode && (

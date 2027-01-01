@@ -1,5 +1,5 @@
 import type { ItemId } from "@/types/ids";
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { Reorder } from "framer-motion";
 import { ItemRow, type ItemAssignee } from "./ItemRow";
 import { itemAssignee } from "./assignee";
@@ -31,6 +31,8 @@ type ItemListProps = {
   emptyText?: string;
   // the new item row is open under an empty list, so the empty text would only sit above it
   adding: boolean;
+  // The new item being written, where items open in the side panel
+  composer?: ReactNode;
   orderedItemsRef: RefObject<Item[]>;
   draggable: boolean;
   readonly: boolean;
@@ -57,6 +59,7 @@ export function ItemList({
   items,
   emptyText,
   adding,
+  composer,
   orderedItemsRef,
   draggable,
   readonly,
@@ -81,17 +84,6 @@ export function ItemList({
   const inPanel = useItemPanel();
   const { openId, focus, open, close } = useOpenItem(inPanel);
   const openInList = !inPanel && openId !== null;
-
-  if (loading || items.length === 0) {
-    if (adding && !loading) return null;
-    return (
-      <p data-paper-row className={cn("text-muted-foreground font-ui text-xs", EMPTY)}>
-        {loading
-          ? "loading..."
-          : (emptyText ?? (readonly ? "no items yet" : "no items yet · type one below"))}
-      </p>
-    );
-  }
 
   const yours = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const clockHint = (item: Item) => {
@@ -158,8 +150,12 @@ export function ItemList({
 
   const panelItem = inPanel ? items.find((item) => item.id === openId) : undefined;
   const panel = inPanel && (
-    <ItemPanel itemId={panelItem?.id ?? null} bucket={bucket}>
-      {panelItem && editorFor(panelItem)}
+    <ItemPanel
+      itemId={composer ? null : (panelItem?.id ?? null)}
+      composing={!!composer}
+      bucket={bucket}
+    >
+      {composer || (panelItem && editorFor(panelItem))}
     </ItemPanel>
   );
 
@@ -183,6 +179,13 @@ export function ItemList({
     />
   );
 
+  const placeholder = (loading || items.length === 0) && (
+    <p data-paper-row className={cn("text-muted-foreground font-ui text-xs", EMPTY)}>
+      {loading
+        ? "loading..."
+        : (emptyText ?? (readonly ? "no items yet" : "no items yet · type one below"))}
+    </p>
+  );
   const rows = draggable ? (
     <Reorder.Group
       axis="y"
@@ -217,7 +220,7 @@ export function ItemList({
 
   return (
     <>
-      {rows}
+      {placeholder ? (!adding || loading) && placeholder : rows}
       {menuElement}
       {panel}
     </>

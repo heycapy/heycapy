@@ -87,7 +87,7 @@ export function ItemMenu({ at, onClose, ...props }: ItemMenuProps) {
     <>
       <div
         {...pressGuard}
-        className={cn("inset-0 z-[56]", at.within ? "pointer-events-auto absolute" : "fixed")}
+        className={cn("inset-0 z-[63]", at.within ? "pointer-events-auto absolute" : "fixed")}
         onClick={onClose}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -103,7 +103,7 @@ export function ItemMenu({ at, onClose, ...props }: ItemMenuProps) {
         tabIndex={-1}
         className={cn(
           MENU_SURFACE,
-          "z-[57] max-h-[calc(100dvh-16px)] w-80 max-w-[calc(100vw-16px)] overflow-y-auto outline-none",
+          "z-[64] max-h-[calc(100dvh-16px)] w-80 max-w-[calc(100vw-16px)] overflow-y-auto outline-none",
           at.within ? "pointer-events-auto absolute" : "fixed"
         )}
         style={{

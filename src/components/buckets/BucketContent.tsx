@@ -18,6 +18,7 @@ import { useLayoutStore } from "@/store/layout";
 import { placesOf } from "@/lib/timezones/gap";
 import { OnceOpen } from "@/components/ui/OnceOpen";
 import { NewItemEditor } from "./NewItemEditor";
+import { useItemPanel } from "./useItemPanel";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { cn } from "@/lib/utils";
 import { queueMutation } from "@/hooks/useSync";
@@ -58,6 +59,12 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
 
   const list = useBucketItems(bucket.id, bucket.itemsRules, rules.showCompleted !== false);
   const [adding, setAdding] = useState(false);
+  const [composed, setComposed] = useState(0);
+  const inPanel = useItemPanel();
+  const panelShown = useLayoutStore((s) => s.sidePanel === "item");
+  const openItemPanel = useLayoutStore((s) => s.openItemPanel);
+  // Something else took the side panel over
+  if (adding && inPanel && !panelShown) setAdding(false);
   const members = useBucketMembers(bucket.id, adding);
   const membersRequested = useUIStore((s) => s.membersRequested);
   const clearMembersRequest = useUIStore((s) => s.clearMembersRequest);
@@ -116,11 +123,40 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
     clearSettingsRequest,
   ]);
   useEffect(() => {
-    viewRef.current = { startAdding: () => setAdding(true), refetch: list.refetch };
+    viewRef.current = {
+      startAdding: () => {
+        if (inPanel && !openItemPanel()) return;
+        setAdding(true);
+      },
+      refetch: list.refetch,
+    };
     return () => {
       viewRef.current = null;
     };
   });
+
+  const composer = adding && members.length > 0 && (
+    <NewItemEditor
+      key={composed}
+      bucketId={bucket.id}
+      itemsRules={bucket.itemsRules}
+      color={accentColor}
+      members={members}
+      statuses={statuses}
+      fields={fields}
+      bucketReminders={bucketReminders}
+      notifyAt={notifyAt}
+      draggable={dragOn}
+      defaultDeadline={defaultDeadline(rules.defaultDeadlineOffsetDays)}
+      defaultStatus={defaultStatus}
+      onAdded={inPanel ? () => setComposed((n) => n + 1) : undefined}
+      onExit={(focusBar) => {
+        setAdding(false);
+        closeSidePanel("item");
+        if (focusBar) onAddClosed();
+      }}
+    />
+  );
 
   return (
     <div className="flex flex-[1_0_auto] flex-col">
@@ -166,7 +202,8 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
         <ItemList
           loading={list.loading}
           items={shownItems}
-          adding={adding && members.length > 0}
+          adding={!inPanel && !!composer}
+          composer={inPanel ? composer : undefined}
           emptyText={
             activeFilter === "all"
               ? undefined
@@ -196,25 +233,7 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
           onMove={(item, deadline) => list.moveItem(item, deadline)}
           onDelete={(itemId) => void list.deleteItem(itemId)}
         />
-        {adding && members.length > 0 && (
-          <NewItemEditor
-            bucketId={bucket.id}
-            itemsRules={bucket.itemsRules}
-            color={accentColor}
-            members={members}
-            statuses={statuses}
-            fields={fields}
-            bucketReminders={bucketReminders}
-            notifyAt={notifyAt}
-            draggable={dragOn}
-            defaultDeadline={defaultDeadline(rules.defaultDeadlineOffsetDays)}
-            defaultStatus={defaultStatus}
-            onExit={(focusBar) => {
-              setAdding(false);
-              if (focusBar) onAddClosed();
-            }}
-          />
-        )}
+        {!inPanel && composer}
       </div>
 
       <OnceOpen open={settingsPage !== undefined}>

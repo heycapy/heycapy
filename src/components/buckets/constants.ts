@@ -204,3 +204,6 @@ export const EMPTY = "paper:py-(--paper-half) paper:leading-(--paper-cell) px-4 
 
 // Each one smaller and half behind the one before it
 export const PILE_DOTS = ["z-2 size-4.5", "z-1 -ml-2.5 size-3.5", "-ml-1.5 size-2.5"] as const;
+
+// Short enough to type beside their name; the rest go under it
+export const BESIDE_LABEL_FIELD_TYPES: string[] = ["text", "number", "currency", "url"];

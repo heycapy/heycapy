@@ -462,14 +462,14 @@ it("the bottom bar saves one choice at a time, only for its owner, and refuses u
     barBucket: "name",
     barAdd: "wide",
     barSearch: false,
-    barCapy: false,
+    barCapy: true,
   });
 
   expect(await setBottomBarAction({ barBucket: "icon" })).toEqual({ ok: true });
-  expect(await setBottomBarAction({ barCapy: true })).toEqual({ ok: true });
-  const saved = { barBucket: "icon", barAdd: "wide", barSearch: false, barCapy: true };
+  expect(await setBottomBarAction({ barCapy: false })).toEqual({ ok: true });
+  const saved = { barBucket: "icon", barAdd: "wide", barSearch: false, barCapy: false };
   expect(await appearanceFor(userId)).toMatchObject(saved);
-  expect(await appearanceFor(otherId)).toMatchObject({ barBucket: "name", barCapy: false });
+  expect(await appearanceFor(otherId)).toMatchObject({ barBucket: "name", barCapy: true });
 
   for (const change of [{}, { barBucket: "huge" }, { barSearch: "yes" }, { look: "modern" }]) {
     expect((await setBottomBarAction(change as never)).ok).toBe(false);
