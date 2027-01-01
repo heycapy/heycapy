@@ -93,9 +93,10 @@ export async function openFromSettings(
 }
 
 // From the reminders page in tweaks, or from a channel opened there
-export async function openNotificationSection(page: Page, section: string): Promise<void> {
+export async function openNotificationSection(page: Page, section: string): Promise<Locator> {
   const panel = tweaksPanel(page);
   const row = panel.locator(`[data-page="${section}"]`);
   if (!(await row.isVisible())) await goBack(panel);
   if (section !== "reminders") await pressRows(panel, section);
+  return panel;
 }

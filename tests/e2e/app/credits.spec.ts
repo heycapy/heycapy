@@ -38,12 +38,12 @@ test("capy's chat shows the credits only when they run low, and says so when the
   setBalance(7);
   await page.reload();
   await page.getByRole("button", { name: "Open chat" }).click();
-  await expect(strip).toHaveText("capy credits · 7 left · see tweaks → credits");
+  await expect(strip).toHaveText("capy credits · 7 left · see tweaks → capy → credits");
 
   setBalance(0);
   await page.reload();
   await page.getByRole("button", { name: "Open chat" }).click();
-  await expect(strip).toHaveText("out of capy credits · see tweaks → credits");
+  await expect(strip).toHaveText("out of capy credits · see tweaks → capy → credits");
 
   const input = page.getByPlaceholder("ask capy...");
   await input.fill("hello");

@@ -32,16 +32,21 @@ async function drag(page: Page, canvas: Locator, from: [number, number], to: [nu
   await page.mouse.up();
 }
 
-// Yours is at the top of tweaks
-async function menuAvatar(page: Page): Promise<Locator> {
-  const avatar = page.locator('[aria-label="your avatar"]');
-  if (await avatar.isVisible()) return avatar;
+// Yours is at the top of the list of pages, so looking at it means leaving the account page
+async function onMenuAvatar<T>(page: Page, read: (avatar: Locator) => Promise<T>): Promise<T> {
   const tweaks = tweaksPanel(page);
   if (await tweaks.isVisible()) await goBack(tweaks);
   else await openTweaks(page);
-  await expect(avatar).toBeVisible();
-  return avatar;
+  const result = await read(page.locator('[aria-label="your avatar"]'));
+  await pressRows(tweaks, "account");
+  return result;
 }
+
+const menuPixelCount = (page: Page) =>
+  onMenuAvatar(page, async (avatar) => {
+    await expect(avatar.locator("rect").first()).toBeVisible();
+    return avatar.locator("rect").count();
+  });
 
 function pixels(canvas: Locator) {
   return canvas.locator("rect");
@@ -53,7 +58,8 @@ test("drawing with drag, mirror, fill and undo, then saving keeps the avatar", a
   const hint = page.getByTestId("avatar-hint");
   await expect(save).toBeDisabled();
   await expect(hint).toHaveText(/this one was made for you/);
-  await expect(pixels(canvas)).toHaveCount(await (await menuAvatar(page)).locator("rect").count());
+  const generatedPixels = await menuPixelCount(page);
+  await expect(pixels(canvas)).toHaveCount(generatedPixels);
 
   await page.getByRole("button", { name: "[ clear ]" }).click();
   await expect(pixels(canvas)).toHaveCount(0);
@@ -101,12 +107,12 @@ test("removing the avatar goes back to the generated one, and undo brings the dr
 }) => {
   const canvas = await openAvatarEditor(page);
   await expect(canvas.locator("rect.fill-avatar-8")).toHaveCount(1);
-  const drawn = await (await menuAvatar(page)).innerHTML();
+  const drawn = await onMenuAvatar(page, (avatar) => avatar.innerHTML());
 
   await page.getByRole("button", { name: "[ remove avatar ]" }).click();
   await page.getByRole("button", { name: "[ cancel ]" }).click();
   await expect(canvas.locator("rect.fill-avatar-8")).toHaveCount(1);
-  await expect((await menuAvatar(page)).locator("rect.fill-avatar-8")).toHaveCount(1);
+  await onMenuAvatar(page, (avatar) => expect(avatar.locator("rect.fill-avatar-8")).toHaveCount(1));
 
   await page.getByRole("button", { name: "[ remove avatar ]" }).click();
   await expect(
@@ -118,18 +124,21 @@ test("removing the avatar goes back to the generated one, and undo brings the dr
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "[ remove avatar ]" })).toHaveCount(0);
   await expect(page.getByTestId("avatar-hint")).toHaveText(/this one was made for you/);
-  await expect.poll(async () => (await menuAvatar(page)).innerHTML()).not.toBe(drawn);
-  await expect(pixels(canvas)).toHaveCount(await (await menuAvatar(page)).locator("rect").count());
+  const shownPixels = await pixels(canvas).count();
 
+  // before leaving the page, which forgets what can be undone
   await page.getByRole("button", { name: "[ undo ]" }).click();
   await expect(canvas.locator("rect.fill-avatar-8")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "[ save avatar ]" })).toBeEnabled();
+  await onMenuAvatar(page, async (avatar) => {
+    await expect.poll(() => avatar.innerHTML()).not.toBe(drawn);
+    await expect(avatar.locator("rect")).toHaveCount(shownPixels);
+  });
 
   const reopened = await openAvatarEditor(page);
   await expect(page.getByTestId("avatar-hint")).toHaveText(/this one was made for you/);
-  await expect(pixels(reopened)).toHaveCount(
-    await (await menuAvatar(page)).locator("rect").count()
-  );
+  const reopenedPixels = await menuPixelCount(page);
+  await expect(pixels(reopened)).toHaveCount(reopenedPixels);
 });
 
 test("saving an empty drawing goes back to the generated one too", async ({ page }) => {
@@ -181,7 +190,9 @@ test("closing tweaks with an unsaved drawing asks first, and changing pages keep
   await close.click();
   await warning.getByRole("button", { name: "[ save ]" }).click();
   await expect(tweaksPanel(page)).toHaveCount(0);
-  await expect((await menuAvatar(page)).locator('rect.fill-avatar-b[width="16"]')).toHaveCount(1);
+  await onMenuAvatar(page, (avatar) =>
+    expect(avatar.locator('rect.fill-avatar-b[width="16"]')).toHaveCount(1)
+  );
 });
 
 test("picking a preset draws it on the canvas, undo takes it back, and it saves like a drawing", async ({
@@ -202,8 +213,8 @@ test("picking a preset draws it on the canvas, undo takes it back, and it saves 
   await drag(page, canvas, [0, 15], [15, 15]);
   await page.getByRole("button", { name: "[ save avatar ]" }).click();
   await expect(page.getByRole("status").filter({ hasText: "saved." })).toBeVisible();
-  await expect((await menuAvatar(page)).locator("rect.fill-avatar-b").first()).toBeVisible();
-  await expect(
-    (await menuAvatar(page)).locator('rect.fill-avatar-8[y="15"][width="16"]')
-  ).toHaveCount(1);
+  await onMenuAvatar(page, async (avatar) => {
+    await expect(avatar.locator("rect.fill-avatar-b").first()).toBeVisible();
+    await expect(avatar.locator('rect.fill-avatar-8[y="15"][width="16"]')).toHaveCount(1);
+  });
 });

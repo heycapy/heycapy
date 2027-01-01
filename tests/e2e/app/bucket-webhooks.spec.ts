@@ -28,11 +28,7 @@ test.beforeEach(() => {
 
 async function addWebhookInTweaks(page: Page, name: string, url: string) {
   await openTweaks(page, "reminders");
-  await openNotificationSection(page, "other apps");
-  const box = page
-    .locator("div")
-    .filter({ has: page.getByText("other apps", { exact: true }) })
-    .last();
+  const box = await openNotificationSection(page, "other apps");
   await box.getByRole("button", { name: "[ add app + ]" }).click();
   await box.getByPlaceholder("work slack").fill(name);
   await box.getByPlaceholder("https://example.com/hooks/heycapy").fill(url);

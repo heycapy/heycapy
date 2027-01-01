@@ -12,11 +12,7 @@ function ntfyInputs(ntfy: Locator): [Locator, Locator] {
 async function openNtfySettings(page: Page): Promise<Locator> {
   await page.goto("/");
   await openTweaks(page, "reminders");
-  await openNotificationSection(page, "ntfy");
-  return page
-    .locator("div")
-    .filter({ has: page.getByText("ntfy (push)", { exact: true }) })
-    .last();
+  return openNotificationSection(page, "ntfy");
 }
 
 test("ntfy send test is disabled until a server url and topic are entered", async ({ page }) => {

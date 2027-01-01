@@ -22,11 +22,7 @@ const URL_FIELD = "https://example.com/hooks/heycapy";
 async function openWebhooks(page: Page): Promise<Locator> {
   await page.goto("/");
   await openTweaks(page, "reminders");
-  await openNotificationSection(page, "other apps");
-  return page
-    .locator("div")
-    .filter({ has: page.getByText("other apps", { exact: true }) })
-    .last();
+  return openNotificationSection(page, "other apps");
 }
 
 async function addWebhook(box: Locator, name: string, url: string) {

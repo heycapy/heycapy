@@ -10,11 +10,7 @@ test.use({
 async function openTelegramSettings(page: Page) {
   await page.goto("/");
   await openTweaks(page, "reminders");
-  await openNotificationSection(page, "telegram");
-  return page
-    .locator("div")
-    .filter({ has: page.getByText("telegram", { exact: true }) })
-    .last();
+  return openNotificationSection(page, "telegram");
 }
 
 const LINK = /^https:\/\/t\.me\/heycapy_test_bot\?start=[A-Za-z0-9_-]{32}$/;

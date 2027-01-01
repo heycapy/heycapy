@@ -59,9 +59,12 @@ async function startPrefix(page: Page) {
 }
 
 async function resetPrefix(page: Page, prefix: string) {
-  await page.keyboard.press(prefix);
-  await page.keyboard.press(",");
-  const tweaks = await keyboardPage(page);
+  const tweaks = tweaksDialog(page);
+  if (!(await tweaks.isVisible())) {
+    await page.keyboard.press(prefix);
+    await page.keyboard.press(",");
+    await keyboardPage(page);
+  }
   await tweaks.getByRole("button", { name: "use Ctrl+; again" }).click();
   await expect(tweaks.getByRole("button", { name: "use Ctrl+; again" })).toBeHidden();
 }
