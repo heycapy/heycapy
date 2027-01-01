@@ -5,6 +5,7 @@ import {
   moveBarButton,
   readBottomBar,
   showBarButton,
+  sizeBar,
 } from "@/buckets/bottom-bar";
 
 const saved = vi.hoisted(() => new Map<string, string>());
@@ -16,10 +17,15 @@ vi.mock("expo-sqlite/kv-store", () => ({
 }));
 beforeEach(() => saved.clear());
 
-const AT_FIRST = { order: ["lists", "search", "capy", "add"], hidden: ["search"] };
+const SIZES = { lists: "name", add: "wide" };
+const AT_FIRST = {
+  order: ["lists", "search", "capy", "add"],
+  hidden: ["search", "capy"],
+  sizes: SIZES,
+};
 
 describe("arranging the bottom bar", () => {
-  it("starts with everything where it always was", () => {
+  it("starts with the bucket and a wide add, without search and capy", () => {
     expect(bottomBar()).toEqual(AT_FIRST);
   });
 
@@ -33,19 +39,31 @@ describe("arranging the bottom bar", () => {
 
   it("brings a hidden button back where it was", () => {
     moveBarButton("capy", 0);
-    showBarButton("capy", false);
-    showBarButton("capy", false);
     const order = ["capy", "lists", "search", "add"];
-    expect(bottomBar()).toEqual({ order, hidden: ["search", "capy"] });
     showBarButton("capy", true);
-    expect(bottomBar()).toEqual({ order, hidden: ["search"] });
+    expect(bottomBar()).toEqual({ order, hidden: ["search"], sizes: SIZES });
+    showBarButton("capy", false);
+    showBarButton("capy", false);
+    expect(bottomBar()).toEqual({ order, hidden: ["search", "capy"], sizes: SIZES });
   });
 
-  it("never hides the list picker or add", () => {
+  it("never hides the bucket or add", () => {
     showBarButton("lists", false);
     showBarButton("add", false);
-    expect(bottomBar().hidden).toEqual(["search"]);
+    expect(bottomBar().hidden).toEqual(["search", "capy"]);
     expect([canHide("lists"), canHide("capy"), canHide("add")]).toEqual([false, true, false]);
+  });
+
+  it("keeps each size on its own, also when buttons move or go", () => {
+    sizeBar({ lists: "icon" });
+    sizeBar({ add: "small" });
+    moveBarButton("add", 0);
+    showBarButton("search", true);
+    expect(bottomBar()).toEqual({
+      order: ["add", "lists", "search", "capy"],
+      hidden: ["capy"],
+      sizes: { lists: "icon", add: "small" },
+    });
   });
 });
 
@@ -63,16 +81,29 @@ describe("reading what was saved", () => {
     const json = JSON.stringify({ order: ["add", "gone", "add", "lists"], hidden: ["gone"] });
     expect(readBottomBar(json)).toEqual({
       order: ["add", "lists", "search", "capy"],
-      hidden: ["search"],
+      hidden: ["search", "capy"],
+      sizes: SIZES,
     });
+  });
+
+  it("leaves capy in a bar that was arranged when it was there from the start", () => {
+    const json = JSON.stringify({ order: ["add", "lists", "search", "capy"], hidden: ["search"] });
+    expect(readBottomBar(json).hidden).toEqual(["search"]);
+  });
+
+  it.each([
+    ["an unknown size", { lists: "huge", add: 3 }],
+    ["another shape", "wide"],
+  ])("falls back on the usual sizes for %s", (_, sizes) => {
+    expect(readBottomBar(JSON.stringify({ sizes })).sizes).toEqual(SIZES);
   });
 
   it("keeps search hidden for a bar arranged before there was search, until it is shown", () => {
     const before = JSON.stringify({ order: ["add", "capy", "lists"], hidden: ["capy"] });
     saved.set("bottomBar", before);
     const order = ["add", "capy", "lists", "search"];
-    expect(bottomBar()).toEqual({ order, hidden: ["search", "capy"] });
+    expect(bottomBar()).toEqual({ order, hidden: ["search", "capy"], sizes: SIZES });
     showBarButton("search", true);
-    expect(bottomBar()).toEqual({ order, hidden: ["capy"] });
+    expect(bottomBar()).toEqual({ order, hidden: ["capy"], sizes: SIZES });
   });
 });

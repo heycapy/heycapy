@@ -7,7 +7,6 @@ import { listBuckets } from "@heycapy/core/buckets/list";
 import { parseItemsRules } from "@heycapy/core/rules/parse";
 import { useBucketPanel } from "@/bucket-settings/BucketPanel";
 import { BottomBar } from "@/buckets/BottomBar";
-import { bucketColor } from "@/buckets/color";
 import { ALL_DONE, NO_ITEMS, NOTHING_TODAY, TODAY, TODAY_LIST } from "@/buckets/constants";
 import { useItemActions } from "@/buckets/ItemActionsProvider";
 import { HomeTools } from "@/buckets/HomeTools";
@@ -17,6 +16,7 @@ import { ListHeading } from "@/buckets/ListHeading";
 import { MovingPaper } from "@/buckets/MovingPaper";
 import { NoBuckets } from "@/buckets/NoBuckets";
 import { usePaper } from "@/buckets/paper";
+import { pileColors } from "@/buckets/pile";
 import { Text } from "@/components/Text";
 import { ReminderOffer } from "@/reminders/ReminderOffer";
 import { firstList, saveLastList } from "@/settings/start-list";
@@ -32,7 +32,6 @@ export default function Home() {
   const paper = usePaper();
   const listTop = useSharedValue(0);
   const scrolled = useSharedValue(0);
-  const { colors } = theme;
   const router = useRouter();
   const bucketPanel = useBucketPanel();
   const { userId } = useSync();
@@ -122,7 +121,7 @@ export default function Home() {
       </View>
       <BottomBar
         listName={name}
-        color={bucket ? bucketColor(theme, bucket.colorIndex) : colors.primary}
+        colors={pileColors(theme, buckets, bucket?.id)}
         onSwitch={() =>
           router.push({ pathname: "/lists", params: { bucket: bucket?.id ?? TODAY } })
         }

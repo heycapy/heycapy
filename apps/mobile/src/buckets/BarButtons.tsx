@@ -6,12 +6,14 @@ import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
 import { BAR_HEIGHT, SPACE } from "@/theme/constants";
 import { useBottomBar } from "./bottom-bar";
-import type { BarButton as BarButtonName } from "./constants";
+import { ADD_ITEM, BAR_BUTTON_NAMES, type BarButton as BarButtonName } from "./constants";
+import { BucketPile } from "./BucketPile";
 import { ListDot } from "./ListDot";
 
 export type BarButtonsProps = {
   listName: string;
-  color: string;
+  // The open one first, then those after it
+  colors: readonly [string, ...string[]];
   onSwitch?: () => void;
   onSearch?: () => void;
   onCapy?: () => void;
@@ -23,15 +25,20 @@ export type BarButtonsProps = {
 // In the person's own order, without the ones they hid
 export function BarButtons({
   listName,
-  color,
+  colors,
   onSwitch,
   onSearch,
   onCapy,
   onAdd,
   canAdd,
 }: BarButtonsProps) {
-  const { order, hidden } = useBottomBar();
+  const { order, hidden, sizes } = useBottomBar();
   const shown = order.filter((button) => !hidden.includes(button) && (button !== "add" || canAdd));
+  const addIsWide = canAdd && sizes.add === "wide";
+  const bucketIsWide = sizes.lists === "wide";
+  // With nothing wide, the room goes beside the bucket, so the others stay by the thumb
+  const spare = !addIsWide && !bucketIsWide;
+  const bucketIsLast = shown.at(-1) === "lists";
 
   const buttons: Record<BarButtonName, ReactNode> = {
     lists: (
@@ -39,13 +46,19 @@ export function BarButtons({
         label={`${listName}, switch list`}
         size={BAR_HEIGHT}
         onPress={onSwitch}
-        style={styles.list}
-        faceStyle={styles.listFace}
+        style={[styles.bucket, bucketIsWide && styles.wide]}
+        faceStyle={sizes.lists !== "icon" && styles.listFace}
       >
-        <ListDot color={color} />
-        <Text numberOfLines={1} style={styles.name}>
-          {listName}
-        </Text>
+        {sizes.lists === "icon" ? (
+          <BucketPile colors={colors} />
+        ) : (
+          <>
+            <ListDot color={colors[0]} />
+            <Text numberOfLines={1} style={styles.name}>
+              {listName}
+            </Text>
+          </>
+        )}
       </BarButton>
     ),
     search: (
@@ -59,8 +72,20 @@ export function BarButtons({
       </BarButton>
     ),
     add: (
-      <BarButton label="add item" size={BAR_HEIGHT} onPress={onAdd} strong>
+      <BarButton
+        label={ADD_ITEM}
+        size={BAR_HEIGHT}
+        onPress={onAdd}
+        strong
+        style={addIsWide && styles.wide}
+        faceStyle={addIsWide && styles.addFace}
+      >
         <Icon name="plus" color="primaryForeground" />
+        {addIsWide && (
+          <Text strong color="primaryForeground" numberOfLines={1} style={styles.name}>
+            {shown.length < order.length ? ADD_ITEM : BAR_BUTTON_NAMES.add}
+          </Text>
+        )}
       </BarButton>
     ),
   };
@@ -68,7 +93,11 @@ export function BarButtons({
   return (
     <View style={styles.buttons}>
       {shown.map((button) => (
-        <Fragment key={button}>{buttons[button]}</Fragment>
+        <Fragment key={button}>
+          {button === "lists" && spare && bucketIsLast && <View style={styles.room} />}
+          {buttons[button]}
+          {button === "lists" && spare && !bucketIsLast && <View style={styles.room} />}
+        </Fragment>
       ))}
     </View>
   );
@@ -76,7 +105,11 @@ export function BarButtons({
 
 const styles = StyleSheet.create({
   buttons: { flexDirection: "row", gap: 10 },
-  list: { flex: 1 },
+  room: { flex: 1 },
+  wide: { flexGrow: 1 },
+  // Its name gets shorter before anything else has to
+  bucket: { flexShrink: 1, minWidth: BAR_HEIGHT },
+  addFace: { gap: 6, paddingHorizontal: SPACE.medium },
   listFace: { justifyContent: "flex-start", gap: 10, paddingHorizontal: SPACE.medium },
-  name: { flex: 1 },
+  name: { flexShrink: 1 },
 });

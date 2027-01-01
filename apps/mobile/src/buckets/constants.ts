@@ -55,14 +55,21 @@ export const TODAY_SORTED_MS = 3_500;
 export const BAR_BUTTONS = ["lists", "search", "capy", "add"] as const;
 export type BarButton = (typeof BAR_BUTTONS)[number];
 export const HIDEABLE_BUTTONS: readonly BarButton[] = ["search", "capy"];
-export const HIDDEN_AT_FIRST: readonly BarButton[] = ["search"];
+export const HIDDEN_AT_FIRST: readonly BarButton[] = ["search", "capy"];
 export const BAR_BUTTON_NAMES: Record<BarButton, string> = {
-  lists: "list picker",
+  lists: "bucket",
   search: "search",
   capy: "capy",
   add: "add",
 };
+export const ADD_ITEM = "add item";
 export const BOTTOM_BAR_KEY = "bottomBar";
+export const BUCKET_SIZES = ["icon", "name", "wide"] as const;
+export type BucketSize = (typeof BUCKET_SIZES)[number];
+export const ADD_SIZES = ["small", "wide"] as const;
+export type AddSize = (typeof ADD_SIZES)[number];
+export type BarSizes = { lists: BucketSize; add: AddSize };
+export const SIZES_AT_FIRST: BarSizes = { lists: "name", add: "wide" };
 
 export const ITEM_SIZE_KEY = "itemSize";
 export const ITEM_SIZES = ["roomy", "compact"] as const;

@@ -1,19 +1,26 @@
 import { useMemo, useSyncExternalStore } from "react";
 import Storage from "expo-sqlite/kv-store";
 import {
+  ADD_SIZES,
   BAR_BUTTONS,
   BOTTOM_BAR_KEY,
+  BUCKET_SIZES,
   HIDDEN_AT_FIRST,
   HIDEABLE_BUTTONS,
+  SIZES_AT_FIRST,
   type BarButton,
+  type BarSizes,
 } from "./constants";
 
-export type BottomBarChoice = { order: BarButton[]; hidden: BarButton[] };
+export type BottomBarChoice = { order: BarButton[]; hidden: BarButton[]; sizes: BarSizes };
 
 const listeners = new Set<() => void>();
 
+const field = (saved: unknown, key: string): unknown =>
+  typeof saved === "object" && saved ? Reflect.get(saved, key) : undefined;
+
 const listed = (saved: unknown, key: string): unknown[] => {
-  const list: unknown = typeof saved === "object" && saved ? Reflect.get(saved, key) : undefined;
+  const list = field(saved, key);
   return Array.isArray(list) ? list : [];
 };
 
@@ -41,7 +48,15 @@ export function readBottomBar(json: string | null): BottomBarChoice {
   const hidden = listed(saved, "hidden");
   const isHidden = (button: BarButton) =>
     added.includes(button) ? HIDDEN_AT_FIRST.includes(button) : hidden.includes(button);
-  return { order, hidden: HIDEABLE_BUTTONS.filter(isHidden) };
+  const sizes = field(saved, "sizes");
+  return {
+    order,
+    hidden: HIDEABLE_BUTTONS.filter(isHidden),
+    sizes: {
+      lists: BUCKET_SIZES.find((size) => size === field(sizes, "lists")) ?? SIZES_AT_FIRST.lists,
+      add: ADD_SIZES.find((size) => size === field(sizes, "add")) ?? SIZES_AT_FIRST.add,
+    },
+  };
 }
 
 const savedJson = () => Storage.getItemSync(BOTTOM_BAR_KEY);
@@ -53,16 +68,21 @@ function save(choice: BottomBarChoice) {
 }
 
 export function moveBarButton(button: BarButton, to: number): void {
-  const { order, hidden } = bottomBar();
+  const { order, ...rest } = bottomBar();
   const next = order.filter((each) => each !== button);
   next.splice(to, 0, button);
-  save({ order: next, hidden });
+  save({ order: next, ...rest });
 }
 
 export function showBarButton(button: BarButton, shown: boolean): void {
-  const { order, hidden } = bottomBar();
-  const others = hidden.filter((each) => each !== button);
-  save({ order, hidden: shown ? others : [...others, button] });
+  const bar = bottomBar();
+  const others = bar.hidden.filter((each) => each !== button);
+  save({ ...bar, hidden: shown ? others : [...others, button] });
+}
+
+export function sizeBar(sizes: Partial<BarSizes>): void {
+  const bar = bottomBar();
+  save({ ...bar, sizes: { ...bar.sizes, ...sizes } });
 }
 
 function subscribe(listener: () => void) {
