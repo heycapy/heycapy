@@ -90,20 +90,24 @@ test.describe("items", () => {
     await expect(itemRow(page, title)).not.toBeVisible();
   });
 
-  test("says so when an item is gone before the edit is saved", async ({ page, context }) => {
+  test("says so when an item is gone before the edit is saved", async ({ page, browser }) => {
     const bucket = uniqueName("Gone");
     const title = uniqueName("buy oat milk");
     await createAndSelectBucket(page, bucket);
     await addItem(page, title);
+    await expect.poll(() => serverState(page, title)).toBe("active");
     await itemRow(page, title).click();
     await page.getByRole("combobox", { name: "title" }).fill(uniqueName("buy almond milk"));
 
-    const other = await context.newPage();
+    // Another device: of two tabs on one, only the first to look shows the message
+    const elsewhere = await browser.newContext({ storageState: authState("buckets") });
+    const other = await elsewhere.newPage();
     await other.goto("/");
     await selectBucket(other, bucket);
     await deleteFromMenu(other, title);
     await expect(itemRow(other, title)).not.toBeVisible();
-    await other.close();
+    await expect.poll(() => serverState(other, title)).toBe("active:trashed");
+    await elsewhere.close();
 
     await page.keyboard.press("Enter");
     await expect(page.getByText(ITEM_GONE_ERROR)).toBeVisible();

@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 export function uniqueName(prefix: string): string {
-  return `${prefix} ${Date.now()}`;
+  return `${prefix} ${Date.now()}${process.env.TEST_PARALLEL_INDEX}`;
 }
 
 export async function openNewBucketModal(page: Page): Promise<void> {
