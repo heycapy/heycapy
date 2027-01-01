@@ -136,30 +136,32 @@ for (const look of ["original", "modern"]) {
     await openTweaks(page, "look");
     const tweaks = tweaksPanel(page);
     await tweaks.getByRole("button", { name: "grid", exact: true }).click();
-    await expect(page.locator("[data-paper=grid]")).toBeVisible();
+    await expect(page.locator("main [data-paper=grid]")).toBeVisible();
     await page.reload();
 
     const rows = page.locator("[data-item-list] [data-paper-row]");
     await expect(rows).toHaveCount(2);
     const paper = await rows.evaluateAll((all) =>
       all.map((row) => {
-        const { height, bottom } = row.getBoundingClientRect();
+        const { height } = row.getBoundingClientRect();
         const { backgroundImage, backgroundSize } = getComputedStyle(row);
-        const next = row.closest("[data-paper]")?.querySelector("[aria-hidden][data-paper-row]");
         return {
           squares: Number((height / parseFloat(backgroundSize)).toFixed(3)),
           drawn: backgroundImage !== "none",
-          gap: Math.round((next?.getBoundingClientRect().top ?? NaN) - bottom),
         };
       })
     );
     expect(paper.map(({ squares }) => squares)).toEqual([2, 3]);
     expect(paper.every(({ drawn }) => drawn)).toBe(true);
-    expect(paper[1]?.gap).toBe(0);
+    const sheet = await page.locator("main [data-paper=grid]").evaluate((area) => ({
+      drawn: getComputedStyle(area).backgroundImage !== "none",
+      fullWidth: area.getBoundingClientRect().width === window.innerWidth,
+    }));
+    expect(sheet).toEqual({ drawn: true, fullWidth: true });
 
     await openTweaks(page, "look");
     await tweaks.getByRole("button", { name: "none", exact: true }).click();
-    await expect(page.locator("[data-paper=none]")).toBeVisible();
+    await expect(page.locator("main [data-paper=none]")).toBeVisible();
     expect((await itemRow(page, first).boundingBox())?.height).toBe(plain?.height);
   });
 }

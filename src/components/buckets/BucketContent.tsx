@@ -17,7 +17,6 @@ import { useUIStore } from "@/store/ui";
 import { useLayoutStore } from "@/store/layout";
 import { placesOf } from "@/lib/timezones/gap";
 import { OnceOpen } from "@/components/ui/OnceOpen";
-import { PaperRest } from "./PaperRest";
 import { NewItemEditor } from "./NewItemEditor";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { cn } from "@/lib/utils";
@@ -216,7 +215,6 @@ export function BucketContent({ bucket, accentColor, viewRef, onAddClosed }: Buc
             }}
           />
         )}
-        <PaperRest />
       </div>
 
       <OnceOpen open={settingsPage !== undefined}>

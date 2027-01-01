@@ -15,7 +15,6 @@ import { DEFAULT_BUCKET_STATUSES, EMPTY } from "@/components/buckets/constants";
 import { bucketColor } from "@/components/buckets/bucket-color";
 import { deleteItemAction, moveItemAction, updateItemAction } from "@/app/(app)/actions";
 import { ItemMenu, type MenuAt } from "@/components/buckets/ItemMenu";
-import { PaperRest } from "@/components/buckets/PaperRest";
 import { PressableRow } from "@/components/buckets/PressableRow";
 import { completionToggle } from "@/components/buckets/completion";
 import { offerUndoDelete } from "@/components/buckets/undoDelete";
@@ -179,7 +178,6 @@ export function CrossBucketList({
           </section>
         ))
       )}
-      <PaperRest />
       {inPanel && (
         <ItemPanel
           itemId={panelItem?.id ?? null}

@@ -27,6 +27,44 @@
   --paper: radial-gradient(circle, var(--paper-dot) 1px, transparent 1.5px);
 }
 
+/* The same sheet over the whole width, shifted so its lines carry on through the column's rows.
+   It scrolls with the list */
+@utility paper-page-sheet {
+  background-image: var(--paper);
+  background-size: var(--paper-cell) var(--paper-cell);
+  background-attachment: local;
+  --paper-start: var(--paper-side);
+  [data-paper="dots"]& {
+    --paper-start: calc(var(--paper-side) - var(--paper-half));
+  }
+  /* Rows sit this far in from the column wherever the screen is wider than a phone (sm:mx-4) */
+  --paper-inset: 0rem;
+  @media (width >= 40rem) {
+    --paper-inset: 1rem;
+  }
+  --paper-x: calc(
+    max(0px, 50% + var(--paper-half) - var(--container-column) / 2) + var(--paper-inset) +
+      var(--paper-start)
+  );
+  background-position: left var(--paper-x) top var(--paper-half);
+  [data-hand="left"] & {
+    background-position-x: right var(--paper-x);
+  }
+  &[data-paper="dots"] {
+    background-position-y: 0;
+  }
+}
+
+/* The header's share of the page sheet, counted from its bottom edge so the lines run on into the
+   list under it */
+@utility paper-header-sheet {
+  @apply paper-page-sheet;
+  background-position-y: bottom calc(-1 * var(--paper-half));
+  &[data-paper="dots"] {
+    background-position-y: bottom 0px;
+  }
+}
+
 @utility paper-sheet {
   background-image: var(--paper);
   background-size: var(--paper-cell) var(--paper-cell);
@@ -329,6 +367,33 @@
 [data-hand="left"][data-look="original"] {
   --dock-border: 0 var(--frame-width) 0 0;
   --edge-shadow: 4px 0 0 var(--border);
+}
+
+/* A docked panel moves the list only as far as it has to, so on a wide screen nothing moves at all.
+   Padding on one side moves a centred column by half of it */
+:root {
+  --side-shift: clamp(
+    0px,
+    var(--container-column) + 2 * var(--spacing-side) - 100vw,
+    var(--spacing-side)
+  );
+  --menu-shift: clamp(
+    0px,
+    var(--container-column) + 2 * var(--spacing-menu) - 100vw,
+    var(--spacing-menu)
+  );
+}
+
+@utility pl-menu-shift {
+  padding-left: var(--menu-shift);
+}
+
+@utility pl-side-shift {
+  padding-left: var(--side-shift);
+}
+
+@utility pr-side-shift {
+  padding-right: var(--side-shift);
 }
 
 @utility side-dock {
@@ -1445,17 +1510,17 @@ body {
 
 /* with a panel docked at the side, toasts stay centred over the list instead of the window */
 body:has([data-side-column="side"]) [data-sonner-toaster][data-x-position="center"] {
-  left: calc(50% - var(--spacing-side) / 2);
+  left: calc(50% - var(--side-shift) / 2);
 }
 
 [data-hand="left"]
   body:has([data-side-column="side"])
   [data-sonner-toaster][data-x-position="center"] {
-  left: calc(50% + var(--spacing-side) / 2);
+  left: calc(50% + var(--side-shift) / 2);
 }
 
 body:has([data-side-column="menu"]) [data-sonner-toaster][data-x-position="center"] {
-  left: calc(50% + var(--spacing-menu) / 2);
+  left: calc(50% + var(--menu-shift) / 2);
 }
 
 /* sonner pauses a toast's timer while the stack is hovered or touched; its countdown line follows */
