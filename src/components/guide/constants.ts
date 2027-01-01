@@ -28,7 +28,6 @@ export const HINT_TARGETS: Record<GuideTaskKey, HintTarget> = {
   ntfy: { kind: "tweaks", page: "ntfy" },
   telegram: { kind: "tweaks", page: "telegram" },
   smtp: { kind: "tweaks", page: "email" },
-  open_tweaks: { kind: "none" },
   keyboard_shortcuts: { kind: "none" },
 };
 

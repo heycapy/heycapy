@@ -101,7 +101,7 @@ describe("getting started", () => {
     expect((await syncGuide(older.id)).seen).toBe(true);
   });
 
-  it("every paid task pays 2 to 5 credits, 48 in all, and the two that only ask to open a panel pay nothing", () => {
+  it("every paid task pays 2 to 5 credits, 48 in all, and the one that only asks to open a panel pays nothing", () => {
     const free = OPENED_GUIDE_TASKS as readonly string[];
     for (const task of GUIDE_TASKS) {
       if (free.includes(task.key)) {
@@ -114,17 +114,17 @@ describe("getting started", () => {
     expect(GUIDE_TASKS.reduce((sum, task) => sum + task.credits, 0)).toBe(48);
   });
 
-  it("opening tweaks ticks its task once and pays no credits", async () => {
+  it("opening the shortcut list ticks its task once and pays no credits", async () => {
     const { userId } = await signUp();
     session.userId = userId;
     const balance = creditBalance(userId);
-    await openedGuideTaskAction("open_tweaks");
-    await openedGuideTaskAction("open_tweaks");
-    expect(await doneTasks(userId)).toContain("open_tweaks");
+    await openedGuideTaskAction("keyboard_shortcuts");
+    await openedGuideTaskAction("keyboard_shortcuts");
+    expect(await doneTasks(userId)).toContain("keyboard_shortcuts");
     expect(creditBalance(userId)).toBe(balance);
   });
 
-  it("only the two open-a-panel tasks can be ticked this way", async () => {
+  it("only the open-a-panel task can be ticked this way", async () => {
     const { userId } = await signUp();
     session.userId = userId;
     // @ts-expect-error a paid task isn't allowed

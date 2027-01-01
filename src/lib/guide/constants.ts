@@ -106,12 +106,6 @@ export const GUIDE_TASKS = [
     hint: 'fill in your account and press "send test email"',
   },
   {
-    key: "open_tweaks",
-    title: "open tweaks",
-    credits: 0,
-    hint: "tap the menu button at the top left",
-  },
-  {
     key: "keyboard_shortcuts",
     title: "see the keyboard shortcuts",
     credits: 0,
@@ -119,6 +113,6 @@ export const GUIDE_TASKS = [
   },
 ] as const;
 
-export const OPENED_GUIDE_TASKS = ["open_tweaks", "keyboard_shortcuts"] as const;
+export const OPENED_GUIDE_TASKS = ["keyboard_shortcuts"] as const;
 
 export type GuideTaskKey = (typeof GUIDE_TASKS)[number]["key"];

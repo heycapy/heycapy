@@ -302,28 +302,22 @@ test("picking a theme ticks its task, the theme saves itself", async ({ page }) 
 
   await expect(page.getByText(/^pick a theme and look · \+\d+ capy credits$/)).toBeVisible();
   await tweaks.getByRole("button", { name: "[ x ]" }).click();
-  await expectGuideDone(page, 2);
+  await expectGuideDone(page, 1);
 });
 
-test("opening tweaks and the shortcuts list tick their tasks and pay nothing", async ({ page }) => {
+test("opening the shortcuts list ticks its task and pays nothing", async ({ page }) => {
   await signUp(page);
   // The app's default prefix follows the browser's user agent, and Playwright's Safari device claims to be a Mac
   const isMac = await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.userAgent));
   const prefix = isMac ? "Meta+;" : "Control+;";
-  await page.keyboard.press(prefix);
-  await page.keyboard.press(",");
-  await expect(page.getByText("done: open tweaks")).toBeVisible();
-  await page.keyboard.press("Escape");
-
   await page.keyboard.press(prefix);
   await page.keyboard.press("?");
   await expect(page.getByText("done: see the keyboard shortcuts")).toBeVisible();
   await page.keyboard.press("Escape");
 
   await openGuide(page);
-  await expect(task(page, "open tweaks")).toHaveAttribute("data-done", "true");
   await expect(task(page, "see the keyboard shortcuts")).toHaveAttribute("data-done", "true");
-  await expect(task(page, "open tweaks")).not.toContainText("+");
+  await expect(task(page, "see the keyboard shortcuts")).not.toContainText("+");
   await expect(guidePanel(page).getByLabel("credits earned")).toHaveText(/^0 \/ 48 credits$/);
 });
 
@@ -333,7 +327,7 @@ test.describe("on a touchscreen without a keyboard", () => {
   test("the shortcuts task isn't listed", async ({ page }) => {
     await signUp(page);
     await openGuide(page, TOTAL - 1);
-    await expect(task(page, "open tweaks")).toBeVisible();
+    await expect(task(page, "add a reminder")).toBeVisible();
     await expect(task(page, "see the keyboard shortcuts")).toHaveCount(0);
   });
 });

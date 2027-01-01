@@ -97,7 +97,6 @@ export function AppShell({
   const [pickingLook, setPickingLook] = useState(!lookPicked);
   const { guide, refresh: refreshGuide } = useGuide(guideFromServer);
   const cheatSheetOpen = useLayoutStore((s) => s.cheatSheetOpen);
-  useTickWhenOpen(guide, "open_tweaks", tweaksOpen && tweaksPage !== "getting started");
   useTickWhenOpen(guide, "keyboard_shortcuts", cheatSheetOpen);
   const requestAddItem = useUIStore((s) => s.requestAddItem);
   const openCreateBucket = useUIStore((s) => s.openCreateBucket);
