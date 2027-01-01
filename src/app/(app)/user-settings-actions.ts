@@ -43,6 +43,8 @@ import { customPromptError } from "@/lib/ai/capy-settings";
 import {
   AI_COMPACT_THRESHOLD_MAX,
   AI_COMPACT_THRESHOLD_MIN,
+  BAR_ADDS,
+  BAR_BUCKETS,
   CUSTOM_PROMPT_REQUIRED_ERROR,
   CONTROL_SIZES,
   HANDS,
@@ -483,6 +485,28 @@ export async function setListBackgroundAction(background: string): Promise<Actio
     .update(userSettings)
     .set({ listBackground: parsed.data })
     .where(eq(userSettings.userId, session.userId));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+const BottomBarChange = z
+  .strictObject({
+    barBucket: z.enum(BAR_BUCKETS),
+    barAdd: z.enum(BAR_ADDS),
+    barSearch: z.boolean(),
+    barCapy: z.boolean(),
+  })
+  .partial()
+  .refine((change) => Object.keys(change).length > 0);
+
+export async function setBottomBarAction(
+  change: z.input<typeof BottomBarChange>
+): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Unauthorized" };
+  const parsed = BottomBarChange.safeParse(change);
+  if (!parsed.success) return { ok: false, error: "Unknown bottom bar setting" };
+  await db.update(userSettings).set(parsed.data).where(eq(userSettings.userId, session.userId));
   revalidatePath("/", "layout");
   return { ok: true };
 }

@@ -185,6 +185,22 @@ export const HAND = {
 
 export const HANDS = [HAND.right, HAND.left] as const;
 
+// How the open bucket is drawn in the bottom bar
+export const BAR_BUCKET = {
+  icon: "icon",
+  name: "name",
+  wide: "wide",
+} as const;
+
+export const BAR_BUCKETS = [BAR_BUCKET.icon, BAR_BUCKET.name, BAR_BUCKET.wide] as const;
+
+export const BAR_ADD = {
+  small: "small",
+  wide: "wide",
+} as const;
+
+export const BAR_ADDS = [BAR_ADD.small, BAR_ADD.wide] as const;
+
 export const BUCKET_SORT = {
   custom: "custom",
   alpha: "alpha",

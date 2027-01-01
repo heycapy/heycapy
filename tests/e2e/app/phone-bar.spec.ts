@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { authState } from "../helpers/auth";
+import { showCapyOnPhones } from "../helpers/bottom-bar";
 import {
   openEditForm,
   addItem,
@@ -16,6 +17,8 @@ import {
 } from "../helpers/buckets";
 
 test.use({ storageState: authState("phone-bar"), hasTouch: true });
+
+test.beforeAll(() => showCapyOnPhones("phone-bar"));
 
 test("capy in the bottom bar opens the chat as a drawer on phones", async ({ page }) => {
   await openBucketOnPhone(page, uniqueName("Capy"));

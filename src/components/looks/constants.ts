@@ -1,4 +1,6 @@
 import type {
+  BAR_ADDS,
+  BAR_BUCKETS,
   BUCKET_SORTS,
   CONTROL_SIZES,
   HANDS,
@@ -15,6 +17,12 @@ export type TickSound = (typeof TICK_SOUNDS)[number];
 export type TextSize = (typeof TEXT_SIZES)[number];
 export type ListBackground = (typeof LIST_BACKGROUNDS)[number];
 export type Hand = (typeof HANDS)[number];
+export type BottomBar = {
+  barBucket: (typeof BAR_BUCKETS)[number];
+  barAdd: (typeof BAR_ADDS)[number];
+  barSearch: boolean;
+  barCapy: boolean;
+};
 export type BucketSort = (typeof BUCKET_SORTS)[number];
 
 // A look is a bundle of parts; components read a part, never the look's name

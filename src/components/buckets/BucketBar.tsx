@@ -1,31 +1,14 @@
 import type { CSSProperties, RefObject } from "react";
-import { BarButton } from "@/components/ui/BarButton";
-import { KeyHint } from "@/components/ui/KeyHint";
-import { Icon } from "@/components/ui/Icon";
-import { Sprite } from "@/components/capy/Sprite";
+import { useBottomBar } from "@/components/looks/LookProvider";
+import { BAR_ADD, BAR_BUCKET } from "@/constants";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { useLayoutStore } from "@/store/layout";
 import { cn } from "@/lib/utils";
 import type { ViewerBucket } from "@/lib/buckets/access";
+import { AddButton, CapyButton, SearchButton } from "./BarButtons";
 import { BucketSwitcher } from "./BucketSwitcher";
 import { BucketTargetPicker } from "./BucketTargetPicker";
 import type { BucketOrder } from "./useBucketOrder";
-
-function CapyButton() {
-  const chatOpen = useLayoutStore((s) => s.chatState !== "closed");
-  const setChatState = useLayoutStore((s) => s.setChatState);
-  return (
-    <BarButton
-      aria-label="chat with capy"
-      aria-expanded={chatOpen}
-      onClick={() => setChatState(chatOpen ? "closed" : "open")}
-      className={cn("h-12 min-w-12 gap-0", chatOpen && "bg-muted")}
-    >
-      <Sprite id="capy-idle-blink" size={32} still />
-      <KeyHint action="capy" className="mr-3" />
-    </BarButton>
-  );
-}
 
 type BucketBarProps = {
   buckets: ViewerBucket[];
@@ -54,6 +37,12 @@ export function BucketBar({
   onAdd,
 }: BucketBarProps) {
   const keyboardInset = useKeyboardInset();
+  const { barBucket, barAdd, barSearch, barCapy } = useBottomBar();
+  const chatOpen = useLayoutStore((s) => s.chatState !== "closed");
+  const setChatState = useLayoutStore((s) => s.setChatState);
+  const setSearchOpen = useLayoutStore((s) => s.setSearchOpen);
+  // With nothing wide, the room goes beside the bucket, so the others stay by the thumb
+  const spare = barBucket !== BAR_BUCKET.wide && !(canAdd && barAdd === BAR_ADD.wide);
 
   if (hidden) return null;
 
@@ -66,22 +55,20 @@ export function BucketBar({
         data-testid="add-box"
         className="max-w-column hand-left:flex-row-reverse mx-auto flex min-h-12 w-full items-center gap-2 px-3 sm:px-7"
       >
-        {!addOnly && <BucketSwitcher buckets={buckets} active={active} order={order} />}
-        {!addOnly && <CapyButton />}
-        {canAdd && target && <BucketTargetPicker {...target} />}
-        {canAdd && (
-          <BarButton
-            ref={buttonRef}
-            strong
-            aria-label="add item"
-            onClick={onAdd}
-            className="h-12 min-w-28 flex-1 px-4 font-medium"
-          >
-            <Icon name="plus" />
-            add item
-            <KeyHint action="quick-add" />
-          </BarButton>
+        {!addOnly && (
+          <>
+            <BucketSwitcher buckets={buckets} active={active} order={order} />
+            {spare && <span className="flex-1" />}
+            {barSearch && <SearchButton onClick={() => setSearchOpen(true)} />}
+            <CapyButton
+              aria-expanded={chatOpen}
+              onClick={() => setChatState(chatOpen ? "closed" : "open")}
+              className={cn(chatOpen && "bg-muted")}
+            />
+          </>
         )}
+        {canAdd && target && <BucketTargetPicker {...target} short={barSearch && barCapy} />}
+        {canAdd && <AddButton ref={buttonRef} alone={addOnly} onClick={onAdd} />}
       </div>
     </div>
   );

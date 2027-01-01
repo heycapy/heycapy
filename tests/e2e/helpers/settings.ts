@@ -15,6 +15,14 @@ export async function openSettings(page: Page): Promise<Locator> {
   return dialog;
 }
 
+export async function openTweaks(page: Page): Promise<Locator> {
+  await page.getByRole("button", { name: "your menu", exact: true }).click();
+  await page.getByRole("button", { name: "tweaks", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "tweaks" });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
 export async function saveSettings(dialog: Locator): Promise<void> {
   await dialog.getByRole("button", { name: "[ save ]", exact: true }).click();
   await expect(dialog).not.toBeVisible();

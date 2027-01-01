@@ -5,6 +5,7 @@ import { MotionConfig, useReducedMotion } from "framer-motion";
 import { DEFAULT_APPEARANCE } from "@/lib/account/constants";
 import {
   LOOK_PARTS,
+  type BottomBar,
   type BucketSort,
   type ControlSize,
   type Hand,
@@ -14,7 +15,7 @@ import {
   type TickSound,
 } from "./constants";
 
-type Appearance = {
+type Appearance = BottomBar & {
   look: Look;
   controlSize: ControlSize;
   tickSound: TickSound;
@@ -91,6 +92,10 @@ export function useTextSize() {
 
 export function useListBackground() {
   return use(LookContext).listBackground;
+}
+
+export function useBottomBar(): BottomBar {
+  return use(LookContext);
 }
 
 export function useHand() {

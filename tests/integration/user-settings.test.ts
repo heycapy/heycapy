@@ -6,11 +6,13 @@ import { db } from "@/lib/db";
 import { items, userSettings } from "@/lib/db/schema";
 import {
   getUserSettingsAction,
+  setBottomBarAction,
   saveTimezoneIfDefaultAction,
   switchTimezoneAction,
   timezoneMoveAction,
   updateUserSettingsAction,
 } from "@/app/(app)/user-settings-actions";
+import { appearanceFor } from "@/lib/account/look";
 import { decryptValue, encryptValue } from "@/lib/crypto";
 import { CUSTOM_PROMPT_MAX_LENGTH } from "@heycapy/core/capy/settings";
 import { CUSTOM_PROMPT_REJECTED_ERROR, CUSTOM_PROMPT_REQUIRED_ERROR } from "@/constants";
@@ -450,4 +452,30 @@ describe("a browser on another clock than the saved one", () => {
     expect((await row(userId)).timezone).toBe("Europe/London");
     expect((await reminderOf(itemId)).nextReminderAt).toEqual(new Date("2026-03-12T09:00:00Z"));
   });
+});
+
+it("the bottom bar saves one choice at a time, only for its owner, and refuses unknown ones", async () => {
+  const otherId = await seedUser();
+  const userId = await seedUser();
+  session = { userId };
+  expect(await appearanceFor(userId)).toMatchObject({
+    barBucket: "name",
+    barAdd: "wide",
+    barSearch: false,
+    barCapy: false,
+  });
+
+  expect(await setBottomBarAction({ barBucket: "icon" })).toEqual({ ok: true });
+  expect(await setBottomBarAction({ barCapy: true })).toEqual({ ok: true });
+  const saved = { barBucket: "icon", barAdd: "wide", barSearch: false, barCapy: true };
+  expect(await appearanceFor(userId)).toMatchObject(saved);
+  expect(await appearanceFor(otherId)).toMatchObject({ barBucket: "name", barCapy: false });
+
+  for (const change of [{}, { barBucket: "huge" }, { barSearch: "yes" }, { look: "modern" }]) {
+    expect((await setBottomBarAction(change as never)).ok).toBe(false);
+  }
+  expect(await appearanceFor(userId)).toMatchObject(saved);
+
+  session = null;
+  expect((await setBottomBarAction({ barAdd: "small" })).ok).toBe(false);
 });

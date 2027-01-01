@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { BarButton } from "@/components/ui/BarButton";
 import { BottomDrawer } from "@/components/ui/Drawer";
 import { MENU_SURFACE } from "@/components/ui/constants";
 import { ModalTitle } from "@/components/ui/Modal";
-import { MOBILE_MEDIA_QUERY } from "@/constants";
+import { useBottomBar } from "@/components/looks/LookProvider";
+import { BAR_BUCKET, MOBILE_MEDIA_QUERY } from "@/constants";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import type { ViewerBucket } from "@/lib/buckets/access";
-import { BucketDot } from "./BucketDot";
+import { BucketButton } from "./BarButtons";
+import { pileColors } from "./bucket-color";
 import { BucketList } from "./BucketList";
 import { useBucketCounts } from "./useBucketCounts";
 import type { BucketOrder } from "./useBucketOrder";
@@ -23,6 +24,7 @@ export function BucketSwitcher({ buckets, active, order }: BucketSwitcherProps) 
   const [open, setOpen] = useState(false);
   const phone = useMediaQuery(MOBILE_MEDIA_QUERY);
   const counts = useBucketCounts();
+  const wide = useBottomBar().barBucket === BAR_BUCKET.wide;
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const floating = open && !phone;
@@ -61,17 +63,19 @@ export function BucketSwitcher({ buckets, active, order }: BucketSwitcherProps) 
   );
 
   return (
-    <div ref={rootRef} className="relative flex min-w-12 shrink">
-      <BarButton
+    <div ref={rootRef} className={cn("relative flex min-w-12 shrink", wide && "flex-1")}>
+      <BucketButton
         ref={buttonRef}
+        name={name}
+        colorIndex={active?.colorIndex}
+        pile={pileColors(
+          order.order.flatMap((id) => buckets.find((b) => b.id === id) ?? []),
+          active?.id ?? null
+        )}
         aria-label={`${name}, switch bucket`}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="h-12 max-w-56 min-w-0 shrink px-4"
-      >
-        <BucketDot colorIndex={active?.colorIndex} />
-        <span className="truncate">{name}</span>
-      </BarButton>
+      />
       {floating && (
         <nav
           aria-label="buckets"

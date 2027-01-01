@@ -215,3 +215,6 @@ export const NEEDS_DATE = "pick a date first";
 // A message where the items would be, as tall as two rows of squares on paper
 export const EMPTY =
   "paper:paper-sheet paper:py-(--paper-half) paper:leading-(--paper-cell) px-4 py-6 text-center";
+
+// Each one smaller and half behind the one before it
+export const PILE_DOTS = ["z-2 size-4.5", "z-1 -ml-2.5 size-3.5", "-ml-1.5 size-2.5"] as const;

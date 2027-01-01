@@ -14,6 +14,8 @@ type BucketTargetPickerProps = {
   onPick: (bucketId: number) => void;
   variant?: "target" | "heading" | "switch";
   today?: () => void;
+  // Only the colour on a phone, where the bar is full
+  short?: boolean;
 };
 
 function nameOf(bucket: ViewerBucket | null) {
@@ -37,6 +39,7 @@ export function BucketTargetPicker({
   onPick,
   variant = "target",
   today,
+  short = false,
 }: BucketTargetPickerProps) {
   const heading = variant === "heading";
   const switcher = variant === "switch";
@@ -62,7 +65,7 @@ export function BucketTargetPicker({
   return (
     <span
       ref={rootRef}
-      className={cn("relative", heading ? "shrink-0" : "min-w-0 shrink")}
+      className={cn("relative", heading ? "shrink-0" : "min-w-11 shrink")}
       data-handles-escape={open || undefined}
     >
       <button
@@ -83,7 +86,7 @@ export function BucketTargetPicker({
             ? "min-h-14 max-w-full gap-2.5 px-1 text-2xl font-bold"
             : "rounded-control gap-1.5 px-1.5 py-1",
           heading && "max-w-full text-base font-medium",
-          !heading && !switcher && "max-w-28 text-xs"
+          !heading && !switcher && "min-h-11 w-full max-w-28 text-xs"
         )}
       >
         {switcher ? (
@@ -95,7 +98,7 @@ export function BucketTargetPicker({
           <>
             {!heading && <span className="text-muted-foreground shrink-0">to</span>}
             {bucket && <Dot bucket={bucket} />}
-            <span className="truncate">{nameOf(bucket)}</span>
+            <span className={cn("truncate", short && "max-sm:hidden")}>{nameOf(bucket)}</span>
           </>
         )}
       </button>
@@ -106,7 +109,9 @@ export function BucketTargetPicker({
           className={cn(
             MENU_SURFACE,
             "absolute z-30 max-h-72 min-w-44 overflow-y-auto",
-            switcher ? "top-full left-0 mt-2" : "left-0",
+            switcher && "top-full left-0 mt-2",
+            heading && "left-0",
+            !heading && !switcher && "hand-left:right-auto hand-left:left-0 right-0",
             heading ? "top-full mt-2" : !switcher && "bottom-full mb-2"
           )}
         >

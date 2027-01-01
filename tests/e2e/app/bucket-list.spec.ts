@@ -14,7 +14,7 @@ import {
   openToday,
   uniqueName,
 } from "../helpers/buckets";
-import { expectSelected, field, option, settingsDialog } from "../helpers/settings";
+import { expectSelected, field, openTweaks, option, settingsDialog } from "../helpers/settings";
 import { login, uniqueEmail } from "../helpers/login";
 import { daysFromNow, enableWebhook, postItem } from "../helpers/webhook";
 
@@ -269,9 +269,3 @@ test("bucket order sorts the list a to z or oldest first, and dragging switches 
   await page.reload();
   await expectOrder(page, dragged);
 });
-
-async function openTweaks(page: Page) {
-  await page.getByRole("button", { name: "your menu", exact: true }).click();
-  await page.getByRole("button", { name: "tweaks", exact: true }).click();
-  return page.getByRole("dialog", { name: "tweaks" });
-}

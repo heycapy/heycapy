@@ -4,6 +4,8 @@ import {
   GEMINI_DEFAULT_MODEL,
   BUCKET_SORT,
   HAND,
+  BAR_ADD,
+  BAR_BUCKET,
   LIST_BACKGROUND,
   LOOK,
   TEXT_SIZE,
@@ -11,6 +13,7 @@ import {
   type TranscriptionProvider,
 } from "@/constants";
 import type {
+  BottomBar,
   BucketSort,
   ControlSize,
   Hand,
@@ -327,6 +330,17 @@ export const LIST_BACKGROUND_OPTIONS: { value: ListBackground; label: string }[]
   { value: LIST_BACKGROUND.none, label: "none" },
   { value: LIST_BACKGROUND.dots, label: "dots" },
   { value: LIST_BACKGROUND.grid, label: "grid" },
+];
+
+export const BAR_BUCKET_OPTIONS: { value: BottomBar["barBucket"]; label: string }[] = [
+  { value: BAR_BUCKET.icon, label: "icon" },
+  { value: BAR_BUCKET.name, label: "name" },
+  { value: BAR_BUCKET.wide, label: "wide" },
+];
+
+export const BAR_ADD_OPTIONS: { value: BottomBar["barAdd"]; label: string }[] = [
+  { value: BAR_ADD.small, label: "small" },
+  { value: BAR_ADD.wide, label: "wide" },
 ];
 
 export const HAND_OPTIONS: { value: Hand; label: string }[] = [

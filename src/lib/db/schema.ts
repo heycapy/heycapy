@@ -9,6 +9,10 @@ import {
   HANDS,
   BUCKET_SORT,
   BUCKET_SORTS,
+  BAR_ADD,
+  BAR_ADDS,
+  BAR_BUCKET,
+  BAR_BUCKETS,
   LIST_BACKGROUND,
   LIST_BACKGROUNDS,
   TEXT_SIZE,
@@ -115,6 +119,11 @@ export const userSettings = sqliteTable("user_settings", {
   listBackground: text("list_background", { enum: LIST_BACKGROUNDS })
     .notNull()
     .default(LIST_BACKGROUND.none),
+  barBucket: text("bar_bucket", { enum: BAR_BUCKETS }).notNull().default(BAR_BUCKET.name),
+  barAdd: text("bar_add", { enum: BAR_ADDS }).notNull().default(BAR_ADD.wide),
+  barSearch: integer("bar_search", { mode: "boolean" }).notNull().default(false),
+  // Only phones ask, a computer always has room for capy
+  barCapy: integer("bar_capy", { mode: "boolean" }).notNull().default(false),
   hand: text("hand", { enum: HANDS }).notNull().default(HAND.right),
   lastBucketId: integer("last_bucket_id"),
   bucketSort: text("bucket_sort", { enum: BUCKET_SORTS }).notNull().default(BUCKET_SORT.custom),
