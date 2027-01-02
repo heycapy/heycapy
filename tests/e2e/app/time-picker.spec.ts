@@ -41,6 +41,8 @@ test("a time can be picked from the list or typed, and is saved", async ({ page 
   await expect(typed).toHaveAttribute("placeholder", "hh:mm");
   await typed.pressSequentially("09");
   await expect(typed).toHaveValue("09:");
+  await typed.pressSequentially("8");
+  await expect(typed).toHaveValue("09:");
   await typed.pressSequentially("37");
   await expect(typed).toHaveValue("09:37");
   // p switches to pm, and the button says which it will be

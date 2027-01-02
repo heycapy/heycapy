@@ -38,6 +38,14 @@ describe("formatTypedTime", () => {
     expect(formatTypedTime("25")).toBe("02:5");
   });
 
+  it("never takes an hour past 23 or a minute past 59", () => {
+    expect(formatTypedTime("88")).toBe("08:");
+    expect(formatTypedTime("99")).toBe("09:");
+    expect(formatTypedTime("12:7")).toBe("12:");
+    expect(formatTypedTime("1299")).toBe("12:");
+    expect(formatTypedTime("2359")).toBe("23:59");
+  });
+
   it("drops anything that isn't a digit, and digits past four", () => {
     expect(formatTypedTime("10:455")).toBe("10:45");
     expect(formatTypedTime("x")).toBe("");

@@ -45,10 +45,12 @@ export function parseTimeInput(str: string): string | null {
   return null;
 }
 
-// While typing, digits fall into hh:mm; two that can't be an hour mean the first one was the hour
+// While typing, digits fall into hh:mm, and one that can't be part of a time is not taken.
+// Two that can't be an hour mean the first one was the hour
 export function formatTypedTime(raw: string): string {
   let digits = raw.replace(/\D/g, "");
   if (digits.length >= 2 && Number(digits.slice(0, 2)) > 23) digits = `0${digits}`;
+  if (digits.length > 2 && Number(digits[2]) > 5) digits = digits.slice(0, 2);
   if (digits.length < 2) return digits;
   return `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
 }

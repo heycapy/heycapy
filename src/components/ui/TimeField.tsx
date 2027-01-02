@@ -142,7 +142,7 @@ export function TimeField({
               onChange={(e) => {
                 const next = e.target.value;
                 // Deleting is left alone, so a backspace never gets refilled
-                setTyped(next.length < typed.length ? next : formatTypedTime(next));
+                setTyped(typed.startsWith(next) ? next : formatTypedTime(next));
                 setTypedInvalid(false);
               }}
               inputMode="numeric"
