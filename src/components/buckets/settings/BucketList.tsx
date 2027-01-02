@@ -1,6 +1,5 @@
-import { useId } from "react";
 import { BUCKET_NAME_MAX_LENGTH } from "@/constants";
-import { LABEL, INPUT } from "@/components/layout/settings-constants";
+import { INPUT } from "@/components/layout/settings-constants";
 import { Icon } from "@/components/ui/Icon";
 import { charCountColor } from "@/components/ui/input";
 import { PANEL_ROW, PANEL_ROWS } from "@/components/ui/constants";
@@ -18,7 +17,6 @@ type BucketListProps = {
 
 export function BucketList({ form, owned, onPage }: BucketListProps) {
   const { values, set, pending } = form;
-  const nameId = useId();
   const summary: Partial<Record<BucketPage, string>> = {
     items: SORT_NAMES[values.sortBy],
     fields: String(form.fields.length),
@@ -32,11 +30,8 @@ export function BucketList({ form, owned, onPage }: BucketListProps) {
     <>
       {owned && (
         <div className="flex flex-col gap-1">
-          <label htmlFor={nameId} className={LABEL}>
-            name
-          </label>
           <input
-            id={nameId}
+            aria-label="name"
             type="text"
             value={values.name}
             onChange={(e) => set("name", e.target.value)}
