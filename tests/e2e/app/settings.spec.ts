@@ -67,7 +67,7 @@ test.describe("bucket settings panel", () => {
     await page.setViewportSize({ width: 1024, height: 800 });
     const dialog = await openSettings(page);
     // an outside click only counts once the sheet has finished opening, as for a person
-    await expect(dialog).toHaveCSS("opacity", "1");
+    await expect(dialog).toHaveCSS("transform", "none");
     await page.mouse.click(10, 10);
     await expect(dialog).not.toBeVisible();
   });

@@ -44,15 +44,15 @@ import { useGuide } from "@/components/guide/useGuide";
 import { useTickWhenOpen } from "@/components/guide/useTickWhenOpen";
 import { useLayoutStore } from "@/store/layout";
 import { usePreloadPanels } from "@/hooks/usePreloadPanels";
-import { loadLookPickerDialog, loadSettingsSheet } from "./panels";
+import { lookPickerDialog, settingsSheet } from "./panels";
 import type { TweaksPage } from "./settings-constants";
 import type { GuideState, GuideTask } from "@/lib/guide/guide";
 
 const CapyChat = dynamic(() => import("@/components/capy/CapyChat").then((m) => m.CapyChat), {
   ssr: false,
 });
-const SettingsSheet = dynamic(loadSettingsSheet, { ssr: false });
-const LookPickerDialog = dynamic(loadLookPickerDialog, { ssr: false });
+const SettingsSheet = settingsSheet.Panel;
+const LookPickerDialog = lookPickerDialog.Panel;
 
 type AppShellProps = {
   children: ReactNode;

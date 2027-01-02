@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import { parseFields, parseItemsRules, parseNotificationRules } from "@heycapy/core/rules/parse";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
@@ -22,13 +21,13 @@ import { useItemPanel } from "./useItemPanel";
 import { useLookParts } from "@/components/looks/LookProvider";
 import { cn } from "@/lib/utils";
 import { queueMutation } from "@/hooks/useSync";
-import { loadBucketSettings } from "@/components/layout/panels";
+import { bucketSettings } from "@/components/layout/panels";
 import { memberName } from "@/lib/buckets/member-name";
 import { MembersBar, type MemberFilter } from "./MembersBar";
 import { isClosedStatus } from "@heycapy/core/items/status";
 import { ITEM_STATUS } from "@heycapy/core/items/constants";
 
-const BucketSettings = dynamic(loadBucketSettings, { ssr: false });
+const BucketSettings = bucketSettings.Panel;
 
 // What the footer's add box reaches into the open bucket for
 export type BucketView = {

@@ -42,6 +42,12 @@ function focusedElement() {
   return document.activeElement instanceof HTMLElement ? document.activeElement : null;
 }
 
+// a panel taking another's place appears there at once, the old one leaving unseen beneath it
+function panelShowing(side: "left" | "right") {
+  if (typeof document === "undefined") return false;
+  return document.querySelector(`.side-dock[data-side="${side}"]`) !== null;
+}
+
 // Radix locks the page behind (iOS Safari included), keeps focus inside, closes on Escape
 // and gives focus back to whatever had it before
 export function Modal({
@@ -62,12 +68,18 @@ export function Modal({
   const slidesFromLeft = (side && from === "left") || (left && (side || variant === "sheet"));
   const panelStart = slidesFromLeft ? { ...panel.initial, x: "-100%" } : panel.initial;
   const z = MODAL_LAYERS[layer];
+  const edge = slidesFromLeft ? "left" : "right";
+  const takesOver = () => side && panelShowing(edge);
+  const [replacing, setReplacing] = useState(() => open && takesOver());
   // Radix only gives focus back to its own Trigger, and these open from our buttons
   const [returnTo, setReturnTo] = useState(() => (open ? focusedElement() : null));
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setReturnTo(focusedElement());
+    if (open) {
+      setReturnTo(focusedElement());
+      setReplacing(takesOver());
+    }
   }
 
   return (
@@ -113,12 +125,13 @@ export function Modal({
               {...(label ? { "aria-labelledby": undefined, "aria-label": label } : {})}
             >
               <motion.div
-                initial={panelStart}
+                initial={replacing ? false : panelStart}
                 animate={panel.animate}
                 exit={panelStart}
                 transition={panel.transition}
                 data-modal-panel
                 data-from={from}
+                data-side={edge}
                 // the drawer's holder covers the screen, so a tap on its empty part is a tap outside
                 onClick={
                   variant === "drawer"

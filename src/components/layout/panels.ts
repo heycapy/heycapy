@@ -1,7 +1,17 @@
-export const loadSettingsSheet = () => import("./SettingsSheet").then((m) => m.SettingsSheet);
-export const loadLookPickerDialog = () =>
-  import("./LookPickerDialog").then((m) => m.LookPickerDialog);
-export const loadBucketSettings = () =>
-  import("@/components/buckets/BucketSettings").then((m) => m.BucketSettings);
+import { lazyPanel } from "@/components/ui/lazyPanel";
 
-export const PANEL_LOADERS = [loadSettingsSheet, loadLookPickerDialog, loadBucketSettings];
+export const settingsSheet = lazyPanel(() =>
+  import("./SettingsSheet").then((m) => m.SettingsSheet)
+);
+export const lookPickerDialog = lazyPanel(() =>
+  import("./LookPickerDialog").then((m) => m.LookPickerDialog)
+);
+export const bucketSettings = lazyPanel(() =>
+  import("@/components/buckets/BucketSettings").then((m) => m.BucketSettings)
+);
+
+export const PANEL_LOADERS = [
+  settingsSheet.preload,
+  lookPickerDialog.preload,
+  bucketSettings.preload,
+];

@@ -258,3 +258,66 @@ test("making the window smaller saves what was typed, and items then open in the
   await expect(title(page)).toHaveValue(`${name} typed`);
   await expect(page.locator("[data-side-column]")).toHaveCount(0);
 });
+
+type Sample = { at: number; listMoved: boolean; panelLeft: number | null };
+
+// one sample a frame until the named panel has finished arriving
+async function watchArrival(page: Page, name: string, open: () => Promise<unknown>) {
+  await page.evaluate((label) => {
+    const heading = () => document.querySelector("main h1, main h2")?.getBoundingClientRect().x;
+    const from = heading();
+    const samples: Sample[] = [];
+    const tick = () => {
+      const panel =
+        document.querySelector(`[role="dialog"][aria-label="${label}"]`) ??
+        [...document.querySelectorAll('[role="dialog"]')].find((each) =>
+          each.textContent?.startsWith(label)
+        );
+      samples.push({
+        at: performance.now(),
+        listMoved: heading() !== from,
+        panelLeft: panel ? panel.getBoundingClientRect().x : null,
+      });
+      if (samples.length < 60) requestAnimationFrame(tick);
+      else Object.assign(window, { arrival: samples });
+    };
+    requestAnimationFrame(tick);
+  }, name);
+  await open();
+  await page.waitForFunction(() => "arrival" in window);
+  return page.evaluate(() => {
+    const { arrival } = window as unknown as { arrival: Sample[] };
+    Reflect.deleteProperty(window, "arrival");
+    return arrival;
+  });
+}
+
+test("the first open of a panel comes with the list, not after it", async ({ page }) => {
+  await start(page, [uniqueName("prompt")]);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+
+  const samples = await watchArrival(page, "bucket settings", () =>
+    page.getByRole("button", { name: "bucket settings" }).click()
+  );
+  const moved = samples.find((each) => each.listMoved);
+  const shown = samples.find((each) => each.panelLeft !== null);
+  expect(moved).toBeDefined();
+  expect(shown).toBeDefined();
+  expect((shown?.at ?? Infinity) - (moved?.at ?? 0)).toBeLessThan(150);
+});
+
+test("a panel taking another's place is there at once", async ({ page }) => {
+  const name = uniqueName("inplace");
+  await start(page, [name]);
+  await itemRow(page, name).click();
+  await expect(title(page)).toBeFocused();
+  await page.waitForTimeout(400);
+
+  const samples = await watchArrival(page, "bucket settings", () =>
+    page.getByRole("button", { name: "bucket settings" }).click()
+  );
+  const lefts = samples.flatMap((each) => (each.panelLeft === null ? [] : [each.panelLeft]));
+  expect(lefts.length).toBeGreaterThan(0);
+  expect(new Set(lefts).size).toBe(1);
+});
