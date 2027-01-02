@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, use, useEffect, useOptimistic, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useOptimistic,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { MotionConfig, useReducedMotion } from "framer-motion";
 import { DEFAULT_APPEARANCE } from "@/lib/account/constants";
 import {
@@ -10,7 +18,6 @@ import {
   type ControlSize,
   type Hand,
   type ListBackground,
-  type ListCover,
   type Look,
   type TextSize,
   type TickSound,
@@ -23,13 +30,14 @@ type Appearance = BottomBar & {
   reduceMotion: boolean;
   textSize: TextSize;
   listBackground: ListBackground;
-  listCover: ListCover;
+  paperStrength: number;
   hand: Hand;
   bucketSort: BucketSort;
 };
 
 const LookContext = createContext<Appearance>(DEFAULT_APPEARANCE);
 const PreviewContext = createContext<(change: Partial<Appearance>) => void>(() => {});
+const DragContext = createContext<(strength: number | null) => void>(() => {});
 
 export function LookProvider({
   children,
@@ -39,6 +47,10 @@ export function LookProvider({
     { ...use(LookContext), ...appearance },
     (current, change: Partial<Appearance>) => ({ ...current, ...change })
   );
+
+  // an optimistic value only lasts as long as a save, a slider being dragged has none yet
+  const [dragged, drag] = useState<number | null>(null);
+  const shown = { ...value, paperStrength: dragged ?? value.paperStrength };
 
   const deviceStill = useReducedMotion() === true;
   const still = value.reduceMotion || deviceStill;
@@ -53,11 +65,13 @@ export function LookProvider({
   }, [value.hand]);
 
   return (
-    <LookContext value={value}>
+    <LookContext value={shown}>
       <PreviewContext value={preview}>
-        <MotionConfig reducedMotion={still ? "always" : "user"} skipAnimations={still}>
-          {children}
-        </MotionConfig>
+        <DragContext value={drag}>
+          <MotionConfig reducedMotion={still ? "always" : "user"} skipAnimations={still}>
+            {children}
+          </MotionConfig>
+        </DragContext>
       </PreviewContext>
     </LookContext>
   );
@@ -96,14 +110,21 @@ export function useListBackground() {
   return use(LookContext).listBackground;
 }
 
-export function useListCover() {
-  return use(LookContext).listCover;
+export function usePaperStrength() {
+  return use(LookContext).paperStrength;
+}
+
+export function useDragPaperStrength() {
+  return use(DragContext);
 }
 
 // what an element drawing the background carries
 export function usePaper() {
-  const { listBackground, listCover } = use(LookContext);
-  return { "data-paper": listBackground, "data-cover": listCover };
+  const { listBackground, paperStrength } = use(LookContext);
+  return {
+    "data-paper": listBackground,
+    style: { "--paper-strength": paperStrength / 100 } as CSSProperties,
+  };
 }
 
 export function useBottomBar(): BottomBar {

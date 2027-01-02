@@ -171,40 +171,58 @@ for (const look of ["original", "modern"]) {
   });
 }
 
-test("the background can be softened or hidden behind the list, and stays that way", async ({
+test("the background's strength follows the slider over the whole page and stays", async ({
   page,
 }) => {
   setLook("original");
   await page.goto("/");
-  await createBucket(page, uniqueName("cover"));
-  setLook("modern");
-  await page.reload();
+  await createBucket(page, uniqueName("strength"));
   await addItem(page, uniqueName("milk"));
 
   await openTweaks(page, "look");
   const tweaks = tweaksPanel(page);
-  const cover = tweaks.getByRole("group", { name: "behind your text" });
+  const slider = tweaks.getByRole("slider", { name: "strength" });
   await tweaks.getByRole("button", { name: "none", exact: true }).click();
-  await expect(cover).toHaveCount(0);
+  await expect(slider).toHaveCount(0);
   await tweaks.getByRole("button", { name: "grid", exact: true }).click();
+  await expect(slider).toHaveValue("100");
 
-  const row = page.locator("[data-item-list] [data-paper-row]").first();
-  const drawn = () => row.evaluate((each) => getComputedStyle(each).backgroundImage);
-  const clear = await drawn();
-  for (const choice of ["clear", "soft", "solid"]) {
-    await cover.getByRole("button", { name: choice, exact: true }).click();
-    await expect(page.locator("main [data-paper=grid]").first()).toHaveAttribute(
-      "data-cover",
-      choice
-    );
-  }
-  expect(await drawn()).not.toBe(clear);
+  const drawn = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((each) => getComputedStyle(each).backgroundImage);
+  const parts = ["main [data-paper=grid]", "[data-item-list] [data-paper-row]"];
+  const full = await Promise.all(parts.map(drawn));
 
+  const box = await slider.boundingBox();
+  if (!box) throw new Error("no slider");
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
+  // the page changes while the slider is still held
+  await expect.poll(() => drawn(parts[0])).not.toBe(full[0]);
+  await page.mouse.up();
+  await slider.press("ArrowLeft");
+  const chosen = await slider.inputValue();
+  expect(Number(chosen)).toBeLessThan(60);
+  for (const [index, part] of parts.entries()) expect(await drawn(part)).not.toBe(full[index]);
+
+  await expect
+    .poll(() => {
+      const db = new Database(E2E_DATABASE_FILE);
+      const row = db
+        .prepare(
+          "select paper_strength as strength from user_settings where user_id = (select id from users where email = ?)"
+        )
+        .get(specUserEmail("look")) as { strength: number };
+      db.close();
+      return String(row.strength);
+    })
+    .toBe(chosen);
   await page.reload();
-  await expect(page.locator("main [data-paper=grid]").first()).toHaveAttribute(
-    "data-cover",
-    "solid"
-  );
+  await openTweaks(page, "look");
+  await expect(slider).toHaveValue(chosen);
 });
 
 test("someone with a removed theme gets gruvbox dark", async ({ page }) => {

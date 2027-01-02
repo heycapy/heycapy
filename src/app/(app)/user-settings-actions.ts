@@ -48,7 +48,7 @@ import {
   CONTROL_SIZES,
   HANDS,
   LIST_BACKGROUNDS,
-  LIST_COVERS,
+  PAPER_STRENGTH,
   TEXT_SIZES,
   TICK_SOUNDS,
   LOOKS,
@@ -487,14 +487,14 @@ export async function setListBackgroundAction(background: string): Promise<Actio
   return { ok: true };
 }
 
-export async function setListCoverAction(cover: string): Promise<ActionResult> {
+export async function setPaperStrengthAction(strength: number): Promise<ActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Unauthorized" };
-  const parsed = z.enum(LIST_COVERS).safeParse(cover);
-  if (!parsed.success) return { ok: false, error: `Unknown cover "${cover}"` };
+  const parsed = z.int().min(PAPER_STRENGTH.min).max(PAPER_STRENGTH.max).safeParse(strength);
+  if (!parsed.success) return { ok: false, error: `Unknown strength "${strength}"` };
   await db
     .update(userSettings)
-    .set({ listCover: parsed.data })
+    .set({ paperStrength: parsed.data })
     .where(eq(userSettings.userId, session.userId));
   revalidatePath("/", "layout");
   return { ok: true };

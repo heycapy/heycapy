@@ -1,0 +1,1 @@
+ALTER TABLE `user_settings` ADD `paper_strength` integer DEFAULT 100 NOT NULL;

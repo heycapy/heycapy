@@ -15,8 +15,7 @@ import {
   BAR_BUCKETS,
   LIST_BACKGROUND,
   LIST_BACKGROUNDS,
-  LIST_COVER,
-  LIST_COVERS,
+  PAPER_STRENGTH,
   TEXT_SIZE,
   TEXT_SIZES,
   TICK_SOUNDS,
@@ -118,7 +117,7 @@ export const userSettings = sqliteTable("user_settings", {
   tickSound: text("tick_sound", { enum: TICK_SOUNDS }).notNull().default(DEFAULT_TICK_SOUND),
   reduceMotion: integer("reduce_motion", { mode: "boolean" }).notNull().default(false),
   textSize: text("text_size", { enum: TEXT_SIZES }).notNull().default(TEXT_SIZE.default),
-  listCover: text("list_cover", { enum: LIST_COVERS }).notNull().default(LIST_COVER.clear),
+  paperStrength: integer("paper_strength").notNull().default(PAPER_STRENGTH.default),
   listBackground: text("list_background", { enum: LIST_BACKGROUNDS })
     .notNull()
     .default(LIST_BACKGROUND.none),

@@ -505,6 +505,20 @@
       "when": 1798884625748,
       "tag": "0071_list_cover",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1798885265936,
+      "tag": "0072_paper_strength",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1798885266814,
+      "tag": "0073_drop_list_cover",
+      "breakpoints": true
     }
   ]
 }

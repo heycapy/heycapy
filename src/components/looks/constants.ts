@@ -5,7 +5,6 @@ import type {
   CONTROL_SIZES,
   HANDS,
   LIST_BACKGROUNDS,
-  LIST_COVERS,
   LOOKS,
   TEXT_SIZES,
   TICK_SOUNDS,
@@ -17,7 +16,6 @@ export type ControlSize = (typeof CONTROL_SIZES)[number];
 export type TickSound = (typeof TICK_SOUNDS)[number];
 export type TextSize = (typeof TEXT_SIZES)[number];
 export type ListBackground = (typeof LIST_BACKGROUNDS)[number];
-export type ListCover = (typeof LIST_COVERS)[number];
 export type Hand = (typeof HANDS)[number];
 export type BottomBar = {
   barBucket: (typeof BAR_BUCKETS)[number];

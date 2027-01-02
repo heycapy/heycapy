@@ -7,7 +7,6 @@ import {
   BAR_ADD,
   BAR_BUCKET,
   LIST_BACKGROUND,
-  LIST_COVER,
   LOOK,
   TEXT_SIZE,
   TICK_SOUND_OFF,
@@ -19,7 +18,6 @@ import type {
   ControlSize,
   Hand,
   ListBackground,
-  ListCover,
   Look,
   TextSize,
   TickSound,
@@ -341,12 +339,6 @@ export const TEXT_SIZE_OPTIONS: { value: TextSize; label: string }[] = [
   { value: TEXT_SIZE.default, label: "default" },
   { value: TEXT_SIZE.large, label: "large" },
   { value: TEXT_SIZE.larger, label: "larger" },
-];
-
-export const LIST_COVER_OPTIONS: { value: ListCover; label: string }[] = [
-  { value: LIST_COVER.clear, label: "clear" },
-  { value: LIST_COVER.soft, label: "soft" },
-  { value: LIST_COVER.solid, label: "solid" },
 ];
 
 export const LIST_BACKGROUND_OPTIONS: { value: ListBackground; label: string }[] = [

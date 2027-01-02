@@ -173,14 +173,8 @@ export const LIST_BACKGROUND = {
   grid: "grid",
 } as const;
 
-// how much of the background is hidden behind the list, so the writing on it reads cleanly
-export const LIST_COVER = {
-  clear: "clear",
-  soft: "soft",
-  solid: "solid",
-} as const;
-
-export const LIST_COVERS = [LIST_COVER.clear, LIST_COVER.soft, LIST_COVER.solid] as const;
+// percent of the background pattern's full colour, fainter reads cleaner on some themes
+export const PAPER_STRENGTH = { min: 10, max: 100, step: 5, default: 100 } as const;
 
 export const LIST_BACKGROUNDS = [
   LIST_BACKGROUND.none,

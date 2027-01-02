@@ -50,8 +50,8 @@ export function BucketBar({
 
   return (
     <div
-      style={{ "--keyboard-inset": `${keyboardInset}px` } as CSSProperties}
       {...paper}
+      style={{ ...paper.style, "--keyboard-inset": `${keyboardInset}px` } as CSSProperties}
       className="bg-background paper-page:paper-page-sheet sticky bottom-(--keyboard-inset) z-20 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       <div
