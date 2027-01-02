@@ -254,7 +254,7 @@
   --edge-shadow: var(--raised-shadow-lg);
   --divider-style: solid;
   --rule-style: solid;
-  --chip-radius: 9999px;
+  --chip-radius: var(--control-radius);
   --chip-padding: 1px 0.5rem;
   --chip-weight: 600;
   --button-accent: var(--foreground);

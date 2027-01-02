@@ -13,7 +13,7 @@ type DetailStripProps = {
   onHash?: () => void;
 };
 
-const CHIP = "font-ui h-11 shrink-0 rounded-full border px-4 text-sm whitespace-nowrap";
+const CHIP = "font-ui h-11 shrink-0 rounded-(--chip-radius) border px-4 text-sm whitespace-nowrap";
 
 function chipLabel(option: HashOption): string {
   if (option.kind === "detail") return option.required ? `${option.name} · required` : option.name;
