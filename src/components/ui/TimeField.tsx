@@ -1,19 +1,17 @@
 import { Icon } from "@/components/ui/Icon";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { formatTypedTime, parseTimeInput } from "@/lib/time-input";
+import { formatTypedTime, nextSlot, parseTimeInput, quickTimes, timeSlots } from "@/lib/time-input";
+import { browserTimezone, toH12, toH24 } from "@heycapy/core/time/editor";
+import { toLocal } from "@heycapy/core/time/zoned";
+import { TIME_PANEL } from "./constants";
 import { DoneButton } from "./DoneButton";
 import { OptionButton } from "./OptionButton";
 import { usePopover } from "./usePopover";
 
 export type Ampm = "am" | "pm";
-
-const HOURS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
-const QUARTERS = ["00", "15", "30", "45"];
-const PANEL = { width: 252, height: 272 };
-const LABEL = "text-muted-foreground font-ui text-2xs";
 
 export type TimeValue = { hour: string; min: string; ampm: Ampm };
 
@@ -22,33 +20,46 @@ export function timeLabel({ hour, min, ampm }: TimeValue): string {
   return min === "00" ? `${hour} ${ampm}` : `${hour}:${min} ${ampm}`;
 }
 
+function timeAt(minutes: number): TimeValue {
+  return { ...toH12(Math.floor(minutes / 60)), min: String(minutes % 60).padStart(2, "0") };
+}
+
+function minutesOf({ hour, min, ampm }: TimeValue): number | null {
+  return hour ? toH24(Number(hour), ampm) * 60 + Number(min) : null;
+}
+
 type TimeFieldProps = {
   value: TimeValue;
   onChange: (value: TimeValue) => void;
   disabled?: boolean;
   allowAllDay?: boolean;
+  // the clock "now" is read on
+  timezone?: string;
 };
 
 function Cell({
   selected,
   onClick,
   children,
-  label,
+  start,
+  className,
 }: {
   selected: boolean;
   onClick: () => void;
   children: ReactNode;
-  label?: string;
+  start?: boolean;
+  className?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      aria-label={label}
+      data-start={start || undefined}
       className={cn(
-        "rounded-control font-ui flex h-8 items-center justify-center text-xs transition-colors",
-        selected ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"
+        "rounded-control font-ui flex h-8 shrink-0 items-center text-xs transition-colors",
+        selected ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
+        className
       )}
     >
       {children}
@@ -56,15 +67,36 @@ function Cell({
   );
 }
 
-export function TimeField({ value, onChange, disabled, allowAllDay = false }: TimeFieldProps) {
-  const { hour, min, ampm } = value;
+export function TimeField({
+  value,
+  onChange,
+  disabled,
+  allowAllDay = false,
+  timezone = browserTimezone(),
+}: TimeFieldProps) {
   const { open, setOpen, toggle, pos, positioning, portalTarget, triggerRef, popoverRef } =
-    usePopover(PANEL);
+    usePopover(TIME_PANEL);
   const [typed, setTyped] = useState("");
   const [typedInvalid, setTypedInvalid] = useState(false);
-  const minutes = QUARTERS.includes(min) ? QUARTERS : [...QUARTERS, min].sort();
-  const allDay = !hour;
+  const allDay = !value.hour;
   const display = timeLabel(value);
+  const selected = minutesOf(value);
+  const clock = toLocal(new Date(), timezone);
+  const now = clock.hour * 60 + clock.minute;
+  const startAt = selected ?? nextSlot(now);
+
+  // opens with the chosen time, or the next one from now, two rows down
+  const scrollToStart = useCallback((list: HTMLDivElement | null) => {
+    const row = list?.querySelector<HTMLElement>("[data-start]");
+    if (list && row) list.scrollTop = row.offsetTop - row.offsetHeight * 2;
+  }, []);
+
+  function pick(next: TimeValue) {
+    onChange(next);
+    setTyped("");
+    setTypedInvalid(false);
+    setOpen(false);
+  }
 
   function applyTyped() {
     const parsed = parseTimeInput(typed);
@@ -76,14 +108,11 @@ export function TimeField({ value, onChange, disabled, allowAllDay = false }: Ti
     const typedHour = parseInt(typed, 10);
     // "4:30" with no am/pm keeps whichever is selected, 13–23 and 0 are read as 24-hour times
     const keepMeridiem = !/[ap]/i.test(typed) && typedHour >= 1 && typedHour <= 12;
-    onChange({
+    pick({
       hour: String(h24 % 12 === 0 ? 12 : h24 % 12),
       min: String(m).padStart(2, "0"),
-      ampm: keepMeridiem ? ampm : h24 >= 12 ? "pm" : "am",
+      ampm: keepMeridiem ? value.ampm : h24 >= 12 ? "pm" : "am",
     });
-    setTyped("");
-    setTypedInvalid(false);
-    setOpen(false);
   }
 
   const panel = (
@@ -98,63 +127,13 @@ export function TimeField({ value, onChange, disabled, allowAllDay = false }: Ti
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -4, scale: 0.97 }}
           transition={{ duration: 0.12 }}
-          style={{ top: pos.top, left: pos.left, width: PANEL.width }}
+          style={{ top: pos.top, left: pos.left, width: TIME_PANEL.width }}
           className={cn(
             positioning,
             "border-border bg-card rounded-panel border-frame shadow-raised z-[65] flex flex-col gap-2.5 p-3 select-none"
           )}
         >
-          <div role="group" aria-label="hour" className="flex flex-col gap-1">
-            <span className={LABEL}>hour</span>
-            <div className="grid grid-cols-6 gap-0.5">
-              {HOURS.map((h) => (
-                <Cell key={h} selected={h === hour} onClick={() => onChange({ ...value, hour: h })}>
-                  {h}
-                </Cell>
-              ))}
-            </div>
-          </div>
-          <div role="group" aria-label="minute" className="flex flex-col gap-1">
-            <span className={LABEL}>minute</span>
-            <div
-              className="grid gap-0.5"
-              style={{ gridTemplateColumns: `repeat(${minutes.length}, 1fr)` }}
-            >
-              {minutes.map((m) => (
-                <Cell
-                  key={m}
-                  selected={!allDay && m === min}
-                  onClick={() => onChange({ ...value, min: m, hour: hour || "9" })}
-                  label={`:${m}`}
-                >
-                  :{m}
-                </Cell>
-              ))}
-            </div>
-          </div>
-          <div className={cn("grid gap-0.5", allowAllDay ? "grid-cols-3" : "grid-cols-2")}>
-            {(["am", "pm"] as const).map((a) => (
-              <Cell
-                key={a}
-                selected={!allDay && a === ampm}
-                onClick={() => onChange({ ...value, ampm: a, hour: hour || "9" })}
-              >
-                {a}
-              </Cell>
-            ))}
-            {allowAllDay && (
-              <Cell
-                selected={allDay}
-                onClick={() => {
-                  onChange({ ...value, hour: "" });
-                  setOpen(false);
-                }}
-              >
-                all day
-              </Cell>
-            )}
-          </div>
-          <div className="border-border flex items-center gap-2 border-t pt-2.5">
+          <div className="flex h-8 items-center gap-2">
             <input
               value={typed}
               onChange={(e) => {
@@ -169,7 +148,7 @@ export function TimeField({ value, onChange, disabled, allowAllDay = false }: Ti
                   applyTyped();
                 }
               }}
-              placeholder="or type: 937p"
+              placeholder="type: 937p"
               aria-label="type a time"
               className={cn(
                 "placeholder:text-muted-foreground/70 font-ui min-w-0 flex-1 border-b bg-transparent py-1 text-xs outline-none",
@@ -178,7 +157,46 @@ export function TimeField({ value, onChange, disabled, allowAllDay = false }: Ti
                   : "border-border focus:border-foreground"
               )}
             />
-            <DoneButton onClick={() => (typed.trim() ? applyTyped() : setOpen(false))} />
+            {typed.trim() && <DoneButton onClick={applyTyped} />}
+            {allowAllDay && (
+              <Cell
+                selected={allDay}
+                onClick={() => pick({ ...value, hour: "" })}
+                className="px-2.5"
+              >
+                all day
+              </Cell>
+            )}
+          </div>
+          <div role="group" aria-label="quick times" className="grid grid-cols-3 gap-1">
+            {quickTimes(now).map((minutes) => (
+              <Cell
+                key={minutes}
+                selected={minutes === selected}
+                onClick={() => pick(timeAt(minutes))}
+                className="border-border/60 justify-center border"
+              >
+                {timeLabel(timeAt(minutes))}
+              </Cell>
+            ))}
+          </div>
+          <div
+            ref={scrollToStart}
+            role="group"
+            aria-label="times"
+            className="border-border relative flex h-56 flex-col overflow-y-auto overscroll-contain border-t pt-1"
+          >
+            {timeSlots(selected).map((minutes) => (
+              <Cell
+                key={minutes}
+                selected={minutes === selected}
+                start={minutes === startAt}
+                onClick={() => pick(timeAt(minutes))}
+                className="px-2.5"
+              >
+                {timeLabel(timeAt(minutes))}
+              </Cell>
+            ))}
           </div>
         </motion.div>
       )}

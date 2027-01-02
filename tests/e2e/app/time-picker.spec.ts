@@ -13,7 +13,7 @@ import {
 
 test.use({ storageState: authState("time-picker") });
 
-test("a time can be picked from the grid or typed, and is saved", async ({ page }) => {
+test("a time can be picked from the list or typed, and is saved", async ({ page }) => {
   await page.goto("/");
   await createAndSelectBucket(page, uniqueName("Times"));
   const title = uniqueName("dentist");
@@ -27,12 +27,9 @@ test("a time can be picked from the grid or typed, and is saved", async ({ page 
   await dialog.getByRole("button", { name: /^time: / }).click();
   const picker = page.getByRole("dialog", { name: "pick a time" });
   await picker
-    .getByRole("group", { name: "hour" })
-    .getByRole("button", { name: "4", exact: true })
+    .getByRole("group", { name: "times", exact: true })
+    .getByRole("button", { name: "4:30 pm", exact: true })
     .click();
-  await picker.getByRole("button", { name: ":30", exact: true }).click();
-  await picker.getByRole("button", { name: "pm", exact: true }).click();
-  await picker.getByRole("button", { name: "done", exact: true }).click();
   await expect(dialog.getByRole("button", { name: "time: 4:30 pm" })).toBeVisible();
   await dialog.getByRole("button", { name: "add", exact: true }).click();
   await closeNewItem(page);
@@ -88,10 +85,9 @@ test("a date without a time shows as all day, and a time can be taken off again"
   await expect(dialog.getByRole("button", { name: "time: all day" })).toBeVisible();
   await dialog.getByRole("button", { name: /^time: / }).click();
   await picker
-    .getByRole("group", { name: "hour" })
-    .getByRole("button", { name: "6", exact: true })
+    .getByRole("group", { name: "times", exact: true })
+    .getByRole("button", { name: "6 am", exact: true })
     .click();
-  await picker.getByRole("button", { name: "done", exact: true }).click();
   await saveEdit(dialog);
   await expect(itemRow(page, title)).toContainText("6:00 am");
 });
@@ -108,4 +104,38 @@ test("a date picked for today after 9am starts at the next half hour", async ({ 
   await openDetail(dialog, "date");
   await page.getByRole("button", { name: String(evening.getDate()), exact: true }).click();
   await expect(dialog.getByRole("button", { name: "time: 9:30 pm" })).toBeVisible();
+});
+
+const times = (hours: number, minutes: number) => {
+  const at = new Date();
+  at.setHours(hours, minutes, 0, 0);
+  return at;
+};
+
+test("quick times follow the clock, and the list opens at the chosen time", async ({ page }) => {
+  await page.clock.setFixedTime(times(14, 10));
+  await page.goto("/");
+  await createAndSelectBucket(page, uniqueName("Quick"));
+
+  await page.getByRole("button", { name: "add item", exact: true }).click();
+  const dialog = itemForm(page);
+  await openDetail(dialog, "date");
+  await page.getByRole("button", { name: String(new Date().getDate()), exact: true }).click();
+  await dialog.getByRole("button", { name: /^time: / }).click();
+
+  const picker = page.getByRole("dialog", { name: "pick a time" });
+  const quick = picker.getByRole("group", { name: "quick times" }).getByRole("button");
+  await expect(quick).toHaveText(["2:30 pm", "3:30 pm", "5:30 pm"]);
+  const list = picker.getByRole("group", { name: "times", exact: true });
+  await expect(list.getByRole("button", { name: "2:30 pm", exact: true })).toBeInViewport();
+  await expect(list.getByRole("button", { name: "12 am", exact: true })).not.toBeInViewport();
+
+  await quick.filter({ hasText: "5:30 pm" }).click();
+  await expect(picker).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "time: 5:30 pm" })).toBeVisible();
+  await dialog.getByRole("button", { name: /^time: / }).click();
+  await expect(list.getByRole("button", { name: "5:30 pm", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
 });

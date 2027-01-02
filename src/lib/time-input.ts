@@ -1,3 +1,9 @@
+import {
+  DAY_MINUTES,
+  QUICK_TIME_AFTER_MINUTES,
+  TIME_STEP_MINUTES,
+} from "@/components/ui/constants";
+
 // Accepts "9 am", "2:30 pm", "14:00", "1430", "9", returns "HH:MM", "" for empty, null if unreadable
 export function parseTimeInput(str: string): string | null {
   const s = str.trim().toLowerCase().replace(/\s+/g, " ").replace(/:$/, "");
@@ -51,4 +57,26 @@ export function formatTypedTime(raw: string): string {
   const meridiem = letter ? ` ${letter}m` : "";
   if (!minutes) return letter ? `${hour}${meridiem}` : `${hour}:`;
   return `${hour}:${minutes}${meridiem}`;
+}
+
+// minutes after midnight
+export function timeSlots(selected: number | null): number[] {
+  const slots = Array.from(
+    { length: DAY_MINUTES / TIME_STEP_MINUTES },
+    (_, i) => i * TIME_STEP_MINUTES
+  );
+  if (selected === null || slots.includes(selected)) return slots;
+  return [...slots, selected].sort((a, b) => a - b);
+}
+
+export function nextSlot(now: number): number {
+  return ((Math.floor(now / TIME_STEP_MINUTES) + 1) * TIME_STEP_MINUTES) % DAY_MINUTES;
+}
+
+// the next slot and a little later, none past midnight
+export function quickTimes(now: number): number[] {
+  const first = nextSlot(now);
+  return QUICK_TIME_AFTER_MINUTES.map((after) => first + after).filter(
+    (minutes) => minutes < DAY_MINUTES
+  );
 }

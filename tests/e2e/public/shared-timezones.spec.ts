@@ -28,12 +28,9 @@ async function pickTomorrowAtNine(page: Page, form: Locator) {
   await form.getByRole("button", { name: /^time: / }).click();
   const picker = page.getByRole("dialog", { name: "pick a time" });
   await picker
-    .getByRole("group", { name: "hour" })
-    .getByRole("button", { name: "9", exact: true })
+    .getByRole("group", { name: "times", exact: true })
+    .getByRole("button", { name: "9 am", exact: true })
     .click();
-  await picker.getByRole("button", { name: ":00", exact: true }).click();
-  await picker.getByRole("button", { name: "am", exact: true }).click();
-  await picker.getByRole("button", { name: "done", exact: true }).click();
   await expect(form.getByRole("button", { name: "time: 9 am" })).toBeVisible();
 }
 

@@ -133,3 +133,8 @@ export const MENU_ROW_WIDTH = 220;
 export const MENU_CHOICE_HEIGHT = 44;
 
 export const REVEAL_SECONDS = 0.16;
+
+export const DAY_MINUTES = 24 * 60;
+export const TIME_STEP_MINUTES = 30;
+export const QUICK_TIME_AFTER_MINUTES = [0, 60, 180] as const;
+export const TIME_PANEL = { width: 240, height: 336 } as const;

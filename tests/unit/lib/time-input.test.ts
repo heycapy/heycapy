@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTypedTime, parseTimeInput } from "@/lib/time-input";
+import { formatTypedTime, parseTimeInput, quickTimes, timeSlots } from "@/lib/time-input";
 
 describe("parseTimeInput", () => {
   it("reads the ways people type times", () => {
@@ -50,5 +50,22 @@ describe("formatTypedTime", () => {
     expect(parseTimeInput(formatTypedTime("9"))).toBe("09:00");
     expect(parseTimeInput(formatTypedTime("930p"))).toBe("21:30");
     expect(parseTimeInput(formatTypedTime("1415"))).toBe("14:15");
+  });
+});
+
+describe("time list", () => {
+  it("has every half hour, and a time between them in its place", () => {
+    expect(timeSlots(null)).toHaveLength(48);
+    expect(timeSlots(9 * 60)).toHaveLength(48);
+    const slots = timeSlots(9 * 60 + 37);
+    expect(slots).toHaveLength(49);
+    expect(slots.slice(19, 22)).toEqual([570, 577, 600]);
+  });
+
+  it("offers the next half hour and a little later, none past midnight", () => {
+    expect(quickTimes(14 * 60 + 10)).toEqual([870, 930, 1050]);
+    expect(quickTimes(14 * 60 + 30)).toEqual([900, 960, 1080]);
+    expect(quickTimes(22 * 60 + 40)).toEqual([1380]);
+    expect(quickTimes(23 * 60 + 40)).toEqual([0, 60, 180]);
   });
 });

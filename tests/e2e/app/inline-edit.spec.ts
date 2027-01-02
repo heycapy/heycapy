@@ -138,11 +138,10 @@ test("a date from the shortcuts gets a time chip, and each chip opens without cl
   await time.click();
   const picker = page.getByRole("dialog", { name: "pick a time" });
   await picker
-    .getByRole("group", { name: "hour" })
-    .getByRole("button", { name: "4", exact: true })
+    .getByRole("group", { name: "times", exact: true })
+    .getByRole("button", { name: "4:30 pm", exact: true })
     .click();
-  await picker.getByRole("button", { name: ":30", exact: true }).click();
-  await picker.getByRole("button", { name: "pm", exact: true }).click();
+  await time.click();
   await editor(page)
     .getByRole("button", { name: /^date: / })
     .click();

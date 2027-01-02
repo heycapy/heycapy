@@ -60,7 +60,9 @@ export function useEditorDetails({
     dateSlot: (
       <>
         <ItemDateChip value={datePart} zone={clock.zone} onChange={state.pickDay} />
-        {datePart && <TimeField value={time} onChange={state.pickClock} allowAllDay />}
+        {datePart && (
+          <TimeField value={time} onChange={state.pickClock} timezone={clock.zone} allowAllDay />
+        )}
       </>
     ),
     quickDates: dateShortcuts(new Date(), clock.zone).map(({ label, value }) => ({
