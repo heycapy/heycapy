@@ -45,18 +45,12 @@ export function parseTimeInput(str: string): string | null {
   return null;
 }
 
-// While typing: the colon appears once the hour is complete ("9" → "9:", "10" → "10:"), and a/p adds am/pm
+// While typing, digits fall into hh:mm; two that can't be an hour mean the first one was the hour
 export function formatTypedTime(raw: string): string {
-  const digits = raw.replace(/\D/g, "").slice(0, 4);
-  if (!digits) return "";
-  const letter = raw.toLowerCase().match(/[ap](?!.*[ap])/)?.[0];
-  const hourLength = digits[0] !== undefined && digits[0] >= "2" ? 1 : 2;
-  const hour = digits.slice(0, hourLength);
-  if (hour.length < hourLength) return hour;
-  const minutes = digits.slice(hourLength, hourLength + 2);
-  const meridiem = letter ? ` ${letter}m` : "";
-  if (!minutes) return letter ? `${hour}${meridiem}` : `${hour}:`;
-  return `${hour}:${minutes}${meridiem}`;
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length >= 2 && Number(digits.slice(0, 2)) > 23) digits = `0${digits}`;
+  if (digits.length < 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
 }
 
 // minutes after midnight

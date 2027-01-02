@@ -38,10 +38,14 @@ test("a time can be picked from the list or typed, and is saved", async ({ page 
   await openEditForm(page, title);
   await dialog.getByRole("button", { name: /^time: / }).click();
   const typed = picker.getByRole("textbox", { name: "type a time" });
-  await typed.pressSequentially("9");
-  await expect(typed).toHaveValue("9:");
-  await typed.pressSequentially("37p");
-  await expect(typed).toHaveValue("9:37 pm");
+  await expect(typed).toHaveAttribute("placeholder", "hh:mm");
+  await typed.pressSequentially("09");
+  await expect(typed).toHaveValue("09:");
+  await typed.pressSequentially("37");
+  await expect(typed).toHaveValue("09:37");
+  // p switches to pm, and the button says which it will be
+  await typed.press("p");
+  await expect(picker.getByRole("button", { name: "pm", exact: true })).toBeVisible();
   await typed.press("Enter");
   await expect(picker).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "time: 9:37 pm" })).toBeVisible();

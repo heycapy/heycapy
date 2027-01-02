@@ -23,32 +23,28 @@ describe("parseTimeInput", () => {
 });
 
 describe("formatTypedTime", () => {
-  it("adds the colon as soon as the hour is complete", () => {
-    expect(formatTypedTime("9")).toBe("9:");
-    expect(formatTypedTime("93")).toBe("9:3");
-    expect(formatTypedTime("930")).toBe("9:30");
+  it("puts the colon after two digits of the hour", () => {
     expect(formatTypedTime("1")).toBe("1");
     expect(formatTypedTime("10")).toBe("10:");
     expect(formatTypedTime("1045")).toBe("10:45");
     expect(formatTypedTime("0915")).toBe("09:15");
-    expect(formatTypedTime("14")).toBe("14:");
+    expect(formatTypedTime("2130")).toBe("21:30");
   });
 
-  it("adds am or pm from a typed a or p", () => {
-    expect(formatTypedTime("930p")).toBe("9:30 pm");
-    expect(formatTypedTime("9p")).toBe("9 pm");
-    expect(formatTypedTime("1030a")).toBe("10:30 am");
+  it("takes the first digit as the hour when two can't be one", () => {
+    expect(formatTypedTime("9")).toBe("9");
+    expect(formatTypedTime("93")).toBe("09:3");
+    expect(formatTypedTime("09:30")).toBe("09:30");
+    expect(formatTypedTime("25")).toBe("02:5");
   });
 
-  it("leaves already formatted text as it is, and ignores anything else", () => {
-    expect(formatTypedTime("9:30 pm")).toBe("9:30 pm");
-    expect(formatTypedTime("93012")).toBe("9:30");
+  it("drops anything that isn't a digit, and digits past four", () => {
+    expect(formatTypedTime("10:455")).toBe("10:45");
     expect(formatTypedTime("x")).toBe("");
   });
 
-  it("the result reads back as the intended time", () => {
+  it("gives what the field reads back", () => {
     expect(parseTimeInput(formatTypedTime("9"))).toBe("09:00");
-    expect(parseTimeInput(formatTypedTime("930p"))).toBe("21:30");
     expect(parseTimeInput(formatTypedTime("1415"))).toBe("14:15");
   });
 });

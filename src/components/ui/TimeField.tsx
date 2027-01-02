@@ -42,18 +42,21 @@ function Cell({
   onClick,
   children,
   start,
+  disabled,
   className,
 }: {
   selected: boolean;
   onClick: () => void;
   children: ReactNode;
   start?: boolean;
+  disabled?: boolean;
   className?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-pressed={selected}
       data-start={start || undefined}
       className={cn(
@@ -78,6 +81,7 @@ export function TimeField({
     usePopover(TIME_PANEL);
   const [typed, setTyped] = useState("");
   const [typedInvalid, setTypedInvalid] = useState(false);
+  const [chosenAmpm, setChosenAmpm] = useState<Ampm | null>(null);
   const allDay = !value.hour;
   const display = timeLabel(value);
   const selected = minutesOf(value);
@@ -95,8 +99,14 @@ export function TimeField({
     onChange(next);
     setTyped("");
     setTypedInvalid(false);
+    setChosenAmpm(null);
     setOpen(false);
   }
+
+  const typedHour = parseInt(typed, 10);
+  // 13 to 23 and 0 already say which half of the day they are in
+  const fixedAmpm = typedHour === 0 ? "am" : typedHour > 12 ? "pm" : null;
+  const ampm = fixedAmpm ?? chosenAmpm ?? value.ampm;
 
   function applyTyped() {
     const parsed = parseTimeInput(typed);
@@ -104,15 +114,8 @@ export function TimeField({
       setTypedInvalid(parsed === null);
       return;
     }
-    const [h24, m] = parsed.split(":").map(Number) as [number, number];
-    const typedHour = parseInt(typed, 10);
-    // "4:30" with no am/pm keeps whichever is selected, 13–23 and 0 are read as 24-hour times
-    const keepMeridiem = !/[ap]/i.test(typed) && typedHour >= 1 && typedHour <= 12;
-    pick({
-      hour: String(h24 % 12 === 0 ? 12 : h24 % 12),
-      min: String(m).padStart(2, "0"),
-      ampm: keepMeridiem ? value.ampm : h24 >= 12 ? "pm" : "am",
-    });
+    const [hours, minutes] = parsed.split(":").map(Number) as [number, number];
+    pick(timeAt((fixedAmpm ? hours : toH24(hours, ampm)) * 60 + minutes));
   }
 
   const panel = (
@@ -142,13 +145,16 @@ export function TimeField({
                 setTyped(next.length < typed.length ? next : formatTypedTime(next));
                 setTypedInvalid(false);
               }}
+              inputMode="numeric"
               onKeyDown={(e) => {
+                const half = { a: "am", p: "pm" } as const;
+                if (e.key === "a" || e.key === "p") setChosenAmpm(half[e.key]);
                 if (e.key === "Enter") {
                   e.preventDefault();
                   applyTyped();
                 }
               }}
-              placeholder="type: 937p"
+              placeholder="hh:mm"
               aria-label="type a time"
               className={cn(
                 "placeholder:text-muted-foreground/70 font-ui min-w-0 flex-1 border-b bg-transparent py-1 text-xs outline-none",
@@ -157,7 +163,19 @@ export function TimeField({
                   : "border-border focus:border-foreground"
               )}
             />
-            {typed.trim() && <DoneButton onClick={applyTyped} />}
+            {typed && (
+              <>
+                <Cell
+                  selected={false}
+                  disabled={fixedAmpm !== null}
+                  onClick={() => setChosenAmpm(ampm === "am" ? "pm" : "am")}
+                  className="border-border/60 justify-center border px-2"
+                >
+                  {ampm}
+                </Cell>
+                <DoneButton onClick={applyTyped} />
+              </>
+            )}
             {allowAllDay && (
               <Cell
                 selected={allDay}
