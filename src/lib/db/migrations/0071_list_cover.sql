@@ -1,0 +1,1 @@
+ALTER TABLE `user_settings` ADD `list_cover` text DEFAULT 'clear' NOT NULL;

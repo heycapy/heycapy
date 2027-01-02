@@ -498,6 +498,13 @@
       "when": 1798825795516,
       "tag": "0070_capy_in_bar",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1798884625748,
+      "tag": "0071_list_cover",
+      "breakpoints": true
     }
   ]
 }

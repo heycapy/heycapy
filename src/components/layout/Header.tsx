@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { useListBackground } from "@/components/looks/LookProvider";
+import { usePaper } from "@/components/looks/LookProvider";
 import { BarButton } from "@/components/ui/BarButton";
 import { Icon } from "@/components/ui/Icon";
 import { KeyHint } from "@/components/ui/KeyHint";
@@ -63,9 +63,9 @@ function BucketDots() {
 }
 
 export function Header(props: HeaderProps) {
-  const background = useListBackground();
+  const paper = usePaper();
   return (
-    <div data-paper={background} className="bg-background paper-page:paper-header-sheet">
+    <div {...paper} className="bg-background paper-page:paper-header-sheet">
       <header className="max-w-column mx-auto flex w-full items-center gap-2 px-3 pt-3 pb-2 sm:px-7">
         <TweaksButton {...props} />
         <div className="ml-auto flex items-center gap-2">

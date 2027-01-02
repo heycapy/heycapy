@@ -16,7 +16,7 @@ import { BucketTargetPicker } from "./BucketTargetPicker";
 import { TodayView } from "@/components/today/TodayView";
 import { Banners } from "@/components/layout/Banners";
 import { VIEW_FADE } from "./constants";
-import { useListBackground } from "@/components/looks/LookProvider";
+import { usePaper } from "@/components/looks/LookProvider";
 import { bucketColor } from "./bucket-color";
 import { useUIStore } from "@/store/ui";
 import { useLayoutStore } from "@/store/layout";
@@ -139,7 +139,7 @@ export function BucketsShell({
   // view's form (or none, on today); an expand asked for meanwhile waits for the new view
   const placeKey = todayOpen ? "today" : activeBucket?.id;
   const [shownKey, setShownKey] = useState<typeof placeKey | null>(null);
-  const background = useListBackground();
+  const paper = usePaper();
   const still = useReducedMotionConfig();
   const switching = !still && shownKey !== placeKey;
   useEffect(() => {
@@ -196,7 +196,7 @@ export function BucketsShell({
       )}
       <div
         style={{ "--keyboard-inset": `${editing ? keyboardInset : 0}px` } as CSSProperties}
-        data-paper={background}
+        {...paper}
         className="bg-background max-md:scrollbar-hide paper-page:paper-page-sheet paper-page:pb-(--keyboard-inset) flex flex-1 flex-col overflow-y-auto pb-[calc(0.5rem+var(--keyboard-inset))]"
       >
         {hydrated &&

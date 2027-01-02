@@ -171,6 +171,42 @@ for (const look of ["original", "modern"]) {
   });
 }
 
+test("the background can be softened or hidden behind the list, and stays that way", async ({
+  page,
+}) => {
+  setLook("original");
+  await page.goto("/");
+  await createBucket(page, uniqueName("cover"));
+  setLook("modern");
+  await page.reload();
+  await addItem(page, uniqueName("milk"));
+
+  await openTweaks(page, "look");
+  const tweaks = tweaksPanel(page);
+  const cover = tweaks.getByRole("group", { name: "behind your text" });
+  await tweaks.getByRole("button", { name: "none", exact: true }).click();
+  await expect(cover).toHaveCount(0);
+  await tweaks.getByRole("button", { name: "grid", exact: true }).click();
+
+  const row = page.locator("[data-item-list] [data-paper-row]").first();
+  const drawn = () => row.evaluate((each) => getComputedStyle(each).backgroundImage);
+  const clear = await drawn();
+  for (const choice of ["clear", "soft", "solid"]) {
+    await cover.getByRole("button", { name: choice, exact: true }).click();
+    await expect(page.locator("main [data-paper=grid]").first()).toHaveAttribute(
+      "data-cover",
+      choice
+    );
+  }
+  expect(await drawn()).not.toBe(clear);
+
+  await page.reload();
+  await expect(page.locator("main [data-paper=grid]").first()).toHaveAttribute(
+    "data-cover",
+    "solid"
+  );
+});
+
 test("someone with a removed theme gets gruvbox dark", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("theme", "melange"));
   await page.goto("/");

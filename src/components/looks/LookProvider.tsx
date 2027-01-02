@@ -10,6 +10,7 @@ import {
   type ControlSize,
   type Hand,
   type ListBackground,
+  type ListCover,
   type Look,
   type TextSize,
   type TickSound,
@@ -22,6 +23,7 @@ type Appearance = BottomBar & {
   reduceMotion: boolean;
   textSize: TextSize;
   listBackground: ListBackground;
+  listCover: ListCover;
   hand: Hand;
   bucketSort: BucketSort;
 };
@@ -92,6 +94,16 @@ export function useTextSize() {
 
 export function useListBackground() {
   return use(LookContext).listBackground;
+}
+
+export function useListCover() {
+  return use(LookContext).listCover;
+}
+
+// what an element drawing the background carries
+export function usePaper() {
+  const { listBackground, listCover } = use(LookContext);
+  return { "data-paper": listBackground, "data-cover": listCover };
 }
 
 export function useBottomBar(): BottomBar {

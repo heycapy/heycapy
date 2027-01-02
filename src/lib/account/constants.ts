@@ -6,6 +6,7 @@ import {
   BAR_ADD,
   BAR_BUCKET,
   LIST_BACKGROUND,
+  LIST_COVER,
   LOOK,
   TEXT_SIZE,
 } from "@/constants";
@@ -485,6 +486,7 @@ export const DEFAULT_APPEARANCE = {
   reduceMotion: false,
   textSize: TEXT_SIZE.default,
   listBackground: LIST_BACKGROUND.none,
+  listCover: LIST_COVER.clear,
   barBucket: BAR_BUCKET.name,
   barAdd: BAR_ADD.wide,
   barSearch: false,

@@ -173,6 +173,15 @@ export const LIST_BACKGROUND = {
   grid: "grid",
 } as const;
 
+// how much of the background is hidden behind the list, so the writing on it reads cleanly
+export const LIST_COVER = {
+  clear: "clear",
+  soft: "soft",
+  solid: "solid",
+} as const;
+
+export const LIST_COVERS = [LIST_COVER.clear, LIST_COVER.soft, LIST_COVER.solid] as const;
+
 export const LIST_BACKGROUNDS = [
   LIST_BACKGROUND.none,
   LIST_BACKGROUND.dots,

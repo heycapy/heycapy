@@ -48,6 +48,7 @@ import {
   CONTROL_SIZES,
   HANDS,
   LIST_BACKGROUNDS,
+  LIST_COVERS,
   TEXT_SIZES,
   TICK_SOUNDS,
   LOOKS,
@@ -481,6 +482,19 @@ export async function setListBackgroundAction(background: string): Promise<Actio
   await db
     .update(userSettings)
     .set({ listBackground: parsed.data })
+    .where(eq(userSettings.userId, session.userId));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setListCoverAction(cover: string): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Unauthorized" };
+  const parsed = z.enum(LIST_COVERS).safeParse(cover);
+  if (!parsed.success) return { ok: false, error: `Unknown cover "${cover}"` };
+  await db
+    .update(userSettings)
+    .set({ listCover: parsed.data })
     .where(eq(userSettings.userId, session.userId));
   revalidatePath("/", "layout");
   return { ok: true };

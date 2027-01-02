@@ -13,6 +13,7 @@ export async function appearanceFor(userId: number) {
       reduceMotion: true,
       textSize: true,
       listBackground: true,
+      listCover: true,
       barBucket: true,
       barAdd: true,
       barSearch: true,
